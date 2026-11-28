@@ -133,10 +133,16 @@ export function workflowsPage(v: View): string {
   const f = fws.find((x) => x.id === sel.id) ?? fws[0];
   const stage = Math.min(8, Math.max(1, sel.stage));
 
+  const editRow = f ? `<div class="wf-edit"><div class="wf-head"><button class="wf-iconbtn" data-wf-iconopen="${esc(f.id)}" title="Choose an icon" aria-label="Choose an icon for this workflow">${iconHtml(iconOfWorkflow(f.id), f.name, "lg")}</button><input class="title" data-fwrename="${esc(f.id)}" value="${esc(f.name)}" aria-label="Workflow name"><span class="muted">${itemsOf(f.id).length} item${itemsOf(f.id).length === 1 ? "" : "s"}</span>
+          <button class="iconact" data-action="dup-framework" data-id="${esc(f.id)}" title="Copy this workflow" aria-label="Copy this workflow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg></button>
+          <button class="iconact" data-action="remove-framework" data-id="${esc(f.id)}" title="Remove this workflow" aria-label="Remove this workflow">${BIN}</button></div>
+          <p class="wf-sentence">Items assigned to this workflow follow these set rules.</p>
+          
+          ${fws.length > 1 ? `<div class="wf-merge"><label class="muted">Same flow as another workflow? <select id="wf-merge-to" aria-label="Merge into">${fws.filter((x) => x.id !== f.id).map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label> <button type="button" data-action="merge-framework" data-id="${esc(f.id)}" title="Moves every item of this workflow to the one chosen, keeps each item's own units per beneficiary, and removes this workflow">Merge into it</button></div>` : ""}</div>` : "";
   const list = `<div class="card"><h2 class="wf-h">Workflows <span class="muted">(${fws.length})</span></h2><div class="wlist">${fws.map((x) => `<button class="wbtn${x.id === f?.id ? " on" : ""}" data-wf-select="${esc(x.id)}">${iconHtml(iconOfWorkflow(x.id), x.name, "lg") || `<span class="ico ico-lg"></span>`}<span><b>${esc(x.name)}</b><small>${itemsOf(x.id).length} item${itemsOf(x.id).length === 1 ? "" : "s"}</small></span></button>`).join("") || `<div class="empty">No workflows yet.</div>`}</div>
     <div class="actions"><input id="newfw" placeholder="New workflow name"><button data-action="add-framework">Add</button></div>
     <div class="actions"><button data-action="add-starters" title="Adds Orphan sponsorship, Student sponsorship, Water pump, House build, Livelihood and Activity, with their outcome types and tasks. Nothing you built is replaced.">Add the standard workflows</button></div>
-    <p class="hint muted">A workflow is what happens to a kind of gift, from payment to donor report.</p></div>`;
+    <p class="hint muted">A workflow is what happens to a kind of gift, from payment to donor report.</p>${editRow}</div>`;
 
   const nameOf = (id: string) => fws.find((x) => x.id === id)?.name ?? "";
   const nSuggest = items.filter((i) => effective(i.id) === "").filter((i) => v.workflowSuggestions?.[i.id] !== undefined).length;
@@ -158,11 +164,6 @@ export function workflowsPage(v: View): string {
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     <div class="wf-layout">${list}
       <div class="wf-main">
-        <div class="card"><div class="wf-head"><button class="wf-iconbtn" data-wf-iconopen="${esc(f.id)}" title="Choose an icon" aria-label="Choose an icon for this workflow">${iconHtml(iconOfWorkflow(f.id), f.name, "lg")}</button><input class="title" data-fwrename="${esc(f.id)}" value="${esc(f.name)}" aria-label="Workflow name"><span class="muted">${itemsOf(f.id).length} item${itemsOf(f.id).length === 1 ? "" : "s"}</span>
-          <button class="iconact" data-action="dup-framework" data-id="${esc(f.id)}" title="Copy this workflow" aria-label="Copy this workflow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg></button>
-          <button class="iconact" data-action="remove-framework" data-id="${esc(f.id)}" title="Remove this workflow" aria-label="Remove this workflow">${BIN}</button></div>
-          <p class="wf-sentence">Items assigned to this workflow follow these set rules.</p>
-          ${fws.length > 1 ? `<div class="wf-merge"><label class="muted">Same flow as another workflow? <select id="wf-merge-to" aria-label="Merge into">${fws.filter((x) => x.id !== f.id).map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label> <button type="button" data-action="merge-framework" data-id="${esc(f.id)}" title="Moves every item of this workflow to the one chosen, keeps each item's own units per beneficiary, and removes this workflow">Merge into it</button></div>` : ""}</div>
         <section class="card"><div class="fc-bar"><h2 class="wf-h">The flow</h2>${flowTools(sel.hide)}</div><div class="wf-flowwrap">${flowChartOf(v)}</div>${flowKey()}${flowCaption(stage)}
           <div class="wf-rules${stage === 1 ? "" : " one"}"><div class="wf-rule">${stagePanel(f, type, stage, v)}</div>${stage === 1 ? sim : ""}</div></section>
       </div></div>
