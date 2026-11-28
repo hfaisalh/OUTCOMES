@@ -68,3 +68,8 @@ Your real organisation is never touched. If you want a different copy of your se
 - Workflows: the loop on a sponsorship, and the fulfilled stage.
 
 Remove sample scenario clears only the assignments, answers, allocations, steps and messages of the sample gifts. Everything else stays.
+
+## Taking the samples away again (DECISIONS 335)
+
+- **The six "Sample" partners in "Look at the app as a partner"** are the sample setup's partners, in your real organisation. On Settings, Organisation: first **Remove sample scenario** (if you loaded it), then **Remove sample data**. That removes exactly the sample partners, projects, clusters, beneficiaries and enrolments, and anything assigned to them. Your own partners and records are not touched.
+- **An organisation you do not want, such as `demo`** (it shows in the platform administrator's switcher): `node --env-file=.env.local scripts/db-delete-org.mjs --org demo` is a dry run that counts what would go; then add `--confirm demo --yes`. It will not delete `mwf` or the platform place. It cannot be undone.
