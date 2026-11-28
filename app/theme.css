@@ -842,3 +842,18 @@ tr.clickrow{cursor:pointer}tr.clickrow:hover{background:color-mix(in srgb,var(--
 .pf-btns{white-space:nowrap}.pf-detail{margin-top:16px}.pf-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
 .pf-two2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px}.pf-log,.pf-admins{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
 .pf-table tr.on{background:var(--accent-bg)}.pf-feats{display:grid;gap:8px}
+
+/* --- Account menu: headed groups, a tick on the current organisation, partners in a closed group --- */
+.pop .popsec{padding:10px 10px 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.pop .popsep{height:1px;background:var(--line);margin:6px 4px}
+.pop .pm-console{font-weight:600;background:var(--soft,rgba(60,80,170,.08))}
+.pop .pm-org{gap:8px}.pop .pm-tick{width:16px;flex:none;color:var(--brand,#2f4393);font-weight:700}
+.pop .pm-org.on{font-weight:600}
+.pop .pm-tag{margin-left:auto;font-size:11px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.pop .popdet{margin-top:2px}.pop .popdet summary{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;list-style:none}
+.pop .popdet summary::-webkit-details-marker{display:none}
+.pop .popdet summary::before{content:"\25B8";color:var(--muted);transition:transform .15s}
+.pop .popdet[open] summary::before{transform:rotate(90deg)}
+.pop .popdet summary:hover,.pop .popdet summary:focus-visible{background:var(--soft,rgba(60,80,170,.08))}
+.pop .popdet .item{padding-left:30px}
+@media (prefers-reduced-motion:reduce){.pop .popdet summary::before{transition:none}}

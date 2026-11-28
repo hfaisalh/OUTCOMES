@@ -10,5 +10,6 @@ const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;"
 
 export function viewAsMenu(partners: { id: string; name: string }[] | undefined): string {
   if (!partners || partners.length === 0) return "";
-  return `<div class="popnote muted">Look at the app as a partner (for testing)</div>${partners.map((p) => `<button class="item" data-action="view-as" data-partner="${esc(p.id)}">${esc(p.name)}</button>`).join("")}`;
+  // Layout: six or more partners would fill the menu, so they sit in a closed group that opens on demand.
+  return `<details class="popdet"><summary>Look at the app as a partner<span class="pm-tag">testing</span></summary>${partners.map((p) => `<button class="item" data-action="view-as" data-partner="${esc(p.id)}">${esc(p.name)}</button>`).join("")}</details>`;
 }
