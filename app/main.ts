@@ -566,8 +566,8 @@ function draw(): void {
   // Motion (DECISIONS 220): the visual indicators (bars, meters, pies, tile figures) draw in, and the first rows of the Gifts list ease in, when the list itself changes (page, tab, tile, column filter or sort), not on every redraw or keystroke.
   const sig = `${state.page}|${state.filter}|${JSON.stringify(state.giftColFilters)}|${JSON.stringify(state.giftSort ?? "")}`;
   if (sig !== lastListSig) { lastListSig = sig; if (!reducedMotion()) { document.querySelector?.(".giftlist")?.classList.add("rows-in"); document.querySelector?.("main.content")?.classList.add("fx"); } }
-  // The partner window sits outside the page, so it is drawn again from the new state, except on the profile tab, which keeps what is being typed.
-  if (state.partnerWin.open && state.partnerWin.tab !== "profile") renderPartnerWindow();
+  // The partner window sits outside the page, so it is drawn again from the new state, except on the profile tab, and on the Agreements tab while its form is open, which keep what is being typed (DECISIONS 343).
+  if (state.partnerWin.open && state.partnerWin.tab !== "profile" && !(state.partnerWin.tab === "agreements" && state.agrEdit !== "")) renderPartnerWindow();
   enhanceTables(document.querySelector?.("main.content") as ParentNode, state.tt, state.page);
   placePopover();
   renderGiftWindow();
@@ -1210,6 +1210,7 @@ function openPartnerWindow(id: string, tab: PartnerTab = "profile"): void {
 }
 function closePartnerWindow(): void {
   state.partnerWin = { open: false, id: "", tab: "profile", draft: null };
+  state.agrEdit = ""; state.agrDraft = undefined; state.agrError = ""; // an agreement form left open is not kept
   dropWindow(document.getElementById("modal-root"));
 }
 // Shows the box for a new type's name only while "New type..." is chosen.
