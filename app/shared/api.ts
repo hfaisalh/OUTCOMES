@@ -90,11 +90,16 @@ export const loadPartner = () => call<PartnerSlice>("/api/outcomes");
 // A partner accepts or refuses its own gifts (DECISIONS 254). The answer is the partner's fresh slice with a message.
 export const partnerAnswer = (body: Record<string, unknown>) => call<PartnerSlice & { message?: string }>("/api/outcomes", { method: "POST", body });
 // Switch between the staff view and a partner's view, for testing (DECISIONS 255). An empty id goes back to staff.
-export interface PlatformOrg { id: string; name: string; kind: "production" | "test"; gifts: number; users: number; partners: number; features: Record<string, boolean>; lastPickup: string }
-const platformCall = (body: Record<string, unknown>) => call<{ ok?: boolean; orgs: PlatformOrg[] }>("/api/owner-login", { method: "POST", body });
-export const platformOrgs = () => platformCall({ action: "platform-orgs" });
-export const platformCreateOrg = (body: Record<string, unknown>) => platformCall({ action: "platform-create-org", ...body });
-export const platformFeature = (org: string, id: string, on: boolean) => platformCall({ action: "platform-feature", org, id, on });
+export interface PlatformOrg { id: string; name: string; kind: "production" | "test"; gifts: number; users: number; partners: number; features: Record<string, boolean>; lastPickup: string; lastRun: string }
+export interface PlatformLogEntry { at: string; by: string; action: string; org: string; note: string }
+const platformCall = <T>(body: Record<string, unknown>) => call<T>("/api/owner-login", { method: "POST", body });
+export const platformOrgs = () => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-orgs" });
+export const platformLog = () => platformCall<{ log: PlatformLogEntry[] }>({ action: "platform-log" });
+export const platformAdmins = () => platformCall<{ admins: { email: string; name: string }[] }>({ action: "platform-admins" });
+export const platformPeople = (org: string) => platformCall<{ people: { email: string; name: string; role: string }[] }>({ action: "platform-people", org });
+export const platformUpdateOrg = (org: string, name: string, kind: string) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-update-org", org, name, kind });
+export const platformCreateOrg = (body: Record<string, unknown>) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-create-org", ...body });
+export const platformFeature = (org: string, id: string, on: boolean) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-feature", org, id, on });
 export const switchOrg = (org: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "switch-org", org } });
 export const viewAs = (partner: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "view-as", partner } });
 export const signOut = () => call<{ ok: boolean }>("/api/logout", { method: "POST", body: {} });

@@ -6,7 +6,7 @@
  * Data flow: a click asks the server, which answers with the fresh list of organisations; the list is kept in `platformUi` and the page is drawn again. Nothing is kept in the browser.
  */
 
-import { platformCreateOrg, platformFeature, platformOrgs } from "./../shared/api";
+import { platformAdmins, platformCreateOrg, platformFeature, platformLog, platformOrgs, platformPeople, platformUpdateOrg } from "./../shared/api";
 import { shell } from "../shell";
 import { noPlatformUi } from "./platform-page";
 
@@ -15,7 +15,11 @@ const fail = (e: unknown): void => { platformUi.error = e instanceof Error ? e.m
 const value = (id: string): string => (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
 
 export async function loadPlatform(): Promise<void> {
-  try { platformUi.orgs = (await platformOrgs()).orgs; platformUi.loaded = true; platformUi.error = ""; } catch (e) { return fail(e); }
+  try {
+    platformUi.orgs = (await platformOrgs()).orgs; platformUi.loaded = true; platformUi.error = "";
+    shell.draw();
+    [platformUi.log, platformUi.admins] = await Promise.all([platformLog().then((r) => r.log), platformAdmins().then((r) => r.admins)]);
+  } catch (e) { return fail(e); }
   shell.draw();
 }
 
@@ -24,7 +28,7 @@ document.addEventListener("change", (e) => {
   const f = t?.dataset?.pfFeature;
   if (!t || f === undefined) return;
   const [org, id] = f.split("|") as [string, string];
-  void platformFeature(org, id, t.checked).then((r) => { platformUi.orgs = r.orgs; platformUi.message = "Saved."; platformUi.error = ""; shell.draw(); }).catch(fail);
+  void platformFeature(org, id, t.checked).then(async (r) => { platformUi.orgs = r.orgs; platformUi.message = "Saved."; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
 });
 
 document.addEventListener("click", (e) => {
@@ -33,8 +37,19 @@ document.addEventListener("click", (e) => {
   const what = b.dataset.pf;
   if (what === "new") { platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
   else if (what === "cancel") { platformUi.creating = false; shell.draw(); }
+  else if (what === "close") { platformUi.detail = null; shell.draw(); }
+  else if (what === "details") {
+    const id = b.dataset.org ?? "";
+    if (platformUi.detail?.id === id) { platformUi.detail = null; return shell.draw(); }
+    platformUi.detail = { id, people: [], loaded: false }; platformUi.creating = false; shell.draw();
+    void platformPeople(id).then((r) => { if (platformUi.detail?.id === id) { platformUi.detail = { id, people: r.people, loaded: true }; shell.draw(); } }).catch(fail);
+  }
+  else if (what === "save") {
+    const id = b.dataset.org ?? "";
+    void platformUpdateOrg(id, value("pf-dname"), value("pf-dkind")).then(async (r) => { platformUi.orgs = r.orgs; platformUi.message = "Saved."; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
+  }
   else if (what === "create") {
     void platformCreateOrg({ id: value("pf-id"), name: value("pf-name"), kind: value("pf-kind"), adminName: value("pf-aname"), adminEmail: value("pf-aemail"), adminPassword: value("pf-apass") })
-      .then((r) => { platformUi.orgs = r.orgs; platformUi.creating = false; platformUi.message = "The organisation was made. Open it, and give its administrator the email and temporary password."; platformUi.error = ""; shell.draw(); }).catch(fail);
+      .then(async (r) => { platformUi.orgs = r.orgs; platformUi.creating = false; platformUi.message = "The organisation was made. Open it, and give its administrator the email and temporary password."; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
   }
 });

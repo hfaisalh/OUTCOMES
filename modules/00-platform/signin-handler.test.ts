@@ -268,6 +268,23 @@ describe("the platform administrator signs in on the same screen (decision 333)"
       expect((await d.store.listChanges("mwf", 10)).some((x) => x.action === "platform-feature")).toBe(true);
       expect((await handleSignIn(by(pf, { action: "platform-feature", org: "mwf", id: "invented", on: true }), d)).status).toBe(400);
     });
+    it("shows one organisation's people without any password or hash, renames it, marks it test, and keeps a platform log", async () => {
+      await d.store.putConfig("beta", { ...defaultConfig(), logins: [{ email: "b@beta.org", name: "Bea", role: "manager", hash: "scrypt$secret$secret" }] } as never);
+      const pf = await pfCookie();
+      const people = await handleSignIn(by(pf, { action: "platform-people", org: "beta" }), d);
+      expect((people.body as { people: unknown[] }).people).toEqual([{ email: "b@beta.org", name: "Bea", role: "manager" }]);
+      expect(JSON.stringify(people.body)).not.toContain("secret");
+      expect((await handleSignIn(by(pf, { action: "platform-people", org: "_platform" }), d)).status).toBe(400);
+      const upd = await handleSignIn(by(pf, { action: "platform-update-org", org: "beta", name: "  Beta   Trust ", kind: "test" }), d);
+      expect((upd.body as { orgs: { id: string; name: string; kind: string }[] }).orgs.find((o) => o.id === "beta")).toMatchObject({ name: "Beta Trust", kind: "test" });
+      expect((await handleSignIn(by(pf, { action: "platform-update-org", org: "beta", name: "  ", kind: "test" }), d)).status).toBe(400);
+      const log = (await handleSignIn(by(pf, { action: "platform-log" }), d)).body as { log: { by: string; note: string }[] };
+      expect(log.log[0]).toMatchObject({ by: "Pat Platform (platform)" });
+      expect(log.log.some((e) => e.note.includes("beta:"))).toBe(true);
+      const admins = (await handleSignIn(by(pf, { action: "platform-admins" }), d)).body as { admins: { email: string }[] };
+      expect(admins.admins).toEqual([{ email: "pat@platform.org", name: "Pat Platform" }]);
+      expect(JSON.stringify(admins)).not.toMatch(/hash|scrypt/);
+    });
     it("is closed to everyone who is not a platform administrator", async () => {
       expect((await handleSignIn(by(owner, { action: "platform-orgs" }), d)).status).toBe(403);
       expect((await handleSignIn(by(owner, { action: "platform-create-org", id: "x1" }), d)).status).toBe(403);

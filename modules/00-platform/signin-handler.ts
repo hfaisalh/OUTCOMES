@@ -102,17 +102,38 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   if (c.platform !== true) return json(403, { error: "This is for a platform administrator." });
   const b = (req.body ?? {}) as Record<string, unknown>;
   const at = new Date(d.nowMs()).toISOString();
-  const log = async (org: string, action: string, note: string): Promise<void> => { try { await d.store.addChanges(org, [{ at, by: `${c.name} (platform)`, action, section: "platform", key: "", change: "added", record: { note } }]); } catch (e) { console.error("platform change not logged", e); } };
+  // Rule: a platform change is written to the organisation it concerns, and to the platform's own log, so both can be read.
+  const log = async (org: string, action: string, note: string): Promise<void> => { for (const where of org === PLATFORM_ORG ? [PLATFORM_ORG] : [org, PLATFORM_ORG]) try { await d.store.addChanges(where, [{ at, by: `${c.name} (platform)`, action, section: "platform", key: org, change: "added", record: { note: where === PLATFORM_ORG && org !== PLATFORM_ORG ? `${org}: ${note}` : note } }]); } catch (e) { console.error("platform change not logged", e); } };
   const summaries = async () => {
     const out = [];
     for (const org of (await d.store.listOrgs()).filter((o) => o !== PLATFORM_ORG)) {
       const cfg = await d.store.getConfig(org);
       const run = await d.store.getRun(org).catch(() => undefined);
-      out.push({ id: org, name: cfg?.orgName ?? org, kind: cfg?.orgKind ?? "production", gifts: (await d.store.listWorkOrders(org)).length, users: (cfg?.logins ?? []).length, partners: (cfg?.projects ?? []).length, features: resolvedFeatures(cfg?.features), lastPickup: run?.lastSuccessAt ?? "" });
+      out.push({ id: org, name: cfg?.orgName ?? org, kind: cfg?.orgKind ?? "production", gifts: (await d.store.listWorkOrders(org)).length, users: (cfg?.logins ?? []).length, partners: (cfg?.projects ?? []).length, features: resolvedFeatures(cfg?.features), lastPickup: run?.lastSuccessAt ?? "", lastRun: cfg?.autoLast?.at ?? "" });
     }
     return out;
   };
   if (b["action"] === "platform-orgs") return json(200, { orgs: await summaries() });
+  // The platform's own activity, newest first, and the platform administrators (names and emails only, never a password or hash).
+  if (b["action"] === "platform-log") return json(200, { log: (await d.store.listChanges(PLATFORM_ORG, 40)).map((e) => ({ at: e.at, by: e.by, action: e.action, org: e.key, note: String((e.record as { note?: unknown })?.note ?? "") })) });
+  if (b["action"] === "platform-admins") return json(200, { admins: ((await d.store.getConfig(PLATFORM_ORG))?.logins ?? []).map((l) => ({ email: l.email, name: l.name })) });
+  // One organisation's people (names, emails and roles), for the details panel. Nothing about a gift or a beneficiary.
+  if (b["action"] === "platform-people") {
+    const org = typeof b["org"] === "string" ? b["org"] : "";
+    if (org === PLATFORM_ORG || !(await d.store.listOrgs()).includes(org)) return json(400, { error: "That organisation was not found." });
+    return json(200, { people: ((await d.store.getConfig(org))?.logins ?? []).map((l) => ({ email: l.email, name: l.name, role: l.role })) });
+  }
+  if (b["action"] === "platform-update-org") {
+    const org = typeof b["org"] === "string" ? b["org"] : "";
+    if (org === PLATFORM_ORG || !(await d.store.listOrgs()).includes(org)) return json(400, { error: "That organisation was not found." });
+    const cfg = (await d.store.getConfig(org)) ?? defaultConfig();
+    const name = typeof b["name"] === "string" ? b["name"].trim().replace(/\s+/g, " ").slice(0, 80) : (cfg.orgName ?? "");
+    if (name === "") return json(400, { error: "Give the organisation a name." });
+    const kind = b["kind"] === "test" ? "test" : "production";
+    await d.store.putConfig(org, { ...cfg, orgName: name, orgKind: kind });
+    await log(org, "platform-update-org", `Name ${name}, kind ${kind}`);
+    return json(200, { ok: true, orgs: await summaries() });
+  }
   if (b["action"] === "platform-create-org") {
     const id = typeof b["id"] === "string" ? b["id"].trim().toLowerCase() : "";
     const name = typeof b["name"] === "string" ? b["name"].trim().replace(/\s+/g, " ").slice(0, 80) : "";

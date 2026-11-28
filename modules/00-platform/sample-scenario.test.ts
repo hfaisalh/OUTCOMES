@@ -29,7 +29,7 @@ async function world() {
   if (!("rows" in a)) throw new Error("the world was not read");
   const added = addStarterWorkflows([], starterOutcomeTypes());
   const itemFramework = Object.fromEntries(Object.entries(WORKFLOW_OF));
-  await d.store.putConfig("demo", { ...defaultConfig(), frameworks: added.frameworks, outcomeTypes: linkStarterTypes(added.types, added.frameworks.map((f) => f.id)), itemFramework, itemMap: Object.fromEntries(Object.keys(WORKFLOW_OF).map((k) => [k, "default"])) } as never);
+  await d.store.putConfig("demo", { ...defaultConfig(), orgKind: "test", frameworks: added.frameworks, outcomeTypes: linkStarterTypes(added.types, added.frameworks.map((f) => f.id)), itemFramework, itemMap: Object.fromEntries(Object.keys(WORKFLOW_OF).map((k) => [k, "default"])) } as never);
   const reporter: CrmReporter = { send: async () => undefined };
   await runPickup("demo", { store: d.store, reader: rowsReader(a.rows), reporter, nowIso: "2026-11-28T03:00:00Z" });
   const owner = (await handleDemoLogin(req({ query: {} }), d)).headers?.["set-cookie"]?.split(";")[0] as string;
@@ -110,5 +110,16 @@ describe("the sample scenario on the sample world", () => {
     const after = (await d.store.getConfig("demo"))!;
     expect(after.assignments!.records.map((x) => x.key)).toEqual(["REAL1"]); // only the sample gifts' records went
     expect(after.partnerMessages!.map((m) => m.id)).toEqual(["real-msg"]);
+  });
+
+  it("loads sample data only in an organisation marked test (decision 337), and still lets it be removed anywhere", async () => {
+    const { d, post } = await world();
+    await d.store.putConfig("demo", { ...(await d.store.getConfig("demo"))!, orgKind: "production" } as never);
+    const refused = await post({ action: "sample-load" });
+    expect(refused.status).toBe(400);
+    expect(JSON.stringify(refused.body)).toContain("only be loaded in a test organisation");
+    expect((await post({ action: "sample-scenario-load" })).status).toBe(400);
+    expect((await post({ action: "sample-remove" })).status).toBe(200); // taking sample data away is always allowed
+    expect((await post({ action: "sample-scenario-remove" })).status).toBe(200);
   });
 });

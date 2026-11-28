@@ -210,6 +210,8 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
       await save({ ...config, assignments, confirmations, allocations, progress, partnerMessages: (config.partnerMessages ?? []).filter((m) => !samplePartnerIds.has(m.partnerId)), priorityGifts: (config.priorityGifts ?? []).filter((k) => !mine.has(k)) });
       return reply({ warning: "The sample scenario was removed: only the records of the sample gifts, and the sample partners' messages. Nothing else was touched." });
     }
+    // Rule (DECISIONS 337): sample data may be LOADED only in an organisation marked test (a platform administrator marks it). Removing it is allowed anywhere, so sample data that is already there can be taken away.
+    if ((b["action"] === "sample-load" || b["action"] === "sample-scenario-load") && config.orgKind !== "test") return fail("Sample data can only be loaded in a test organisation. Ask a platform administrator to make one, or to mark this organisation as a test.");
     if (b["action"] === "sample-scenario-load") {
       if (!hasSample({ giftProjects, register: beneficiaries })) return fail("Load the sample setup first.");
       const all = await d.store.listWorkOrders(org);

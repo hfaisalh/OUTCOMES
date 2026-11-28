@@ -839,3 +839,6 @@ tr.clickrow{cursor:pointer}tr.clickrow:hover{background:color-mix(in srgb,var(--
 .pf-form{margin-top:16px}.pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 16px}
 .badge-platform{background:#3a2a7a!important;color:#fff!important;font-weight:700}
 .pfshell{min-height:100vh}.pfshell .top{position:sticky;top:0}.brand-inline{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin-right:8px}.pfmain{max-width:1200px;margin:0 auto;padding:20px 24px 40px}
+.pf-btns{white-space:nowrap}.pf-detail{margin-top:16px}.pf-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.pf-two2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px}.pf-log,.pf-admins{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.pf-table tr.on{background:var(--accent-bg)}.pf-feats{display:grid;gap:8px}
