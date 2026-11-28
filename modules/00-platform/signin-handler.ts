@@ -8,7 +8,7 @@
 
 import { accountLimit, callerOf, signInLimit, tooMany } from "./guard.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
-import { addLogin, findLogin, PLATFORM_ORG, removeLogin, sessionPartsFor } from "./logins.js";
+import { addLogin, changeOwnPassword, findLogin, PLATFORM_ORG, removeLoginSafely, resetPassword, sessionPartsFor, setActive, updateLogin } from "./logins.js";
 import { sessionCookie, sessionFrom, SESSION_SECONDS, signToken, type Claims } from "./launch-token.js";
 import { defaultConfig } from "./store.js";
 import { DEMO_ORG, OWNER_ORG } from "./handlers.js";
@@ -33,10 +33,20 @@ async function manage(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   const existing = config.logins ?? [];
   let next = existing;
   let error = "";
+  const partnerIds = (config.projects ?? []).map((p) => p.id);
+  const self = a.claims.sub === `login-${typeof b["email"] === "string" ? b["email"].trim().toLowerCase() : ""}`;
   if (b["action"] === "login-add") {
-    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], password: b["password"] }, (config.projects ?? []).map((p) => p.id));
+    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], password: b["password"] }, partnerIds);
     if ("error" in r) error = r.error; else next = r.value;
-  } else if (b["action"] === "login-remove") next = removeLogin(existing, b["email"]);
+  } else if (b["action"] === "user-add") {
+    // The Users page (DECISIONS 338): the password given is temporary, so the person must choose their own at the first sign-in.
+    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], password: b["password"] }, partnerIds);
+    if ("error" in r) error = r.error; else next = r.value.map((l) => (l.email === String(b["email"]).trim().toLowerCase() ? { ...l, mustChange: true } : l));
+  } else if (self && ["login-remove", "user-update", "user-active", "user-reset"].includes(String(b["action"]))) error = "You cannot change your own account here. Ask another administrator, or use Change password in your account menu.";
+  else if (b["action"] === "login-remove" || b["action"] === "user-remove") { const r = removeLoginSafely(existing, b["email"]); if ("error" in r) error = r.error; else next = r.value; }
+  else if (b["action"] === "user-update") { const r = updateLogin(existing, b["email"], { name: b["name"], role: b["role"], partnerId: b["partnerId"] }, partnerIds); if ("error" in r) error = r.error; else next = r.value; }
+  else if (b["action"] === "user-active") { const r = setActive(existing, b["email"], b["active"]); if ("error" in r) error = r.error; else next = r.value; }
+  else if (b["action"] === "user-reset") { const r = resetPassword(existing, b["email"], b["password"]); if ("error" in r) error = r.error; else next = r.value; }
   else return json(400, { error: "That request is not known." });
   if (error === "") await d.store.putConfig(a.claims.org, { ...config, logins: next });
   if (isForm(req)) return back(error === "" ? "/app/#settings" : `/app/?account=${encodeURIComponent(error)}#settings`);
@@ -70,13 +80,34 @@ async function signInWithAccount(req: HttpRequest, d: Deps): Promise<HttpRespons
     // A platform administrator opens the first organisation it may switch to: the owner's, else the first there is.
     // A platform administrator opens the owner's organisation (else the first there is), as before, and reaches the platform console from the Platform settings button (DECISIONS 336).
     const home = parts.platform ? (known.includes(OWNER_ORG) || known.length === 0 ? OWNER_ORG : (known[0] as string)) : org;
-    const claims: Claims = { typ: "launch", jti: d.newId(), sub: `login-${login.email}`, name: login.name, org: home, perms: parts.perms, ...(parts.partner ? { partner: parts.partner } : {}), ...(parts.platform ? { platform: true } : {}), iat: now, exp: now + 60 };
+    const claims: Claims = { typ: "launch", jti: d.newId(), sub: `login-${login.email}`, name: login.name, org: home, perms: parts.perms, ...(parts.partner ? { partner: parts.partner } : {}), ...(parts.platform ? { platform: true } : {}), ...(login.mustChange ? { mustChange: true } : {}), iat: now, exp: now + 60 };
+    // The time of the last sign-in is kept for the Users page. It must never stop a sign-in, so a failure to save it is ignored.
+    try { if (config) await d.store.putConfig(org, { ...config, logins: (config.logins ?? []).map((l) => (l.email === login.email ? { ...l, lastSignIn: new Date(d.nowMs()).toISOString() } : l)) }); } catch { /* not kept this time */ }
     const headers = { "set-cookie": sessionCookie(signToken(d.secrets.session, sessionFrom(claims, d.newId(), now)), SESSION_SECONDS), "cache-control": "no-store" };
     return isForm(req) ? { status: 302, headers: { ...headers, location: "/app/" } } : json(200, { ok: true }, headers);
   }
   signInLimit.fail(addr, now0);
   accountLimit.fail(acct, now0);
   return isForm(req) ? back("/app/?signin=wrong-login") : json(401, { error: "That email or password is not right." });
+}
+
+// --- A person changes their own password (DECISIONS 338) ---
+// Rule: it needs the current password, so a borrowed session cannot take over an account. It is also the one thing a person who was given a temporary password may do. The answer is a fresh session without the "must change" mark.
+async function passwordChange(req: HttpRequest, d: Deps): Promise<HttpResponse> {
+  const c = sessionOf(req, d);
+  if (!c) return json(401, { error: "Please sign in first." });
+  if (!c.sub.startsWith("login-")) return json(400, { error: "This account signs in from the CRM, so its password is not kept here." });
+  const email = c.sub.slice(6);
+  const where = c.platform === true ? PLATFORM_ORG : c.org;
+  const config = (await d.store.getConfig(where)) ?? defaultConfig();
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  const r = changeOwnPassword(config.logins ?? [], email, b["current"], b["next"]);
+  if ("error" in r) return json(400, { error: r.error });
+  await d.store.putConfig(where, { ...config, logins: r.value });
+  const now = nowSeconds(d);
+  const { mustChange: _m, ...rest } = c;
+  const next: Claims = { ...rest, jti: d.newId(), iat: now };
+  return json(200, { ok: true }, { "set-cookie": sessionCookie(signToken(d.secrets.session, next), Math.max(1, c.exp - now)), "cache-control": "no-store" });
 }
 
 // --- A platform administrator switches organisation (DECISIONS 333) ---
@@ -145,7 +176,7 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     if (pw.length < 12) return json(400, { error: "The first administrator's password needs at least 12 characters." });
     const first = addLogin([], { email: b["adminEmail"], name: b["adminName"], role: "admin", password: pw }, []);
     if ("error" in first) return json(400, { error: first.error });
-    await d.store.putConfig(id, { ...defaultConfig(), orgName: name, orgKind: kind, crm: { kind: "upload" }, logins: first.value });
+    await d.store.putConfig(id, { ...defaultConfig(), orgName: name, orgKind: kind, crm: { kind: "upload" }, logins: first.value.map((l) => ({ ...l, mustChange: true })) }); // the temporary password must be changed at the first sign-in (DECISIONS 338)
     await log(id, "platform-create-org", `Organisation made: ${name} (${kind})`);
     return json(200, { ok: true, orgs: await summaries() });
   }
@@ -187,6 +218,7 @@ export async function handleSignIn(req: HttpRequest, d: Deps): Promise<HttpRespo
   const b = (req.body ?? {}) as Record<string, unknown>;
   if (b["action"] === "view-as") return viewAs(req, d);
   if (b["action"] === "switch-org") return switchOrg(req, d);
+  if (b["action"] === "password-change") return passwordChange(req, d);
   if (typeof b["action"] === "string" && b["action"].startsWith("platform-")) return platformApi(req, d);
   if (typeof b["action"] === "string") return withConflictRetry(manage, req, d);
   if (typeof b["email"] === "string") return signInWithAccount(req, d);

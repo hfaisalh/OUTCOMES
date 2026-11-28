@@ -89,6 +89,9 @@ import { resolveArea } from "../modules/14-locations/areas";
 initPlacePicker(searchPlaces);
 import { viewAsMenu } from "./view-as-menu";
 import { orgMenu } from "./org-menu";
+import { usersPage } from "./users/users-page";
+import { passwordHtml } from "./users/password-screen";
+import { usersUi, pwUi } from "./users/users-events";
 import { platformPage } from "./platform/platform-page";
 import { loadPlatform, platformUi } from "./platform/platform-events";
 import { DEMO_ROLES, suggestItemFrameworks } from "./demo-data";
@@ -474,6 +477,10 @@ function platformShellHtml(me: Me): string {
 let lastFocusedPage = ""; // the page focus was last moved to, so a redraw of the same page does not steal focus
 function draw(): void {
   // Rule (DECISIONS 91): until a session is found, or the demo is chosen, only the sign-in screen is shown.
+  if (state.gate === "password" && state.me) {
+    (document.getElementById("shell") as HTMLElement).innerHTML = passwordHtml(state.me.name, state.me.mustChange === true, pwUi.error);
+    return;
+  }
   if (state.gate === "platform" && state.me) {
     (document.getElementById("shell") as HTMLElement).innerHTML = platformShellHtml(state.me);
     document.title = "Platform settings \u00B7 OUTCOMES";
@@ -493,6 +500,7 @@ function draw(): void {
   const body = menu.length === 0
     ? `<h1>No access</h1><p class="sub">Your CRM role has no OUTCOMES permission. In the live product you would not have been shown the OUTCOMES button.</p>`
     : state.page === "home" ? homePage(v, state.home)
+    : state.page === "users" ? usersPage(v, usersUi, state.me?.email ?? "")
     : state.page === "work-orders" ? giftsPage(v)
     : state.page === "data-feed" ? dataFeedPage(v)
     : state.page === "data-files" ? dataFilesPage(v)
@@ -528,7 +536,7 @@ function draw(): void {
   const ICON_USER = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`;
   const gear = setupEntry ? `<span class="popwrap"><button class="iconbtn${setupEntry.pages.some((p) => p.id === state.page) || state.topMenu === "settings" ? " on" : ""}" data-menu="settings" title="Settings" aria-label="Settings${openCount > 0 ? `, ${openCount} need attention` : ""}" aria-expanded="${state.topMenu === "settings"}">${ICON_GEAR}${openCount > 0 ? `<span class="dot" aria-hidden="true">${openCount}</span>` : ""}</button>${state.topMenu === "settings" ? `<div class="pop" role="menu"><div class="pophead">Settings</div>${state.me?.platform ? `<button class="item" data-action="switch-org" data-org="_platform">Platform settings</button>` : ""}${setupEntry.pages.map((p) => `<a data-page="${p.id}" role="menuitem" class="${p.id === state.page ? "on" : ""}"><span class="ico">${p.icon}</span>${esc(p.label)}${p.id === "attention" && openCount > 0 ? ` <span class="pill review">${openCount}</span>` : ""}</a>`).join("")}</div>` : ""}</span>` : "";
   const person = `<span class="popwrap"><button class="iconbtn${state.topMenu === "user" ? " on" : ""}" data-menu="user" title="${state.me ? esc(state.me.name) : "Sign in"}" aria-label="Your account" aria-expanded="${state.topMenu === "user"}">${ICON_USER}</button>${state.topMenu === "user" ? `<div class="pop" role="menu">${state.me
-    ? `<div class="pophead">${esc(state.me.name)}<div class="muted">${state.me.platform ? "Platform administrator · " : ""}${esc(state.me.org)}${state.me.storage === "memory" ? " · temporary storage" : ""}</div></div><div class="popnote muted">${state.me.perms.length} OUTCOMES permission${state.me.perms.length === 1 ? "" : "s"} from your CRM role.</div>${orgMenu(state.me.platform ? state.me.orgs : undefined, state.me.org)}${viewAsMenu(state.me.partners)}<button class="item" data-action="sign-out">Sign out</button>`
+    ? `<div class="pophead">${esc(state.me.name)}<div class="muted">${state.me.platform ? "Platform administrator · " : ""}${esc(state.me.org)}${state.me.storage === "memory" ? " · temporary storage" : ""}</div></div><div class="popnote muted">${state.me.perms.length} OUTCOMES permission${state.me.perms.length === 1 ? "" : "s"} from your CRM role.</div>${orgMenu(state.me.platform ? state.me.orgs : undefined, state.me.org)}${viewAsMenu(state.me.partners)}${state.me.email ? '<button class="item" data-action="change-password">Change password</button>' : ""}<button class="item" data-action="sign-out">Sign out</button>`
     : `<div class="pophead">Demo<div class="muted">Invented data, nothing is saved.</div></div><label class="popnote muted">Pretend to hold this CRM role<select id="role">${DEMO_ROLES.map((r) => `<option value="${r.id}"${r.id === state.roleId ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select></label><button class="item" data-action="show-signin">Sign in</button>`}</div>` : ""}</span>`;
   const moduleTabs = current?.module && current.pages.length > 1
     ? `<div class="modhead"><b>${esc(current.module.label)}</b><span class="muted">${esc(current.module.blurb)}</span></div><div class="modtabs">${current.pages.map((p) => `<button data-page="${p.id}" class="${p.id === state.page ? "on" : ""}">${esc(p.label)}${p.id === "attention" && openCount > 0 ? ` <span class="pill review">${openCount}</span>` : ""}</button>`).join("")}</div>`
@@ -712,6 +720,7 @@ document.addEventListener("click", (e) => {
   if (action?.startsWith("ar-")) return void areasAction(action, el, outcomeChange, () => { draw(); renderAreasWindow(); });
   if (action?.startsWith("pt-")) return void handlePartnerAction(action, el, state.partnerSlice, (slice) => { state.partnerSlice = slice; }, draw);
   if (action === "show-signin") { state.topMenu = ""; state.gate = "signin"; return draw(); }
+  if (action === "change-password") { state.topMenu = ""; state.gate = "password"; return draw(); }
   if (action === "sign-out") {
     void signOut().finally(() => (globalThis as { location?: { assign(u: string): void } }).location?.assign("/app/"));
     return;
@@ -1102,6 +1111,7 @@ if (loc && !wantsDemo) state.gate = "checking";
 draw();
 // If the person arrived from the CRM there is a session: switch from demo to live data.
 void fetchMe().then((me) => {
+  if (me?.mustChange) { state.me = me; state.gate = "password"; draw(); return undefined; } // a temporary password must be changed before anything else (DECISIONS 338)
   if (me?.partner) return enterPartner(me);
   if (me?.platform && me.org === "_platform") { state.me = me; state.gate = "platform"; draw(); return void loadPlatform(); } // the platform console (DECISIONS 336)
   if (me) { state.gate = "app"; return enterLive(me); }

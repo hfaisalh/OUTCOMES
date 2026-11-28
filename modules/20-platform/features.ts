@@ -13,6 +13,7 @@
 export interface Feature { id: string; label: string; what: string; default: boolean }
 
 export const FEATURES: Feature[] = [
+  { id: "users", label: "The Users page", what: "Add and manage the people of this organisation: roles, switching an account off, temporary passwords, last sign-in. Off: the older Sign-in accounts card on the Organisation page is the only way.", default: false },
   { id: "home", label: "Home and the setup guide", what: "The Home page with its doors and the setup guide. Off: staff land on Gifts, as before.", default: true },
   { id: "partnerDashboard", label: "Partner dashboard and inbox", what: "The dashboard, quality score and bell on the partner's home screen. Off: the partner's screen is as it was before them.", default: true },
   { id: "automation", label: "The daily automatic run", what: "The scheduled run after the CRM pick-up: reminders, moving unanswered gifts, and Assign or Allocate where switched on. Off: it does not run by itself (Run now still works).", default: true },

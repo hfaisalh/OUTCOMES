@@ -21,12 +21,16 @@ export interface Login {
   role: string; // an example staff role id, or "partner"
   partnerId?: string; // set when role is "partner"
   hash: string; // "scrypt$<salt>$<hash>", hex
+  active?: boolean; // false: the account is switched off and cannot sign in. Absent: active (DECISIONS 338)
+  lastSignIn?: string; // ISO time of the last sign-in
+  mustChange?: boolean; // the password was set by someone else, so the person must choose their own before anything else
 }
 export type PublicLogin = Omit<Login, "hash">;
 export const PARTNER_ROLE = "partner";
 export const PLATFORM_ROLE = "platform"; // a platform administrator (DECISIONS 333): made only by the command line, never by an organisation
 export const PLATFORM_ORG = "_platform"; // the reserved place the platform administrators are kept, apart from every organisation
 export const MIN_PASSWORD = 10;
+export const MIN_PASSWORD_NEW = 12; // Rule (DECISIONS 338): a password set from now on needs 12 characters
 
 // --- Password ---
 const KEY_BYTES = 32;
@@ -45,7 +49,8 @@ export function checkPassword(password: string, stored: string): boolean {
 // --- The rules ---
 export const normEmail = (s: unknown): string => (typeof s === "string" ? s.trim().toLowerCase() : "");
 export const validEmail = (s: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) && s.length <= 120;
-export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}) });
+export const isActive = (l: Login): boolean => l.active !== false;
+export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}), active: isActive(l), ...(l.lastSignIn ? { lastSignIn: l.lastSignIn } : {}), ...(l.mustChange ? { mustChange: true } : {}) });
 
 type Result = { value: Login[] } | { error: string };
 
@@ -59,7 +64,7 @@ export function addLogin(existing: Login[], raw: { email: unknown; name: unknown
   if (!validEmail(email)) return { error: "Enter a valid email address." };
   if (name === "") return { error: "Enter a name." };
   if (existing.some((l) => l.email === email)) return { error: "That email already has an account." };
-  if (password.length < MIN_PASSWORD) return { error: `The password needs at least ${MIN_PASSWORD} characters.` };
+  if (password.length < MIN_PASSWORD_NEW) return { error: `The password needs at least ${MIN_PASSWORD_NEW} characters.` };
   if (role === PARTNER_ROLE) {
     if (!partnerIds.includes(partnerId)) return { error: "Choose the partner this account belongs to." };
   } else if (!ROLES.some((r) => r.id === role)) return { error: "Choose what this account signs in as." };
@@ -73,7 +78,7 @@ const DUMMY = hashPassword("not-a-real-password");
 export function findLogin(existing: Login[], email: unknown, password: unknown): Login | undefined {
   const l = existing.find((x) => x.email === normEmail(email));
   const ok = checkPassword(typeof password === "string" ? password : "", l ? l.hash : DUMMY);
-  return l && ok ? l : undefined;
+  return l && ok && isActive(l) ? l : undefined; // Rule (DECISIONS 338): a switched-off account answers exactly like a wrong password
 }
 
 // What the account holds when signed in. Partner: only the partner's own permissions and its id. Staff: the example role's permissions.
@@ -82,3 +87,52 @@ export function sessionPartsFor(l: Login): { perms: string[]; partner?: string; 
   if (l.role === PLATFORM_ROLE) return { perms: Object.values(P), platform: true };
   return l.role === PARTNER_ROLE && l.partnerId ? { perms: PARTNER_PERMISSIONS, partner: l.partnerId } : { perms: roleById(l.role).permissions };
 }
+
+// --- Managing the accounts of an organisation (DECISIONS 338) ---
+// Rule: an organisation must always keep one active administrator, so nobody can lock the organisation out of its own settings. The check runs after every change that could remove one.
+const keepsAdmin = (list: Login[]): boolean => list.some((l) => l.role === "admin" && isActive(l));
+const guard = (before: Login[], after: Login[]): Result => (keepsAdmin(after) || !keepsAdmin(before) ? { value: after } : { error: "An organisation needs at least one active administrator." });
+const find = (existing: Login[], email: unknown): Login | undefined => existing.find((l) => l.email === normEmail(email));
+
+// Changes a person's name, role or partner. A partner account needs its partner; a staff role has none.
+export function updateLogin(existing: Login[], email: unknown, patch: { name?: unknown; role?: unknown; partnerId?: unknown }, partnerIds: string[]): Result {
+  const cur = find(existing, email);
+  if (!cur) return { error: "That account was not found." };
+  const name = patch.name === undefined ? cur.name : typeof patch.name === "string" ? patch.name.trim().replace(/\s+/g, " ").slice(0, 80) : "";
+  const role = patch.role === undefined ? cur.role : typeof patch.role === "string" ? patch.role : "";
+  if (name === "") return { error: "Enter a name." };
+  const partnerId = role === PARTNER_ROLE ? (typeof patch.partnerId === "string" ? patch.partnerId : cur.partnerId ?? "") : "";
+  if (role === PARTNER_ROLE) { if (!partnerIds.includes(partnerId)) return { error: "Choose the partner this account belongs to." }; }
+  else if (!ROLES.some((r) => r.id === role)) return { error: "Choose what this account signs in as." };
+  const { partnerId: _gone, ...rest } = cur;
+  return guard(existing, existing.map((l) => (l === cur ? { ...rest, name, role, ...(role === PARTNER_ROLE ? { partnerId } : {}) } : l)));
+}
+
+// Switches an account off or on. A switched-off account keeps its record, so switching it on again brings everything back.
+export function setActive(existing: Login[], email: unknown, active: unknown): Result {
+  const cur = find(existing, email);
+  if (!cur) return { error: "That account was not found." };
+  if (typeof active !== "boolean") return { error: "An account is on or off." };
+  return guard(existing, existing.map((l) => (l === cur ? { ...l, active } : l)));
+}
+
+// Sets a temporary password. The person must choose their own at the next sign-in.
+export function resetPassword(existing: Login[], email: unknown, password: unknown): Result {
+  const cur = find(existing, email);
+  if (!cur) return { error: "That account was not found." };
+  if (typeof password !== "string" || password.length < MIN_PASSWORD_NEW) return { error: `The temporary password needs at least ${MIN_PASSWORD_NEW} characters.` };
+  return { value: existing.map((l) => (l === cur ? { ...l, hash: hashPassword(password), mustChange: true } : l)) };
+}
+
+// A person changes their own password: they must give the current one, and the new one must be different and long enough.
+export function changeOwnPassword(existing: Login[], email: unknown, current: unknown, next: unknown): Result {
+  const cur = find(existing, email);
+  if (!cur || typeof current !== "string" || !checkPassword(current, cur.hash)) return { error: "The current password is not right." };
+  if (typeof next !== "string" || next.length < MIN_PASSWORD_NEW) return { error: `The new password needs at least ${MIN_PASSWORD_NEW} characters.` };
+  if (next === current) return { error: "Choose a password that is different from the current one." };
+  const { mustChange: _m, ...rest } = cur;
+  return { value: existing.map((l) => (l === cur ? { ...rest, hash: hashPassword(next) } : l)) };
+}
+
+// Removing an account also keeps one active administrator.
+export const removeLoginSafely = (existing: Login[], email: unknown): Result => guard(existing, removeLogin(existing, email));

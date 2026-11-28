@@ -57,7 +57,7 @@ describe("accounts", () => {
 
   it("checks the email, name, password length, partner and duplicates, saying what to fix", async () => {
     expect(((await add({ email: "not-an-email" })).body as { error: string }).error).toContain("valid email");
-    expect(((await add({ password: "short" })).body as { error: string }).error).toContain("at least 10");
+    expect(((await add({ password: "short" })).body as { error: string }).error).toContain("at least 12");
     expect(((await add({ partnerId: "nobody" })).body as { error: string }).error).toContain("partner");
     expect(((await add({ role: "king" })).body as { error: string }).error).toContain("signs in as");
     expect((await add()).status).toBe(200);
@@ -289,5 +289,55 @@ describe("the platform administrator signs in on the same screen (decision 333)"
       expect((await handleSignIn(by(owner, { action: "platform-orgs" }), d)).status).toBe(403);
       expect((await handleSignIn(by(owner, { action: "platform-create-org", id: "x1" }), d)).status).toBe(403);
     });
+  });
+});
+
+describe("the Users page actions (decision 338)", () => {
+  const act = (body: Record<string, unknown>, cookie = owner) => handleSignIn(by(cookie, body), d);
+  const signIn = (email: string, password: string) => handleSignIn(post({ email, password }), d);
+
+  it("adds a person with a temporary password they must change before anything else, then they choose their own", async () => {
+    expect((await act({ action: "user-add", email: "tim@alpha.org", name: "Tim", role: "agent", password: "a-temporary-pass-12" })).status).toBe(200);
+    const c = cookieOf(await signIn("tim@alpha.org", "a-temporary-pass-12"));
+    expect(((await handleMe(as(c), d)).body as { mustChange?: boolean }).mustChange).toBe(true);
+    expect((await handleOutcomes(as(c), d)).status).toBe(403); // nothing else until the password is changed
+    expect((await act({ action: "password-change", current: "a-temporary-pass-12", next: "tim-chose-this-one" }, c)).status).toBe(200);
+    const fresh = cookieOf(await act({ action: "password-change", current: "a-temporary-pass-12", next: "tim-chose-this-one" }, c)); void fresh;
+    const c2 = cookieOf(await signIn("tim@alpha.org", "tim-chose-this-one"));
+    expect(((await handleMe(as(c2), d)).body as { mustChange?: boolean }).mustChange).toBeUndefined();
+    expect((await handleOutcomes(as(c2), d)).status).toBe(200);
+  });
+
+  it("records the last sign-in, shows it to the administrator, and a switched-off person cannot sign in", async () => {
+    await act({ action: "user-add", email: "tim@alpha.org", name: "Tim", role: "agent", password: "a-temporary-pass-12" });
+    await signIn("tim@alpha.org", "a-temporary-pass-12");
+    const me = (await handleMe(as(owner), d)).body as { logins: { email: string; lastSignIn?: string; active: boolean }[] };
+    expect(me.logins.find((l) => l.email === "tim@alpha.org")?.lastSignIn).toBeTruthy();
+    expect((await act({ action: "user-active", email: "tim@alpha.org", active: false })).status).toBe(200);
+    expect((await signIn("tim@alpha.org", "a-temporary-pass-12")).status).toBe(401);
+    expect((await act({ action: "user-active", email: "tim@alpha.org", active: true })).status).toBe(200);
+    expect((await signIn("tim@alpha.org", "a-temporary-pass-12")).status).toBe(200);
+  });
+
+  it("changes a role, sets a temporary password, and removes a person", async () => {
+    await act({ action: "user-add", email: "tim@alpha.org", name: "Tim", role: "agent", password: "a-temporary-pass-12" });
+    expect((await act({ action: "user-update", email: "tim@alpha.org", name: "Tim T", role: "manager" })).status).toBe(200);
+    expect((await act({ action: "user-reset", email: "tim@alpha.org", password: "short" })).status).toBe(400);
+    expect((await act({ action: "user-reset", email: "tim@alpha.org", password: "another-temporary-1" })).status).toBe(200);
+    expect((await signIn("tim@alpha.org", "another-temporary-1")).status).toBe(200);
+    expect((await act({ action: "user-remove", email: "tim@alpha.org" })).status).toBe(200);
+    expect((await signIn("tim@alpha.org", "another-temporary-1")).status).toBe(401);
+  });
+
+  it("does not let an administrator change or remove their own account, or the last administrator", async () => {
+    expect((await act({ action: "user-active", email: "owner@alpha.org", active: false })).status).toBe(400);
+    expect((await act({ action: "user-update", email: "owner@alpha.org", role: "agent" })).status).toBe(400);
+    expect((await act({ action: "user-remove", email: "owner@alpha.org" })).status).toBe(400);
+  });
+
+  it("is closed to someone without the settings permission, and refuses a wrong current password", async () => {
+    const agent = await agentCookie();
+    expect((await act({ action: "user-add", email: "x@alpha.org", name: "X", role: "agent", password: "a-temporary-pass-12" }, agent)).status).toBe(403);
+    expect((await act({ action: "password-change", current: "not-the-password", next: "a-brand-new-password" }, agent)).status).toBe(400);
   });
 });

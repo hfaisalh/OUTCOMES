@@ -45,7 +45,9 @@ export interface Me {
   orgKind?: "production" | "test"; // a test organisation is marked (DECISIONS 336)
   orgName?: string;
   canReturn?: boolean; // true while a staff person is looking at the app as a partner
-  logins?: { email: string; name: string; role: string; partnerId?: string }[]; // the test accounts, for a person who may change settings (DECISIONS 250)
+  email?: string; // set for a person who signs in with an email and password here (not from the CRM)
+  mustChange?: boolean; // the password was set by someone else: it must be changed first (DECISIONS 338)
+  logins?: { email: string; name: string; role: string; partnerId?: string; active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; // the test accounts, for a person who may change settings (DECISIONS 250)
 }
 export interface ServerConfig {
   categories: Category[];
@@ -100,6 +102,8 @@ export const platformPeople = (org: string) => platformCall<{ people: { email: s
 export const platformUpdateOrg = (org: string, name: string, kind: string) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-update-org", org, name, kind });
 export const platformCreateOrg = (body: Record<string, unknown>) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-create-org", ...body });
 export const platformFeature = (org: string, id: string, on: boolean) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-feature", org, id, on });
+export const userAction = (body: Record<string, unknown>) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body });
+export const changePassword = (current: string, next: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "password-change", current, next } });
 export const switchOrg = (org: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "switch-org", org } });
 export const viewAs = (partner: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "view-as", partner } });
 export const signOut = () => call<{ ok: boolean }>("/api/logout", { method: "POST", body: {} });

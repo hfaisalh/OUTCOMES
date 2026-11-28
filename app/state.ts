@@ -144,7 +144,7 @@ export const state = {
   audits: [] as AuditRecord[], // batch audit history (live only)
   attention: [] as AttentionItem[], // Needs attention, from the server when live (Module 4)
   topMenu: "" as "" | "settings" | "user", // which icon menu in the top bar is open
-  gate: "app" as "app" | "checking" | "signin" | "partner" | "platform", // before anything starts (DECISIONS 91): checking the session, the sign-in screen, or the app
+  gate: "app" as "app" | "checking" | "signin" | "partner" | "platform" | "password", // before anything starts (DECISIONS 91): checking the session, the sign-in screen, or the app
   ownerNote: "", // what the last owner sign-in attempt said
   loading: "", // what the load is doing right now, "" when idle (shows a spinner)
   partnerSlice: null as PartnerSlice | null, // a partner's own data, set only for a partner's sign-in (DECISIONS 249)

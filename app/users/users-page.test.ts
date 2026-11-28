@@ -1,0 +1,60 @@
+/** users-page.test.ts: the Users page and the password screen, with invented people (decision 338). */
+import { describe, expect, it } from "vitest";
+import { passwordHtml } from "./password-screen";
+import { noUsersUi, usersPage } from "./users-page";
+import type { View } from "../shared/pages";
+
+const view = (over: Partial<View> = {}): View => ({ live: true, projects: [{ id: "p1", name: "Alpha Trust" } as never], logins: [
+  { email: "ada@a.org", name: "Ada", role: "admin", active: true, lastSignIn: "2026-11-28T09:00:00Z" },
+  { email: "ben@a.org", name: "Ben", role: "agent", active: false, mustChange: true },
+  { email: "pia@a.org", name: "Pia", role: "partner", partnerId: "p1", active: true },
+], ...over }) as unknown as View;
+
+describe("the Users page", () => {
+  const html = usersPage(view(), noUsersUi(), "ada@a.org");
+  it("lists each person with role, status in words, last sign-in and the actions that apply", () => {
+    expect(html).toContain("<h1>Users</h1>");
+    expect(html).toContain("People <span");
+    expect(html).toContain('<span class="pill ready">Active</span>');
+    expect(html).toContain('<span class="pill review">Switched off</span>');
+    expect(html).toContain("Has not chosen a password yet");
+    expect(html).toContain("28/11/26");
+    expect(html).toContain('data-user="toggle" data-email="ben@a.org" data-on="0">Switch on');
+    expect(html).toContain('data-user-role="ben@a.org"');
+    expect(html).toContain('data-user-partner="pia@a.org"'); // a partner account shows its partner
+  });
+  it("gives you no buttons on your own account, so you cannot switch yourself off", () => {
+    expect(html).toContain("This is your account");
+    expect(html).not.toContain('data-email="ada@a.org"');
+    expect(html).not.toContain('data-user-role="ada@a.org"');
+    expect(html).toContain('<span class="pill">You</span>');
+  });
+  it("never shows a password or a hash, and shows the add form and the temporary password box only when asked", () => {
+    expect(html).not.toMatch(/hash|scrypt/i);
+    expect(html).not.toContain('id="us-pass"');
+    expect(usersPage(view(), { ...noUsersUi(), adding: true }, "ada@a.org")).toContain('id="us-pass"');
+    expect(usersPage(view(), { ...noUsersUi(), resetFor: "ben@a.org" }, "ada@a.org")).toContain('id="us-temp"');
+  });
+  it("is calm with no one, escapes names and says an error in words", () => {
+    expect(usersPage(view({ logins: [] }), noUsersUi(), "")).toContain("No one has an account here yet.");
+    expect(usersPage(view({ logins: [{ email: "x@a.org", name: "<b>x</b>", role: "agent" }] }), noUsersUi(), "")).toContain("&lt;b&gt;x&lt;/b&gt;");
+    expect(usersPage(view(), { ...noUsersUi(), error: "An organisation needs at least one active administrator." }, "ada@a.org")).toContain("at least one active administrator");
+  });
+});
+
+describe("the password screen", () => {
+  it("says why when it is forced, offers no way out, and states the rule", () => {
+    const html = passwordHtml("Tim", true, "");
+    expect(html).toContain("Choose your own password");
+    expect(html).toContain("set for you by someone else");
+    expect(html).toContain("12 or more characters");
+    expect(html).not.toContain('data-pw="cancel"');
+  });
+  it("lets a person who is not forced cancel, and shows an error safely", () => {
+    const html = passwordHtml("Tim", false, "The current password is not right.");
+    expect(html).toContain("Change your password");
+    expect(html).toContain('data-pw="cancel"');
+    expect(html).toContain("The current password is not right.");
+    expect(passwordHtml("<b>x</b>", true, "")).toContain("&lt;b&gt;x&lt;/b&gt;");
+  });
+});
