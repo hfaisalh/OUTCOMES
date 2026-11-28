@@ -25,6 +25,7 @@
 
 import type { Assignable, Assignment } from "../08-assignment/assignment.js";
 import type { FrameworkTemplate } from "../02-project-rules/categories.js";
+import { keptFor, keptPlaces, needsPerson, DEFAULT_RENEWAL_DAYS } from "./lifecycle.js";
 import { unitsOfItem } from "../02-project-rules/benefits.js";
 import type { GiftProject } from "../06-projects/projects.js";
 import { comparePlaces, DEFAULT_STEPS, type Step } from "./order.js";
@@ -71,11 +72,12 @@ export interface AllocationContext {
   urgent?: Set<string>; // the assignments marked Priority (DECISIONS 284): allocated before the others. Absent: none
   steps?: Step[]; // the order a gift looks for a place in (DECISIONS 293). Absent: the usual order
   behind?: Record<string, number>; // days overdue of each recurring gift that is behind on payment (missed-payment.ts, DECISIONS 339). Absent: none is
+  renewalDays?: number; // the days a place is kept for a sponsor whose plan completed (lifecycle.ts, DECISIONS 340). Absent: 60
   graceDays?: number; // the days a payment may be late before a gift asks for no new place. Absent: 15
 }
 
 // Builds the context from what the callers hold. The workflow of an item is the one its gifts are routed under.
-export function allocateContext(a: { assignments: Assignment[]; assignables: Assignable[]; workOrders: { itemId: string; frameworkId?: string; subscriptionId?: string; paidDate?: string; planStatus?: string }[]; enrolments: Enrolment[]; beneficiaries: Beneficiary[]; giftProjects: GiftProject[]; frameworks: FrameworkTemplate[]; rulesOf: (itemId: string) => ItemRules | undefined; now: string; itemUnits?: Record<string, number>; urgent?: Set<string>; steps?: Step[]; behind?: Record<string, number>; graceDays?: number }): AllocationContext {
+export function allocateContext(a: { assignments: Assignment[]; assignables: Assignable[]; workOrders: { itemId: string; frameworkId?: string; subscriptionId?: string; paidDate?: string; planStatus?: string }[]; enrolments: Enrolment[]; beneficiaries: Beneficiary[]; giftProjects: GiftProject[]; frameworks: FrameworkTemplate[]; rulesOf: (itemId: string) => ItemRules | undefined; now: string; itemUnits?: Record<string, number>; urgent?: Set<string>; steps?: Step[]; behind?: Record<string, number>; graceDays?: number; renewalDays?: number }): AllocationContext {
   const itemFramework: Record<string, string> = {};
   for (const w of a.workOrders) if ((w.frameworkId ?? "") !== "" && itemFramework[w.itemId] === undefined) itemFramework[w.itemId] = w.frameworkId as string;
   // The gifts still in scope. When no list of gifts is given (a caller that only has assignments), every assignment counts.
@@ -88,10 +90,10 @@ export function allocateContext(a: { assignments: Assignment[]; assignables: Ass
     const status = [...lines].sort((x, y) => x.paidDate.localeCompare(y.paidDate)).at(-1)?.planStatus ?? "";
     if (status === "paused" || status === "cancelled" || status === "completed") parkedBy[`sub:${sub}`] = status;
   }
-  return { assignments: a.assignments.filter((x) => live.has(x.key)), live, parkedBy, itemUnits: a.itemUnits ?? {}, assignables: a.assignables, enrolments: a.enrolments, beneficiaries: a.beneficiaries, giftProjects: a.giftProjects, frameworks: a.frameworks, itemFramework, rulesOf: a.rulesOf, now: a.now, ...(a.urgent ? { urgent: a.urgent } : {}), ...(a.steps ? { steps: a.steps } : {}), ...(a.behind ? { behind: a.behind } : {}), ...(a.graceDays !== undefined ? { graceDays: a.graceDays } : {}) };
+  return { assignments: a.assignments.filter((x) => live.has(x.key)), live, parkedBy, itemUnits: a.itemUnits ?? {}, assignables: a.assignables, enrolments: a.enrolments, beneficiaries: a.beneficiaries, giftProjects: a.giftProjects, frameworks: a.frameworks, itemFramework, rulesOf: a.rulesOf, now: a.now, ...(a.urgent ? { urgent: a.urgent } : {}), ...(a.steps ? { steps: a.steps } : {}), ...(a.behind ? { behind: a.behind } : {}), ...(a.graceDays !== undefined ? { graceDays: a.graceDays } : {}), ...(a.renewalDays !== undefined ? { renewalDays: a.renewalDays } : {}) };
 }
 
-export type Blocked = "" | "no-beneficiary" | "full" | "no-project-beneficiary" | "no-type" | "behind";
+export type Blocked = "" | "no-beneficiary" | "full" | "no-project-beneficiary" | "no-type" | "behind" | "needs-person";
 export interface AllocationOption { enrolmentId: string; beneficiaryId: string; name: string; giftProjectId: string; clusterId: string; used: number; capacity: number; fits: boolean }
 export interface AllocationSuggestion {
   stockId?: string; // the parked outcome the gift would take (DECISIONS 209)
@@ -114,7 +116,7 @@ const wholeOf = (ctx: AllocationContext, itemId: string): number => unitsOfItem(
 const used = (records: Allocation[], enrolmentId: string, live?: Set<string>): number => records.filter((p) => isActive(p) && p.enrolmentId === enrolmentId && (!live || live.has(p.key))).reduce((n, p) => n + p.parts, 0);
 
 // The places a gift could fill, in the order they are tried, with the room in each.
-export function optionsFor(ctx: AllocationContext, a: Assignment, records: Allocation[], prefer: Set<string> = new Set()): AllocationOption[] {
+export function optionsFor(ctx: AllocationContext, a: Assignment, records: Allocation[], prefer: Set<string> = new Set(), avoid: Set<string> = new Set()): AllocationOption[] {
   const whole = wholeOf(ctx, a.itemId);
   const byId = new Map(ctx.beneficiaries.map((b) => [b.id, b]));
   const inProject = (gpId: string): boolean => {
@@ -125,7 +127,7 @@ export function optionsFor(ctx: AllocationContext, a: Assignment, records: Alloc
   return ctx.enrolments
     .filter((e) => e.status === "active" && e.role === "" && e.itemId === a.itemId && inProject(e.giftProjectId))
     .filter((e) => { const b = byId.get(e.beneficiaryId); return !!b && b.status === "active" && (b.kind !== "person" || b.eligibility === "ready"); })
-    .map((e): AllocationOption => { const u = used(records, e.id, ctx.live); return { enrolmentId: e.id, beneficiaryId: e.beneficiaryId, name: byId.get(e.beneficiaryId)?.name ?? e.beneficiaryId, giftProjectId: e.giftProjectId, clusterId: e.clusterId, used: u, capacity: whole, fits: u + a.parts <= whole }; })
+    .map((e): AllocationOption => { const u = used(records, e.id, ctx.live); return { enrolmentId: e.id, beneficiaryId: e.beneficiaryId, name: byId.get(e.beneficiaryId)?.name ?? e.beneficiaryId, giftProjectId: e.giftProjectId, clusterId: e.clusterId, used: u, capacity: whole, fits: u + a.parts <= whole && !avoid.has(e.id) }; })
     // Rule (DECISIONS 186): a plan that runs again is offered its previous child first. Rule (DECISIONS 183): then the assigned partner's own children, since a partner's room is its own children. Rule (DECISIONS 282): then a beneficiary marked Priority. Then the lowest fill, then the earliest enrolled.
     // Rule (DECISIONS 293): the steps in between are the organisation's own order; the previous beneficiary comes first and the earliest enrolled decides a tie.
     .sort((x, y) => Number(prefer.has(y.enrolmentId)) - Number(prefer.has(x.enrolmentId)) || comparePlaces(ctx.steps ?? DEFAULT_STEPS, { own: byId.get(x.beneficiaryId)?.partnerId === a.partnerId, priority: byId.get(x.beneficiaryId)?.priority === true, used: x.used }, { own: byId.get(y.beneficiaryId)?.partnerId === a.partnerId, priority: byId.get(y.beneficiaryId)?.priority === true, used: y.used }) || x.enrolmentId.localeCompare(y.enrolmentId));
@@ -141,6 +143,8 @@ export function suggestAllocations(ctx: AllocationContext, existing: Allocations
   const takenStock = usedStock(existing.records); // parked outcomes used already, and those promised earlier in this run
   // Rule (DECISIONS 284): a gift marked Priority is looked after first, so it gets the place or outcome before the others; then the oldest.
   const first = (k: string): number => Number(ctx.urgent?.has(k) === true);
+  const whoOf = (key: string) => { const w = ctx.assignables.find((u) => u.key === key)?.w; return w ? { supporterId: w.supporterId, itemId: w.itemId } : undefined; };
+  const keptList = keptPlaces(existing.records, whoOf, ctx.now.slice(0, 10), ctx.renewalDays ?? DEFAULT_RENEWAL_DAYS);
   for (const a of [...ctx.assignments].filter((x) => !done.has(x.key)).sort((x, y) => first(y.key) - first(x.key) || x.at.localeCompare(y.at) || x.key.localeCompare(y.key))) {
     const rules = ctx.rulesOf(a.itemId);
     // Rule: a gift for a type where the gift comes first, or with no beneficiary, creates an outcome. It needs no place.
@@ -162,15 +166,23 @@ export function suggestAllocations(ctx: AllocationContext, existing: Allocations
       continue;
     }
     // Rule (DECISIONS 186): a plan that ended because it was paused, cancelled, completed or released for missed payment, and runs again, is offered the child it had, if still free.
-    const previous = new Set(existing.records.filter((p) => p.key === a.key && p.kind === "beneficiary" && !isActive(p) && p.endReason !== undefined && RESUMABLE.includes(p.endReason)).map((p) => p.enrolmentId));
-    const options = optionsFor(ctx, a, running, previous);
+    // Rule (DECISIONS 340): a place kept for a sponsor whose plan completed is offered to that sponsor's renewal first, and to no one else while it is kept.
+    const who = ctx.assignables.find((u) => u.key === a.key)?.w;
+    const kept = keptFor(keptList, who?.supporterId ?? "", a.itemId);
+    // Rule (DECISIONS 340): when the beneficiary ended and the benefit's type says a person chooses the next one, the gift waits for that person.
+    if (needsPerson(existing.records, a.key, rules.onEnd)) {
+      out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "", enrolmentId: "", shares: [], blocked: "needs-person", options: [], why: "The beneficiary ended, and for this kind of benefit a person chooses the next one. Choose a beneficiary for this gift." });
+      continue;
+    }
+    const previous = new Set([...kept.mine, ...existing.records.filter((p) => p.key === a.key && p.kind === "beneficiary" && !isActive(p) && p.endReason !== undefined && RESUMABLE.includes(p.endReason)).map((p) => p.enrolmentId)]);
+    const options = optionsFor(ctx, a, running, previous, kept.others);
     const open = options.find((o) => o.fits);
     // Rule (DECISIONS 181): when no single place can take the whole gift, it is spread over the places that have room, the lowest fill first, if together they can take all of it.
     const shares: { enrolmentId: string; parts: number }[] = [];
     if (open) shares.push({ enrolmentId: open.enrolmentId, parts: a.parts });
     else {
       let left = a.parts;
-      for (const o of options) { const take = Math.min(left, o.capacity - o.used); if (take > 0) { shares.push({ enrolmentId: o.enrolmentId, parts: take }); left -= take; } if (left === 0) break; }
+      for (const o of options) { if (kept.others.has(o.enrolmentId)) continue; const take = Math.min(left, o.capacity - o.used); if (take > 0) { shares.push({ enrolmentId: o.enrolmentId, parts: take }); left -= take; } if (left === 0) break; }
       if (left > 0) shares.length = 0;
     }
     if (shares.length > 0) {
@@ -179,7 +191,7 @@ export function suggestAllocations(ctx: AllocationContext, existing: Allocations
       out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "beneficiary", enrolmentId: first.enrolmentId, shares, blocked: "", options, why: shares.length === 1 ? `${previous.has(first.enrolmentId) ? "Takes back its previous beneficiary, " : "Supports "}${first.name} (${first.used} of ${first.capacity} units taken)` : `Spread over ${shares.length} beneficiaries, ${shares.map((x) => `${options.find((o) => o.enrolmentId === x.enrolmentId)?.name ?? x.enrolmentId} (${x.parts})`).join(", ")}, since no single beneficiary can take ${a.parts} units` });
     } else {
       const blocked: Blocked = options.length > 0 ? "full" : a.giftProjectId !== "" ? "no-beneficiary" : "no-project-beneficiary";
-      out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "", enrolmentId: "", shares: [], blocked, options, why: options.length > 0 ? "Every beneficiary for this benefit is already fully funded." : a.giftProjectId !== "" ? "No approved beneficiary is enrolled for this benefit in the gift's project." : "No approved beneficiary is enrolled for this benefit with the assigned partner." });
+      out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "", enrolmentId: "", shares: [], blocked, options, why: options.length > 0 ? `Every beneficiary for this benefit is already fully funded${options.some((o) => kept.others.has(o.enrolmentId)) ? " or kept for a sponsor who may renew" : ""}.` : a.giftProjectId !== "" ? "No approved beneficiary is enrolled for this benefit in the gift's project." : "No approved beneficiary is enrolled for this benefit with the assigned partner." });
     }
   }
   return out;

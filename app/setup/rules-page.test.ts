@@ -13,7 +13,7 @@ const v = (over: Record<string, unknown> = {}) => ({ graceDays: 30, requireRef: 
 describe("the Rules page", () => {
   const html = rulesPage(v());
   it("lists every group of rules in order, each rule with its source", () => {
-    for (const t of ["Assigning a gift to a partner", "Confirmation by the partner", "Allocating a gift", "The waiting list and enrolment", "A sponsor who stops paying"]) expect(html).toContain(t);
+    for (const t of ["Assigning a gift to a partner", "Confirmation by the partner", "Allocating a gift", "The waiting list and enrolment", "A sponsor who stops paying", "Renewals, and a beneficiary who ends"]) expect(html).toContain(t);
     expect(html.indexOf("Assigning")).toBeLessThan(html.indexOf("Allocating"));
     expect(html).toContain('<span class="ru-src">DECISIONS 183</span>');
     expect(html).toContain("beneficiaries marked priority");

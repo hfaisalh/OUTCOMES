@@ -74,6 +74,7 @@ export interface OrgConfig {
   releaseLog?: { commitmentKey: string; outcomeId: string; by: string; at: string; daysOverdue: number }[]; // who approved which release, and when (DECISIONS 74)
   requireRef?: boolean; // place gifts only on beneficiaries that have an ID (DECISIONS 75)
   releaseHolds?: { key: string; until: string; by: string; at: string }[]; // gifts a manager chose to keep waiting before a release is asked for again (DECISIONS 339)
+  renewalDays?: number; // days a completed plan's beneficiary is kept for its sponsor's renewal, default 60 (DECISIONS 340)
   graceDays?: number; // days a payment may be unpaid after it was due before the place may be released, default 15 (DECISIONS 74)
   projects?: Project[]; // the projects, each with the structure it defines (DECISIONS 65)
   nodes?: Node[]; // the places in those structures

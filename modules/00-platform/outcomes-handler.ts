@@ -70,6 +70,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   let nodes = config.nodes ?? [];
   let graceDays = config.graceDays ?? DEFAULT_GRACE_DAYS;
   let releaseHolds = config.releaseHolds ?? [];
+  let renewalDays = config.renewalDays ?? 60;
   // Rule (DECISIONS 74, 339): how many days each recurring gift is behind on payment, worked out here from the saved work orders, so a request cannot invent it.
   const todayStr = new Date(d.nowMs()).toISOString().slice(0, 10);
   const behind = behindByKey(allocatable(await d.store.listWorkOrders(org), perPeriodRule(setupOf(config).frameworks), todayStr), todayStr);
@@ -86,7 +87,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   let confirmations = config.confirmations ?? emptyConfirmations(); // the partners' answers to those assignments (DECISIONS 231)
   let progress = config.progress ?? emptyProgress(); // the steps taken after allocation, and the batches closed (DECISIONS 232)
   // Rule: every answer carries the whole picture (all the records the page draws from), so a page never has to ask twice. The few things an answer changes are passed in `over`.
-  const reply = (over: Record<string, unknown> = {}) => json(200, { behind, releases: pendingReleases(allocations.records, behind, graceDays, releaseHolds, todayStr), releaseHolds: releaseHolds.filter((h) => h.until > todayStr), releaseLog: (config.releaseLog ?? []).slice(-50), outcomes, outcomeAllocations, projects, giftProjects, nodes, graceDays, requireRef, partnerTypes, partnerFields, outcomeTypes, idCounters, beneficiaries, enrolments, assignments, confirmations, progress, allocations, locations: config.locations ?? [], priorityGifts: config.priorityGifts ?? [], allocationSteps: normaliseSteps(config.allocationSteps), partnerCosts: config.partnerCosts?.records ?? [], itemIcons: config.itemIcons ?? {}, itemKinds: config.itemKinds ?? {}, itemUnits: config.itemUnits ?? {}, itemTimelines: config.itemTimelines ?? {}, features: resolvedFeatures(config.features), autoRules: config.autoRules ?? {}, ...(config.autoLast ? { autoLast: config.autoLast } : {}), kindFeatures: config.kindFeatures ?? {}, ...over });
+  const reply = (over: Record<string, unknown> = {}) => json(200, { behind, releases: pendingReleases(allocations.records, behind, graceDays, releaseHolds, todayStr), releaseHolds: releaseHolds.filter((h) => h.until > todayStr), releaseLog: (config.releaseLog ?? []).slice(-50), outcomes, outcomeAllocations, projects, giftProjects, nodes, graceDays, renewalDays, requireRef, partnerTypes, partnerFields, outcomeTypes, idCounters, beneficiaries, enrolments, assignments, confirmations, progress, allocations, locations: config.locations ?? [], priorityGifts: config.priorityGifts ?? [], allocationSteps: normaliseSteps(config.allocationSteps), partnerCosts: config.partnerCosts?.records ?? [], itemIcons: config.itemIcons ?? {}, itemKinds: config.itemKinds ?? {}, itemUnits: config.itemUnits ?? {}, itemTimelines: config.itemTimelines ?? {}, features: resolvedFeatures(config.features), autoRules: config.autoRules ?? {}, ...(config.autoLast ? { autoLast: config.autoLast } : {}), kindFeatures: config.kindFeatures ?? {}, ...over });
   // Rule (DECISIONS 105): every outcome and allocation has an ID. Any without one are given one here, so older ones get theirs too.
   const settle = (): boolean => {
     const r = ensureRefs({ outcomes, outcomeAllocations, counters: idCounters }, outcomeTypes, config.allocationPrefix);
@@ -188,7 +189,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
       const wos = await d.store.listWorkOrders(org);
       const names = new Map(wos.map((w) => [w.itemId, w.itemName]));
       const actx = contextFrom({ urgent: prioritySet(config.priorityGifts), workOrders: wos, partners: projects, giftProjects, frameworks: fw, outcomeTypes, today: at.slice(0, 10), now: at, enrolments: enrolments.records, beneficiaries: beneficiaries.records, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, names.get(itemId) ?? ""), itemUnits: config.itemUnits, stock: allocations.stock });
-      const ctx = allocateContext({ steps: normaliseSteps(config.allocationSteps), urgent: prioritySet(config.priorityGifts), assignments: assignments.records, assignables: assignables(actx), workOrders: wos, enrolments: enrolments.records, beneficiaries: beneficiaries.records, giftProjects, frameworks: fw, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, names.get(itemId) ?? ""), now: at, behind, graceDays, ...(config.itemUnits ? { itemUnits: config.itemUnits } : {}) });
+      const ctx = allocateContext({ steps: normaliseSteps(config.allocationSteps), urgent: prioritySet(config.priorityGifts), assignments: assignments.records, assignables: assignables(actx), workOrders: wos, enrolments: enrolments.records, beneficiaries: beneficiaries.records, giftProjects, frameworks: fw, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, names.get(itemId) ?? ""), now: at, behind, graceDays, renewalDays, ...(config.itemUnits ? { itemUnits: config.itemUnits } : {}) });
       const r = applyAllocationAction(ctx, allocations, b);
       if (!r) return fail("That request is not understood.");
       if ("error" in r) return fail(r.error);
@@ -489,6 +490,12 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
       case "set-require-ref":
         requireRef = b["on"] === true;
         break;
+      case "set-renewal": {
+        const n = Number(b["days"]);
+        if (!Number.isInteger(n) || n < 0 || n > 365) return fail("The renewal period is a whole number of days, from 0 to 365.");
+        renewalDays = n;
+        break;
+      }
       case "set-grace": {
         const n = Number(b["days"]);
         if (!Number.isInteger(n) || n < 0 || n > 90) return fail("The grace period is a whole number of days, from 0 to 90.");
@@ -523,7 +530,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
       }
     }
     settle();
-    await save({ ...config, outcomes, outcomeAllocations, projects, giftProjects, nodes, graceDays, releaseLog, requireRef, partnerTypes, partnerFields, outcomeTypes, idCounters, ...(poolTouched ? { beneficiaries, enrolments } : {}) });
+    await save({ ...config, outcomes, outcomeAllocations, projects, giftProjects, nodes, graceDays, renewalDays, releaseLog, requireRef, partnerTypes, partnerFields, outcomeTypes, idCounters, ...(poolTouched ? { beneficiaries, enrolments } : {}) });
   } else if (settle()) {
     await d.store.putConfig(org, { ...config, outcomes, outcomeAllocations, outcomeTypes, idCounters }); // a read that only gives older records their IDs: not one of the logged parts
   }

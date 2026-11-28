@@ -56,6 +56,7 @@ export interface View {
   today?: string; // today as YYYY-MM-DD, so the month by month view can be drawn and tested for any date
   requireRef?: boolean; // place gifts only on beneficiaries that have an ID (DECISIONS 75)
   graceDays?: number; // days a payment may be unpaid before the place may be released (DECISIONS 74)
+  renewalDays?: number; // days a completed plan's beneficiary is kept for its sponsor's renewal (DECISIONS 340)
   behind?: Record<string, number>; // days overdue of each recurring gift behind on payment (DECISIONS 339)
   releases?: { key: string; days: number }[]; // the gifts waiting for a manager's answer on releasing the place
   releaseHolds?: { key: string; until: string; by: string; at: string }[]; // gifts kept waiting

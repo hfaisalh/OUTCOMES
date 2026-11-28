@@ -640,6 +640,18 @@ describe("releasing a place after missed payments (DECISIONS 74, 339)", () => {
 });
 
 
+describe("the renewal days setting (DECISIONS 340)", () => {
+  const post = (cookie: string, body: unknown) => handleOutcomes(as(cookie, { method: "POST", body }), d);
+  it("is kept, shown back, and refuses a number that is not a whole 0 to 365", async () => {
+    const cookie = await signIn(d);
+    expect(((await handleOutcomes(as(cookie), d)).body as { renewalDays: number }).renewalDays).toBe(60);
+    expect(((await post(cookie, { action: "set-renewal", days: 30 })).body as { renewalDays: number }).renewalDays).toBe(30);
+    expect(((await handleOutcomes(as(cookie), d)).body as { renewalDays: number }).renewalDays).toBe(30);
+    for (const bad of [-1, 366, 1.5, "x"]) expect((await post(cookie, { action: "set-renewal", days: bad })).status).toBe(400);
+  });
+});
+
+
 describe("change log (DECISIONS 235)", () => {
   it("writes who added a register record, and leaves a save that changes nothing logged unlogged", async () => {
     const cookie = await signIn(d);

@@ -43,13 +43,13 @@ export interface Enrolments { records: Enrolment[]; counter: number }
 export const emptyEnrolments = (): Enrolments => ({ records: [], counter: 0 });
 
 // What the type of a benefit says about who it takes. Undefined when the item has no type yet.
-export interface ItemRules { first: First; receiver: Receiver; kindLabel: string }
+export interface ItemRules { first: First; receiver: Receiver; kindLabel: string; onEnd?: "reallocate" | "unallocated" } // onEnd: what happens to a gift when its beneficiary ends (DECISIONS 340)
 // What the type of an item says about who it takes: the type chosen for the item (or suggested from its name), and that type's features. Undefined when the item has no type.
 export function itemRulesOf(itemKinds: Record<string, string>, saved: SavedFeatures, itemId: string, itemName: string): ItemRules | undefined {
   const k = kindOf(itemKinds, itemId, itemName).kind;
   if (k === "") return undefined;
   const p = featuresOf(saved, k).props;
-  return { first: p.first, receiver: p.receiver, kindLabel: kindLabel(k) };
+  return { first: p.first, receiver: p.receiver, kindLabel: kindLabel(k), onEnd: featuresOf(saved, k).onEnd };
 }
 
 export interface EnrolContext { beneficiaries: Register; giftProjects: GiftProject[]; rulesOf: (itemId: string) => ItemRules | undefined; today: string }

@@ -88,3 +88,7 @@ export function automaticSettings(v: View): string {
     <p class="muted">Empty means never. Only gifts the partner has not answered move; accepted ones stay.</p>
     <h3>Run it now</h3><p><button type="button" class="primary" data-auto="run">Run now</button></p>${last}`;
 }
+
+// Renewals (DECISIONS 340): how long a completed plan's beneficiary is kept for the sponsor's renewal.
+export const DEFAULT_RENEWAL = 60;
+export const lifecycleSettings = (v: View): string => `<h3>Setting</h3><label class="wf-field"><span>Days a completed plan's beneficiary is kept for its sponsor to renew</span><input type="number" min="0" max="365" data-renewal="1" value="${v.renewalDays ?? DEFAULT_RENEWAL}" aria-label="Renewal days"></label>`;

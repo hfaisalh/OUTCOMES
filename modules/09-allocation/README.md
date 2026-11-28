@@ -54,3 +54,7 @@ This module was called Placement. People and code now use the same words, so a d
 ## Missed payments (DECISIONS 339)
 
 `missed-payment.ts` holds the rule: how far behind a recurring gift is, the Release approvals list, release and Keep waiting, and the reminder text a report carries while the sponsor is behind. The server actions are `rel-approve` and `rel-wait` (permission `outcomes.approve_release`). The Release approvals tab on Allocate is `app/allocation/release-approvals.ts`. Test: `missed-payment.test.ts` (the rule), the allocation test (a gift too far behind asks for no place, then takes its released place back once paid) and `handlers.test.ts` (the server).
+
+## Renewals and a beneficiary who ends (DECISIONS 340)
+
+`lifecycle.ts` holds the rules: a completed plan's beneficiary is kept for the same sponsor and benefit for the renewal days (setting `renewalDays`, action `set-renewal`), and a gift whose beneficiary ended waits for a person when the benefit's type says so. Tests: `lifecycle.test.ts`, and the allocation test (renewal takes the child back, others cannot take it, free after the days, needs-person).

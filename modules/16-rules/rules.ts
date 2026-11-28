@@ -15,8 +15,8 @@ import { DEFAULT_GRACE_DAYS } from "../05-outcomes/outcomes.js";
 
 // --- Types ---
 export interface Rule { text: string; decision: string } // decision: where the rule comes from, for example "DECISIONS 183"
-export interface RuleSection { id: "assign" | "confirm" | "allocate" | "waiting" | "release" | "delivery" | "reporting" | "timing" | "automatic"; title: string; intro: string; rules: Rule[] }
-export interface LiveSettings { graceDays: number; requireRef: boolean; batchSize?: number; steps?: Step[] }
+export interface RuleSection { id: "assign" | "confirm" | "allocate" | "waiting" | "release" | "lifecycle" | "delivery" | "reporting" | "timing" | "automatic"; title: string; intro: string; rules: Rule[] }
+export interface LiveSettings { graceDays: number; renewalDays?: number; requireRef: boolean; batchSize?: number; steps?: Step[] }
 
 // --- The rules, in the order a gift travels ---
 export function automationRules(s: LiveSettings): RuleSection[] {
@@ -59,6 +59,11 @@ export function automationRules(s: LiveSettings): RuleSection[] {
       { text: `More than ${s.graceDays} days behind, the gift is listed under Release approvals on Allocate. Nothing is released by itself. A manager releases the place, or chooses Keep waiting for 1 to 90 days (for a sponsor who says the payment is coming). Who chose, and when, is recorded.`, decision: "DECISIONS 74, 339" },
       { text: "A released place is freed, kept as history, and the partner is told which beneficiary is free again. While the sponsor is behind the gift asks for no new place. When the payment arrives the gift is allocated again, and offered its previous beneficiary if still free.", decision: "DECISIONS 186, 339" },
       { text: "A payment that arrives takes the gift off the list on its own, and any Keep waiting is forgotten.", decision: "DECISIONS 339" },
+    ] },
+    { id: "lifecycle", title: "Renewals, and a beneficiary who ends", intro: "How a sponsorship carries on, and what happens when the beneficiary leaves.", rules: [
+      { text: `When a sponsor's plan is completed, the beneficiary is kept for that sponsor and that benefit for ${s.renewalDays ?? 60} days. A new recurring gift from the same sponsor for the same benefit in that time takes the beneficiary back, and no one else is given that place meanwhile. A cancelled or released plan keeps nothing.`, decision: "DECISIONS 340" },
+      { text: "When a beneficiary ends (leaves, is handed over, or no longer qualifies), the benefit's type decides. Where sponsors are offered a new beneficiary automatically, the next Allocate run gives each sponsor one. Where a person decides, the gift waits and says why until a person chooses a beneficiary for it.", decision: "DECISIONS 148, 340" },
+      { text: "Nothing is deleted. The ended allocation stays as history, with the day and the reason, so the sponsor's report can say what happened.", decision: "DECISIONS 186, 340" },
     ] },
     { id: "delivery", title: "Delivery, review and fulfilment", intro: "What happens after a gift is allocated, until the work is accepted.", rules: [
       { text: "Delivered is when every phase of the workflow is done. A phase is due its days after the one before it (the first, after the gift was allocated). Late is advice: nothing moves by itself.", decision: "DECISIONS 232, 324" },

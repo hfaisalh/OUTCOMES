@@ -136,6 +136,25 @@ describe("history: nothing is deleted (DECISIONS 186)", () => {
     const paid = ctx({ assignments: [asg("G1", { parts: 3 })], now: "2026-12-12T09:00:00Z" });
     expect(suggestAllocations(paid, released)[0]).toMatchObject({ kind: "beneficiary", enrolmentId: "EN-1" }); // its previous place, as after a pause
   });
+  it("keeps a completed plan's beneficiary for its sponsor's renewal, and from every other sponsor, for the renewal days (DECISIONS 340)", () => {
+    const done: Allocations = { records: [{ key: "G1", kind: "beneficiary", enrolmentId: "EN-1", outcomeRef: "", giftProjectId: "aghosh", itemId: "I10", parts: 3, how: "auto", at: "2026-01-02T00:00:00Z", to: "2026-11-20", endReason: "completed" }], counter: 0 };
+    const unit = (key: string, supporterId: string) => ({ key, w: { supporterId, itemId: "I10" }, payments: 1, parts: 3 }) as never;
+    const base = { assignments: [asg("G2"), asg("G3")], assignables: [unit("G1", "S1"), unit("G2", "S1"), unit("G3", "S2")], now: "2026-12-01T09:00:00Z" };
+    const s = suggestAllocations(ctx(base), done);
+    expect(s.find((x) => x.key === "G2")).toMatchObject({ enrolmentId: "EN-1" }); // the same sponsor renews and gets Amina back
+    expect(s.find((x) => x.key === "G3")?.enrolmentId).toBe("EN-2"); // another sponsor is given someone else
+    const alone = suggestAllocations(ctx({ ...base, assignments: [asg("G3")], enrolments: [enr("EN-1", "B1")] } as never), done);
+    expect(alone[0]).toMatchObject({ kind: "", blocked: "full" }); // while kept, even with no one else free
+    const later = suggestAllocations(ctx({ ...base, assignments: [asg("G3")], enrolments: [enr("EN-1", "B1")], now: "2027-02-01T09:00:00Z" } as never), done);
+    expect(later[0]).toMatchObject({ kind: "beneficiary", enrolmentId: "EN-1" }); // after the renewal days the place is free for anyone
+  });
+  it("leaves a gift whose beneficiary ended to a person when the benefit's type says unallocated, and reallocates it otherwise (DECISIONS 340)", () => {
+    const left: Allocations = { records: [{ key: "G1", kind: "beneficiary", enrolmentId: "EN-1", outcomeRef: "", giftProjectId: "aghosh", itemId: "I10", parts: 3, how: "auto", at: "2026-01-02T00:00:00Z", to: "2026-11-20", endReason: "beneficiary-left" }], counter: 0 };
+    const base = { assignments: [asg("G1")], now: "2026-12-01T09:00:00Z" };
+    expect(suggestAllocations(ctx(base), left)[0]).toMatchObject({ kind: "beneficiary" }); // the default type reallocates by itself
+    const unalloc: Record<string, ItemRules> = { ...rules, I10: { ...rules["I10"]!, onEnd: "unallocated" as const } };
+    expect(suggestAllocations(ctx({ ...base, rulesOf: (i: string) => unalloc[i] }), left)[0]).toMatchObject({ kind: "", blocked: "needs-person" });
+  });
   it("gives a new place when the previous child has been taken by another gift, and keeps the old record", () => {
     const synced = syncAllocations(parkedCtx("paused"), held()).value;
     const other = runAllocation(ctx({ assignments: [asg("G2", { parts: 3 })], now: "2026-12-02T09:00:00Z" }), synced).value; // G2 takes Amina

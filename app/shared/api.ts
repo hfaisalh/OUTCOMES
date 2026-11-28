@@ -130,6 +130,7 @@ export interface OutcomesReply {
   giftProjects?: GiftProject[];
   nodes?: Node[];
   graceDays?: number;
+  renewalDays?: number;
   requireRef?: boolean;
   partnerTypes?: string[];
   partnerFields?: string[];

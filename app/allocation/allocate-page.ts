@@ -24,7 +24,7 @@ import { releaseCount, releaseTab } from "./release-approvals";
 const MAX_ROWS = 150;
 // The filters say what they mean: ready to be allocated, waiting with no beneficiary to fund, or already allocated (DECISIONS 179).
 const FILTERS = [{ id: "all", label: "All gifts" }, { id: "ready", label: "Ready to allocate" }, { id: "waiting", label: "Waiting, no beneficiary to fund" }, { id: "allocated", label: "Allocated" }];
-const WHY: Record<string, string> = { behind: "the sponsor is behind on payment", "no-beneficiary": "no approved beneficiary is enrolled in the gift's project", "no-project-beneficiary": "no approved beneficiary is enrolled with the assigned partner", full: "every beneficiary for the benefit is fully funded", "no-type": "the item has no type yet (choose one on the Benefits page)" };
+const WHY: Record<string, string> = { "needs-person": "the beneficiary ended and a person chooses the next", behind: "the sponsor is behind on payment", "no-beneficiary": "no approved beneficiary is enrolled in the gift's project", "no-project-beneficiary": "no approved beneficiary is enrolled with the assigned partner", full: "every beneficiary for the benefit is fully funded", "no-type": "the item has no type yet (choose one on the Benefits page)" };
 
 export function allocatePage(v: View): string {
   const partners = v.projects ?? [];
@@ -39,7 +39,7 @@ export function allocatePage(v: View): string {
   const units = assignables(actx);
   const unitOf = new Map(units.map((u) => [u.key, u]));
   const names = new Map(v.workOrders.map((w) => [w.itemId, w.itemName]));
-  const ctx = allocateContext({ steps: v.allocationSteps ?? normaliseSteps(undefined), urgent: prioritySet(v.priorityGifts), assignments, assignables: units, workOrders: v.workOrders, enrolments, beneficiaries: people, giftProjects: gps, frameworks: v.frameworks ?? [], rulesOf: (i) => itemRulesOf(v.itemKinds ?? {}, (v.kindFeatures ?? {}) as SavedFeatures, i, names.get(i) ?? ""), now, itemUnits: v.itemUnits, behind: v.behind ?? {}, graceDays: v.graceDays ?? 15 });
+  const ctx = allocateContext({ steps: v.allocationSteps ?? normaliseSteps(undefined), urgent: prioritySet(v.priorityGifts), assignments, assignables: units, workOrders: v.workOrders, enrolments, beneficiaries: people, giftProjects: gps, frameworks: v.frameworks ?? [], rulesOf: (i) => itemRulesOf(v.itemKinds ?? {}, (v.kindFeatures ?? {}) as SavedFeatures, i, names.get(i) ?? ""), now, itemUnits: v.itemUnits, behind: v.behind ?? {}, graceDays: v.graceDays ?? 15, renewalDays: v.renewalDays ?? 60 });
   // Rule (DECISIONS 187): the page shows the true state now. An allocation of a gift whose plan has been parked, whose child has left, or whose assignment was withdrawn is shown as ended even before a run records it.
   const synced = syncAllocations(ctx, recorded);
   const allocations = synced.value;
