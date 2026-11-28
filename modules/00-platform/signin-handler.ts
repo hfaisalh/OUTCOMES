@@ -12,6 +12,7 @@ import { addLogin, findLogin, PLATFORM_ORG, removeLogin, sessionPartsFor } from 
 import { sessionCookie, sessionFrom, SESSION_SECONDS, signToken, type Claims } from "./launch-token.js";
 import { defaultConfig } from "./store.js";
 import { DEMO_ORG, OWNER_ORG } from "./handlers.js";
+import { resolvedFeatures, setFeature } from "../20-platform/features.js";
 import { PARTNER_PERMISSIONS } from "../13-partner-portal/scope.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 
@@ -67,6 +68,7 @@ async function signInWithAccount(req: HttpRequest, d: Deps): Promise<HttpRespons
     const now = nowSeconds(d);
     const parts = parts0;
     // A platform administrator opens the first organisation it may switch to: the owner's, else the first there is.
+    // A platform administrator opens the owner's organisation (else the first there is), as before, and reaches the platform console from the Platform settings button (DECISIONS 336).
     const home = parts.platform ? (known.includes(OWNER_ORG) || known.length === 0 ? OWNER_ORG : (known[0] as string)) : org;
     const claims: Claims = { typ: "launch", jti: d.newId(), sub: `login-${login.email}`, name: login.name, org: home, perms: parts.perms, ...(parts.partner ? { partner: parts.partner } : {}), ...(parts.platform ? { platform: true } : {}), iat: now, exp: now + 60 };
     const headers = { "set-cookie": sessionCookie(signToken(d.secrets.session, sessionFrom(claims, d.newId(), now)), SESSION_SECONDS), "cache-control": "no-store" };
@@ -84,11 +86,59 @@ async function switchOrg(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   if (!c) return json(401, { error: "Please sign in first." });
   if (c.platform !== true) return json(403, { error: "Your account may not switch organisation." });
   const want = typeof (req.body as { org?: unknown } | undefined)?.org === "string" ? (req.body as { org: string }).org : "";
-  if (want === PLATFORM_ORG || !(await d.store.listOrgs()).includes(want)) return json(400, { error: "That organisation was not found." });
+  if (want !== PLATFORM_ORG && !(await d.store.listOrgs()).includes(want)) return json(400, { error: "That organisation was not found." });
   const now = nowSeconds(d);
   const next: Claims = { ...c, jti: d.newId(), org: want, iat: now };
-  try { await d.store.addChanges(want, [{ at: new Date(d.nowMs()).toISOString(), by: `${c.name} (platform)`, action: "platform-enter", section: "platform", key: "", change: "added", record: { note: "A platform administrator opened this organisation" } }]); } catch (e) { console.error("platform entry not logged", e); }
+  if (want !== PLATFORM_ORG) try { await d.store.addChanges(want, [{ at: new Date(d.nowMs()).toISOString(), by: `${c.name} (platform)`, action: "platform-enter", section: "platform", key: "", change: "added", record: { note: "A platform administrator opened this organisation" } }]); } catch (e) { console.error("platform entry not logged", e); }
   return json(200, { ok: true }, { "set-cookie": sessionCookie(signToken(d.secrets.session, next), Math.max(1, c.exp - now)), "cache-control": "no-store" });
+}
+
+// --- The platform console (DECISIONS 336) ---
+// Rule: only a platform session may use it. It lists the organisations with counts and settings, never any gift, beneficiary or donor; it makes an organisation with its first administrator; and it switches a feature for an organisation. Every change is written to that organisation's change log as "Name (platform)".
+const ORG_ID = /^[a-z0-9][a-z0-9-]{1,29}$/;
+async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
+  const c = sessionOf(req, d);
+  if (!c) return json(401, { error: "Please sign in first." });
+  if (c.platform !== true) return json(403, { error: "This is for a platform administrator." });
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  const at = new Date(d.nowMs()).toISOString();
+  const log = async (org: string, action: string, note: string): Promise<void> => { try { await d.store.addChanges(org, [{ at, by: `${c.name} (platform)`, action, section: "platform", key: "", change: "added", record: { note } }]); } catch (e) { console.error("platform change not logged", e); } };
+  const summaries = async () => {
+    const out = [];
+    for (const org of (await d.store.listOrgs()).filter((o) => o !== PLATFORM_ORG)) {
+      const cfg = await d.store.getConfig(org);
+      const run = await d.store.getRun(org).catch(() => undefined);
+      out.push({ id: org, name: cfg?.orgName ?? org, kind: cfg?.orgKind ?? "production", gifts: (await d.store.listWorkOrders(org)).length, users: (cfg?.logins ?? []).length, partners: (cfg?.projects ?? []).length, features: resolvedFeatures(cfg?.features), lastPickup: run?.lastSuccessAt ?? "" });
+    }
+    return out;
+  };
+  if (b["action"] === "platform-orgs") return json(200, { orgs: await summaries() });
+  if (b["action"] === "platform-create-org") {
+    const id = typeof b["id"] === "string" ? b["id"].trim().toLowerCase() : "";
+    const name = typeof b["name"] === "string" ? b["name"].trim().replace(/\s+/g, " ").slice(0, 80) : "";
+    if (!ORG_ID.test(id)) return json(400, { error: "The short code is 2 to 30 letters, numbers or dashes, starting with a letter or number." });
+    if (name === "") return json(400, { error: "Give the organisation a name." });
+    if ((await d.store.listOrgs()).includes(id)) return json(400, { error: "That short code is already used." });
+    const kind = b["kind"] === "test" ? "test" : "production";
+    const pw = typeof b["adminPassword"] === "string" ? b["adminPassword"] : "";
+    if (pw.length < 12) return json(400, { error: "The first administrator's password needs at least 12 characters." });
+    const first = addLogin([], { email: b["adminEmail"], name: b["adminName"], role: "admin", password: pw }, []);
+    if ("error" in first) return json(400, { error: first.error });
+    await d.store.putConfig(id, { ...defaultConfig(), orgName: name, orgKind: kind, crm: { kind: "upload" }, logins: first.value });
+    await log(id, "platform-create-org", `Organisation made: ${name} (${kind})`);
+    return json(200, { ok: true, orgs: await summaries() });
+  }
+  if (b["action"] === "platform-feature") {
+    const org = typeof b["org"] === "string" ? b["org"] : "";
+    if (org === PLATFORM_ORG || !(await d.store.listOrgs()).includes(org)) return json(400, { error: "That organisation was not found." });
+    const cfg = (await d.store.getConfig(org)) ?? defaultConfig();
+    const r = setFeature(cfg.features, b["id"], b["on"]);
+    if ("error" in r) return json(400, { error: r.error });
+    await d.store.putConfig(org, { ...cfg, features: r.value });
+    await log(org, "platform-feature", `Feature ${String(b["id"])} switched ${b["on"] === true ? "on" : "off"}`);
+    return json(200, { ok: true, orgs: await summaries() });
+  }
+  return json(400, { error: "That request is not known." });
 }
 
 // --- Switch between staff and a partner's view, for testing (DECISIONS 255) ---
@@ -116,6 +166,7 @@ export async function handleSignIn(req: HttpRequest, d: Deps): Promise<HttpRespo
   const b = (req.body ?? {}) as Record<string, unknown>;
   if (b["action"] === "view-as") return viewAs(req, d);
   if (b["action"] === "switch-org") return switchOrg(req, d);
+  if (typeof b["action"] === "string" && b["action"].startsWith("platform-")) return platformApi(req, d);
   if (typeof b["action"] === "string") return withConflictRetry(manage, req, d);
   if (typeof b["email"] === "string") return signInWithAccount(req, d);
   return json(400, { error: "That request is not known." }); // Rule (DECISIONS 334): there is no passphrase sign-in

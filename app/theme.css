@@ -832,3 +832,10 @@ tr.clickrow{cursor:pointer}tr.clickrow:hover{background:color-mix(in srgb,var(--
 .sg-rail .sg-tab.on,.sg-rail .sg-tab.on .sg-t{color:var(--text)}
 .badge-test{background:#e34948!important;color:#fff!important;font-weight:700}
 .signin-ver{margin:14px 0 0;font-size:12px;text-align:center}
+
+/* --- The platform console (DECISIONS 336) --- */
+.pf-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pf-head h2{margin:0}
+.pf-table th,.pf-table td{vertical-align:middle}.pf-feats{display:grid;gap:4px}
+.pf-form{margin-top:16px}.pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 16px}
+.badge-platform{background:#3a2a7a!important;color:#fff!important;font-weight:700}
+.pfshell{min-height:100vh}.pfshell .top{position:sticky;top:0}.brand-inline{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin-right:8px}.pfmain{max-width:1200px;margin:0 auto;padding:20px 24px 40px}

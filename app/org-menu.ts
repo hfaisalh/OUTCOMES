@@ -10,5 +10,6 @@ const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;"
 
 export function orgMenu(orgs: string[] | undefined, current: string): string {
   if (!orgs || orgs.length === 0) return "";
-  return `<div class="popnote muted">Platform administrator: switch organisation</div>${orgs.map((o) => `<button class="item${o === current ? " on" : ""}" data-action="switch-org" data-org="${esc(o)}"${o === current ? ' aria-current="true"' : ""}>${esc(o)}${o === current ? " (you are here)" : ""}${/test/i.test(o) ? " · test" : ""}</button>`).join("")}`;
+  const here = current === "_platform";
+  return `<div class="popnote muted">Platform administrator</div><button class="item${here ? " on" : ""}" data-action="switch-org" data-org="_platform"${here ? ' aria-current="true"' : ""}>Platform settings${here ? " (you are here)" : ""}</button><div class="popnote muted">Switch organisation</div>${orgs.map((o) => `<button class="item${o === current ? " on" : ""}" data-action="switch-org" data-org="${esc(o)}"${o === current ? ' aria-current="true"' : ""}>${esc(o)}${o === current ? " (you are here)" : ""}${/test/i.test(o) ? " · test" : ""}</button>`).join("")}`;
 }

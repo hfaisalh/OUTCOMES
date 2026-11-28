@@ -89,6 +89,8 @@ import { resolveArea } from "../modules/14-locations/areas";
 initPlacePicker(searchPlaces);
 import { viewAsMenu } from "./view-as-menu";
 import { orgMenu } from "./org-menu";
+import { platformPage } from "./platform/platform-page";
+import { loadPlatform, platformUi } from "./platform/platform-events";
 import { DEMO_ROLES, suggestItemFrameworks } from "./demo-data";
 import { setItemKind, setItemUnits } from "../modules/02-project-rules/benefits";
 import { setItemTimeline } from "../modules/02-project-rules/timeline";
@@ -459,9 +461,24 @@ let lastListSig = "";
 function settleConfirmations(): void {
   state.confirmations = confirmOnBehalf(state.confirmations, state.assignments.records, state.allocations.stock ?? [], state.allocations.records, new Date().toISOString()).value;
 }
+// The platform console (DECISIONS 336): the platform administrator's own screen, outside any organisation. A top bar with the account menu (switch organisation, sign out) over the console.
+const ICON_USER_P = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`;
+function platformShellHtml(me: Me): string {
+  const menu = state.topMenu === "user" ? `<div class="pop" role="menu"><div class="pophead">${esc(me.name)}<div class="muted">Platform administrator</div></div>${orgMenu(me.orgs, "_platform")}<button class="item" data-action="sign-out">Sign out</button></div>` : "";
+  const person = `<span class="popwrap"><button class="iconbtn${state.topMenu === "user" ? " on" : ""}" data-menu="user" title="${esc(me.name)}" aria-label="Your account" aria-expanded="${state.topMenu === "user"}">${ICON_USER_P}</button>${menu}</span>`;
+  return `<a class="skip" href="#main">Skip to the page</a><div class="pfshell"><header class="top"><span class="brand-inline"><img class="brand-mark" src="/brand/mark-light.svg" alt="" width="26" height="26"> OUTCOMES</span><span class="badge-demo badge-platform">PLATFORM SETTINGS</span>
+    <span class="ver" title="The version of this page. If it is not the latest, refresh the page.">${esc(typeof __BUILD_LABEL__ === "string" ? __BUILD_LABEL__ : "dev")}</span><div class="who">${person}</div></header>
+    <main class="content pfmain" id="main" tabindex="-1">${platformPage(platformUi)}</main></div>`;
+}
+
 let lastFocusedPage = ""; // the page focus was last moved to, so a redraw of the same page does not steal focus
 function draw(): void {
   // Rule (DECISIONS 91): until a session is found, or the demo is chosen, only the sign-in screen is shown.
+  if (state.gate === "platform" && state.me) {
+    (document.getElementById("shell") as HTMLElement).innerHTML = platformShellHtml(state.me);
+    document.title = "Platform settings \u00B7 OUTCOMES";
+    return;
+  }
   if (state.gate !== "app") {
     const html = state.gate === "checking" ? checkingHtml() : state.gate === "partner" && state.partnerSlice && state.me ? partnerHomeHtml(state.partnerSlice, state.me.name, typeof __BUILD_LABEL__ === "string" ? __BUILD_LABEL__ : "dev", partnerUi, state.me.canReturn === true) : signinHtml(state.ownerNote, typeof __BUILD_LABEL__ === "string" ? __BUILD_LABEL__ : "dev");
     (document.getElementById("shell") as HTMLElement).innerHTML = html;
@@ -509,7 +526,7 @@ function draw(): void {
   // Icon menus in the top bar (DECISIONS 92): settings (a gear) and the person (name, role and sign out). One opens at a time, and a click elsewhere closes it.
   const ICON_GEAR = ICON_SETTINGS.replace("<svg ", '<svg width="18" height="18" ');
   const ICON_USER = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`;
-  const gear = setupEntry ? `<span class="popwrap"><button class="iconbtn${setupEntry.pages.some((p) => p.id === state.page) || state.topMenu === "settings" ? " on" : ""}" data-menu="settings" title="Settings" aria-label="Settings${openCount > 0 ? `, ${openCount} need attention` : ""}" aria-expanded="${state.topMenu === "settings"}">${ICON_GEAR}${openCount > 0 ? `<span class="dot" aria-hidden="true">${openCount}</span>` : ""}</button>${state.topMenu === "settings" ? `<div class="pop" role="menu"><div class="pophead">Settings</div>${setupEntry.pages.map((p) => `<a data-page="${p.id}" role="menuitem" class="${p.id === state.page ? "on" : ""}"><span class="ico">${p.icon}</span>${esc(p.label)}${p.id === "attention" && openCount > 0 ? ` <span class="pill review">${openCount}</span>` : ""}</a>`).join("")}</div>` : ""}</span>` : "";
+  const gear = setupEntry ? `<span class="popwrap"><button class="iconbtn${setupEntry.pages.some((p) => p.id === state.page) || state.topMenu === "settings" ? " on" : ""}" data-menu="settings" title="Settings" aria-label="Settings${openCount > 0 ? `, ${openCount} need attention` : ""}" aria-expanded="${state.topMenu === "settings"}">${ICON_GEAR}${openCount > 0 ? `<span class="dot" aria-hidden="true">${openCount}</span>` : ""}</button>${state.topMenu === "settings" ? `<div class="pop" role="menu"><div class="pophead">Settings</div>${state.me?.platform ? `<button class="item" data-action="switch-org" data-org="_platform">Platform settings</button>` : ""}${setupEntry.pages.map((p) => `<a data-page="${p.id}" role="menuitem" class="${p.id === state.page ? "on" : ""}"><span class="ico">${p.icon}</span>${esc(p.label)}${p.id === "attention" && openCount > 0 ? ` <span class="pill review">${openCount}</span>` : ""}</a>`).join("")}</div>` : ""}</span>` : "";
   const person = `<span class="popwrap"><button class="iconbtn${state.topMenu === "user" ? " on" : ""}" data-menu="user" title="${state.me ? esc(state.me.name) : "Sign in"}" aria-label="Your account" aria-expanded="${state.topMenu === "user"}">${ICON_USER}</button>${state.topMenu === "user" ? `<div class="pop" role="menu">${state.me
     ? `<div class="pophead">${esc(state.me.name)}<div class="muted">${state.me.platform ? "Platform administrator · " : ""}${esc(state.me.org)}${state.me.storage === "memory" ? " · temporary storage" : ""}</div></div><div class="popnote muted">${state.me.perms.length} OUTCOMES permission${state.me.perms.length === 1 ? "" : "s"} from your CRM role.</div>${orgMenu(state.me.platform ? state.me.orgs : undefined, state.me.org)}${viewAsMenu(state.me.partners)}<button class="item" data-action="sign-out">Sign out</button>`
     : `<div class="pophead">Demo<div class="muted">Invented data, nothing is saved.</div></div><label class="popnote muted">Pretend to hold this CRM role<select id="role">${DEMO_ROLES.map((r) => `<option value="${r.id}"${r.id === state.roleId ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select></label><button class="item" data-action="show-signin">Sign in</button>`}</div>` : ""}</span>`;
@@ -519,7 +536,7 @@ function draw(): void {
   const shell = document.getElementById("shell") as HTMLElement;
   shell.innerHTML = `<a class="skip" href="#main">Skip to the page</a><div class="app">
     <aside class="side"><div class="brand"><img class="brand-mark" src="/brand/mark-light.svg" alt="" width="30" height="30"><span>OUTCOMES<small>Minhaj Welfare Foundation</small></span></div><nav class="nav">${sections}</nav><div class="foot">${state.me ? "Live data from your CRM." : "Demo with invented data. Nothing is saved."}</div></aside>
-    <header class="top">${state.me ? `<span class="badge-demo${state.me.org === "mwf-test" ? " badge-test" : ""}">${state.me.org === "mwf-test" ? "TEST ORGANISATION · invented data only" : "Signed in from the CRM"}${state.me.storage === "memory" ? " · TEMPORARY STORAGE, nothing is kept" : ""}</span>` : `<span class="badge-demo">Demo with invented data</span>`}
+    <header class="top">${state.me ? `<span class="badge-demo${state.me.orgKind === "test" || state.me.org === "mwf-test" ? " badge-test" : ""}">${state.me.orgKind === "test" || state.me.org === "mwf-test" ? "TEST ORGANISATION · invented data only" : "Signed in from the CRM"}${state.me.storage === "memory" ? " · TEMPORARY STORAGE, nothing is kept" : ""}</span>` : `<span class="badge-demo">Demo with invented data</span>`}
       <span class="ver" title="The version of this page. If it is not the latest, refresh the page.">${esc(typeof __BUILD_LABEL__ === "string" ? __BUILD_LABEL__ : "dev")}</span>
       <div class="who">${gear}${person}</div></header>
     <main class="content" id="main" tabindex="-1">${moduleTabs}${frameLists(body)}</main></div>`;
@@ -1086,6 +1103,7 @@ draw();
 // If the person arrived from the CRM there is a session: switch from demo to live data.
 void fetchMe().then((me) => {
   if (me?.partner) return enterPartner(me);
+  if (me?.platform && me.org === "_platform") { state.me = me; state.gate = "platform"; draw(); return void loadPlatform(); } // the platform console (DECISIONS 336)
   if (me) { state.gate = "app"; return enterLive(me); }
   if (state.gate === "checking") { state.gate = "signin"; draw(); }
   return undefined;

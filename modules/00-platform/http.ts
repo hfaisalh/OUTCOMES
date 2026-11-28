@@ -51,6 +51,8 @@ export function need(req: HttpRequest, d: Deps, perm: string): { claims: Claims 
   const claims = sessionOf(req, d);
   if (!claims) return { response: json(401, { error: "Please open OUTCOMES from the CRM to sign in." }) };
   if (!claims.perms.includes(P.access) || !claims.perms.includes(perm)) return { response: json(403, { error: "Your CRM role does not allow this." }) };
+  // Rule (DECISIONS 336): a platform administrator in the platform console is not inside any organisation, so no organisation's data or settings can be reached from there. Open an organisation first.
+  if (claims.org === "_platform") return { response: json(403, { error: "Open an organisation first: the platform console holds no organisation data." }) };
   // Rule (DECISIONS 249): a partner's sign-in reaches the partner's own endpoint only, whatever permissions its token lists. Staff never hold the partner permission.
   if (claims.partner !== undefined && perm !== PARTNER_PERMISSION) return { response: json(403, { error: "This is not open to a partner sign-in." }) };
   if (perm === PARTNER_PERMISSION && claims.partner === undefined) return { response: json(403, { error: "This is for a partner's sign-in." }) };

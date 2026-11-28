@@ -5,7 +5,8 @@ import { orgMenu } from "./org-menu";
 describe("the organisation switcher", () => {
   it("lists each organisation as a button, marks where you are, and labels a test organisation", () => {
     const html = orgMenu(["mwf", "mwf-test"], "mwf");
-    expect(html).toContain("Platform administrator: switch organisation");
+    expect(html).toContain("Switch organisation");
+    expect(html).toContain('data-action="switch-org" data-org="_platform">Platform settings'); // the button to the platform console
     expect(html).toContain('data-action="switch-org" data-org="mwf-test"');
     expect(html).toContain('aria-current="true">mwf (you are here)');
     expect(html).toContain("mwf-test · test");

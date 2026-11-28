@@ -183,7 +183,7 @@ describe("the platform administrator signs in on the same screen (decision 333)"
     const me = (await handleMe(as(cookieOf(r)), d)).body as { platform: boolean; orgs: string[]; org: string; perms: string[] };
     expect(me.platform).toBe(true);
     expect(me.orgs.sort()).toEqual(["beta", "mwf"]); // every organisation, never the reserved place itself
-    expect(me.org).toBe("mwf");
+    expect(me.org).toBe("mwf"); // opens the owner's organisation; the platform console is the Platform settings button
     expect(me.perms.length).toBeGreaterThan(5);
   });
 
@@ -197,7 +197,11 @@ describe("the platform administrator signs in on the same screen (decision 333)"
     expect(me).toMatchObject({ org: "beta", platform: true, name: "Pat Platform" });
     expect((await d.store.listChanges("beta", 50)).some((x) => x.by === "Pat Platform (platform)" && x.action === "platform-enter")).toBe(true);
     expect((await handleSignIn(by(c, { action: "switch-org", org: "nowhere" }), d)).status).toBe(400);
-    expect((await handleSignIn(by(c, { action: "switch-org", org: "_platform" }), d)).status).toBe(400); // the reserved place is not an organisation
+    // the platform console is the reserved place: a platform administrator may go there and back, and from there no organisation's data can be reached
+    const pf = cookieOf(await handleSignIn(by(c, { action: "switch-org", org: "_platform" }), d));
+    expect(((await handleMe(as(pf), d)).body as { org: string; orgs: string[] }).org).toBe("_platform");
+    expect((await handleOutcomes(as(pf), d)).status).toBe(403);
+    expect((await handleConfig(as(pf), d)).status).toBe(403);
   });
 
   it("is refused to everyone else: an organisation's own administrator cannot switch organisation", async () => {
@@ -218,5 +222,55 @@ describe("the platform administrator signs in on the same screen (decision 333)"
     const r = await signIn("ben@beta.org", "a-long-beta-password-1");
     expect(r.status).toBe(200);
     expect(((await handleMe(as(cookieOf(r)), d)).body as { org: string }).org).toBe("beta");
+  });
+
+  describe("the platform console", () => {
+    const pfCookie = async () => {
+      await putPlatform([platformLogin("pat@platform.org", "a-long-platform-password")]);
+      const c = cookieOf(await signIn("pat@platform.org", "a-long-platform-password"));
+      return cookieOf(await handleSignIn(by(c, { action: "switch-org", org: "_platform" }), d));
+    };
+    it("lists the organisations with counts and features, and no gift or person", async () => {
+      await d.store.putConfig("beta", { ...defaultConfig(), orgName: "Beta Trust", orgKind: "test", logins: [{ email: "b@beta.org", name: "B", role: "viewer", hash: "x" }] } as never);
+      const r = await handleSignIn(by(await pfCookie(), { action: "platform-orgs" }), d);
+      const orgs = (r.body as { orgs: { id: string; name: string; kind: string; users: number; features: Record<string, boolean> }[] }).orgs;
+      expect(orgs.map((o) => o.id).sort()).toEqual(["beta", "mwf"]);
+      expect(orgs.find((o) => o.id === "beta")).toMatchObject({ name: "Beta Trust", kind: "test", users: 1 });
+      expect(orgs[0]?.features).toMatchObject({ home: true });
+      expect(JSON.stringify(r.body)).not.toMatch(/hash|supporter|beneficiar/i);
+    });
+    it("makes an organisation with its first administrator, who can then sign in", async () => {
+      const pf = await pfCookie();
+      const made = await handleSignIn(by(pf, { action: "platform-create-org", id: "alpha", name: "Alpha Trust", kind: "test", adminName: "Ada", adminEmail: "ada@alpha.org", adminPassword: "a-long-temporary-pass" }), d);
+      expect(made.status).toBe(200);
+      const cfg = (await d.store.getConfig("alpha"))!;
+      expect(cfg).toMatchObject({ orgName: "Alpha Trust", orgKind: "test", crm: { kind: "upload" } });
+      expect(JSON.stringify(cfg.logins)).not.toContain("a-long-temporary-pass"); // only a hash
+      const ada = await signIn("ada@alpha.org", "a-long-temporary-pass");
+      expect(((await handleMe(as(cookieOf(ada)), d)).body as { org: string; orgKind: string }).org).toBe("alpha");
+      expect((await d.store.listChanges("alpha", 10)).some((x) => x.by === "Pat Platform (platform)")).toBe(true);
+    });
+    it("refuses a bad or used short code, a short password and a reserved name", async () => {
+      const pf = await pfCookie();
+      const make = (over: Record<string, unknown>) => handleSignIn(by(pf, { action: "platform-create-org", id: "gamma", name: "G", kind: "production", adminName: "A", adminEmail: "a@g.org", adminPassword: "a-long-temporary-pass", ...over }), d);
+      expect((await make({ id: "_platform" })).status).toBe(400);
+      expect((await make({ id: "Bad Code!" })).status).toBe(400);
+      expect((await make({ id: "mwf" })).status).toBe(400); // already used
+      expect((await make({ adminPassword: "short" })).status).toBe(400);
+      expect((await make({ adminEmail: "nope" })).status).toBe(400);
+      expect((await make({})).status).toBe(200);
+    });
+    it("switches a feature for another organisation and logs it there", async () => {
+      const pf = await pfCookie();
+      const r = await handleSignIn(by(pf, { action: "platform-feature", org: "mwf", id: "automation", on: false }), d);
+      expect(r.status).toBe(200);
+      expect((await d.store.getConfig("mwf"))!.features).toEqual({ automation: false });
+      expect((await d.store.listChanges("mwf", 10)).some((x) => x.action === "platform-feature")).toBe(true);
+      expect((await handleSignIn(by(pf, { action: "platform-feature", org: "mwf", id: "invented", on: true }), d)).status).toBe(400);
+    });
+    it("is closed to everyone who is not a platform administrator", async () => {
+      expect((await handleSignIn(by(owner, { action: "platform-orgs" }), d)).status).toBe(403);
+      expect((await handleSignIn(by(owner, { action: "platform-create-org", id: "x1" }), d)).status).toBe(403);
+    });
   });
 });

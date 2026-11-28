@@ -42,6 +42,8 @@ export interface Me {
   partners?: { id: string; name: string }[]; // the partners a person who may change settings can look at the app as (DECISIONS 255)
   platform?: boolean; // true for a platform administrator (DECISIONS 333)
   orgs?: string[]; // the organisations a platform administrator may switch to
+  orgKind?: "production" | "test"; // a test organisation is marked (DECISIONS 336)
+  orgName?: string;
   canReturn?: boolean; // true while a staff person is looking at the app as a partner
   logins?: { email: string; name: string; role: string; partnerId?: string }[]; // the test accounts, for a person who may change settings (DECISIONS 250)
 }
@@ -88,6 +90,11 @@ export const loadPartner = () => call<PartnerSlice>("/api/outcomes");
 // A partner accepts or refuses its own gifts (DECISIONS 254). The answer is the partner's fresh slice with a message.
 export const partnerAnswer = (body: Record<string, unknown>) => call<PartnerSlice & { message?: string }>("/api/outcomes", { method: "POST", body });
 // Switch between the staff view and a partner's view, for testing (DECISIONS 255). An empty id goes back to staff.
+export interface PlatformOrg { id: string; name: string; kind: "production" | "test"; gifts: number; users: number; partners: number; features: Record<string, boolean>; lastPickup: string }
+const platformCall = (body: Record<string, unknown>) => call<{ ok?: boolean; orgs: PlatformOrg[] }>("/api/owner-login", { method: "POST", body });
+export const platformOrgs = () => platformCall({ action: "platform-orgs" });
+export const platformCreateOrg = (body: Record<string, unknown>) => platformCall({ action: "platform-create-org", ...body });
+export const platformFeature = (org: string, id: string, on: boolean) => platformCall({ action: "platform-feature", org, id, on });
 export const switchOrg = (org: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "switch-org", org } });
 export const viewAs = (partner: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "view-as", partner } });
 export const signOut = () => call<{ ok: boolean }>("/api/logout", { method: "POST", body: {} });
