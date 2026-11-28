@@ -12,6 +12,7 @@ import { CYCLE_LABELS, FULFILLED_LABELS, type Cycle, type Fulfilled, type Framew
 import { assignOf, confirmDaysOf, flagOf, fulfilledOf, reportLoopOf, totalDays, unitModeOf } from "../../modules/02-project-rules/workflows";
 import { typeForFramework, type OutcomeType } from "../../modules/05-outcomes/outcome-types";
 import { flowChart } from "./workflow-flowchart";
+import { flowCaption, flowKey, flowTools, layersShown } from "./workflow-flow-panel";
 import { ICONS, iconHtml, itemIcon } from "../shared/icons";
 import { esc, type View } from "../shared/pages";
 
@@ -154,7 +155,7 @@ export function workflowsPage(v: View): string {
           <button class="iconact" data-action="remove-framework" data-id="${esc(f.id)}" title="Remove this workflow" aria-label="Remove this workflow">${BIN}</button></div>
           <p class="wf-sentence">Items assigned to this workflow follow these set rules.</p>
           ${fws.length > 1 ? `<div class="wf-merge"><label class="muted">Same flow as another workflow? <select id="wf-merge-to" aria-label="Merge into">${fws.filter((x) => x.id !== f.id).map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label> <button type="button" data-action="merge-framework" data-id="${esc(f.id)}" title="Moves every item of this workflow to the one chosen, keeps each item's own units per beneficiary, and removes this workflow">Merge into it</button></div>` : ""}</div>
-        <section class="card"><h2 class="wf-h">The flow</h2><div class="wf-flowwrap">${flowChart(f, type, stage)}</div><p class="wf-legend muted"><svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><rect x="1" y="1" width="14" height="10" rx="2" class="fc-node"/></svg> a stage <svg viewBox="0 0 16 14" width="16" height="14" aria-hidden="true"><path d="M8 1 15 7 8 13 1 7z" class="fc-node"/></svg> a process</p>
+        <section class="card"><div class="fc-bar"><h2 class="wf-h">The flow</h2>${flowTools(sel.hide)}</div><div class="wf-flowwrap">${flowChart(f, type, stage, layersShown(sel.hide))}</div>${flowKey()}${flowCaption(stage)}
           <div class="wf-rules${stage === 1 ? "" : " one"}"><div class="wf-rule">${stagePanel(f, type, stage, v)}</div>${stage === 1 ? sim : ""}</div></section>
       </div></div>
     ${iconsCard}${iconModal(f)}`;

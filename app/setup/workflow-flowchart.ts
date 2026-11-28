@@ -1,85 +1,89 @@
 /**
  * workflow-flowchart.ts
  *
- * What it does: draws the flow chart of one workflow (DECISIONS 136 to 140) as an inline SVG. It follows the diagram-design method: shape carries the type (a rectangle is a stage, a diamond is a process), straight right-angle connectors with an arrow, every branch labelled, and one accent on the focal step.
- * It describes the RULES only, never the inputs (no numbers of units, no names of items or outcomes). A step decided by a rule carries that rule's icon.
- * Each step is a button for its stage, so clicking the chart opens that stage's rules below.
- * Who calls it: app/setup/workflows-page.ts. Depends on: the workflow and its outcome type (types only). Pure: it takes data and returns an SVG string.
+ * What it does: draws the flow chart of one workflow (DECISIONS 136 to 140, 347) as an inline SVG. Shape carries the type: a rectangle is a stage, a diamond is a process (someone acts or decides, and can say no). Rules hang above each step in blue and what it needs hangs below it in amber, each on its own dotted line. A circled tick is an acceptance or an approval, a circled cross a rejection, and the recurring icon the repeat.
+ * It describes how the engine works, never a workflow's inputs: no figures, no item names. The words come from modules/16-rules/flow-steps.ts, so the chart and the Rules page cannot disagree. Each step opens its panel under the chart.
+ * Who calls it: app/setup/workflows-page.ts. Depends on: the workflow (types and its switches), flow-steps.ts and the symbols of the Gifts list. Pure: it takes data and returns an SVG string.
  */
 
-import { CYCLE_LABELS, type FrameworkTemplate } from "../../modules/02-project-rules/categories";
-import { reportLoopOf } from "../../modules/02-project-rules/workflows";
+import { type FrameworkTemplate } from "../../modules/02-project-rules/categories";
+import { flagOf, reportLoopOf } from "../../modules/02-project-rules/workflows";
 import type { OutcomeType } from "../../modules/05-outcomes/outcome-types";
+import { FLOW_STEPS, type FlowStep } from "../../modules/16-rules/flow-steps";
 
-// Rule icons as line paths (24 by 24), the same set as the stage boxes use.
-const RULE_PATHS: Record<string, [string, string]> = {
-  split: ['<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v8.5l6 6M12 12l-6 6"/>', "Rule: gift into work order units and shares"],
-  outcome: ['<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>', "The outcome is set by the item"],
-  hold: ['<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', "Rule: release only when fully paid"],
-  release: ['<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>', "Rule: released as each payment arrives"],
-  assign: ['<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>', "Rule: how it is assigned to a partner"],
-  confirm: ['<path d="M5 12.5l4.5 4.5L19 7.5"/>', "Rule: the partner approves or rejects the batch"],
-  approve: ['<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>', "Rule: MWF approves before the donor sees the data"],
-  deliver: ['<path d="M9 4h6v3H9zM6 6h12v15H6z"/><path d="M9 13l2 2 4-4"/>', "Rule: what the partner supplies"],
-  feedback: ['<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>', "Feedback from the donor"],
-  report: ['<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', "Rule: tasks and the donor report"],
-};
-
-const W = 104, H = 56, GAP = 28, Y = 52, X0 = 8;
-const ROOM = 30; // extra length of an arrow that carries an approved tick, so the line runs in and out of it
+// --- Layout ---
+// Steps sit on one spine. The two gaps that hold an accept tick are wider, so the tick is part of the journey.
+const W = 80, H = 52, GAP = 16, GATE = 58, X0 = 26, Y = 176, MID = Y + H / 2, DH = H + 20, HALF = W / 2 + 5;
+const gapAfter = (i: number): number => (FLOW_STEPS[i]?.id === "confirm" || FLOW_STEPS[i]?.id === "review" ? GATE : GAP);
+const X: number[] = [];
+{ let x = X0; FLOW_STEPS.forEach((_, i) => { X.push(x); x += W + gapAfter(i); }); }
+const nx = (i: number): number => X[i] as number;
+const cx = (i: number): number => nx(i) + W / 2;
+const idx = (id: string): number => FLOW_STEPS.findIndex((s) => s.id === id);
+const isProcess = (i: number): boolean => FLOW_STEPS[i]?.kind === "process";
+const WIDTH = nx(FLOW_STEPS.length - 1) + W + X0;
+const LINE = 13;
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// A small circled tick (approved, green) or circled cross (rejected, red), drawn on an arrow.
-const badge = (cx: number, cy: number, ok: boolean): string => `<g transform="translate(${cx} ${cy})" class="fc-badge ${ok ? "ok" : "no"}"><title>${ok ? "Approved" : "Rejected"}</title><circle r="8.5"/>${ok ? '<path d="M-4 0.5 L-1.2 3.3 L4 -2.6"/>' : '<path d="M-3.2 -3.2 L3.2 3.2 M3.2 -3.2 L-3.2 3.2"/>'}</g>`;
+// Where a diamond's slanted edge, or a rectangle's straight edge, is at a distance from the centre.
+const edgeDown = (i: number, off: number): number => (isProcess(i) ? MID + (DH / 2) * (1 - off / HALF) : Y + H);
 
-// Text in the middle of a box, one line per bar-separated part.
-const lines = (text: string, x: number, y: number): string => text.split("|").map((t, i, all) => `<text x="${x}" y="${y + (i - (all.length - 1) / 2) * 13}" text-anchor="middle" class="fc-t">${esc(t)}</text>`).join("");
-const ruleIcon = (key: string, x: number, y: number): string => { const r = RULE_PATHS[key]; return r ? `<g transform="translate(${x} ${y}) scale(.62)" class="fc-ri"><title>${esc(r[1])}</title>${r[0]}</g>` : ""; };
+// --- Icons, the same as the live chart and the Gifts list ---
+const RECURRING = '<path d="M20 11a8 8 0 0 0-14.6-3.2M4.5 4.5v3.8h3.8"/><path d="M4 13a8 8 0 0 0 14.6 3.2M19.5 19.5v-3.8h-3.8"/>';
+const badge = (x: number, y: number, ok: boolean, title: string): string => `<g transform="translate(${x} ${y}) scale(1.15)" class="fc-badge ${ok ? "ok" : "no"}"><title>${esc(title)}</title><circle r="8.5"/>${ok ? '<path d="M-4 0.5 L-1.2 3.3 L4 -2.6"/>' : '<path d="M-3.2 -3.2 L3.2 3.2 M3.2 -3.2 L-3.2 3.2"/>'}</g>`;
+const loopBadge = (x: number, y: number, broken: boolean): string => `<g transform="translate(${x} ${y}) scale(1.15)" class="fc-badge loop${broken ? " off" : ""}"><title>${broken ? "The repeat ends" : "Repeats"}</title><circle r="8.5"/><g transform="translate(-6 -6) scale(.5)" class="fc-ri">${RECURRING}</g>${broken ? '<path class="slash" d="M-6 6L6-6"/>' : ""}</g>`;
+
+// Text in the middle of a block, one line each, centred on x.
+const block = (lines: string[], x: number, y: number, cls: string): string => `<text x="${x}" y="${y}" text-anchor="middle" class="fc-l ${cls}">${lines.map((t, k) => `<tspan x="${x}" dy="${k ? LINE : 0}">${esc(t)}</tspan>`).join(" ")}</text>`;
+
+export interface FlowShow { rules: boolean; needs: boolean }
 
 /**
- * Rule (DECISIONS 140): each box carries only its title: Gift, Work order, Assignment, Confirmation, Allocation, Review, Report, Complete, Feedback. Everything else about a stage is
- * a decision, set in the panel under the chart. A rectangle is a stage (a state the work order is in) and a diamond is a process (done to move it on, approved or rejected).
- * Gift, Work order, Allocation, Report, Complete and Feedback are stages. Assignment, Confirmation and Review are processes. A rejected confirmation goes back to Assignment, a rejected
- * review goes back to Allocation. Clicking a box opens its panel: 1 Work order, 2 Assignment, 3 Confirmation, 4 Allocation, 5 Review, 6 Report, 7 Feedback. Gift and Complete have none.
+ * Rule (DECISIONS 140, 347): a box carries only its title. The rules and needs hang outside it, in words that hold for any organisation. What this workflow decides (days, phases, switches) is set in the panel under the chart.
+ * Clicking a step opens its panel: Work order 1, Assignment 2, Confirmation 3, Allocation and Delivery 4, Review 5, Report and Complete 6, Feedback 7, the repeat 8. Gift has none.
+ * A step the workflow switches off (no review, no feedback) is drawn dashed. Feedback is dashed too, since it is not built yet.
  */
-export function flowChart(fw: FrameworkTemplate, _type: OutcomeType | undefined, stage: number): string {
-  const mid = Y + H / 2;
-  const parts: string[] = [];
-  const edges: string[] = [];
-  let x = X0;
-  let prevRight: number | null = null;
-  const open = (n: number): string => (n === stage ? " on" : "");
-  const link = (to: number, label = ""): void => { if (prevRight !== null) edges.push(`<path d="M${prevRight} ${mid} H${to}" class="fc-edge" marker-end="url(#fc-arrow)"/>${label === "Approve" ? badge((prevRight + to) / 2, mid, true) : label ? `<text x="${(prevRight + to) / 2}" y="${mid - 8}" text-anchor="middle" class="fc-lbl">${esc(label)}</text>` : ""}`); };
-  const place = (w: number, draw: (cx: number) => string, label = ""): number => { if (label === "Approve") x += ROOM; link(x, label); const c = x + w / 2; parts.push(draw(c)); prevRight = x + w; x += w + GAP; return c; };
-  const step = (n: number, aria: string, inner: string): string => `<g data-wf-stage="${n}" class="fc-step" role="button" tabindex="0" aria-label="${esc(aria)}">${inner}</g>`;
-  const rect = (n: number, c: number, title: string, icon: string): string => step(n, title, `<rect x="${c - W / 2}" y="${Y}" width="${W}" height="${H}" rx="6" class="fc-node${open(n)}"/>${icon ? ruleIcon(icon, c - W / 2 + 4, Y + 3) : ""}${lines(title, c, mid)}`);
-  const diamond = (n: number, c: number, title: string, icon: string): string => step(n, title, `<path d="M${c} ${Y - 6} L${c + W / 2 + 6} ${mid} L${c} ${Y + H + 6} L${c - W / 2 - 6} ${mid} Z" class="fc-node${open(n)}"/>${icon ? ruleIcon(icon, c - 8, Y - 22) : ""}${lines(title, c, mid)}`);
-  const fixed = (c: number, title: string): string => `<g class="fc-fixed"><rect x="${c - W / 2}" y="${Y}" width="${W}" height="${H}" rx="6" class="fc-node"/>${lines(title, c, mid)}</g>`;
-
-  place(W, (c) => fixed(c, "Gift"));
-  place(W, (c) => rect(1, c, "Work order", "split"));
-  const assignX = place(W, (c) => diamond(2, c, "Assignment", "assign"));
-  const confirmX = place(W, (c) => diamond(3, c, "Confirmation", "confirm"));
-  const allocX = place(W, (c) => rect(4, c, "Allocation", "deliver"), "Approve");
-  const reviewX = place(W, (c) => diamond(5, c, "Review", "approve"));
-  const reportX = place(W, (c) => rect(6, c, "Report", "report"), "Approve");
-  const completeX = place(W, (c) => fixed(c, "Complete"));
-  const feedbackX = place(W, (c) => rect(7, c, "Feedback", "feedback"));
-  const width = x - GAP + X0;
-  // Rejected branches go back, under the row: a rejected confirmation to assignment, a rejected review to allocation.
-  const ly = Y + H + 30;
-  const back = (from: number, to: number, label: string): string => `<path d="M${from} ${Y + H + 6} V${ly} H${to} V${Y + H + 6}" class="fc-edge dashed" marker-end="url(#fc-arrow)"/>${badge((from + to) / 2, ly, false)}<text x="${(from + to) / 2}" y="${ly + 20}" text-anchor="middle" class="fc-lbl">${esc(label)}</text>`;
-  // Rule (DECISIONS 317): a living workflow loops from Complete back to Report on its cycle while payments keep coming (above the row), and goes on to Feedback only when the gift stops or its plan ends (under the row).
-  const every = reportLoopOf(fw);
-  const top = Y - 28;
-  const loopBadge = (cx: number, cy: number, broken: boolean): string => `<g transform="translate(${cx} ${cy})" class="fc-badge loop${broken ? " off" : ""}"><title>${broken ? "The loop ends" : "The report repeats"}</title><circle r="10"/><g transform="translate(-7.5 -7.5) scale(.62)" class="fc-ri">${RULE_PATHS["release"]?.[0] ?? ""}</g>${broken ? '<path d="M-8 8 L8 -8" class="slash"/>' : ""}</g>`;
-  // The loop icons are steps of their own: a click opens the reporting loop panel (stage 8) where how often and for how long are set.
-  const loopStep = (inner: string, aria: string): string => step(8, aria, `<g class="fc-loopbtn${stage === 8 ? " on" : ""}">${inner}</g>`);
-  const loop = every
-    ? `<path d="M${completeX} ${Y} V${top} H${reportX} V${Y - 2}" class="fc-edge loop" marker-end="url(#fc-arrow)"/>${loopStep(loopBadge((reportX + completeX) / 2, top, false), "The reporting loop: click to set how often and for how long")}<text x="${(reportX + completeX) / 2}" y="${top - 14}" text-anchor="middle" class="fc-sub">Repeats ${esc(CYCLE_LABELS[every].toLowerCase())} while payments continue</text>`
-      + `<path d="M${completeX} ${Y + H} V${ly} H${feedbackX} V${Y + H + 2}" class="fc-edge loop" marker-end="url(#fc-arrow)"/>${loopStep(loopBadge((completeX + feedbackX) / 2, ly, true), "When the reporting loop ends: click to set the term of reporting")}<text x="${(completeX + feedbackX) / 2}" y="${ly + 28}" text-anchor="middle" class="fc-sub">When the gift stops, its plan ends or its place is released</text>`
+export function flowChart(fw: FrameworkTemplate, _type: OutcomeType | undefined, stage: number, show: FlowShow = { rules: true, needs: true }): string {
+  const step = (s: FlowStep): { skip: boolean; faint: boolean } => ({ skip: s.flag !== undefined && !flagOf(fw, s.flag), faint: !s.built });
+  const parts: string[] = [`<text x="${X0}" y="14" class="fc-h rl-t">${show.rules ? "RULES" : ""}</text>`];
+  // The spine, with an arrow into and out of each tick.
+  for (let i = 0; i < FLOW_STEPS.length - 1; i++) {
+    const a = nx(i) + W, b = nx(i + 1), tick = gapAfter(i) === GATE;
+    if (tick) {
+      const m = (a + b) / 2;
+      parts.push(`<path d="M${a} ${MID} H${m - 14}" class="fc-edge" marker-end="url(#fc-arrow)"/><path d="M${m + 11} ${MID} H${b - 1}" class="fc-edge" marker-end="url(#fc-arrow)"/>${badge(m, MID, true, FLOW_STEPS[i]?.id === "confirm" ? "Accepted" : "Approved")}`);
+    } else parts.push(`<path d="M${a} ${MID} H${b - 1}" class="fc-edge" marker-end="url(#fc-arrow)"/>`);
+  }
+  // The steps, each with its rules above and its needs below. Neighbours alternate in height so their words never touch.
+  FLOW_STEPS.forEach((s, i) => {
+    const c = cx(i), { skip, faint } = step(s), on = s.panel !== null && s.panel === stage && stage !== 8;
+    const up = i % 2 === 0 ? 34 : 92, down = Y + H + 112 + (i % 2 === 0 ? 0 : 58), topEdge = isProcess(i) ? MID - DH / 2 : Y, botEdge = isProcess(i) ? MID + DH / 2 : Y + H;
+    const cls = `fc-node${on ? " on" : ""}${skip || faint ? " muted" : ""}`;
+    const shape = isProcess(i)
+      ? `<path d="M${c} ${MID - DH / 2} L${c + HALF} ${MID} L${c} ${MID + DH / 2} L${c - HALF} ${MID} Z" class="${cls}"/>`
+      : `<rect x="${nx(i)}" y="${Y}" width="${W}" height="${H}" rx="8" class="${cls}"/>`;
+    const title = `<text x="${c}" y="${MID + 4}" text-anchor="middle" class="fc-t">${esc(s.title)}</text>`;
+    const said = [s.title, ...(show.rules ? s.above : []), ...(show.needs ? s.below : [])].join(" "); // what a screen reader says is exactly the words that are shown, in the order they are shown
+    const note = skip ? `<title>${esc(s.title)}: this workflow does not use this step</title>` : faint ? `<title>${esc(s.title)}: not built yet</title>` : "";
+    const hang = (show.rules ? `<line x1="${c}" y1="${up + (s.above.length - 1) * LINE + 7}" x2="${c}" y2="${topEdge - 2}" class="fc-lr"/>${block(s.above, c, up, "rl")} ` : "")
+      + (show.needs ? `<line x1="${c}" y1="${botEdge + 2}" x2="${c}" y2="${down - 12}" class="fc-ln"/>${block(s.below, c, down, "nd")}` : "");
+    parts.push(s.panel === null
+      ? `<g class="fc-fixed">${hang}${shape}${title}</g>`
+      : `<g data-wf-stage="${s.panel}" class="fc-step" role="button" tabindex="0" aria-label="${esc(said)}">${note}${shape} ${title} ${hang}</g>`);
+  });
+  // The ways back and the way out sit under the row. They leave and arrive off-centre, so no dotted line crosses them.
+  const under = (from: string, to: string, label: string, ic: (x: number, y: number) => string, dir: number): string => {
+    const A = idx(from), B = idx(to), xa = cx(A) - dir * 18, xb = cx(B) + dir * 18, ya = edgeDown(A, 18), yb = edgeDown(B, 18), low = Math.max(ya, yb), mx = (xa + xb) / 2;
+    return `<path d="M${xa} ${ya} C${xa} ${low + 46}, ${xb} ${low + 46}, ${xb} ${yb + 2}" class="fc-edge dashed" marker-end="url(#fc-arrow)"/>${ic(mx, low + 34)}<text x="${mx}" y="${low + 63}" text-anchor="middle" class="fc-lbl">${esc(label)}</text>`;
+  };
+  const back = under("confirm", "assign", "Reject: reassign", (x, y) => badge(x, y, false, "Rejected"), 1) + under("review", "delivery", "Reject: to partner", (x, y) => badge(x, y, false, "Rejected"), 1);
+  // Rule (DECISIONS 317): a living workflow repeats from Complete back to Report while payments keep coming, and goes on to Feedback only when the gift stops or its plan ends.
+  const R = idx("report"), C = idx("complete"), lx = (cx(R) + 18 + cx(C) - 18) / 2;
+  const loopStep = (inner: string, aria: string): string => `<g data-wf-stage="8" class="fc-step fc-loopbtn${stage === 8 ? " on" : ""}" role="button" tabindex="0" aria-label="${esc(aria)}">${inner}</g>`;
+  const loop = reportLoopOf(fw)
+    ? `<path d="M${cx(C) - 18} ${Y} C${cx(C) - 18} ${Y - 36}, ${cx(R) + 18} ${Y - 36}, ${cx(R) + 18} ${Y - 2}" class="fc-edge loop" marker-end="url(#fc-arrow)"/>${loopStep(loopBadge(lx, Y - 27, false), "The repeat: click to set how often and for how long")}`
+      + under("complete", "feedback", "Repeat ends", (x, y) => loopStep(loopBadge(x, y, true), "When the repeat ends: click to set the term of reporting"), -1).replace('class="fc-edge dashed"', 'class="fc-edge loop"')
     : "";
-  const extra = back(confirmX, assignX, "Reject: reassign") + back(reviewX, allocX, "Reject: back to the partner") + loop;
-  const height = ly + 28 + 8;
-  return `<svg class="fc" viewBox="0 0 ${width} ${height}" width="${width}" role="group" aria-label="The flow of this workflow"><defs><marker id="fc-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" class="fc-head"/></marker></defs>${edges.join("")}${parts.join("")}${extra}</svg>`;
+  const height = Y + H + 112 + 58 + 4 * LINE + 22;
+  return `<svg class="fc" viewBox="0 0 ${WIDTH} ${height}" role="group" aria-label="The flow of this workflow"><defs><marker id="fc-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" class="fc-head"/></marker></defs>${parts.join("")}${back}${loop}<text x="${X0}" y="${height - 4}" class="fc-h nd-t">${show.needs ? "NEEDS" : ""}</text></svg>`;
 }

@@ -106,7 +106,7 @@ describe("the Workflows page", () => {
     const html = workflowsPage(view());
     expect(html).toContain('class="fc"');
     expect(html).toContain(">Work order<");
-    expect(html).toContain("Rule: gift into work order units and shares");
+    expect(html).toContain("converted into units"); // the rule hangs above the Work order step (DECISIONS 347)
     expect(html).toContain('data-wf-iconopen="orphan-sponsorship"'); // the icon itself opens the library
     expect(html).not.toContain("wf-modal"); // closed until it is clicked
     expect(html).not.toContain('data-tpl="icon"'); // no dropdown any more

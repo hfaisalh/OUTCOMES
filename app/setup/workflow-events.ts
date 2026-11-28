@@ -116,6 +116,9 @@ document.addEventListener("click", (e) => {
   const pick = t.closest?.("[data-wf-select]") as HTMLElement | null;
   if (pick) { state.workflowSel = { ...state.workflowSel, id: pick.dataset.wfSelect ?? "", stage: 1 }; return shell.draw(); }
   if ((t.closest?.("[data-auto]") as HTMLElement | null)?.dataset.auto === "run") return void shell.outcomeChange({ action: "auto-run" });
+  // The chart's two layers: the rules above the steps, and what each step needs below them (DECISIONS 347).
+  const layer = t.closest?.("[data-wf-layer]") as HTMLElement | null;
+  if (layer) { const k = layer.dataset.wfLayer ?? ""; const hide = new Set(state.workflowSel.hide ?? []); if (hide.has(k)) hide.delete(k); else hide.add(k); state.workflowSel = { ...state.workflowSel, hide: [...hide] }; return shell.draw(); }
   const stage = t.closest?.("[data-wf-stage]") as HTMLElement | null;
   if (stage) { state.workflowSel = { ...state.workflowSel, stage: Number(stage.dataset.wfStage) }; return shell.draw(); }
   const act = t.closest?.("[data-wf-act]") as HTMLElement | null;
