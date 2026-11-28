@@ -10,7 +10,7 @@
  * - Rule: an inbox keeps the latest 100 messages of a partner; older ones drop off. A partner sees only its own.
  */
 
-export type MessageKind = "reminder" | "late" | "moved" | "sent-back" | "new-batch";
+export type MessageKind = "reminder" | "late" | "moved" | "sent-back" | "new-batch" | "released";
 export interface PartnerMessage { id: string; partnerId: string; at: string; kind: MessageKind; title: string; text: string; read: boolean }
 export type NewMessage = Omit<PartnerMessage, "read">;
 export const MAX_PER_PARTNER = 100;
@@ -54,4 +54,10 @@ export const dueMessage = (kind: "reminder" | "late", partnerId: string, what: "
 export const movedMessage = (partnerId: string, n: number, days: number, today: string): NewMessage => ({
   id: `moved:${partnerId}:${today}`, partnerId, at: `${today}T00:00:00Z`, kind: "moved", title: "Gifts moved to another partner",
   text: `${gifts(n)} ${n === 1 ? "was" : "were"} moved to another partner because there was no answer ${days} day${days === 1 ? "" : "s"} after the deadline.`,
+});
+
+// Rule (DECISIONS 339): when a manager releases a place after missed payments, the partner is told which beneficiary is free again. Nothing about the donor.
+export const releasedMessage = (partnerId: string, beneficiary: string, key: string, at: string): NewMessage => ({
+  id: `released:${key}:${at}`, partnerId, at, kind: "released", title: "A place was released",
+  text: `The sponsorship of ${beneficiary} was released because payments stopped. ${beneficiary} is free for a new sponsor.`,
 });

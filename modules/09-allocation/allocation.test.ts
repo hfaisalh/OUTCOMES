@@ -129,6 +129,13 @@ describe("history: nothing is deleted (DECISIONS 186)", () => {
     const r = runAllocation(resumed, synced);
     expect(r.value.records.map((p) => [p.key, p.enrolmentId, p.to ?? "now"])).toEqual([["G1", "EN-1", "2026-12-01"], ["G1", "EN-1", "now"]]); // the first period and the second, both kept
   });
+  it("asks for no new place while the sponsor is behind beyond the grace days, then takes its released place back once paid (DECISIONS 339)", () => {
+    const released: Allocations = { ...held(), records: held().records.map((p) => ({ ...p, to: "2026-12-01", endReason: "released" as const })) };
+    const behind = ctx({ assignments: [asg("G1", { parts: 3 })], now: "2026-12-10T09:00:00Z", behind: { G1: 20 }, graceDays: 15 });
+    expect(suggestAllocations(behind, released)[0]).toMatchObject({ kind: "", blocked: "behind" });
+    const paid = ctx({ assignments: [asg("G1", { parts: 3 })], now: "2026-12-12T09:00:00Z" });
+    expect(suggestAllocations(paid, released)[0]).toMatchObject({ kind: "beneficiary", enrolmentId: "EN-1" }); // its previous place, as after a pause
+  });
   it("gives a new place when the previous child has been taken by another gift, and keeps the old record", () => {
     const synced = syncAllocations(parkedCtx("paused"), held()).value;
     const other = runAllocation(ctx({ assignments: [asg("G2", { parts: 3 })], now: "2026-12-02T09:00:00Z" }), synced).value; // G2 takes Amina

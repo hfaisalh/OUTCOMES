@@ -603,6 +603,43 @@ describe("manager approval of a release (DECISIONS 74)", () => {
 });
 
 
+describe("releasing a place after missed payments (DECISIONS 74, 339)", () => {
+  const post = (cookie: string, body: unknown) => handleOutcomes(as(cookie, { method: "POST", body }), d);
+  const place = { key: "sub:S1", kind: "beneficiary", enrolmentId: "EN-1", outcomeRef: "", giftProjectId: "gp", itemId: "I1", parts: 3, how: "auto", at: "2026-01-02T00:00:00Z" };
+  const setUp = async (nextDue: string) => {
+    await d.store.putConfig("mwf", { ...defaultConfig(), allocations: { records: [place], counter: 0 } } as never);
+    await d.store.saveWorkOrders("mwf", [{ key: "w1", lineId: "w1", status: "ready", itemId: "I1", itemName: "Item", subscriptionId: "S1", instalmentCount: "12", instalmentNumber: "1", paidDate: "2026-01-01", planStatus: "active", planNextDue: nextDue, planPaid: 1 }] as never);
+  };
+  it("lists a place whose sponsor is far behind, and lets only a manager decide", async () => {
+    await setUp("2026-01-15");
+    const manager = await signIn(d);
+    const list = (await handleOutcomes(as(manager), d)).body as { releases: { key: string; days: number }[] };
+    expect(list.releases.map((x) => x.key)).toEqual(["sub:S1"]);
+    const worker = await signIn(d, { perms: [P.access, P.viewWorkOrders, P.mapFrameworks] });
+    expect((await post(worker, { action: "rel-approve", key: "sub:S1" })).status).toBe(403);
+    expect((await post(worker, { action: "rel-wait", key: "sub:S1", days: 7 })).status).toBe(403);
+  });
+  it("keeps waiting for the days chosen, then the manager releases the place with a record", async () => {
+    await setUp("2026-01-15");
+    const manager = await signIn(d);
+    const waited = (await post(manager, { action: "rel-wait", key: "sub:S1", days: 7 })).body as { releases: unknown[]; releaseHolds: { key: string }[] };
+    expect(waited.releases).toEqual([]);
+    expect(waited.releaseHolds.map((h) => h.key)).toEqual(["sub:S1"]);
+    expect((await post(manager, { action: "rel-wait", key: "sub:S1", days: 0 })).status).toBe(400);
+    const done = (await post(manager, { action: "rel-approve", key: "sub:S1" })).body as { allocations: { records: { to?: string; endReason?: string }[] }; releaseLog: { by: string }[]; releaseHolds: unknown[] };
+    expect(done.allocations.records[0]).toMatchObject({ endReason: "released" });
+    expect(done.allocations.records[0]?.to).toBeDefined();
+    expect(done.releaseLog).toHaveLength(1);
+    expect(done.releaseHolds).toEqual([]);
+  });
+  it("refuses a release when the sponsor is not behind", async () => {
+    await setUp("2999-01-01");
+    const manager = await signIn(d);
+    expect(((await post(manager, { action: "rel-approve", key: "sub:S1" })).body as { error: string }).error).toContain("not due");
+  });
+});
+
+
 describe("change log (DECISIONS 235)", () => {
   it("writes who added a register record, and leaves a save that changes nothing logged unlogged", async () => {
     const cookie = await signIn(d);

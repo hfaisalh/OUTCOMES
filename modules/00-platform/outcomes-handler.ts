@@ -22,6 +22,7 @@ import { setItemTimeline } from "../02-project-rules/timeline.js";
 import { applyKindAction, type SavedFeatures } from "../02-project-rules/kind-features.js";
 import { applyBeneficiaryAction, emptyRegister } from "../07-beneficiaries/beneficiaries.js";
 import { applyAllocationAction, emptyAllocations, allocateContext } from "../09-allocation/allocation.js";
+import { approveRelease, behindByKey, keepWaiting, pendingReleases } from "../09-allocation/missed-payment.js";
 import { applyAssignmentAction, assignables, contextFrom, demandByItem, emptyAssignments, runAssignment } from "../08-assignment/assignment.js";
 import { applyConfirmationAction, confirmOnBehalf, emptyConfirmations, refusedBy } from "../11-confirmation/confirmation.js";
 import { applyProgressAction, emptyProgress } from "../12-progress/progress.js";
@@ -35,7 +36,7 @@ import { applyEnrolmentAction, emptyEnrolments, heldByBeneficiary, heldInCluster
 import { handlePartner } from "./partner-handler.js";
 import { autoRulesOf, setAutoRule } from "../18-automation/rules.js";
 import { resolvedFeatures, setFeature } from "../20-platform/features.js";
-import { addMessages } from "../18-automation/messages.js";
+import { addMessages, releasedMessage } from "../18-automation/messages.js";
 import { newBatchMessages, sentBackFor } from "../18-automation/input.js";
 import { sweepRecords } from "../18-automation/run.js";
 import { standings, stepsFor } from "../12-progress/context.js";
@@ -68,6 +69,10 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   let giftProjects = migrated.giftProjects;
   let nodes = config.nodes ?? [];
   let graceDays = config.graceDays ?? DEFAULT_GRACE_DAYS;
+  let releaseHolds = config.releaseHolds ?? [];
+  // Rule (DECISIONS 74, 339): how many days each recurring gift is behind on payment, worked out here from the saved work orders, so a request cannot invent it.
+  const todayStr = new Date(d.nowMs()).toISOString().slice(0, 10);
+  const behind = behindByKey(allocatable(await d.store.listWorkOrders(org), perPeriodRule(setupOf(config).frameworks), todayStr), todayStr);
   let releaseLog = config.releaseLog ?? [];
   let requireRef = config.requireRef === true;
   let partnerTypes = config.partnerTypes ?? [];
@@ -81,7 +86,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   let confirmations = config.confirmations ?? emptyConfirmations(); // the partners' answers to those assignments (DECISIONS 231)
   let progress = config.progress ?? emptyProgress(); // the steps taken after allocation, and the batches closed (DECISIONS 232)
   // Rule: every answer carries the whole picture (all the records the page draws from), so a page never has to ask twice. The few things an answer changes are passed in `over`.
-  const reply = (over: Record<string, unknown> = {}) => json(200, { outcomes, outcomeAllocations, projects, giftProjects, nodes, graceDays, requireRef, partnerTypes, partnerFields, outcomeTypes, idCounters, beneficiaries, enrolments, assignments, confirmations, progress, allocations, locations: config.locations ?? [], priorityGifts: config.priorityGifts ?? [], allocationSteps: normaliseSteps(config.allocationSteps), partnerCosts: config.partnerCosts?.records ?? [], itemIcons: config.itemIcons ?? {}, itemKinds: config.itemKinds ?? {}, itemUnits: config.itemUnits ?? {}, itemTimelines: config.itemTimelines ?? {}, features: resolvedFeatures(config.features), autoRules: config.autoRules ?? {}, ...(config.autoLast ? { autoLast: config.autoLast } : {}), kindFeatures: config.kindFeatures ?? {}, ...over });
+  const reply = (over: Record<string, unknown> = {}) => json(200, { behind, releases: pendingReleases(allocations.records, behind, graceDays, releaseHolds, todayStr), releaseHolds: releaseHolds.filter((h) => h.until > todayStr), releaseLog: (config.releaseLog ?? []).slice(-50), outcomes, outcomeAllocations, projects, giftProjects, nodes, graceDays, requireRef, partnerTypes, partnerFields, outcomeTypes, idCounters, beneficiaries, enrolments, assignments, confirmations, progress, allocations, locations: config.locations ?? [], priorityGifts: config.priorityGifts ?? [], allocationSteps: normaliseSteps(config.allocationSteps), partnerCosts: config.partnerCosts?.records ?? [], itemIcons: config.itemIcons ?? {}, itemKinds: config.itemKinds ?? {}, itemUnits: config.itemUnits ?? {}, itemTimelines: config.itemTimelines ?? {}, features: resolvedFeatures(config.features), autoRules: config.autoRules ?? {}, ...(config.autoLast ? { autoLast: config.autoLast } : {}), kindFeatures: config.kindFeatures ?? {}, ...over });
   // Rule (DECISIONS 105): every outcome and allocation has an ID. Any without one are given one here, so older ones get theirs too.
   const settle = (): boolean => {
     const r = ensureRefs({ outcomes, outcomeAllocations, counters: idCounters }, outcomeTypes, config.allocationPrefix);
@@ -153,12 +158,37 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
       await save({ ...config, assignments, confirmations, progress, partnerMessages: told });
       return reply({ ...(r.message ? { warning: r.message } : {}) });
     }
+    // Release after missed payments (DECISIONS 74, 339): a manager approves releasing a place, or keeps waiting a number of days. The server checks the permission and that the release is really due, and records who chose and when.
+    if (b["action"] === "rel-approve" || b["action"] === "rel-wait") {
+      if (!a.claims.perms.includes(P.approveRelease)) return json(403, { error: "Only a manager can decide on releasing a sponsorship." });
+      const key = str("key");
+      if (b["action"] === "rel-wait") {
+        if (!pendingReleases(allocations.records, behind, graceDays, releaseHolds, todayStr).some((x) => x.key === key)) return fail("That release is not waiting for an answer.");
+        const w = keepWaiting(releaseHolds, key, b["days"], todayStr, a.claims.name, at);
+        if ("error" in w) return fail(w.error);
+        releaseHolds = w.value;
+        await save({ ...config, releaseHolds });
+        return reply();
+      }
+      const r = approveRelease(allocations, behind, graceDays, key, todayStr);
+      if ("error" in r) return fail(r.error);
+      const freed = allocations.records.find((x) => x.key === key && x.kind === "beneficiary" && x.to === undefined);
+      const enr = enrolments.records.find((e) => e.id === freed?.enrolmentId);
+      const who = beneficiaries.records.find((x) => x.id === enr?.beneficiaryId)?.name ?? "The beneficiary";
+      const partnerId = assignments.records.find((x) => x.key === key)?.partnerId;
+      allocations = r.value;
+      releaseHolds = releaseHolds.filter((h) => h.key !== key);
+      const log = [...(config.releaseLog ?? []), { commitmentKey: key, outcomeId: freed?.enrolmentId ?? "", by: a.claims.name, at, daysOverdue: behind[key] ?? 0 }].slice(-2000);
+      const told = partnerId ? addMessages(config.partnerMessages ?? [], [releasedMessage(partnerId, who, key, at)]).value : (config.partnerMessages ?? []);
+      await save({ ...config, allocations, releaseHolds, releaseLog: log, partnerMessages: told });
+      return reply({ releaseLog: log.slice(-50) });
+    }
     // Allocation, the rewired Allocation (DECISIONS 175): the same pure rule the demo uses. An assigned gift fills an open place (an enrolment) or creates an outcome. Results are separate records, so they can be reset.
     if (typeof b["action"] === "string" && b["action"].startsWith("alc-")) {
       const wos = await d.store.listWorkOrders(org);
       const names = new Map(wos.map((w) => [w.itemId, w.itemName]));
       const actx = contextFrom({ urgent: prioritySet(config.priorityGifts), workOrders: wos, partners: projects, giftProjects, frameworks: fw, outcomeTypes, today: at.slice(0, 10), now: at, enrolments: enrolments.records, beneficiaries: beneficiaries.records, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, names.get(itemId) ?? ""), itemUnits: config.itemUnits, stock: allocations.stock });
-      const ctx = allocateContext({ steps: normaliseSteps(config.allocationSteps), urgent: prioritySet(config.priorityGifts), assignments: assignments.records, assignables: assignables(actx), workOrders: wos, enrolments: enrolments.records, beneficiaries: beneficiaries.records, giftProjects, frameworks: fw, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, names.get(itemId) ?? ""), now: at, ...(config.itemUnits ? { itemUnits: config.itemUnits } : {}) });
+      const ctx = allocateContext({ steps: normaliseSteps(config.allocationSteps), urgent: prioritySet(config.priorityGifts), assignments: assignments.records, assignables: assignables(actx), workOrders: wos, enrolments: enrolments.records, beneficiaries: beneficiaries.records, giftProjects, frameworks: fw, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, names.get(itemId) ?? ""), now: at, behind, graceDays, ...(config.itemUnits ? { itemUnits: config.itemUnits } : {}) });
       const r = applyAllocationAction(ctx, allocations, b);
       if (!r) return fail("That request is not understood.");
       if ("error" in r) return fail(r.error);

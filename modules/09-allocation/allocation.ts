@@ -35,7 +35,7 @@ import type { Enrolment, ItemRules } from "../07-beneficiaries/enrolments.js";
 // Why an allocation ended (DECISIONS 186). The first three are the plan's own status in the CRM.
 export type EndReason = "paused" | "cancelled" | "completed" | "beneficiary-left" | "unassigned" | "released" | "moved" | "taken-back";
 export const END_LABEL: Record<EndReason, string> = { paused: "The plan was paused", cancelled: "The plan was cancelled", completed: "The plan was completed", "beneficiary-left": "The beneficiary left", unassigned: "The gift's assignment to a partner was withdrawn", released: "The gift is no longer in scope", moved: "A person moved it to another beneficiary", "taken-back": "A person took it back" };
-const RESUMABLE: EndReason[] = ["paused", "cancelled", "completed"]; // a plan that ended for one of these and runs again is offered its previous child
+const RESUMABLE: EndReason[] = ["paused", "cancelled", "completed", "released"]; // a plan that ended for one of these and runs again is offered its previous child
 export const isActive = (p: { to?: string }): boolean => p.to === undefined;
 
 export interface Allocation {
@@ -70,10 +70,12 @@ export interface AllocationContext {
   now: string; // ISO time
   urgent?: Set<string>; // the assignments marked Priority (DECISIONS 284): allocated before the others. Absent: none
   steps?: Step[]; // the order a gift looks for a place in (DECISIONS 293). Absent: the usual order
+  behind?: Record<string, number>; // days overdue of each recurring gift that is behind on payment (missed-payment.ts, DECISIONS 339). Absent: none is
+  graceDays?: number; // the days a payment may be late before a gift asks for no new place. Absent: 15
 }
 
 // Builds the context from what the callers hold. The workflow of an item is the one its gifts are routed under.
-export function allocateContext(a: { assignments: Assignment[]; assignables: Assignable[]; workOrders: { itemId: string; frameworkId?: string; subscriptionId?: string; paidDate?: string; planStatus?: string }[]; enrolments: Enrolment[]; beneficiaries: Beneficiary[]; giftProjects: GiftProject[]; frameworks: FrameworkTemplate[]; rulesOf: (itemId: string) => ItemRules | undefined; now: string; itemUnits?: Record<string, number>; urgent?: Set<string>; steps?: Step[] }): AllocationContext {
+export function allocateContext(a: { assignments: Assignment[]; assignables: Assignable[]; workOrders: { itemId: string; frameworkId?: string; subscriptionId?: string; paidDate?: string; planStatus?: string }[]; enrolments: Enrolment[]; beneficiaries: Beneficiary[]; giftProjects: GiftProject[]; frameworks: FrameworkTemplate[]; rulesOf: (itemId: string) => ItemRules | undefined; now: string; itemUnits?: Record<string, number>; urgent?: Set<string>; steps?: Step[]; behind?: Record<string, number>; graceDays?: number }): AllocationContext {
   const itemFramework: Record<string, string> = {};
   for (const w of a.workOrders) if ((w.frameworkId ?? "") !== "" && itemFramework[w.itemId] === undefined) itemFramework[w.itemId] = w.frameworkId as string;
   // The gifts still in scope. When no list of gifts is given (a caller that only has assignments), every assignment counts.
@@ -86,10 +88,10 @@ export function allocateContext(a: { assignments: Assignment[]; assignables: Ass
     const status = [...lines].sort((x, y) => x.paidDate.localeCompare(y.paidDate)).at(-1)?.planStatus ?? "";
     if (status === "paused" || status === "cancelled" || status === "completed") parkedBy[`sub:${sub}`] = status;
   }
-  return { assignments: a.assignments.filter((x) => live.has(x.key)), live, parkedBy, itemUnits: a.itemUnits ?? {}, assignables: a.assignables, enrolments: a.enrolments, beneficiaries: a.beneficiaries, giftProjects: a.giftProjects, frameworks: a.frameworks, itemFramework, rulesOf: a.rulesOf, now: a.now, ...(a.urgent ? { urgent: a.urgent } : {}), ...(a.steps ? { steps: a.steps } : {}) };
+  return { assignments: a.assignments.filter((x) => live.has(x.key)), live, parkedBy, itemUnits: a.itemUnits ?? {}, assignables: a.assignables, enrolments: a.enrolments, beneficiaries: a.beneficiaries, giftProjects: a.giftProjects, frameworks: a.frameworks, itemFramework, rulesOf: a.rulesOf, now: a.now, ...(a.urgent ? { urgent: a.urgent } : {}), ...(a.steps ? { steps: a.steps } : {}), ...(a.behind ? { behind: a.behind } : {}), ...(a.graceDays !== undefined ? { graceDays: a.graceDays } : {}) };
 }
 
-export type Blocked = "" | "no-beneficiary" | "full" | "no-project-beneficiary" | "no-type";
+export type Blocked = "" | "no-beneficiary" | "full" | "no-project-beneficiary" | "no-type" | "behind";
 export interface AllocationOption { enrolmentId: string; beneficiaryId: string; name: string; giftProjectId: string; clusterId: string; used: number; capacity: number; fits: boolean }
 export interface AllocationSuggestion {
   stockId?: string; // the parked outcome the gift would take (DECISIONS 209)
@@ -154,7 +156,12 @@ export function suggestAllocations(ctx: AllocationContext, existing: Allocations
       out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "", enrolmentId: "", shares: [], blocked: "no-type", options: [], why: "The item has no type yet, so it is not known who receives it. Choose a type on the Benefits page." });
       continue;
     }
-    // Rule (DECISIONS 186): a plan that ended because it was paused, cancelled or completed, and runs again, is offered the child it had, if still free.
+    // Rule (DECISIONS 74, 339): a gift unpaid for longer than the grace days asks for no new place. It waits, and says why.
+    if ((ctx.behind?.[a.key] ?? 0) > (ctx.graceDays ?? 15)) {
+      out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "", enrolmentId: "", shares: [], blocked: "behind", options: [], why: "The sponsor is behind on payment, so the gift asks for no place until the payment arrives." });
+      continue;
+    }
+    // Rule (DECISIONS 186): a plan that ended because it was paused, cancelled, completed or released for missed payment, and runs again, is offered the child it had, if still free.
     const previous = new Set(existing.records.filter((p) => p.key === a.key && p.kind === "beneficiary" && !isActive(p) && p.endReason !== undefined && RESUMABLE.includes(p.endReason)).map((p) => p.enrolmentId));
     const options = optionsFor(ctx, a, running, previous);
     const open = options.find((o) => o.fits);

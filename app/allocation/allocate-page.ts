@@ -23,7 +23,7 @@ import { pageTab, tabsHtml, panelAttrs, type PageTab } from "../shared/page-tabs
 const MAX_ROWS = 150;
 // The filters say what they mean: ready to be allocated, waiting with no beneficiary to fund, or already allocated (DECISIONS 179).
 const FILTERS = [{ id: "all", label: "All gifts" }, { id: "ready", label: "Ready to allocate" }, { id: "waiting", label: "Waiting, no beneficiary to fund" }, { id: "allocated", label: "Allocated" }];
-const WHY: Record<string, string> = { "no-beneficiary": "no approved beneficiary is enrolled in the gift's project", "no-project-beneficiary": "no approved beneficiary is enrolled with the assigned partner", full: "every beneficiary for the benefit is fully funded", "no-type": "the item has no type yet (choose one on the Benefits page)" };
+const WHY: Record<string, string> = { behind: "the sponsor is behind on payment", "no-beneficiary": "no approved beneficiary is enrolled in the gift's project", "no-project-beneficiary": "no approved beneficiary is enrolled with the assigned partner", full: "every beneficiary for the benefit is fully funded", "no-type": "the item has no type yet (choose one on the Benefits page)" };
 
 export function allocatePage(v: View): string {
   const partners = v.projects ?? [];
