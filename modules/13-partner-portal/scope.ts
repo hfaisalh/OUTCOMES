@@ -22,6 +22,7 @@ import type { Progress } from "../12-progress/progress.js";
 import type { GiftDetail } from "./gift-details.js";
 import type { PartnerCost } from "../15-partner-costs/costs.js";
 import { forPartner, type PartnerMessage } from "../18-automation/messages.js";
+import { forPartner as agreementsOf, type Agreement } from "../19-agreements/agreements.js";
 
 // --- What the portal needs to read, and what it hands out ---
 export const PARTNER_PERMISSION = "outcomes.partner"; // held only by a partner's sign-in, never by staff roles
@@ -39,6 +40,7 @@ export interface PartnerState {
   itemNames?: Record<string, string>; // the name of each benefit (a gift item), from the work orders. Names only, never anything about a donor
   messages?: PartnerMessage[]; // every partner's inbox. Only this partner's own go out (DECISIONS 326)
   costs?: PartnerCost[]; // every partner's recorded costs. Only this partner's own go out (DECISIONS 280)
+  agreements?: Agreement[]; // every partner's agreements. Only this partner's own, and never a draft, go out (DECISIONS 343)
   giftDetails?: Record<string, GiftDetail>; // what a partner may know about each assigned gift (gift-details.ts), by assignment key
 }
 
@@ -58,6 +60,7 @@ export interface PartnerSlice {
   gifts: Record<string, GiftDetail>; // only for the gifts assigned to this partner
   costs?: PartnerCost[]; // only this partner's own recorded costs
   messages?: PartnerMessage[]; // only this partner's own messages, newest first
+  agreements?: Agreement[]; // only this partner's own agreements that MWF has sent, newest first (DECISIONS 343)
   features?: Record<string, boolean>; // which features are on for the organisation (DECISIONS 332)
 }
 
@@ -98,6 +101,8 @@ export function partnerSlice(s: PartnerState, partnerId: string): PartnerSlice |
     costs: (s.costs ?? []).filter((c) => c.partnerId === partnerId),
     // Rule (DECISIONS 326): a partner reads only its own inbox.
     messages: forPartner(s.messages ?? [], partnerId),
+    // Rule (DECISIONS 343): a partner sees its own agreements, never a draft and never another partner's.
+    agreements: agreementsOf(s.agreements ?? [], partnerId),
     gifts: Object.fromEntries(assignments.flatMap((a) => (s.giftDetails?.[a.key] ? [[a.key, s.giftDetails[a.key]]] : []))) as Record<string, GiftDetail>,
   };
 }

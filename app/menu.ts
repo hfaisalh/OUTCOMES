@@ -19,7 +19,7 @@ export const PERMISSIONS = {
   dashboards: "outcomes.dashboards",
   otherSources: "outcomes.other_sources",
   settings: "outcomes.settings",
-  approveRelease: "outcomes.approve_release", // a manager may approve releasing a sponsor's place after a missed payment (DECISIONS 74)
+  approveRelease: "outcomes.approve_release", // a manager may approve releasing a sponsor's place after a missed payment (DECISIONS 74), and approve an agreement for MWF (DECISIONS 343)
 } as const;
 
 export type PageId = "home" | "users" | "workflows" | "benefits" | "data-feed" | "data-files" | "work-orders" | "attention" | "projects" | "partners" | "beneficiaries" | "outcome-records" | "outcome-list" | "assignment" | "confirmation" | "allocate" | "progress" | "audit" | "categories" | "dashboard" | "sources" | "settings" | "rules";

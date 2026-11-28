@@ -405,3 +405,36 @@ describe("the partner inbox and the automatic work (decision 326)", () => {
     expect(((await handleOutcomes(as(c), d)).body as { features: Record<string, boolean> }).features["partnerDashboard"]).toBe(false);
   });
 });
+
+describe("agreements (DECISIONS 343)", () => {
+  const rates = [{ itemId: "I10", rate: 40, currency: "GBP", inclusive: true }];
+  const staff = async () => { const c = cookieOf(await handleLaunch(req({ query: { token: signToken(SECRETS.launch, { typ: "launch", jti: "L1", sub: "u1", name: "Sam Manager", org: "demo", perms: Object.values(P), iat: now, exp: now + 60 } as Claims) } }), d)); return c; };
+  const post = (cookie: string, body: unknown) => handleOutcomes(as(cookie, { method: "POST", body }), d);
+
+  it("lets MWF make and send an agreement, shows the partner only its own, and lets only that partner answer", async () => {
+    const s = await staff();
+    const made = (await post(s, { action: "agr-create", partnerId: "p1", from: "2026-01-01", rates })).body as { agreementId: string };
+    expect(made.agreementId).toBe("AGR-0001");
+    const p1 = cookieOf(await handleDemoLogin(req({ query: { partner: "p1" } }), d));
+    const p2 = cookieOf(await handleDemoLogin(req({ query: { partner: "p2" } }), d));
+    expect(((await handleOutcomes(as(p1), d)).body as { agreements: unknown[] }).agreements).toEqual([]); // a draft is not shown
+    await post(s, { action: "agr-send", id: "AGR-0001" });
+    const seen = (await handleOutcomes(as(p1), d)).body as { agreements: { id: string; partnerApproved?: unknown }[]; messages: { kind: string }[] };
+    expect(seen.agreements.map((a) => a.id)).toEqual(["AGR-0001"]);
+    expect(seen.messages.some((m) => m.kind === "agreement")).toBe(true);
+    expect(((await handleOutcomes(as(p2), d)).body as { agreements: unknown[] }).agreements).toEqual([]); // another partner sees nothing
+    expect((await post(p2, { action: "agr-approve", id: "AGR-0001" })).status).toBe(400); // not its agreement
+    expect((await post(p1, { action: "agr-decline", id: "AGR-0001", reason: "" })).status).toBe(400);
+    const done = (await post(p1, { action: "agr-approve", id: "AGR-0001" })).body as { agreements: { partnerApproved?: unknown }[] };
+    expect(done.agreements[0]?.partnerApproved).toBeDefined();
+    expect((await post(p1, { action: "agr-create", partnerId: "p1", from: "2026-02-01", rates })).status).toBe(400); // a partner cannot make one
+  });
+
+  it("refuses a person without the permission to make or to approve an agreement", async () => {
+    const worker = cookieOf(await handleLaunch(req({ query: { token: signToken(SECRETS.launch, { typ: "launch", jti: "L2", sub: "u2", name: "Wes Worker", org: "demo", perms: [P.access, P.viewWorkOrders, P.mapFrameworks], iat: now, exp: now + 60 } as Claims) } }), d));
+    expect((await post(worker, { action: "agr-create", partnerId: "p1", from: "2026-01-01", rates })).status).toBe(403);
+    const s = await staff();
+    await post(s, { action: "agr-create", partnerId: "p1", from: "2000-01-01", rates });
+    expect((await post(worker, { action: "agr-send", id: "AGR-0001" })).status).toBe(403); // approving for MWF needs the manager permission
+  });
+});

@@ -863,3 +863,9 @@ tr.clickrow{cursor:pointer}tr.clickrow:hover{background:color-mix(in srgb,var(--
 .rel-days{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
 .rel-days input{width:64px;padding:6px 8px}
 ul.plain{list-style:none;padding:0;margin:8px 0 0}ul.plain li{padding:4px 0;border-bottom:1px solid var(--line)}
+
+/* --- Agreements: one card for each agreement, the decline box under its table --- */
+.ag-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.ag-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.ag-decline{margin-top:8px}.ag-decline textarea{width:100%}
+td.ag-id{white-space:nowrap}

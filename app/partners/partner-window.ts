@@ -9,11 +9,12 @@
 import { allocatable } from "../../modules/04b-commitments/commitments";
 import { perPeriodRule } from "../../modules/05-outcomes/outcomes";
 import { allocOptions, DUE_DILIGENCE, isActivePartner, levelsBelow, levelTree, PARTNER_STATUSES, rollupOf, type Node, type Project } from "../../modules/06-projects/projects";
+import { agreementsTabHtml } from "./agreements-tab";
 import { partnerProfileHtml, type FormContext } from "./partner-form";
 import { esc, type View } from "../shared/pages";
 
-export type PartnerTab = "profile" | "structure";
-const TABS: { id: PartnerTab; label: string }[] = [{ id: "profile", label: "Profile" }, { id: "structure", label: "Structure (optional)" }];
+export type PartnerTab = "profile" | "agreements" | "structure";
+const TABS: { id: PartnerTab; label: string }[] = [{ id: "profile", label: "Profile" }, { id: "agreements", label: "Agreements" }, { id: "structure", label: "Structure (optional)" }];
 const MAX_ROWS = 300;
 const meter = (used: number, places: number) => `<span class="meter" aria-hidden="true"><i style="width:${places > 0 ? Math.min(Math.round((used / places) * 100), 100) : 0}%"></i></span>`;
 
@@ -89,6 +90,9 @@ export function partnerWindowHtml(v: View, id: string, tab: PartnerTab, ctx: For
     <div class="muted small">Delivers: ${delivers.length ? esc(delivers.join(", ")) : "no project yet"} (set on the Projects page). <button class="linkbtn" data-nav="outcome-list" data-partner="${esc(project.id)}">${count} beneficiar${count === 1 ? "y" : "ies"}</button></div>` : `<span class="muted">Save the profile first. The structure comes after.</span>`}</div><button data-pf="cancel" aria-label="Close">Close</button></header>`;
   const tabs = `<nav class="pf-tabs">${TABS.map((t) => `<button data-pf-tab="${t.id}" class="${t.id === tab ? "on" : ""}"${!project && t.id !== "profile" ? " disabled" : ""}>${t.label}</button>`).join("")}</nav>`;
   const message = v.message ? `<div class="note">${esc(v.message)}</div>` : "";
-  const body = tab === "profile" || !project ? partnerProfileHtml(profile, id, ctx, error) : `<div class="pf-body">${message}${structureHtml(v, project)}</div>`;
+  // Rule (DECISIONS 343): the benefits an agreement can set a rate for are those the partner delivers, from its profile, its projects and the rates it already has.
+  const offered = project ? new Set([...(project.itemIds ?? []), ...(v.giftProjects ?? []).filter((g) => g.partnerIds.includes(project.id)).flatMap((g) => g.itemIds ?? []), ...Object.keys(project.benefitTerms ?? {})]) : new Set<string>();
+  const benefits = ctx.items.filter((i) => offered.size === 0 || offered.has(i.id));
+  const body = tab === "profile" || !project ? partnerProfileHtml(profile, id, ctx, error) : tab === "agreements" ? agreementsTabHtml(v, project.id, benefits) : `<div class="pf-body">${message}${structureHtml(v, project)}</div>`;
   return `<div class="pf-overlay" role="dialog" aria-modal="true" aria-label="Partner"><div class="pf-box">${head}${tabs}<div id="pw-content">${body}</div></div></div>`;
 }

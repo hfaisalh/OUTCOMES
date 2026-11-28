@@ -49,6 +49,7 @@ import { clusterStateOf } from "../modules/06-projects/clusters";
 import { closedClusters, clusterUi } from "./projects/clusters-tab";
 import { benefitRow, NEW_CONTACT_ROW, NEW_DOC_ROW, readPartnerForm } from "./partners/partner-form";
 import { partnerWindowHtml, type PartnerTab } from "./partners/partner-window";
+import { readAgreementForm } from "./partners/agreements-tab";
 import { addOutcomes, autoAllocate, perPeriodRule, releaseApprovals, moveAllocation, releaseAllocation, removeOutcome, removeUnused, setActive } from "../modules/05-outcomes/outcomes";
 import { allocatable } from "../modules/04b-commitments/commitments";
 import { filterWorkOrders, NO_CRITERIA, type Criteria } from "../modules/01c-crm-connector/filter";
@@ -151,7 +152,7 @@ async function reloadLive(): Promise<void> {
     state.review = r.review;
     state.run = r.run;
     state.attention = (await loadAttention().catch(() => ({ items: [] as AttentionItem[] }))).items;
-    await loadOutcomes().then((o) => { state.outcomes = o.outcomes; state.outcomeAllocations = o.outcomeAllocations; state.projects = o.projects ?? []; state.giftProjects = o.giftProjects ?? []; state.nodes = o.nodes ?? []; state.graceDays = o.graceDays ?? 15; state.renewalDays = o.renewalDays ?? 60; state.behind = o.behind ?? {}; state.releases = o.releases ?? []; state.releaseHolds = o.releaseHolds ?? []; state.releaseLog = o.releaseLog ?? []; state.requireRef = o.requireRef === true; state.partnerTypes = o.partnerTypes ?? []; state.partnerFields = o.partnerFields ?? []; state.outcomeTypes = o.outcomeTypes ?? state.outcomeTypes; state.idCounters = o.idCounters ?? state.idCounters; state.beneficiaries = o.beneficiaries ?? state.beneficiaries; state.locations = o.locations ?? state.locations; state.partnerCosts = o.partnerCosts ?? state.partnerCosts; state.priorityGifts = o.priorityGifts ?? state.priorityGifts; state.allocationSteps = o.allocationSteps ?? state.allocationSteps; state.itemUnits = o.itemUnits ?? state.itemUnits; state.itemTimelines = o.itemTimelines ?? state.itemTimelines; state.autoRules = o.autoRules ?? state.autoRules; state.features = o.features ?? state.features; state.autoLast = o.autoLast ?? state.autoLast; state.enrolments = o.enrolments ?? state.enrolments; state.assignments = o.assignments ?? state.assignments; state.allocations = o.allocations ?? state.allocations; state.itemIcons = o.itemIcons ?? state.itemIcons; state.itemKinds = o.itemKinds ?? state.itemKinds; state.kindFeatures = o.kindFeatures ?? state.kindFeatures;
+    await loadOutcomes().then((o) => { state.outcomes = o.outcomes; state.outcomeAllocations = o.outcomeAllocations; state.projects = o.projects ?? []; state.giftProjects = o.giftProjects ?? []; state.nodes = o.nodes ?? []; state.graceDays = o.graceDays ?? 15; state.renewalDays = o.renewalDays ?? 60; state.agreements = o.agreements ?? state.agreements; state.behind = o.behind ?? {}; state.releases = o.releases ?? []; state.releaseHolds = o.releaseHolds ?? []; state.releaseLog = o.releaseLog ?? []; state.requireRef = o.requireRef === true; state.partnerTypes = o.partnerTypes ?? []; state.partnerFields = o.partnerFields ?? []; state.outcomeTypes = o.outcomeTypes ?? state.outcomeTypes; state.idCounters = o.idCounters ?? state.idCounters; state.beneficiaries = o.beneficiaries ?? state.beneficiaries; state.locations = o.locations ?? state.locations; state.partnerCosts = o.partnerCosts ?? state.partnerCosts; state.priorityGifts = o.priorityGifts ?? state.priorityGifts; state.allocationSteps = o.allocationSteps ?? state.allocationSteps; state.itemUnits = o.itemUnits ?? state.itemUnits; state.itemTimelines = o.itemTimelines ?? state.itemTimelines; state.autoRules = o.autoRules ?? state.autoRules; state.features = o.features ?? state.features; state.autoLast = o.autoLast ?? state.autoLast; state.enrolments = o.enrolments ?? state.enrolments; state.assignments = o.assignments ?? state.assignments; state.allocations = o.allocations ?? state.allocations; state.itemIcons = o.itemIcons ?? state.itemIcons; state.itemKinds = o.itemKinds ?? state.itemKinds; state.kindFeatures = o.kindFeatures ?? state.kindFeatures;
       // Rule (DECISIONS 258): the answers and the steps taken are read when the page loads too, so a partner's answer is on the Confirmation list without anyone pressing anything first.
       state.confirmations = o.confirmations ?? state.confirmations; state.progress = o.progress ?? state.progress; }).catch(() => undefined);
     state.audits = (await loadAudits().catch(() => ({ audits: [] as AuditRecord[] }))).audits;
@@ -229,6 +230,7 @@ function view(): View {
   else for (const l of readFeed(state.feedRows, MWF_CRM_CONFIG).lines.filter((x) => x.needsFeedback)) items.set(l.itemId, { id: l.itemId, name: l.itemName, count: (items.get(l.itemId)?.count ?? 0) + 1 });
   const flaggedItems = [...items.values()];
   return {
+    agreements: state.agreements, agrEdit: state.agrEdit, ...(state.agrDraft ? { agrDraft: state.agrDraft } : {}), agrError: state.agrError, canSendAgreements: !state.live() || (state.me?.perms ?? []).includes(PERMISSIONS.approveRelease),
     renewalDays: state.renewalDays, behind: state.behind, releases: state.releases, releaseHolds: state.releaseHolds, releaseLog: state.releaseLog, canDecideReleases: !state.live() || (state.me?.perms ?? []).includes(PERMISSIONS.approveRelease),
     locations: state.locations, allocationSteps: state.allocationSteps, priorityGifts: state.priorityGifts, partnerCosts: state.partnerCosts, workOrders: state.workOrders, review: state.review, itemCategories: state.itemCategories, flaggedItems, filter: state.filter, criteria: state.criteria, scopeCriteria: state.scopeCriteria, selected: state.selected, openAttn: state.openAttn, outcomes: state.outcomes, beneficiaries: state.beneficiaries, enrolments: state.enrolments, assignments: state.assignments, confirmations: state.confirmations, progress: state.progress, prgFilter: state.prgFilter, assignFilter: state.assignFilter, pageTab: state.pageTab, allocations: state.allocations, allocFilter: state.allocFilter, cnfFilter: state.cnfFilter, pjFilter: state.pjFilter, registerFilter: state.registerFilter, giftSort: state.giftSort, giftColFilters: state.giftColFilters, giftKeys: state.giftKeys, giftFiltOpen: state.giftFiltOpen, giftHidden: state.giftHidden, giftColsOpen: state.giftColsOpen, registerSort: state.registerSort, outcomeRecFilter: state.outcomeRecFilter, outcomeRecSort: state.outcomeRecSort, outcomeAllocations: state.outcomeAllocations, projects: state.projects, giftProjects: state.giftProjects, benFilter: state.benFilter, nodes: state.nodes, graceDays: state.graceDays, requireRef: state.requireRef, openProject: state.openProject, today: new Date().toISOString().slice(0, 10), message: state.message, config: MWF_CRM_CONFIG,
     categories: state.categories, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, itemIcons: state.itemIcons, itemKinds: state.itemKinds, kindFeatures: state.kindFeatures, kindSel: state.kindSel, itemUnits: state.itemUnits, itemTimelines: state.itemTimelines, features: state.features, autoRules: state.autoRules, ...(state.autoLast ? { autoLast: state.autoLast } : {}), workflowSel: state.workflowSel, workflowSuggestions: Object.fromEntries(flaggedItems.filter((i) => resolveFrameworkId(setupNow(), i.id) === "").map((i) => [i.id, suggestWorkflowFor(i.name, state.frameworks.map((f) => f.id))]).filter(([, w]) => w !== "")), itemFramework: state.itemFramework, itemFrameworkSuggestions: suggestItemFrameworks(flaggedItems, setupNow()), suggestions: suggestAll(flaggedItems, state.itemCategories, state.categories), selectedItem: state.selectedItem,
@@ -259,7 +261,7 @@ async function outcomeChange(body: Record<string, unknown>): Promise<void> {
       state.projects = r.projects ?? state.projects;
       state.giftProjects = r.giftProjects ?? state.giftProjects;
       state.nodes = r.nodes ?? state.nodes;
-      state.graceDays = r.graceDays ?? state.graceDays; state.renewalDays = r.renewalDays ?? state.renewalDays;
+      state.graceDays = r.graceDays ?? state.graceDays; state.renewalDays = r.renewalDays ?? state.renewalDays; state.agreements = r.agreements ?? state.agreements;
       state.requireRef = r.requireRef ?? state.requireRef;
       state.partnerTypes = r.partnerTypes ?? state.partnerTypes;
       state.partnerFields = r.partnerFields ?? state.partnerFields;
@@ -1578,6 +1580,29 @@ document.addEventListener("click", (e) => {
   if (what === "run") void outcomeChange({ action: "alc-run" });
   else if (what === "reset") void outcomeChange({ action: "alc-reset" });
   else if (what === "undo") void outcomeChange({ action: "alc-undo", key: b.dataset.key ?? "" });
+});
+// Agreements (DECISIONS 343): the buttons of the partner window's Agreements tab. What was typed is kept when the server refuses it.
+document.addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest?.("[data-agr]") as HTMLElement | null;
+  if (!b) return;
+  const what = b.dataset.agr;
+  const id = b.dataset.id ?? "";
+  const again = (): void => renderPartnerWindow();
+  if (what === "new") { state.agrEdit = "new"; state.agrDraft = undefined; state.agrError = ""; return again(); }
+  if (what === "edit") { state.agrEdit = id; state.agrDraft = undefined; state.agrError = ""; return again(); }
+  if (what === "cancel") { state.agrEdit = ""; state.agrDraft = undefined; state.agrError = ""; return again(); }
+  if (what === "save") {
+    const form = readAgreementForm(document);
+    state.agrDraft = form;
+    const editing = state.agrEdit === "new" || id === "new";
+    void outcomeChange(editing ? { action: "agr-create", partnerId: b.dataset.partner ?? state.partnerWin.id, ...form } : { action: "agr-edit", id, ...form }).then(() => {
+      if (lastError) { state.agrError = lastError; return again(); }
+      state.agrEdit = ""; state.agrDraft = undefined; state.agrError = ""; again();
+    });
+    return;
+  }
+  const action = what === "send" ? "agr-send" : what === "withdraw" ? "agr-withdraw" : what === "remove" ? "agr-remove" : "";
+  if (action) void outcomeChange({ action, id }).then(again);
 });
 // Release approvals (DECISIONS 339): release the place, or keep waiting the number of days typed beside the button.
 document.addEventListener("click", (e) => {

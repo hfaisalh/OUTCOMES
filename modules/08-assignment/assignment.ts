@@ -46,6 +46,7 @@ export interface Assignment {
   how: "auto" | "manual";
   at: string; // ISO time
   batch?: number; // the partner's batch it belongs to (DECISIONS 203), given when it is assigned
+  agreementId?: string; // the agreement in force with the partner on the day it was assigned (DECISIONS 343), kept whatever prices change later
 }
 export interface Assignments { records: Assignment[] }
 export const emptyAssignments = (): Assignments => ({ records: [] });

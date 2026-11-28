@@ -56,7 +56,7 @@ export function costsCardHtml(slice: PartnerSlice, ui: PartnerUi, today: string)
   const byCategory = costRows(costs, "category").map((r) => `${esc(r.key)} ${esc(totalText(r.totals.map((t) => ({ currency: t.currency, amount: t.amount }))))}`).join("; ");
   return `<section class="card" aria-label="Your costs"><div class="pe-head"><h2>Your costs</h2><span class="pe-btns"><button class="primary" data-action="pt-cost-add">Record a cost</button></span></div>
     <p class="muted">What you spend on running your work, beyond the work orders: administration, marketing, media and so on. MWF uses it for reporting. Nothing is paid from here.</p>
-    ${ratesHtml(slice)}
+    ${(slice.agreements ?? []).length > 0 ? "" : ratesHtml(slice)}
     ${ui.message && !ui.cost ? `<div class="note" role="status">${esc(ui.message)}</div>` : ""}${ui.cost ? costFormHtml(ui.cost, slice.giftProjects, today, benefitsOf(slice)) : ""}
     ${rows ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Category</th><th>For</th><th class="num">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted">Total: <b>${esc(totalText(costs))}</b>. By category: ${byCategory}.</p>` : `<div class="empty">No costs recorded yet.</div>`}</section>`;
 }

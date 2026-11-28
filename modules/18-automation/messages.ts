@@ -10,7 +10,7 @@
  * - Rule: an inbox keeps the latest 100 messages of a partner; older ones drop off. A partner sees only its own.
  */
 
-export type MessageKind = "reminder" | "late" | "moved" | "sent-back" | "new-batch" | "released";
+export type MessageKind = "reminder" | "late" | "moved" | "sent-back" | "new-batch" | "released" | "agreement";
 export interface PartnerMessage { id: string; partnerId: string; at: string; kind: MessageKind; title: string; text: string; read: boolean }
 export type NewMessage = Omit<PartnerMessage, "read">;
 export const MAX_PER_PARTNER = 100;
@@ -60,4 +60,10 @@ export const movedMessage = (partnerId: string, n: number, days: number, today: 
 export const releasedMessage = (partnerId: string, beneficiary: string, key: string, at: string): NewMessage => ({
   id: `released:${key}:${at}`, partnerId, at, kind: "released", title: "A place was released",
   text: `The sponsorship of ${beneficiary} was released because payments stopped. ${beneficiary} is free for a new sponsor.`,
+});
+
+// Rule (DECISIONS 343): when MWF sends an agreement, the partner is told it is waiting for its approval. The rates are on the agreement, not in the message.
+export const agreementMessage = (partnerId: string, id: string, from: string, at: string): NewMessage => ({
+  id: `agreement:${id}:${at}`, partnerId, at, kind: "agreement", title: "An agreement is waiting for you",
+  text: `MWF has sent you agreement ${id}, starting ${dmy(from)}. Please read it and approve or decline it.`,
 });

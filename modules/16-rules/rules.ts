@@ -15,7 +15,7 @@ import { DEFAULT_GRACE_DAYS } from "../05-outcomes/outcomes.js";
 
 // --- Types ---
 export interface Rule { text: string; decision: string } // decision: where the rule comes from, for example "DECISIONS 183"
-export interface RuleSection { id: "assign" | "confirm" | "allocate" | "waiting" | "release" | "lifecycle" | "delivery" | "reporting" | "timing" | "automatic"; title: string; intro: string; rules: Rule[] }
+export interface RuleSection { id: "assign" | "confirm" | "allocate" | "waiting" | "release" | "agreements" | "lifecycle" | "delivery" | "reporting" | "timing" | "automatic"; title: string; intro: string; rules: Rule[] }
 export interface LiveSettings { graceDays: number; renewalDays?: number; requireRef: boolean; batchSize?: number; steps?: Step[] }
 
 // --- The rules, in the order a gift travels ---
@@ -60,6 +60,11 @@ export function automationRules(s: LiveSettings): RuleSection[] {
       { text: `More than ${s.graceDays} days behind, the gift is listed under Release approvals on Allocate. Nothing is released by itself. A manager releases the place, or chooses Keep waiting for 1 to 90 days (for a sponsor who says the payment is coming). Who chose, and when, is recorded.`, decision: "DECISIONS 74, 339" },
       { text: "A released place is freed, kept as history, and the partner is told which beneficiary is free again. While the sponsor is behind the gift asks for no new place. When the payment arrives the gift is allocated again, and offered its previous beneficiary if still free.", decision: "DECISIONS 186, 339" },
       { text: "A payment that arrives takes the gift off the list on its own, and any Keep waiting is forgotten.", decision: "DECISIONS 339" },
+    ] },
+    { id: "agreements", title: "Agreements with a partner", intro: "The rate agreed for each benefit, and how it changes.", rules: [
+      { text: "An agreement holds a rate for each benefit a partner delivers, from a date. MWF approves it, then the partner approves it. It is active only when both have approved, from its start day.", decision: "DECISIONS 343" },
+      { text: "Nothing is edited once approved. A new price is a new agreement: when both approve it, the one before ends the day before it starts and stays in the library as history. A partner can decline with a reason, and MWF corrects it and sends it again.", decision: "DECISIONS 343" },
+      { text: "Each assignment records the agreement in force on the day it was made, so a later price never changes work already given out. A partner sees only its own agreements, and never a draft.", decision: "DECISIONS 343" },
     ] },
     { id: "lifecycle", title: "Renewals, and a beneficiary who ends", intro: "How a sponsorship carries on, and what happens when the beneficiary leaves.", rules: [
       { text: `When a sponsor's plan is completed, the beneficiary is kept for that sponsor and that benefit for ${s.renewalDays ?? 60} days. A new recurring gift from the same sponsor for the same benefit in that time takes the beneficiary back, and no one else is given that place meanwhile. A cancelled or released plan keeps nothing.`, decision: "DECISIONS 340" },

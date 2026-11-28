@@ -10,6 +10,7 @@ import { partnerOutcomes } from "../../modules/13-partner-portal/outcomes";
 import type { PartnerSlice } from "../../modules/13-partner-portal/scope";
 import { batchesHtml } from "./partner-batches";
 import { beneficiariesCardHtml } from "./partner-beneficiaries";
+import { agreementsCardHtml } from "./partner-agreements";
 import { costsCardHtml } from "./partner-costs";
 import { profileCardHtml } from "./partner-profile";
 import { journeyHtml, type PartnerUi } from "./partner-outcomes";
@@ -48,6 +49,7 @@ export function partnerHomeHtml(slice: PartnerSlice, who: string, version: strin
       <div class="phome-grid">
         <div class="phome-col">${batchesHtml(gifts, ui)}
           ${beneficiariesCardHtml(slice, ui)}
+          ${agreementsCardHtml(slice, ui, today)}
           ${costsCardHtml(slice, ui, today)}</div>
         <aside class="phome-side">
           <section class="card"><h2>Your projects</h2>${projects ? `<ul class="phome-list">${projects}</ul>` : `<div class="empty">No project has been given to you yet.</div>`}</section>

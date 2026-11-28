@@ -137,6 +137,7 @@ export const state = {
   partnerFields: [] as string[], // and its own extra partner fields
   requireRef: false, // place gifts only on beneficiaries that have an ID (DECISIONS 75)
   behind: {} as Record<string, number>, releases: [] as { key: string; days: number }[], releaseHolds: [] as { key: string; until: string; by: string; at: string }[], releaseLog: [] as { commitmentKey: string; outcomeId: string; by: string; at: string; daysOverdue: number }[], // missed payments (DECISIONS 339)
+  agreements: { records: [], counter: 0 } as import("../modules/19-agreements/agreements").Agreements, agrEdit: "", agrDraft: undefined as import("./partners/agreements-tab").AgreementDraft | undefined, agrError: "", // the agreements library (DECISIONS 343)
   renewalDays: 60,
   graceDays: 15, // days a payment may be unpaid before the place may be released (DECISIONS 74)
   openProject: "", // the project open on the Projects page

@@ -20,6 +20,7 @@ import { entryMessage, partnerEntry } from "../13-partner-portal/entry.js";
 import { addMany, MAX_ROWS } from "../13-partner-portal/import.js";
 import { giftDetails } from "../13-partner-portal/gift-details.js";
 import { sharedFor, workAllocations, workProgress } from "../09-allocation/shared-work.js";
+import { applyAgreementAction } from "../19-agreements/actions.js";
 import { allocatable } from "../04b-commitments/commitments.js";
 import { perPeriodRule, DEFAULT_GRACE_DAYS } from "../05-outcomes/outcomes.js";
 import { behindByKey, partnerNotice } from "../09-allocation/missed-payment.js";
@@ -101,6 +102,17 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
     const next = { ...config, partnerMessages: markRead(config.partnerMessages ?? [], a.claims.partner as string, ids) };
     await d.store.putConfig(a.claims.org, next);
     Object.assign(config, next);
+  } else if (req.method === "POST" && typeof body["action"] === "string" && body["action"].startsWith("agr-")) {
+    // Rule (DECISIONS 343): a partner approves or declines an agreement MWF has sent it, its own only. It cannot make or change one.
+    const agr = (config.agreements as never as import("../19-agreements/agreements.js").Agreements | undefined) ?? { records: [], counter: 0 };
+    const r = applyAgreementAction(agr, body, { side: "partner", name: `${a.claims.name}`, partnerId: a.claims.partner as string }, at);
+    if (!r) return json(400, { error: "That request is not open to a partner." });
+    if ("error" in r) return json(400, { error: r.error });
+    const next = { ...config, agreements: r.value };
+    await d.store.putConfig(a.claims.org, next);
+    try { await d.store.addChanges(a.claims.org, changesBetween(config, next, a.claims.name, String(body["action"]), at)); } catch (e) { console.error("change log not written", e); }
+    message = r.message;
+    Object.assign(config, next);
   } else if (req.method === "POST" && typeof body["action"] === "string" && body["action"].startsWith("cost-")) {
     // Rule (DECISIONS 280): a partner records, corrects and removes its own costs. Record only: nothing is paid or approved.
     const mineProjects = migrated.giftProjects.filter((g) => g.partnerIds.includes(a.claims.partner as string)).map((g) => g.id);
@@ -155,6 +167,7 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
     allocations: workAllocs,
     costs: config.partnerCosts?.records ?? [],
     messages: config.partnerMessages ?? [],
+    agreements: ((config.agreements as { records: never[] } | undefined)?.records ?? []) as never,
   }, a.claims.partner as string);
   return slice ? json(200, message ? { ...slice, features: resolvedFeatures(config.features), message, ...(upload ? { upload } : {}) } : { ...slice, features: resolvedFeatures(config.features) }, { "cache-control": "no-store" }) : json(404, { error: "This partner was not found." });
 }

@@ -6,6 +6,7 @@
  * Data flow: a click carries the gift keys in data-keys, joined by "|". One key is a single answer, several are a batch. The server answers with the partner's fresh slice and a message.
  */
 
+import { agreementAction } from "./partner-agreement-session";
 import { costAction, costFocus } from "./partner-cost-session";
 import { profileAction, profileFocus } from "./partner-profile-session";
 import { partnerAnswer, viewAs } from "../shared/api";
@@ -51,6 +52,8 @@ export async function handlePartnerAction(action: string, el: HTMLElement, curre
     if (!wasOpen) partnerUi.lastOpened = id; // only the batch just opened fades in, not every one on each redraw
   } else if (action.startsWith("pt-profile-")) {
     await profileAction(action, current, apply);
+  } else if (action.startsWith("pt-agr-")) {
+    await agreementAction(action, el, apply);
   } else if (action.startsWith("pt-cost-")) {
     await costAction(action, el, current, apply);
   } else if (action.startsWith("pt-csv-")) {

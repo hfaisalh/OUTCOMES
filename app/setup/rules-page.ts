@@ -45,7 +45,7 @@ function section(s: RuleSection, n: number, side: string): string {
 export function rulesPage(v: View): string {
   const sections = automationRules({ graceDays: v.graceDays ?? DEFAULT_GRACE, renewalDays: v.renewalDays ?? DEFAULT_RENEWAL, requireRef: v.requireRef === true, steps: v.allocationSteps ?? normaliseSteps(undefined) });
   const side: Record<RuleSection["id"], string> = {
-    assign: assignSettings(v), confirm: confirmSettings(), allocate: allocateSettings(v), waiting: waitingSettings(v), release: releaseSettings(v), lifecycle: lifecycleSettings(v),
+    assign: assignSettings(v), confirm: confirmSettings(), allocate: allocateSettings(v), waiting: waitingSettings(v), release: releaseSettings(v), agreements: "", lifecycle: lifecycleSettings(v),
     delivery: deliverySettings(v), reporting: reportingSettings(v), timing: timingSettings(v), automatic: automaticSettings(v),
   };
   const nav = `<nav class="ru-nav" aria-label="Groups of rules"><ol>${sections.map((s, i) => `<li><a href="#ru-${s.id}"><span class="ru-num sm" aria-hidden="true">${i + 1}</span>${esc(s.title)}</a></li>`).join("")}<li><a href="#ru-notyet"><span class="ru-num sm off" aria-hidden="true">!</span>Not automatic yet</a></li></ol></nav>`;

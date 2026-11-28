@@ -131,6 +131,8 @@ export interface OutcomesReply {
   nodes?: Node[];
   graceDays?: number;
   renewalDays?: number;
+  agreements?: import("../../modules/19-agreements/agreements").Agreements;
+  agreementId?: string;
   requireRef?: boolean;
   partnerTypes?: string[];
   partnerFields?: string[];

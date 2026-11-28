@@ -23,6 +23,8 @@ import { applyKindAction, type SavedFeatures } from "../02-project-rules/kind-fe
 import { applyBeneficiaryAction, emptyRegister } from "../07-beneficiaries/beneficiaries.js";
 import { applyAllocationAction, emptyAllocations, allocateContext } from "../09-allocation/allocation.js";
 import { sharedFor } from "../09-allocation/shared-work.js";
+import { carryOver, stampAgreements, type Agreements } from "../19-agreements/agreements.js";
+import { applyAgreementAction } from "../19-agreements/actions.js";
 import { approveRelease, behindByKey, keepWaiting, pendingReleases } from "../09-allocation/missed-payment.js";
 import { applyAssignmentAction, assignables, contextFrom, demandByItem, emptyAssignments, runAssignment } from "../08-assignment/assignment.js";
 import { applyConfirmationAction, confirmOnBehalf, emptyConfirmations, refusedBy } from "../11-confirmation/confirmation.js";
@@ -37,7 +39,7 @@ import { applyEnrolmentAction, emptyEnrolments, heldByBeneficiary, heldInCluster
 import { handlePartner } from "./partner-handler.js";
 import { autoRulesOf, setAutoRule } from "../18-automation/rules.js";
 import { resolvedFeatures, setFeature } from "../20-platform/features.js";
-import { addMessages, releasedMessage } from "../18-automation/messages.js";
+import { addMessages, agreementMessage, releasedMessage } from "../18-automation/messages.js";
 import { newBatchMessages, sentBackFor } from "../18-automation/input.js";
 import { sweepRecords } from "../18-automation/run.js";
 import { standings, stepsFor } from "../12-progress/context.js";
@@ -71,6 +73,8 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   let nodes = config.nodes ?? [];
   let graceDays = config.graceDays ?? DEFAULT_GRACE_DAYS;
   let releaseHolds = config.releaseHolds ?? [];
+  // Rule (DECISIONS 343): the agreements library. A partner with rates on its profile and no agreements yet gets one carried over, so nothing in use stops.
+  let agreements: Agreements = (config.agreements as Agreements | undefined) ?? carryOver(projects, "Carried over", new Date(d.nowMs()).toISOString());
   let renewalDays = config.renewalDays ?? 60;
   // Rule (DECISIONS 74, 339): how many days each recurring gift is behind on payment, worked out here from the saved work orders, so a request cannot invent it.
   const todayStr = new Date(d.nowMs()).toISOString().slice(0, 10);
@@ -88,7 +92,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   let confirmations = config.confirmations ?? emptyConfirmations(); // the partners' answers to those assignments (DECISIONS 231)
   let progress = config.progress ?? emptyProgress(); // the steps taken after allocation, and the batches closed (DECISIONS 232)
   // Rule: every answer carries the whole picture (all the records the page draws from), so a page never has to ask twice. The few things an answer changes are passed in `over`.
-  const reply = (over: Record<string, unknown> = {}) => json(200, { behind, releases: pendingReleases(allocations.records, behind, graceDays, releaseHolds, todayStr), releaseHolds: releaseHolds.filter((h) => h.until > todayStr), releaseLog: (config.releaseLog ?? []).slice(-50), outcomes, outcomeAllocations, projects, giftProjects, nodes, graceDays, renewalDays, requireRef, partnerTypes, partnerFields, outcomeTypes, idCounters, beneficiaries, enrolments, assignments, confirmations, progress, allocations, locations: config.locations ?? [], priorityGifts: config.priorityGifts ?? [], allocationSteps: normaliseSteps(config.allocationSteps), partnerCosts: config.partnerCosts?.records ?? [], itemIcons: config.itemIcons ?? {}, itemKinds: config.itemKinds ?? {}, itemUnits: config.itemUnits ?? {}, itemTimelines: config.itemTimelines ?? {}, features: resolvedFeatures(config.features), autoRules: config.autoRules ?? {}, ...(config.autoLast ? { autoLast: config.autoLast } : {}), kindFeatures: config.kindFeatures ?? {}, ...over });
+  const reply = (over: Record<string, unknown> = {}) => json(200, { agreements, behind, releases: pendingReleases(allocations.records, behind, graceDays, releaseHolds, todayStr), releaseHolds: releaseHolds.filter((h) => h.until > todayStr), releaseLog: (config.releaseLog ?? []).slice(-50), outcomes, outcomeAllocations, projects, giftProjects, nodes, graceDays, renewalDays, requireRef, partnerTypes, partnerFields, outcomeTypes, idCounters, beneficiaries, enrolments, assignments, confirmations, progress, allocations, locations: config.locations ?? [], priorityGifts: config.priorityGifts ?? [], allocationSteps: normaliseSteps(config.allocationSteps), partnerCosts: config.partnerCosts?.records ?? [], itemIcons: config.itemIcons ?? {}, itemKinds: config.itemKinds ?? {}, itemUnits: config.itemUnits ?? {}, itemTimelines: config.itemTimelines ?? {}, features: resolvedFeatures(config.features), autoRules: config.autoRules ?? {}, ...(config.autoLast ? { autoLast: config.autoLast } : {}), kindFeatures: config.kindFeatures ?? {}, ...over });
   // Rule (DECISIONS 105): every outcome and allocation has an ID. Any without one are given one here, so older ones get theirs too.
   const settle = (): boolean => {
     const r = ensureRefs({ outcomes, outcomeAllocations, counters: idCounters }, outcomeTypes, config.allocationPrefix);
@@ -152,13 +156,28 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
       if (!r) return fail("That request is not understood.");
       if ("error" in r) return fail(r.error);
       const beforeAsg = assignments.records;
-      assignments = r.value;
+      // Rule (DECISIONS 343): each assignment records the agreement in force on the day it was made.
+      assignments = { ...r.value, records: stampAgreements(r.value.records, agreements.records) };
       if (b["action"] === "asg-reset") { confirmations = emptyConfirmations(); progress = emptyProgress(); } // no assignments, so no answers and no steps
       settleConfirmations();
       // Rule (DECISIONS 326): a partner is told when gifts are assigned to it.
       const told = addMessages(config.partnerMessages ?? [], newBatchMessages(beforeAsg, assignments.records, at)).value;
-      await save({ ...config, assignments, confirmations, progress, partnerMessages: told });
+      await save({ ...config, assignments, confirmations, progress, agreements, partnerMessages: told });
       return reply({ ...(r.message ? { warning: r.message } : {}) });
+    }
+    // Agreements (DECISIONS 343): MWF makes, corrects, sends and takes back an agreement. Making and correcting needs the settings permission; approving it for MWF needs the manager permission. The partner answers on its own screen.
+    if (typeof b["action"] === "string" && b["action"].startsWith("agr-")) {
+      const sending = b["action"] === "agr-send";
+      if (!a.claims.perms.includes(sending ? P.approveRelease : P.settings)) return json(403, { error: sending ? "Only a manager can approve an agreement for MWF." : "Your account may not change agreements." });
+      const r = applyAgreementAction(agreements, b, { side: "org", name: a.claims.name }, at);
+      if (!r) return fail("That request is not understood.");
+      if ("error" in r) return fail(r.error);
+      agreements = r.value;
+      // Rule (DECISIONS 343): a partner is told when an agreement is waiting for it.
+      const sent = b["action"] === "agr-send" ? agreements.records.find((x) => x.id === b["id"]) : undefined;
+      const told = sent ? addMessages(config.partnerMessages ?? [], [agreementMessage(sent.partnerId, sent.id, sent.from, at)]).value : (config.partnerMessages ?? []);
+      await save({ ...config, agreements, partnerMessages: told });
+      return reply({ warning: r.message, ...(r.id ? { agreementId: r.id } : {}) });
     }
     // Release after missed payments (DECISIONS 74, 339): a manager approves releasing a place, or keeps waiting a number of days. The server checks the permission and that the release is really due, and records who chose and when.
     if (b["action"] === "rel-approve" || b["action"] === "rel-wait") {
