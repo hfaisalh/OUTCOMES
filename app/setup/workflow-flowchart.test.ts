@@ -102,4 +102,14 @@ describe("the chart's width (decision 349)", () => {
   it("uses its natural width until the page has measured", () => {
     expect(flowChart(fw(), undefined, 1)).toContain(`viewBox="0 0 ${natural} `);
   });
+  it("keeps a tick close to its step at any width, with an arrow only after the tick", () => {
+    const { x, W } = layoutFor(2600);
+    const gate = x[4]! - x[3]! - W;
+    expect(gate).toBeLessThanOrEqual(84);
+    expect(gate).toBeGreaterThan(x[1]! - x[0]! - W);
+    const svg = flowChart(fw(), undefined, 1, undefined, 1700);
+    const spine = [...svg.matchAll(/<path d="M[\d.]+ 202 H[\d.]+" class="fc-edge"( marker-end="url\(#fc-arrow\)")?\/>/g)];
+    expect(spine.length).toBe(11); // nine steps joined, and each tick gap has two pieces
+    expect(spine.filter((m) => m[1] === undefined).length).toBe(2); // the piece into each tick has no arrow
+  });
 });

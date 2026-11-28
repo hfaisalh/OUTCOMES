@@ -17,13 +17,15 @@ const H = 52, Y = 176, MID = Y + H / 2, DH = H + 20;
 const W0 = 80, GAP0 = 16, GATE0 = 58, MARGIN = 26;
 const gateAfter = (i: number): boolean => FLOW_STEPS[i]?.id === "confirm" || FLOW_STEPS[i]?.id === "review";
 const NATURAL = 2 * MARGIN + FLOW_STEPS.length * W0 + (FLOW_STEPS.length - 3) * GAP0 + 2 * GATE0;
+const GATE_MAX = 84, GAP_MAX = 64; // a gap that holds a tick stays short, however wide the card is, so the tick sits close to its step
 export function layoutFor(width?: number): { W: number; x: number[]; total: number } {
   const n = FLOW_STEPS.length;
   const total = Math.max(width ?? NATURAL, NATURAL); // below its natural width the chart is shrunk by the page, never squeezed together
   const room = Math.max(0, total - NATURAL); // what the chart has beyond its natural size
   const W = W0 + Math.min(24, (room * 0.2) / n); // the boxes grow a little
-  const f = Math.min(4, 1 + Math.max(0, room - (W - W0) * n) / ((n - 3) * GAP0 + 2 * GATE0)); // the gaps take the rest, so the arrows and ticks get room
-  const gap = GAP0 * f, gate = GATE0 * f;
+  const f = 1 + Math.max(0, room - (W - W0) * n) / ((n - 3) * GAP0 + 2 * GATE0);
+  const gate = Math.min(GATE0 * f, GATE_MAX); // the tick gaps grow only a little
+  const gap = Math.min(GAP_MAX, Math.max(GAP0, (total - 2 * MARGIN - n * W - 2 * gate) / (n - 3))); // the other gaps take the rest
   const x: number[] = [];
   let at = (total - (n * W + (n - 3) * gap + 2 * gate)) / 2;
   FLOW_STEPS.forEach((_, i) => { x.push(at); at += W + (gateAfter(i) ? gate : gap); });
@@ -62,7 +64,7 @@ export function flowChart(fw: FrameworkTemplate, _type: OutcomeType | undefined,
     const a = nx(i) + W, b = nx(i + 1), tick = gateAfter(i);
     if (tick) {
       const m = (a + b) / 2;
-      parts.push(`<path d="M${a} ${MID} H${m - 14}" class="fc-edge" marker-end="url(#fc-arrow)"/><path d="M${m + 11} ${MID} H${b - 1}" class="fc-edge" marker-end="url(#fc-arrow)"/>${badge(m, MID, true, FLOW_STEPS[i]?.id === "confirm" ? "Accepted" : "Approved")}`);
+      parts.push(`<path d="M${a} ${MID} H${m - 11}" class="fc-edge"/><path d="M${m + 11} ${MID} H${b - 1}" class="fc-edge" marker-end="url(#fc-arrow)"/>${badge(m, MID, true, FLOW_STEPS[i]?.id === "confirm" ? "Accepted" : "Approved")}`);
     } else parts.push(`<path d="M${a} ${MID} H${b - 1}" class="fc-edge" marker-end="url(#fc-arrow)"/>`);
   }
   // The steps, each with its rules above and its needs below. Neighbours alternate in height so their words never touch.
