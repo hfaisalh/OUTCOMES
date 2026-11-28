@@ -58,3 +58,7 @@ This module was called Placement. People and code now use the same words, so a d
 ## Renewals and a beneficiary who ends (DECISIONS 340)
 
 `lifecycle.ts` holds the rules: a completed plan's beneficiary is kept for the same sponsor and benefit for the renewal days (setting `renewalDays`, action `set-renewal`), and a gift whose beneficiary ended waits for a person when the benefit's type says so. Tests: `lifecycle.test.ts`, and the allocation test (renewal takes the child back, others cannot take it, free after the days, needs-person).
+
+## Several gifts funding one outcome (DECISIONS 341)
+
+`pooling.ts` finds the open outcome a gift smaller than a whole outcome should join (same benefit, project and partner, the fullest first) and says when it is funded. A project can switch it off (`noShare`, the "Gifts share an outcome" switch in the project window). `outcomeRows` in `modules/10-outcome-records` groups allocations by reference, so a shared outcome is one row. Tests: `pooling.test.ts`, the allocation test, `outcome-records.test.ts`.

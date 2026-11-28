@@ -25,6 +25,7 @@
 
 import type { Assignable, Assignment } from "../08-assignment/assignment.js";
 import type { FrameworkTemplate } from "../02-project-rules/categories.js";
+import { findPool, joinWhy } from "./pooling.js";
 import { keptFor, keptPlaces, needsPerson, DEFAULT_RENEWAL_DAYS } from "./lifecycle.js";
 import { unitsOfItem } from "../02-project-rules/benefits.js";
 import type { GiftProject } from "../06-projects/projects.js";
@@ -97,6 +98,7 @@ export type Blocked = "" | "no-beneficiary" | "full" | "no-project-beneficiary" 
 export interface AllocationOption { enrolmentId: string; beneficiaryId: string; name: string; giftProjectId: string; clusterId: string; used: number; capacity: number; fits: boolean }
 export interface AllocationSuggestion {
   stockId?: string; // the parked outcome the gift would take (DECISIONS 209)
+  joinRef?: string; // the shared outcome the gift would join (DECISIONS 341): an OUT reference, or "NEW:" and the key of a gift that creates it earlier in the same run
   stockName?: string;
   key: string;
   itemId: string;
@@ -150,8 +152,19 @@ export function suggestAllocations(ctx: AllocationContext, existing: Allocations
     // Rule: a gift for a type where the gift comes first, or with no beneficiary, creates an outcome. It needs no place.
     if (rules && (rules.first === "gift" || rules.receiver === "none")) {
       // Rule (DECISIONS 209): the partner's own parked outcome for the benefit is taken first. With none free, an outcome is made from the gift.
+      // Rule (DECISIONS 341): a gift smaller than a whole outcome joins an open outcome of the same benefit, project and partner before it starts a new one.
+      const sharing = ctx.giftProjects.find((g) => g.id === a.giftProjectId)?.noShare !== true;
+      const partnerOf = (k: string): string => ctx.assignments.find((x) => x.key === k)?.partnerId ?? "";
+      const pool = findPool(running, a, wholeOf(ctx, a.itemId), partnerOf, sharing);
+      if (pool) {
+        running.push({ key: a.key, kind: "outcome", enrolmentId: "", outcomeRef: pool.ref, ...(pool.stockId ? { stockId: pool.stockId } : {}), giftProjectId: a.giftProjectId, itemId: a.itemId, parts: a.parts, how: "auto", at: ctx.now });
+        out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "outcome", enrolmentId: "", shares: [], blocked: "", options: [], joinRef: pool.ref, ...(pool.stockId ? { stockId: pool.stockId } : {}), why: joinWhy(pool, a.parts) });
+        continue;
+      }
       const parked = freeStock(existing.stock ?? [], takenStock, a.partnerId, a.itemId, a.giftProjectId);
       if (parked) takenStock.add(parked.id);
+      // The outcome this gift starts can be joined by later gifts in the same run, under a temporary reference that the run replaces with the real one.
+      running.push({ key: a.key, kind: "outcome", enrolmentId: "", outcomeRef: `NEW:${a.key}`, ...(parked ? { stockId: parked.id } : {}), giftProjectId: a.giftProjectId, itemId: a.itemId, parts: a.parts, how: "auto", at: ctx.now });
       out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "outcome", enrolmentId: "", shares: [], blocked: "", options: [], ...(parked ? { stockId: parked.id, stockName: parked.name } : {}), why: parked ? `Takes the parked outcome ${parked.name}.` : rules.receiver === "none" ? "Creates an outcome for a community: it has no beneficiary." : "Creates an outcome. Its recipients are enrolled after." });
       continue;
     }
@@ -244,10 +257,18 @@ export function runAllocation(ctx: AllocationContext, existing: Allocations): { 
   let counter = existing.counter;
   let allocated = 0, outcomes = 0, waiting = 0;
   const start = ctx.now;
+  const madeBy = new Map<string, string>(); // the outcome each gift started in this run, so a later gift can join it
   for (const s of suggestAllocations(ctx, synced.value)) {
     const a = ctx.assignments.find((x) => x.key === s.key) as Assignment;
     if (s.kind === "beneficiary") { records = [...records, ...s.shares.map((sh): Allocation => ({ key: s.key, kind: "beneficiary", enrolmentId: sh.enrolmentId, outcomeRef: "", giftProjectId: ctx.enrolments.find((e) => e.id === sh.enrolmentId)?.giftProjectId ?? a.giftProjectId, itemId: s.itemId, parts: sh.parts, how: "auto", at: start }))]; allocated++; }
-    else if (s.kind === "outcome") { counter++; records = [...records, { key: s.key, kind: "outcome", enrolmentId: "", outcomeRef: `OUT-${String(counter).padStart(4, "0")}`, ...(s.stockId ? { stockId: s.stockId } : {}), giftProjectId: a.giftProjectId, itemId: s.itemId, parts: s.parts, how: "auto", at: start }]; outcomes++; }
+    else if (s.kind === "outcome") {
+      // Rule (DECISIONS 341): a gift that joins a shared outcome takes its reference. One that starts an outcome gets the next reference, which gifts later in the same run may join.
+      const joined = s.joinRef === undefined ? undefined : s.joinRef.startsWith("NEW:") ? madeBy.get(s.joinRef.slice(4)) : s.joinRef;
+      let ref = joined;
+      if (!ref) { counter++; ref = `OUT-${String(counter).padStart(4, "0")}`; madeBy.set(s.key, ref); }
+      records = [...records, { key: s.key, kind: "outcome", enrolmentId: "", outcomeRef: ref, ...(s.stockId ? { stockId: s.stockId } : {}), giftProjectId: a.giftProjectId, itemId: s.itemId, parts: s.parts, how: "auto", at: start }];
+      if (!joined) outcomes++;
+    }
     else waiting++;
   }
   return { value: { ...synced.value, records, counter }, allocated, outcomes, waiting, ended: synced.ended };

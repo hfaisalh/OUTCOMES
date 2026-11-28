@@ -52,7 +52,7 @@ export function outcomeRecordsPage(v: View): string {
 
   // Rule: the search finds an outcome by its reference, benefit, donor, partner or project.
   const text = normName(f.text);
-  const matches = (r: OutcomeRow): boolean => text === "" || normName(`${r.ref} ${itemName.get(r.itemId) ?? ""} ${r.gift?.donor ?? ""} ${partnerName(r.partnerId)} ${projectName(r.giftProjectId)}`).includes(text);
+  const matches = (r: OutcomeRow): boolean => text === "" || normName(`${r.ref} ${itemName.get(r.itemId) ?? ""} ${r.contributors.map((c) => c.gift?.donor ?? "").join(" ")} ${partnerName(r.partnerId)} ${projectName(r.giftProjectId)}`).includes(text);
   const showOk = (r: OutcomeRow): boolean => (f.show === "" ? true : f.show === "underfunded" ? r.live && r.funded < 100 : f.show === "missed" ? r.missed > 0 : !r.live);
   const list = all.filter((r) => matches(r) && (f.project === "" || r.giftProjectId === f.project) && (f.type === "" || typeOf(r.itemId) === f.type) && showOk(r));
   // Tiles (DECISIONS 224): count under the search and the drop-downs but not under the tile chosen, and a tile that counts a group shows just that group.
@@ -89,10 +89,13 @@ export function outcomeRecordsPage(v: View): string {
   const planOf = (g: NonNullable<OutcomeRow["gift"]>): string => (g.once ? `${g.paid}/${g.planned ?? 1}` : `${g.paid}/${g.planned ?? "∞"}`);
   const rows = list.slice(0, MAX_ROWS).map((r) => {
     const g = r.gift;
-    const donor = g ? `${icon(g.once ? "one" : "rec", g.once ? SYMBOL.one : SYMBOL.recurring, g.once ? "One payment" : "Recurring gift")} ${esc(g.donor)}` : "";
+    // Rule (DECISIONS 341): a shared outcome lists how many donors fund it, with their names in the hover text.
+    const donors = r.contributors.filter((c) => c.live && c.gift);
+    const shared = donors.length > 1;
+    const donor = shared ? `${icon("rec", SYMBOL.recurring, "Shared by several gifts")} ${donors.length} donors` : g ? `${icon(g.once ? "one" : "rec", g.once ? SYMBOL.one : SYMBOL.recurring, g.once ? "One payment" : "Recurring gift")} ${esc(g.donor)}` : "";
     const stage = r.live ? `<span class="pill stage st-allocated" title="Allocated to ${esc(partnerName(r.partnerId) || "a partner")}">Allocated</span>` : `<span class="pill muted" title="${esc(r.why)}">Ended</span>`;
     const status = r.live ? `<span class="dot on" role="img" title="Live" aria-label="Live"></span>` : `<span class="dot off" role="img" title="${esc(`Ended ${r.endedOn}: ${r.why}`)}" aria-label="Ended"></span>`;
-    return `<tr class="rowlink" data-gift-open="${esc(giftKeyOfAllocationKey(r.key))}" tabindex="0" title="Open the gift"><td class="nm"><span class="refbox">${esc(r.ref)}</span>${r.stockId ? ` <span class="muted">${esc(stockName(r.stockId))}</span>` : ""}</td><td class="clip">${esc(itemName.get(r.itemId) ?? r.itemId)}</td><td>${esc(typeOf(r.itemId))}</td><td>${esc(projectName(r.giftProjectId))}</td><td>${esc(partnerName(r.partnerId))}</td><td class="dn" title="${esc(g?.donor ?? "")}">${donor}</td><td class="num">${g ? planOf(g) : ""}</td><td class="num" title="Units the gift holds out of the ${r.whole} that make one whole outcome, counting only the instalments paid so far">${r.funded}%</td>${r.cells.map((c) => `<td class="m">${pie(c.slots, `${NAME[Number(c.month.slice(5, 7)) - 1]} ${c.month.slice(0, 4)}`)}</td>`).join("")}<td>${stage}</td><td class="c st">${status}</td></tr>`;
+    return `<tr class="rowlink" data-gift-open="${esc(giftKeyOfAllocationKey(r.key))}" tabindex="0" title="Open the gift"><td class="nm"><span class="refbox">${esc(r.ref)}</span>${r.stockId ? ` <span class="muted">${esc(stockName(r.stockId))}</span>` : ""}</td><td class="clip">${esc(itemName.get(r.itemId) ?? r.itemId)}</td><td>${esc(typeOf(r.itemId))}</td><td>${esc(projectName(r.giftProjectId))}</td><td>${esc(partnerName(r.partnerId))}</td><td class="dn" title="${esc(shared ? donors.map((c) => `${c.gift?.donor ?? ""} (${c.parts} unit${c.parts === 1 ? "" : "s"})`).join(", ") : g?.donor ?? "")}">${donor}</td><td class="num">${shared ? "" : g ? planOf(g) : ""}</td><td class="num" title="${r.parts} of the ${r.whole} units that make one whole outcome, counting only the instalments paid so far">${r.funded}%</td>${r.cells.map((c) => `<td class="m">${pie(c.slots, `${NAME[Number(c.month.slice(5, 7)) - 1]} ${c.month.slice(0, 4)}`)}</td>`).join("")}<td>${stage}</td><td class="c st">${status}</td></tr>`;
   }).join("");
   const th = (key: string, label: string, cls = "", tip = ""): string => `<th${cls ? ` class="${cls}"` : ""}${tip ? ` title="${esc(tip)}"` : ""}><button type="button" class="sortbtn" data-orsort="${key}">${label}${sort?.key === key ? (sort.dir === "desc" ? " ▼" : " ▲") : ""}</button></th>`;
   const head = `<thead><tr>${th("ref", "Outcome")}${th("benefit", "Benefit")}${th("type", "Type")}${th("project", "Project")}${th("partner", "Partner")}${th("donor", "Donor")}${th("plan", "Plan")}${th("funded", "Funded", "num", "The units the gift holds out of the units that make one whole outcome, counting only the instalments paid so far")}${months.map((m) => `<th class="m${m === today.slice(0, 7) ? " now" : ""}">${NAME[Number(m.slice(5, 7)) - 1]}</th>`).join("")}${th("stage", "Stage")}<th>Status</th></tr></thead>`;
@@ -105,7 +108,7 @@ export function outcomeRecordsPage(v: View): string {
     <select data-orf="show" aria-label="Show"><option value="">All</option><option value="underfunded"${sel(f.show, "underfunded")}>Under-funded</option><option value="missed"${sel(f.show, "missed")}>Failed payments</option><option value="ended"${sel(f.show, "ended")}>Ended</option></select>
     <span class="searchbox">${SYM.search}<input type="search" data-orf="text" value="${esc(f.text)}" placeholder="Search outcome, benefit, donor, partner or project" aria-label="Search" /></span></div>`;
   return `<h1>Outcomes</h1>
-    <p class="sub">What gifts have created where the gift comes first (a pump, a camp) or there is no beneficiary (a mosque). Each is one outcome with its own reference. Open a row for the gift. Stages after allocation (delivered, confirmed, reported) come later.</p>
+    <p class="sub">What gifts have created where the gift comes first (a pump, a camp) or there is no beneficiary (a mosque). Each is one outcome with its own reference. Gifts that together fund one outcome share it, and its donors are counted. Open a row for the gift. Stages after allocation (delivered, confirmed, reported) come later.</p>
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     ${all.length === 0 ? "" : tiles}
     ${filters}

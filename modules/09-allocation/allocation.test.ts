@@ -433,3 +433,23 @@ describe("the order a gift looks for a place in is the organisation's (DECISIONS
     expect(optionsFor(noOwn, asg("G1"), []).map((o) => o.name)).toEqual(["Bilal", "Amina"]); // Priority now decides
   });
 });
+
+describe("several gifts funding one outcome (DECISIONS 341)", () => {
+  const shared = (over: Partial<AllocationContext> = {}) => ctx({ assignments: ["G1", "G2", "G3", "G4"].map((k) => asg(k, { itemId: "I11" })), itemUnits: { I11: 3 }, ...over });
+  it("joins gifts to one outcome until it holds the whole, then starts the next, in one run", () => {
+    const r = runAllocation(shared(), emptyAllocations());
+    expect(r.value.records.map((p) => [p.key, p.outcomeRef])).toEqual([["G1", "OUT-0001"], ["G2", "OUT-0001"], ["G3", "OUT-0001"], ["G4", "OUT-0002"]]);
+    expect(r.outcomes).toBe(2); // two outcomes were made, not four
+    expect(suggestAllocations(shared({ assignments: ["G1", "G2", "G3", "G4", "G5"].map((k) => asg(k, { itemId: "I11" })) }), r.value)[0]).toMatchObject({ key: "G5", joinRef: "OUT-0002" }); // a later gift joins the open one
+  });
+  it("gives each gift its own outcome when the project switches sharing off", () => {
+    const off = shared({ giftProjects: [{ ...aghosh, noShare: true }, other] });
+    expect(new Set(runAllocation(off, emptyAllocations()).value.records.map((p) => p.outcomeRef)).size).toBe(4);
+  });
+  it("opens the outcome again when a gift in it stops, and keeps the others in it", () => {
+    const run = runAllocation(shared(), emptyAllocations()).value;
+    const withoutG2: Allocations = { ...run, records: run.records.map((p) => (p.key === "G2" ? { ...p, to: "2026-12-01", endReason: "cancelled" as const } : p)) };
+    const s = suggestAllocations(shared({ assignments: ["G1", "G3", "G4", "G5"].map((k) => asg(k, { itemId: "I11" })) }), withoutG2).find((x) => x.key === "G5");
+    expect(s).toMatchObject({ joinRef: "OUT-0001" }); // the room G2 left
+  });
+});
