@@ -19,6 +19,7 @@ import { partnerAnswer } from "../13-partner-portal/answer.js";
 import { entryMessage, partnerEntry } from "../13-partner-portal/entry.js";
 import { addMany, MAX_ROWS } from "../13-partner-portal/import.js";
 import { giftDetails } from "../13-partner-portal/gift-details.js";
+import { sharedFor, workAllocations, workProgress } from "../09-allocation/shared-work.js";
 import { allocatable } from "../04b-commitments/commitments.js";
 import { perPeriodRule, DEFAULT_GRACE_DAYS } from "../05-outcomes/outcomes.js";
 import { behindByKey, partnerNotice } from "../09-allocation/missed-payment.js";
@@ -134,7 +135,13 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
   const behind = behindByKey(allocatable(workOrders, perPeriodRule(setupOf(config).frameworks), today), today);
   const notices: Record<string, string> = {};
   for (const x of mineAssigned) { const n = partnerNotice(behind[x.key] ?? 0, grace); if (n) notices[x.key] = n; }
-  const details = giftDetails({ notices, assignments: mineAssigned, workOrders, frameworks: setupOf(config).frameworks, allocations: (config.allocations ?? emptyAllocations()).records, itemTimelines: config.itemTimelines ?? {} });
+  // Rule (DECISIONS 342): a shared outcome is one piece of work for the partner. It starts when funded, and a step shows on every gift of it.
+  const fwOfKey = new Map(workOrders.map((w) => [w.subscriptionId ? `sub:${w.subscriptionId}` : w.key, w.frameworkId ?? ""]));
+  const allocs = config.allocations ?? emptyAllocations();
+  const shared = sharedFor({ allocations: allocs.records, frameworks: setupOf(config).frameworks, frameworkOf: (k) => fwOfKey.get(k) ?? "", ...(config.itemUnits ? { itemUnits: config.itemUnits } : {}) });
+  const workAllocs = { ...allocs, records: workAllocations(allocs.records, shared) };
+  const workSteps = { records: workProgress((config.progress ?? emptyProgress()).records, shared) };
+  const details = giftDetails({ notices, assignments: mineAssigned, workOrders, frameworks: setupOf(config).frameworks, allocations: workAllocs.records, itemTimelines: config.itemTimelines ?? {} });
   const slice = partnerSlice({
     itemNames,
     giftDetails: details,
@@ -144,8 +151,8 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
     enrolments: config.enrolments ?? emptyEnrolments(),
     assignments: config.assignments ?? emptyAssignments(),
     confirmations: config.confirmations ?? emptyConfirmations(),
-    progress: config.progress ?? emptyProgress(),
-    allocations: config.allocations ?? emptyAllocations(),
+    progress: workSteps,
+    allocations: workAllocs,
     costs: config.partnerCosts?.records ?? [],
     messages: config.partnerMessages ?? [],
   }, a.claims.partner as string);

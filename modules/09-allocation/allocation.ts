@@ -53,6 +53,7 @@ export interface Allocation {
   at: string; // ISO time it started
   to?: string; // the day it ended, YYYY-MM-DD. Absent while it holds the place
   endReason?: EndReason; // why it ended
+  pooled?: true; // made from gifts that share one outcome (DECISIONS 341, 342): it is one piece of work that starts when funded
 }
 export interface Allocations { records: Allocation[]; counter: number; stock?: StockItem[]; stockCounter?: number } // stock: the parked outcomes partners have loaded (DECISIONS 209)
 export const emptyAllocations = (): Allocations => ({ records: [], counter: 0 });
@@ -98,6 +99,7 @@ export type Blocked = "" | "no-beneficiary" | "full" | "no-project-beneficiary" 
 export interface AllocationOption { enrolmentId: string; beneficiaryId: string; name: string; giftProjectId: string; clusterId: string; used: number; capacity: number; fits: boolean }
 export interface AllocationSuggestion {
   stockId?: string; // the parked outcome the gift would take (DECISIONS 209)
+  pooled?: true; // the outcome is shared work (DECISIONS 342)
   joinRef?: string; // the shared outcome the gift would join (DECISIONS 341): an OUT reference, or "NEW:" and the key of a gift that creates it earlier in the same run
   stockName?: string;
   key: string;
@@ -157,15 +159,16 @@ export function suggestAllocations(ctx: AllocationContext, existing: Allocations
       const partnerOf = (k: string): string => ctx.assignments.find((x) => x.key === k)?.partnerId ?? "";
       const pool = findPool(running, a, wholeOf(ctx, a.itemId), partnerOf, sharing);
       if (pool) {
-        running.push({ key: a.key, kind: "outcome", enrolmentId: "", outcomeRef: pool.ref, ...(pool.stockId ? { stockId: pool.stockId } : {}), giftProjectId: a.giftProjectId, itemId: a.itemId, parts: a.parts, how: "auto", at: ctx.now });
-        out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "outcome", enrolmentId: "", shares: [], blocked: "", options: [], joinRef: pool.ref, ...(pool.stockId ? { stockId: pool.stockId } : {}), why: joinWhy(pool, a.parts) });
+        running.push({ key: a.key, kind: "outcome", enrolmentId: "", outcomeRef: pool.ref, ...(pool.stockId ? { stockId: pool.stockId } : {}), giftProjectId: a.giftProjectId, itemId: a.itemId, parts: a.parts, how: "auto", at: ctx.now, pooled: true });
+        out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "outcome", enrolmentId: "", shares: [], blocked: "", options: [], joinRef: pool.ref, pooled: true, ...(pool.stockId ? { stockId: pool.stockId } : {}), why: joinWhy(pool, a.parts) });
         continue;
       }
       const parked = freeStock(existing.stock ?? [], takenStock, a.partnerId, a.itemId, a.giftProjectId);
       if (parked) takenStock.add(parked.id);
       // The outcome this gift starts can be joined by later gifts in the same run, under a temporary reference that the run replaces with the real one.
-      running.push({ key: a.key, kind: "outcome", enrolmentId: "", outcomeRef: `NEW:${a.key}`, ...(parked ? { stockId: parked.id } : {}), giftProjectId: a.giftProjectId, itemId: a.itemId, parts: a.parts, how: "auto", at: ctx.now });
-      out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "outcome", enrolmentId: "", shares: [], blocked: "", options: [], ...(parked ? { stockId: parked.id, stockName: parked.name } : {}), why: parked ? `Takes the parked outcome ${parked.name}.` : rules.receiver === "none" ? "Creates an outcome for a community: it has no beneficiary." : "Creates an outcome. Its recipients are enrolled after." });
+      const canShare = sharing && a.parts < wholeOf(ctx, a.itemId); // Rule (DECISIONS 342): a gift smaller than a whole outcome starts shared work
+      running.push({ key: a.key, kind: "outcome", enrolmentId: "", outcomeRef: `NEW:${a.key}`, ...(parked ? { stockId: parked.id } : {}), giftProjectId: a.giftProjectId, itemId: a.itemId, parts: a.parts, how: "auto", at: ctx.now, ...(canShare ? { pooled: true as const } : {}) });
+      out.push({ key: a.key, itemId: a.itemId, parts: a.parts, kind: "outcome", enrolmentId: "", shares: [], blocked: "", options: [], ...(canShare ? { pooled: true as const } : {}), ...(parked ? { stockId: parked.id, stockName: parked.name } : {}), why: parked ? `Takes the parked outcome ${parked.name}.` : rules.receiver === "none" ? "Creates an outcome for a community: it has no beneficiary." : "Creates an outcome. Its recipients are enrolled after." });
       continue;
     }
     // Rule (DECISIONS 178): an item with no type yet cannot say who receives it, so its gift waits and says so, instead of looking for a child that cannot exist.
@@ -266,7 +269,7 @@ export function runAllocation(ctx: AllocationContext, existing: Allocations): { 
       const joined = s.joinRef === undefined ? undefined : s.joinRef.startsWith("NEW:") ? madeBy.get(s.joinRef.slice(4)) : s.joinRef;
       let ref = joined;
       if (!ref) { counter++; ref = `OUT-${String(counter).padStart(4, "0")}`; madeBy.set(s.key, ref); }
-      records = [...records, { key: s.key, kind: "outcome", enrolmentId: "", outcomeRef: ref, ...(s.stockId ? { stockId: s.stockId } : {}), giftProjectId: a.giftProjectId, itemId: s.itemId, parts: s.parts, how: "auto", at: start }];
+      records = [...records, { key: s.key, kind: "outcome", enrolmentId: "", outcomeRef: ref, ...(s.stockId ? { stockId: s.stockId } : {}), giftProjectId: a.giftProjectId, itemId: s.itemId, parts: s.parts, how: "auto", at: start, ...(s.pooled ? { pooled: true as const } : {}) }];
       if (!joined) outcomes++;
     }
     else waiting++;

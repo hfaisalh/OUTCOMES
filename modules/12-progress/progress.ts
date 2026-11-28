@@ -135,6 +135,7 @@ export interface ProgressContext {
   gift: (key: string) => { allocatedAt: string | undefined; steps: Steps; endedAt?: string } | undefined; // undefined: not an assigned gift
   batchKeys: (partnerId: string, batch: number) => string[]; // the gifts in a batch
   batchOf: (key: string) => { partnerId: string; batch: number } | undefined; // the batch a gift is in
+  workKey?: (key: string) => string; // the gift a step is recorded under: the lead of a shared outcome (DECISIONS 342), else the gift itself
   today: string;
 }
 export type ProgressResult = { value: Progress; message?: string } | { error: string };
@@ -149,23 +150,25 @@ export function applyProgressAction(ctx: ProgressContext, existing: Progress, bo
     case "prg-next": {
       const g = ctx.gift(str("key"));
       if (!g) return { error: "That gift was not found, or it is not assigned to a partner." };
-      const p = progressOf(str("key"), g.allocatedAt, existing.records, g.steps, ctx.today, g.endedAt);
-      if (!p.allocated) return { error: "That gift is not allocated yet. Allocate it first." };
+      const wk = ctx.workKey?.(str("key")) ?? str("key");
+      const p = progressOf(wk, g.allocatedAt, existing.records, g.steps, ctx.today, g.endedAt);
+      if (!p.allocated) return { error: "That gift is not allocated yet. Allocate it first. A shared outcome starts when it is funded." };
       if (!p.next) return { error: "Every step of that gift is already taken." };
-      return { value: { records: [...existing.records, { key: str("key"), kind: p.next.kind, id: p.next.id, at, by }] }, message: `${p.next.label} taken.` };
+      return { value: { records: [...existing.records, { key: wk, kind: p.next.kind, id: p.next.id, at, by }] }, message: `${p.next.label} taken.` };
     }
     case "prg-reject": {
       const g = ctx.gift(str("key"));
       if (!g) return { error: "That gift was not found, or it is not assigned to a partner." };
-      const p = progressOf(str("key"), g.allocatedAt, existing.records, g.steps, ctx.today, g.endedAt);
+      const wk = ctx.workKey?.(str("key")) ?? str("key");
+      const p = progressOf(wk, g.allocatedAt, existing.records, g.steps, ctx.today, g.endedAt);
       if (p.next?.id !== "review") return { error: "Only a gift waiting for its review can be rejected." };
       const last = g.steps.phases.at(-1);
       const reason = str("reason").trim().replace(/\s+/g, " ").slice(0, 300);
       if (reason === "") return { error: "Say why the work is rejected, so the partner knows what to put right." };
-      return { value: { records: [...existing.records, { key: str("key"), kind: "reject", id: "review", at, by, reason }] }, message: last ? `Sent back to the partner: ${last.label}.` : "Sent back to the partner." };
+      return { value: { records: [...existing.records, { key: wk, kind: "reject", id: "review", at, by, reason }] }, message: last ? `Sent back to the partner: ${last.label}.` : "Sent back to the partner." };
     }
     case "prg-undo": {
-      const mine = existing.records.filter((r) => r.key === str("key") && r.kind !== "batch").sort((x, y) => y.at.localeCompare(x.at));
+      const mine = existing.records.filter((r) => r.key === (ctx.workKey?.(str("key")) ?? str("key")) && r.kind !== "batch").sort((x, y) => y.at.localeCompare(x.at));
       if (mine.length === 0) return { error: "Nothing has been taken for that gift." };
       const inBatch = ctx.batchOf(str("key"));
       if (inBatch && isClosed(existing.records, inBatch.partnerId, inBatch.batch)) return { error: "That gift is in a closed batch. Open the batch again before taking a step back." };
@@ -177,7 +180,7 @@ export function applyProgressAction(ctx: ProgressContext, existing: Progress, bo
       const keys = ctx.batchKeys(partnerId, batch);
       if (keys.length === 0) return { error: "That batch was not found." };
       if (isClosed(existing.records, partnerId, batch)) return { error: "That batch is already closed." };
-      const open = keys.filter((k) => { const g = ctx.gift(k); return !g || !progressOf(k, g.allocatedAt, existing.records, g.steps, ctx.today, g.endedAt).complete; }).length;
+      const open = keys.filter((k) => { const g = ctx.gift(k); return !g || !progressOf(ctx.workKey?.(k) ?? k, g.allocatedAt, existing.records, g.steps, ctx.today, g.endedAt).complete; }).length;
       if (open > 0) return { error: `${open} of its ${keys.length} gifts ${open === 1 ? "is" : "are"} not complete yet. A batch closes when every gift in it is complete.` };
       return { value: { records: [...existing.records, { key: batchKey(partnerId, batch), kind: "batch", id: "closed", at, by }] }, message: "The batch is closed." };
     }

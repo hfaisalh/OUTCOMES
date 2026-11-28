@@ -17,6 +17,7 @@ import type { Confirmations } from "../11-confirmation/confirmation.js";
 import { standings } from "../12-progress/context.js";
 import type { Progress } from "../12-progress/progress.js";
 import type { PartnerMessage } from "./messages.js";
+import { sharedFor } from "../09-allocation/shared-work.js";
 import { sweepInput } from "./input.js";
 import { autoRulesOf, type AutoRules } from "./rules.js";
 import { applySweep } from "./sweep.js";
@@ -24,14 +25,14 @@ import { applySweep } from "./sweep.js";
 export interface SweepRecords {
   workOrders: WorkOrder[]; partners: Project[]; giftProjects: GiftProject[]; frameworks: FrameworkTemplate[]; outcomeTypes: OutcomeType[];
   assignments: Assignments; confirmations: Confirmations; allocations: Allocations; progress: Progress; messages: PartnerMessage[];
-  priorityGifts?: string[]; rules?: Partial<AutoRules>;
+  priorityGifts?: string[]; rules?: Partial<AutoRules>; itemUnits?: Record<string, number>;
 }
 
 export function sweepRecords(r: SweepRecords, at: string): { assignments: Assignments; confirmations: Confirmations; messages: PartnerMessage[]; reminded: number; moved: number } {
   const today = at.slice(0, 10);
   const actx = contextFrom({ urgent: prioritySet(r.priorityGifts), workOrders: r.workOrders, partners: r.partners, giftProjects: r.giftProjects, frameworks: r.frameworks, outcomeTypes: r.outcomeTypes, today, now: at });
   const fwOf = new Map(assignables(actx).map((u) => [u.key, u.w.frameworkId ?? ""]));
-  const stand = standings({ assignments: r.assignments.records, allocations: r.allocations.records, frameworkOf: (k) => fwOf.get(k) ?? "", frameworks: r.frameworks, sizeOf: (id) => batchSizeOf(r.partners.find((x) => x.id === id)), today }, r.progress.records);
+  const stand = standings({ shared: sharedFor({ allocations: r.allocations.records, frameworks: r.frameworks, frameworkOf: (k) => fwOf.get(k) ?? "", ...(r.itemUnits ? { itemUnits: r.itemUnits } : {}) }), assignments: r.assignments.records, allocations: r.allocations.records, frameworkOf: (k) => fwOf.get(k) ?? "", frameworks: r.frameworks, sizeOf: (id) => batchSizeOf(r.partners.find((x) => x.id === id)), today }, r.progress.records);
   const input = sweepInput({ today, rules: autoRulesOf(r.rules), assignments: r.assignments.records, confirmations: r.confirmations.records, frameworks: r.frameworks, frameworkOf: (k) => fwOf.get(k) ?? "", standings: stand });
   const done = applySweep({ confirmations: r.confirmations, assignments: r.assignments, messages: r.messages }, input, at);
   return { ...done.value, reminded: done.reminded, moved: done.moved };

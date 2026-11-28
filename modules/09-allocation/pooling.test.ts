@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Allocation } from "./allocation.js";
 import { findPool, joinWhy, poolState } from "./pooling.js";
 
-const out = (key: string, ref: string, over: Partial<Allocation> = {}): Allocation => ({ key, kind: "outcome", enrolmentId: "", outcomeRef: ref, giftProjectId: "gp", itemId: "I11", parts: 1, how: "auto", at: "2026-11-01T00:00:00Z", ...over });
+const out = (key: string, ref: string, over: Partial<Allocation> = {}): Allocation => ({ key, kind: "outcome", enrolmentId: "", outcomeRef: ref, giftProjectId: "gp", itemId: "I11", parts: 1, how: "auto", at: "2026-11-01T00:00:00Z", pooled: true, ...over });
 const partnerOf = () => "trust";
 const gift = { itemId: "I11", giftProjectId: "gp", partnerId: "trust", parts: 1 };
 
@@ -30,6 +30,12 @@ describe("which outcome a gift joins", () => {
     const recs = [out("G1", "OUT-0001"), out("G2", "OUT-0001", { to: "2026-11-20", endReason: "cancelled" })];
     expect(findPool(recs, gift, 3, partnerOf)?.held).toBe(1);
     expect(findPool([out("G1", "OUT-0001", { to: "2026-11-20", endReason: "cancelled" })], gift, 3, partnerOf)).toBeUndefined(); // nothing live to join
+  });
+});
+
+describe("older outcomes", () => {
+  it("never joins an outcome that was made before sharing, one gift to one outcome", () => {
+    expect(findPool([out("G1", "OUT-0001", { pooled: undefined })], gift, 3, partnerOf)).toBeUndefined();
   });
 });
 

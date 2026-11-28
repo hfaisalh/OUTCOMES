@@ -62,3 +62,7 @@ This module was called Placement. People and code now use the same words, so a d
 ## Several gifts funding one outcome (DECISIONS 341)
 
 `pooling.ts` finds the open outcome a gift smaller than a whole outcome should join (same benefit, project and partner, the fullest first) and says when it is funded. A project can switch it off (`noShare`, the "Gifts share an outcome" switch in the project window). `outcomeRows` in `modules/10-outcome-records` groups allocations by reference, so a shared outcome is one row. Tests: `pooling.test.ts`, the allocation test, `outcome-records.test.ts`.
+
+## A shared outcome is one piece of work (DECISIONS 342)
+
+`shared-work.ts` works out which outcomes are shared work, when each started (the day it was funded) and its lead gift. Progress reads it through `shared` on the progress context, so a collecting outcome has no steps, a step is recorded once under the lead, and every gift of the outcome shows it. Test: `shared-work.test.ts`.

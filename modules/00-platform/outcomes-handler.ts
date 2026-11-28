@@ -22,6 +22,7 @@ import { setItemTimeline } from "../02-project-rules/timeline.js";
 import { applyKindAction, type SavedFeatures } from "../02-project-rules/kind-features.js";
 import { applyBeneficiaryAction, emptyRegister } from "../07-beneficiaries/beneficiaries.js";
 import { applyAllocationAction, emptyAllocations, allocateContext } from "../09-allocation/allocation.js";
+import { sharedFor } from "../09-allocation/shared-work.js";
 import { approveRelease, behindByKey, keepWaiting, pendingReleases } from "../09-allocation/missed-payment.js";
 import { applyAssignmentAction, assignables, contextFrom, demandByItem, emptyAssignments, runAssignment } from "../08-assignment/assignment.js";
 import { applyConfirmationAction, confirmOnBehalf, emptyConfirmations, refusedBy } from "../11-confirmation/confirmation.js";
@@ -204,7 +205,8 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
       const namesP = new Map(wosP.map((w) => [w.itemId, w.itemName]));
       const actxP = contextFrom({ urgent: prioritySet(config.priorityGifts), workOrders: wosP, partners: projects, giftProjects, frameworks: fw, outcomeTypes, today: at.slice(0, 10), now: at, enrolments: enrolments.records, beneficiaries: beneficiaries.records, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, namesP.get(itemId) ?? ""), itemUnits: config.itemUnits, stock: allocations.stock });
       const fwOf = new Map(assignables(actxP).map((u) => [u.key, u.w.frameworkId ?? ""]));
-      const pctx = progressContext({ assignments: assignments.records, allocations: allocations.records, frameworkOf: (k) => fwOf.get(k) ?? "", frameworks: fw, sizeOf: (id) => batchSizeOf(projects.find((x) => x.id === id)), today: at.slice(0, 10) });
+      const sharedP = sharedFor({ allocations: allocations.records, frameworks: fw, frameworkOf: (k) => fwOf.get(k) ?? "", ...(config.itemUnits ? { itemUnits: config.itemUnits } : {}) }); // Rule (DECISIONS 342): a shared outcome is one piece of work
+      const pctx = progressContext({ shared: sharedP, assignments: assignments.records, allocations: allocations.records, frameworkOf: (k) => fwOf.get(k) ?? "", frameworks: fw, sizeOf: (id) => batchSizeOf(projects.find((x) => x.id === id)), today: at.slice(0, 10) });
       const r = applyProgressAction(pctx, progress, b, a.claims.name, at);
       if (!r) return fail("That request is not understood.");
       if ("error" in r) return fail(r.error);
@@ -212,7 +214,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
       // Rule (DECISIONS 326): work sent back is told to the partner, with the reason and the last day.
       let toldP = config.partnerMessages ?? [];
       if (b["action"] === "prg-reject") {
-        const st = standings({ assignments: assignments.records, allocations: allocations.records, frameworkOf: (k) => fwOf.get(k) ?? "", frameworks: fw, sizeOf: (id) => batchSizeOf(projects.find((x) => x.id === id)), today: at.slice(0, 10) }, progress.records).find((x) => x.key === str("key"));
+        const st = standings({ shared: sharedP, assignments: assignments.records, allocations: allocations.records, frameworkOf: (k) => fwOf.get(k) ?? "", frameworks: fw, sizeOf: (id) => batchSizeOf(projects.find((x) => x.id === id)), today: at.slice(0, 10) }, progress.records).find((x) => x.key === str("key"));
         const m = sentBackFor(assignments.records.find((x) => x.key === str("key")), st, assignables(actxP).find((u) => u.key === str("key"))?.w.itemName ?? "your gift", at);
         if (m) toldP = addMessages(toldP, [m]).value;
       }
@@ -378,7 +380,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
       return reply({ autoLast: { at, by: a.claims.name, text: str("text").slice(0, 400) } });
     }
     if (b["action"] === "auto-sweep") {
-      const r = sweepRecords({ workOrders: await d.store.listWorkOrders(org), partners: projects, giftProjects, frameworks: fw, outcomeTypes, assignments, confirmations, allocations, progress, messages: config.partnerMessages ?? [], ...(config.priorityGifts ? { priorityGifts: config.priorityGifts } : {}), ...(config.autoRules ? { rules: config.autoRules } : {}) }, at);
+      const r = sweepRecords({ itemUnits: config.itemUnits ?? {}, workOrders: await d.store.listWorkOrders(org), partners: projects, giftProjects, frameworks: fw, outcomeTypes, assignments, confirmations, allocations, progress, messages: config.partnerMessages ?? [], ...(config.priorityGifts ? { priorityGifts: config.priorityGifts } : {}), ...(config.autoRules ? { rules: config.autoRules } : {}) }, at);
       confirmations = r.confirmations; assignments = r.assignments;
       await save({ ...config, confirmations, assignments, partnerMessages: r.messages });
       return reply({ warning: `${r.reminded} reminder${r.reminded === 1 ? "" : "s"} left, ${r.moved} gift${r.moved === 1 ? "" : "s"} moved` });

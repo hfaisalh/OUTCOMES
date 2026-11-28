@@ -70,6 +70,7 @@ export function automationRules(s: LiveSettings): RuleSection[] {
       { text: "Delivered is when every phase of the workflow is done. A phase is due its days after the one before it (the first, after the gift was allocated). Late is advice: nothing moves by itself.", decision: "DECISIONS 232, 324" },
       { text: "When the workflow asks MWF to review, a person marks the work Reviewed, or rejects it with a reason. A rejection opens the last phase again for the partner, who sees the reason and the last day. A workflow with no phases adds the step Put right by the partner.", decision: "DECISIONS 320, 322" },
       { text: "Fulfilled is the stage the workflow calls fulfilled: allocated, delivered or complete. From then the gift counts as fulfilled and its clock stops, whatever the workflow does next.", decision: "DECISIONS 316" },
+      { text: "A shared outcome (several gifts funding one) is one piece of work. It is collecting until its gifts reach the whole, and has no start, no clock and no steps until then. It starts the day it was funded, a step is taken once for every gift in it, and each donor's report says their gift helped fund it with others.", decision: "DECISIONS 342" },
       { text: "A batch is closed by a person, once every gift in it has completed its first round.", decision: "DECISIONS 232, 319" },
     ] },
     { id: "reporting", title: "Reporting that repeats", intro: "For a living gift, such as a sponsorship, where payments keep coming.", rules: [

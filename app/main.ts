@@ -32,6 +32,7 @@ import { confirmationPage } from "./allocation/confirmation-page";
 import { assignmentPage } from "./allocation/assignment-page";
 import { allocatePage } from "./allocation/allocate-page";
 import { enrolmentHistoryHtml, giftHistoryHtml, type HistoryData } from "./gifts/history-window";
+import { sharedFor } from "../modules/09-allocation/shared-work";
 import { applyAllocationAction, allocateContext, syncAllocations } from "../modules/09-allocation/allocation";
 import { applyProgressAction, emptyProgress } from "../modules/12-progress/progress";
 import { progressContext } from "../modules/12-progress/context";
@@ -341,7 +342,7 @@ async function outcomeChange(body: Record<string, unknown>): Promise<void> {
           const namesP = new Map(wosP.map((w) => [w.itemId, w.itemName]));
           const actxP = contextFrom({ urgent: prioritySet(state.priorityGifts), workOrders: wosP, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: at.slice(0, 10), now: at, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, namesP.get(itemId) ?? ""), itemUnits: state.itemUnits, stock: state.allocations.stock });
           const fwOf = new Map(assignables(actxP).map((u) => [u.key, u.w.frameworkId ?? ""]));
-          const pctx = progressContext({ assignments: state.assignments.records, allocations: state.allocations.records, frameworkOf: (k) => fwOf.get(k) ?? "", frameworks: state.frameworks, sizeOf: (id) => batchSizeOf(state.projects.find((x) => x.id === id)), today: at.slice(0, 10) });
+          const pctx = progressContext({ shared: sharedFor({ allocations: state.allocations.records, frameworks: state.frameworks, frameworkOf: (k) => fwOf.get(k) ?? "", itemUnits: state.itemUnits }), assignments: state.assignments.records, allocations: state.allocations.records, frameworkOf: (k) => fwOf.get(k) ?? "", frameworks: state.frameworks, sizeOf: (id) => batchSizeOf(state.projects.find((x) => x.id === id)), today: at.slice(0, 10) });
           const r = applyProgressAction(pctx, state.progress, body, "Demo administrator", at);
           if (!r) { error = "That request is not understood."; break; }
           if ("error" in r) { error = r.error; break; }
@@ -396,7 +397,7 @@ async function outcomeChange(body: Record<string, unknown>): Promise<void> {
         case "auto-rule": { const r = setAutoRule(state.autoRules, body["key"], body["value"]); if ("error" in r) error = r.error; else state.autoRules = r.value; break; }
         case "auto-note": state.autoLast = { at, by: "Demo administrator", text: str("text") }; break;
         case "auto-sweep": {
-          const r = sweepRecords({ workOrders: view().workOrders, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, assignments: state.assignments, confirmations: state.confirmations, allocations: state.allocations, progress: state.progress, messages: state.partnerMessages, priorityGifts: state.priorityGifts, rules: state.autoRules }, at);
+          const r = sweepRecords({ itemUnits: state.itemUnits, workOrders: view().workOrders, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, assignments: state.assignments, confirmations: state.confirmations, allocations: state.allocations, progress: state.progress, messages: state.partnerMessages, priorityGifts: state.priorityGifts, rules: state.autoRules }, at);
           state.assignments = r.assignments; state.confirmations = r.confirmations; state.partnerMessages = r.messages;
           state.message = `${r.reminded} reminder${r.reminded === 1 ? "" : "s"} left, ${r.moved} gift${r.moved === 1 ? "" : "s"} moved`;
           break;

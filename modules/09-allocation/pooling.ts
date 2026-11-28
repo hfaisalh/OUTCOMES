@@ -29,6 +29,7 @@ function pools(records: Allocation[], partnerOf: (key: string) => string, whole:
   for (const r of records) if (r.kind === "outcome" && isActive(r) && r.outcomeRef !== "") byRef.set(r.outcomeRef, [...(byRef.get(r.outcomeRef) ?? []), r]);
   const out: Pool[] = [];
   for (const [ref, list] of byRef) {
+    if (!list.every((x) => x.pooled === true)) continue; // an older outcome (one gift, one outcome) is never joined
     const first = list[0] as Allocation;
     if (first.itemId !== itemId || first.giftProjectId !== giftProjectId || partnerOf(first.key) !== partnerId) continue;
     const stock = list.find((x) => x.stockId !== undefined)?.stockId;
