@@ -66,3 +66,12 @@ describe("what a partner may know about a gift", () => {
     expect(run([asg("GONE")], [])["GONE"]).toMatchObject({ cause: "", intention: "", tribute: "", phases: [], recurring: false });
   });
 });
+
+describe("a sponsor behind on payment (decision 339)", () => {
+  it("carries the notice the server worked out for that gift only, and nothing about the donor", () => {
+    const d = giftDetails({ assignments: [asg("G1"), asg("G2")], workOrders: [wo("G1"), wo("G2")], frameworks: [fw], notices: { G1: "Payment behind by 3 days. The place is kept for now." } });
+    expect(d["G1"]!.paymentNotice).toBe("Payment behind by 3 days. The place is kept for now.");
+    expect(d["G2"]!.paymentNotice).toBeUndefined();
+    expect(JSON.stringify(d)).not.toContain("Private Donor Name");
+  });
+});

@@ -857,3 +857,9 @@ tr.clickrow{cursor:pointer}tr.clickrow:hover{background:color-mix(in srgb,var(--
 .pop .popdet summary:hover,.pop .popdet summary:focus-visible{background:var(--soft,rgba(60,80,170,.08))}
 .pop .popdet .item{padding-left:30px}
 @media (prefers-reduced-motion:reduce){.pop .popdet summary::before{transition:none}}
+
+/* --- Release approvals: the decision buttons sit in one row, the days box is small --- */
+.rel-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rel-days{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.rel-days input{width:64px;padding:6px 8px}
+ul.plain{list-style:none;padding:0;margin:8px 0 0}ul.plain li{padding:4px 0;border-bottom:1px solid var(--line)}

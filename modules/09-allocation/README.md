@@ -49,3 +49,8 @@ This module was called Placement. People and code now use the same words, so a d
 | (older, being retired) a gift allocated to an outcome | `OutcomeAllocation`, `outcomeAllocations` | Allocation, allocations |
 
 "place" is used only for a **location** (a cluster's location, a beneficiary's place of birth).
+
+
+## Missed payments (DECISIONS 339)
+
+`missed-payment.ts` holds the rule: how far behind a recurring gift is, the Release approvals list, release and Keep waiting, and the reminder text a report carries while the sponsor is behind. The server actions are `rel-approve` and `rel-wait` (permission `outcomes.approve_release`). The Release approvals tab on Allocate is `app/allocation/release-approvals.ts`. Test: `missed-payment.test.ts` (the rule), the allocation test (a gift too far behind asks for no place, then takes its released place back once paid) and `handlers.test.ts` (the server).

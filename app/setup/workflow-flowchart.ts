@@ -77,7 +77,7 @@ export function flowChart(fw: FrameworkTemplate, _type: OutcomeType | undefined,
   const loopStep = (inner: string, aria: string): string => step(8, aria, `<g class="fc-loopbtn${stage === 8 ? " on" : ""}">${inner}</g>`);
   const loop = every
     ? `<path d="M${completeX} ${Y} V${top} H${reportX} V${Y - 2}" class="fc-edge loop" marker-end="url(#fc-arrow)"/>${loopStep(loopBadge((reportX + completeX) / 2, top, false), "The reporting loop: click to set how often and for how long")}<text x="${(reportX + completeX) / 2}" y="${top - 14}" text-anchor="middle" class="fc-sub">Repeats ${esc(CYCLE_LABELS[every].toLowerCase())} while payments continue</text>`
-      + `<path d="M${completeX} ${Y + H} V${ly} H${feedbackX} V${Y + H + 2}" class="fc-edge loop" marker-end="url(#fc-arrow)"/>${loopStep(loopBadge((completeX + feedbackX) / 2, ly, true), "When the reporting loop ends: click to set the term of reporting")}<text x="${(completeX + feedbackX) / 2}" y="${ly + 28}" text-anchor="middle" class="fc-sub">When the gift stops or its plan ends</text>`
+      + `<path d="M${completeX} ${Y + H} V${ly} H${feedbackX} V${Y + H + 2}" class="fc-edge loop" marker-end="url(#fc-arrow)"/>${loopStep(loopBadge((completeX + feedbackX) / 2, ly, true), "When the reporting loop ends: click to set the term of reporting")}<text x="${(completeX + feedbackX) / 2}" y="${ly + 28}" text-anchor="middle" class="fc-sub">When the gift stops, its plan ends or its place is released</text>`
     : "";
   const extra = back(confirmX, assignX, "Reject: reassign") + back(reviewX, allocX, "Reject: back to the partner") + loop;
   const height = ly + 28 + 8;

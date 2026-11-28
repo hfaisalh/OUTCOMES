@@ -11,8 +11,8 @@ The gift journey is built from the CRM feed to a closed batch: work order, Assig
 
 | # | What | Why | State |
 |---|---|---|---|
-| N1 | **Failed recurring payments follow the flow diagram** | The sponsorship flow shows what happens when an instalment fails. The rule must act, not only be drawn. | To build |
-| N2 | **Release a place when a plan stops paying** (15 days, manager approval, DECISIONS 74) on the current records | The rules page says it happens. On the rebuilt records (enrolments, allocations) it does not yet. A rule that is claimed but not running is the worst kind. | To build |
+| N1 | **Failed recurring payments** | Behind, grace days, reports carry on with a reminder, past the grace days a manager decides (DECISIONS 339). | Built 28/11/26. The reminder text is ready and appears when the donor report is built |
+| N2 | **Release a place when a plan stops paying** (15 days, manager approval, DECISIONS 74) on the current records | The rules page says it happens. On the rebuilt records (enrolments, allocations) it does not yet. A rule that is claimed but not running is the worst kind. | Built 28/11/26 (Release approvals tab on Allocate, Keep waiting, partner told) |
 | N3 | **Sponsorship lifecycle: renewals, lapses, offboarding** | Part of the sponsorship workflow and the sponsorship item type. A child whose sponsor lapses moves on, a renewal keeps the place. | To build |
 | N4 | **Several gifts funding one outcome, managed under Projects** | The project holds a funding pool for a shared outcome (a pump, a house) and gifts are counted towards it. Agreed 28/11/26. | Agreed, to build |
 | N5 | **Agreements library per partner** | Agreements with dated versions and a rate per benefit; new prices make a new agreement and the old one is closed. An agreement becomes active only when BOTH the organisation and the partner have approved it (agreed 28/11/26); batches then record the agreement they were made under. | Agreed, to build |

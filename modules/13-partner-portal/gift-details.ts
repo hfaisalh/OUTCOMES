@@ -35,9 +35,10 @@ export interface GiftDetail {
   answerBy: string; // YYYY-MM-DD, the last day to accept or refuse
   completeWithin: number; // the days the delivery phases add up to, counted from allocation (DECISIONS 315)
   completeBy?: string; // YYYY-MM-DD, the journey start (or allocation date) plus those days. Absent until known
+  paymentNotice?: string; // set while the sponsor's payment is behind (DECISIONS 339): that it is behind and how long, never who the donor is
 }
 
-export interface GiftDetailInput { assignments: Assignment[]; workOrders: WorkOrder[]; frameworks: FrameworkTemplate[]; allocations?: { key: string; at: string }[]; itemTimelines?: ItemTimelines }
+export interface GiftDetailInput { assignments: Assignment[]; workOrders: WorkOrder[]; frameworks: FrameworkTemplate[]; allocations?: { key: string; at: string }[]; itemTimelines?: ItemTimelines; notices?: Record<string, string> }
 
 export function giftDetails(i: GiftDetailInput): Record<string, GiftDetail> {
   const out: Record<string, GiftDetail> = {};
@@ -63,6 +64,7 @@ export function giftDetails(i: GiftDetailInput): Record<string, GiftDetail> {
       phases: steps.phases.map((p) => ({ id: p.id, label: p.label, days: p.days })), review: steps.review, feedback: steps.feedback,
       completeWithin, ...(own && began ? { completeBy: addDays(began, own) } : !own && allocatedAt && completeWithin > 0 ? { completeBy: addDays(allocatedAt, completeWithin) } : {}),
       answerBy: addDays(a.at.slice(0, 10), fw ? confirmDaysOf(fw) : 3),
+      ...(i.notices?.[a.key] ? { paymentNotice: i.notices[a.key] as string } : {}),
     };
   }
   return out;

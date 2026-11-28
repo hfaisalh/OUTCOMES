@@ -13,13 +13,13 @@ const v = (over: Record<string, unknown> = {}) => ({ graceDays: 30, requireRef: 
 describe("the Rules page", () => {
   const html = rulesPage(v());
   it("lists every group of rules in order, each rule with its source", () => {
-    for (const t of ["Assigning a gift to a partner", "Confirmation by the partner", "Allocating a gift", "The waiting list and enrolment", "Releasing a place"]) expect(html).toContain(t);
+    for (const t of ["Assigning a gift to a partner", "Confirmation by the partner", "Allocating a gift", "The waiting list and enrolment", "A sponsor who stops paying"]) expect(html).toContain(t);
     expect(html.indexOf("Assigning")).toBeLessThan(html.indexOf("Allocating"));
     expect(html).toContain('<span class="ru-src">DECISIONS 183</span>');
     expect(html).toContain("beneficiaries marked priority");
   });
   it("carries the live numbers in the rules", () => {
-    expect(html).toContain("30 days after it was due");
+    expect(html).toContain("More than 30 days behind");
     expect(html).toContain("switched on");
   });
   it("puts the settings beside the rules, with the attributes the one change handler already understands", () => {
@@ -53,7 +53,7 @@ describe("the Rules page: delivery, reporting, timing and what is not automatic 
   it("numbers the groups in the order a gift travels, with a list of them beside", () => {
     expect(html).toContain('<nav class="ru-nav" aria-label="Groups of rules">');
     for (const t of ["Delivery, review and fulfilment", "Reporting that repeats", "How the clock runs"]) expect(html).toContain(t);
-    expect(html.indexOf("Releasing a place")).toBeLessThan(html.indexOf("Delivery, review and fulfilment"));
+    expect(html.indexOf("A sponsor who stops paying")).toBeLessThan(html.indexOf("Delivery, review and fulfilment"));
   });
   it("puts the delivery and reporting controls beside their rules, with the attributes the one change handler understands", () => {
     expect(html).toContain('data-wf-fulfilled="wf-orphan"');

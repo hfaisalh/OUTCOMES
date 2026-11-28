@@ -30,5 +30,6 @@ function complete(d: GiftDetail): string {
 export function giftDetailHtml(d: GiftDetail): string {
   const kind = d.recurring ? `Recurring${d.planned ? `: ${d.paid ?? 0} of ${d.planned} payments made` : d.paid ? `: ${plural(d.paid, "payment", "payments")} made so far` : ""}` : "One-off";
   const row = (label: string, value: string): string => `<div class="gd-row"><dt>${esc(label)}</dt><dd>${value}</dd></div>`;
-  return `<dl class="gd">${row("Gift reference", esc(d.reference))}${row("Units to deliver", String(d.units))}${row("Type", esc(kind))}${row("Cause", text(d.cause))}${row("Intention", text(d.intention))}${row("Tribute", text(d.tribute))}${row("Answer by", esc(shortDate(d.answerBy)))}${row("Time to complete", complete(d))}${row("To deliver it", delivery(d))}</dl>`;
+  const owing = d.paymentNotice ? `<p class="note warn" role="status">${esc(d.paymentNotice)}</p>` : "";
+  return `${owing}<dl class="gd">${row("Gift reference", esc(d.reference))}${row("Units to deliver", String(d.units))}${row("Type", esc(kind))}${row("Cause", text(d.cause))}${row("Intention", text(d.intention))}${row("Tribute", text(d.tribute))}${row("Answer by", esc(shortDate(d.answerBy)))}${row("Time to complete", complete(d))}${row("To deliver it", delivery(d))}</dl>`;
 }

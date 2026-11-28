@@ -139,6 +139,10 @@ export interface OutcomesReply {
   locations?: Place[]; // the checked places in use (DECISIONS 274)
   partnerCosts?: PartnerCost[]; // what partners recorded as spent (DECISIONS 280)
   priorityGifts?: string[]; // the gifts marked Priority (DECISIONS 284)
+  behind?: Record<string, number>; // days overdue by gift (DECISIONS 339)
+  releases?: { key: string; days: number }[];
+  releaseHolds?: { key: string; until: string; by: string; at: string }[];
+  releaseLog?: { commitmentKey: string; outcomeId: string; by: string; at: string; daysOverdue: number }[];
   allocationSteps?: Step[]; // the order a gift looks for a place in (DECISIONS 293)
   enrolments?: Enrolments;
   assignments?: Assignments;

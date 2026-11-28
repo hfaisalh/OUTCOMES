@@ -19,6 +19,9 @@ import { partnerAnswer } from "../13-partner-portal/answer.js";
 import { entryMessage, partnerEntry } from "../13-partner-portal/entry.js";
 import { addMany, MAX_ROWS } from "../13-partner-portal/import.js";
 import { giftDetails } from "../13-partner-portal/gift-details.js";
+import { allocatable } from "../04b-commitments/commitments.js";
+import { perPeriodRule, DEFAULT_GRACE_DAYS } from "../05-outcomes/outcomes.js";
+import { behindByKey, partnerNotice } from "../09-allocation/missed-payment.js";
 import { partnerSlice, PARTNER_PERMISSION } from "../13-partner-portal/scope.js";
 import { acceptPlace, upsertPlace } from "../14-locations/locations.js";
 import { markRead } from "../18-automation/messages.js";
@@ -125,7 +128,13 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
   for (const w of workOrders) if (w.itemName) itemNames[w.itemId] = w.itemName;
   // What the partner may know about each gift assigned to it (DECISIONS 259): no donor and no money. Only this partner's own gifts are looked at.
   const mineAssigned = (config.assignments ?? emptyAssignments()).records.filter((x) => x.partnerId === a.claims.partner);
-  const details = giftDetails({ assignments: mineAssigned, workOrders, frameworks: setupOf(config).frameworks, allocations: (config.allocations ?? emptyAllocations()).records, itemTimelines: config.itemTimelines ?? {} });
+  // Rule (DECISIONS 339): a partner is told when a sponsor is behind on payment, and for how long, with nothing about the donor.
+  const today = new Date(d.nowMs()).toISOString().slice(0, 10);
+  const grace = config.graceDays ?? DEFAULT_GRACE_DAYS;
+  const behind = behindByKey(allocatable(workOrders, perPeriodRule(setupOf(config).frameworks), today), today);
+  const notices: Record<string, string> = {};
+  for (const x of mineAssigned) { const n = partnerNotice(behind[x.key] ?? 0, grace); if (n) notices[x.key] = n; }
+  const details = giftDetails({ notices, assignments: mineAssigned, workOrders, frameworks: setupOf(config).frameworks, allocations: (config.allocations ?? emptyAllocations()).records, itemTimelines: config.itemTimelines ?? {} });
   const slice = partnerSlice({
     itemNames,
     giftDetails: details,

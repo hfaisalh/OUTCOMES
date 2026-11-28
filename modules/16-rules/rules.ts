@@ -54,8 +54,11 @@ export function automationRules(s: LiveSettings): RuleSection[] {
       { text: "The waiting list of a project is the Ready persons who have that project as their target and have never been enrolled in it. Priority first, then first come first served by the date registered.", decision: "DECISIONS 246, 247" },
       { text: "A project with Enrol automatically on enrols the next in line whenever it has room, into the top cluster with the most vacancies, for the first benefit that takes a person. Room opens when an enrolment ends or a cluster is added or made bigger.", decision: "DECISIONS 246" },
     ] },
-    { id: "release", title: "Releasing a place after a missed payment", intro: "What happens when a sponsor stops paying.", rules: [
-      { text: `A payment may be unpaid for ${s.graceDays} days after it was due before the place may be released. A manager approves each release.`, decision: "DECISIONS 74" },
+    { id: "release", title: "A sponsor who stops paying", intro: "What happens when a payment does not arrive.", rules: [
+      { text: `A gift is behind when its plan's next payment is overdue. Up to ${s.graceDays} days behind is only a warning: the place is kept, the partner is told the payment is behind, and the reports carry on with a reminder that the beneficiary will be detached from the sponsorship if payments do not go through.`, decision: "DECISIONS 74, 339" },
+      { text: `More than ${s.graceDays} days behind, the gift is listed under Release approvals on Allocate. Nothing is released by itself. A manager releases the place, or chooses Keep waiting for 1 to 90 days (for a sponsor who says the payment is coming). Who chose, and when, is recorded.`, decision: "DECISIONS 74, 339" },
+      { text: "A released place is freed, kept as history, and the partner is told which beneficiary is free again. While the sponsor is behind the gift asks for no new place. When the payment arrives the gift is allocated again, and offered its previous beneficiary if still free.", decision: "DECISIONS 186, 339" },
+      { text: "A payment that arrives takes the gift off the list on its own, and any Keep waiting is forgotten.", decision: "DECISIONS 339" },
     ] },
     { id: "delivery", title: "Delivery, review and fulfilment", intro: "What happens after a gift is allocated, until the work is accepted.", rules: [
       { text: "Delivered is when every phase of the workflow is done. A phase is due its days after the one before it (the first, after the gift was allocated). Late is advice: nothing moves by itself.", decision: "DECISIONS 232, 324" },
