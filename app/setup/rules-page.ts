@@ -18,6 +18,9 @@ const NOT_YET = [
   "Messages to donors (a partner confirmed, a report, a request for feedback): these need the CRM's outgoing channel. Partners are already told in their own inbox.",
   "Choosing a time of day for the daily run: it runs once a day, after the CRM pick-up, and the hosting plan allows no more often.",
   "Telling a partner by email or text when a message arrives: today it waits behind the bell on the partner's screen.",
+  "Reminding a manager when a release or an agreement has waited a long time for an answer: it waits in its list.",
+  "Telling a sponsor that their beneficiary changed, or reminding them to renew before a plan ends: it needs the donor report and the CRM's outgoing channel. The history is kept for it.",
+  "Checking a partner's extra costs against an agreement, or paying anything: OUTCOMES does not manage money. Finance stays in Salesforce and QuickBooks.",
 ];
 
 // --- At a glance ---
@@ -38,14 +41,14 @@ function glance(v: View): string {
 const WIDE: RuleSection["id"][] = ["assign", "delivery", "reporting", "automatic"];
 function section(s: RuleSection, n: number, side: string): string {
   return `<section class="card ru-card${WIDE.includes(s.id) ? " ru-wide" : ""}" id="ru-${s.id}" aria-labelledby="ru-h-${s.id}"><div class="ru-grid"><div class="ru-main"><div class="ru-head"><span class="ru-num" aria-hidden="true">${n}</span><div><h2 id="ru-h-${s.id}">${esc(s.title)}</h2><p class="muted">${esc(s.intro)}</p></div></div>
-    <ol class="ru-rules">${s.rules.map((r) => `<li>${esc(r.text)} <span class="ru-src">${esc(r.decision)}</span></li>`).join("")}</ol></div>
+    <p class="ru-code muted">Applied in ${s.code.map((c) => `<code>${esc(c)}</code>`).join(", ")}</p><ol class="ru-rules">${s.rules.map((r) => `<li>${esc(r.text)} <span class="ru-src">${esc(r.decision)}</span></li>`).join("")}</ol></div>
     <div class="ru-side"><div class="ru-side-h">You can change</div>${side}</div></div></section>`;
 }
 
 export function rulesPage(v: View): string {
   const sections = automationRules({ graceDays: v.graceDays ?? DEFAULT_GRACE, renewalDays: v.renewalDays ?? DEFAULT_RENEWAL, requireRef: v.requireRef === true, steps: v.allocationSteps ?? normaliseSteps(undefined) });
   const side: Record<RuleSection["id"], string> = {
-    assign: assignSettings(v), confirm: confirmSettings(), allocate: allocateSettings(v), waiting: waitingSettings(v), release: releaseSettings(v), agreements: "", lifecycle: lifecycleSettings(v),
+    assign: assignSettings(v), confirm: confirmSettings(), allocate: allocateSettings(v), waiting: waitingSettings(v), release: releaseSettings(v), agreements: "", register: "", access: "", costs: "", lifecycle: lifecycleSettings(v),
     delivery: deliverySettings(v), reporting: reportingSettings(v), timing: timingSettings(v), automatic: automaticSettings(v),
   };
   const nav = `<nav class="ru-nav" aria-label="Groups of rules"><ol>${sections.map((s, i) => `<li><a href="#ru-${s.id}"><span class="ru-num sm" aria-hidden="true">${i + 1}</span>${esc(s.title)}</a></li>`).join("")}<li><a href="#ru-notyet"><span class="ru-num sm off" aria-hidden="true">!</span>Not automatic yet</a></li></ol></nav>`;

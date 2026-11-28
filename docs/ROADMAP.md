@@ -16,7 +16,7 @@ The gift journey is built from the CRM feed to a closed batch: work order, Assig
 | N3 | **Sponsorship lifecycle: renewals, lapses, offboarding** | Part of the sponsorship workflow and the sponsorship item type. | Built 28/11/26 (DECISIONS 340): renewal keeps the child for the renewal days, lapses by N1 and N2, offboarding follows the benefit's When a beneficiary ends setting. Telling the sponsor waits for the donor report |
 | N4 | **Several gifts funding one outcome, managed under Projects** | The project holds a funding pool for a shared outcome (a pump, a house) and gifts are counted towards it. Agreed 28/11/26. | Built 28/11/26, first part (DECISIONS 341): gifts join one outcome, shown as one row with every donor, project switch. Second part (DECISIONS 342): a shared outcome is one piece of work that starts when funded. Not built: a partner view of the shared outcome as one line |
 | N5 | **Agreements library per partner** | Agreements with dated versions and a rate per benefit; new prices make a new agreement and the old one is closed. Active only when BOTH the organisation and the partner have approved it. | Built 28/11/26 (DECISIONS 343): Agreements tab on the partner window, the partner approves or declines on its screen, assignments record their agreement. Not built: costs above the agreement, the agreement on the batch card, invoices |
-| N6 | **Finalise the rules page and the workflow engine** | The engine that runs the platform. Every rule shown must be one the system really applies, and every applied rule must be shown. A coverage check was started (DECISIONS 326 onwards). | Ongoing |
+| N6 | **Finalise the rules page and the workflow engine** | Every rule shown must be one the system really applies, and every applied rule must be shown. | First part built 28/11/26 (DECISIONS 345): each rule and group is traceable to a decision and to code, checked by a test; Beneficiaries, Who sees what and Partner costs added. Next: the layered flow chart (flow, rules and needs on one chart) |
 
 After these: donor feedback (module 7 below), then partner data capture.
 
@@ -92,4 +92,4 @@ Improve the flow chart on the Workflows page with three layers (Flow, Rules, Nee
 | Performance | One large script | Next: load each page's code when first opened. |
 | Brand | Logo, icons, manifest (DECISIONS 292) | |
 | Safety | Backup, restore and delete scripts with dry runs; separate test organisations | `scripts/db-*.mjs`, `docs/SAMPLE-WORLD.md`. |
-| Waiting on a decision | Agreements with dated versions and a locked rate (N5); approval of unagreed partner costs; the developers' answer on Salesforce versus alongside | |
+| Waiting on a decision | The developers' answer on Salesforce versus alongside. (Agreements are built, and partner costs stay record only.) | |

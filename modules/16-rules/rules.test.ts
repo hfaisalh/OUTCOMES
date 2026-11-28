@@ -4,6 +4,7 @@
  * What it does: tests that the list of automation rules (DECISIONS 283) carries the numbers in use now, and that every rule names the decision it comes from, so the list stays a faithful description.
  * Who calls it: vitest. Depends on: rules.ts.
  */
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { automationRules, DEFAULT_GRACE_DAYS } from "./rules";
 
@@ -11,7 +12,7 @@ const all = (s = { graceDays: 15, requireRef: false }) => automationRules(s);
 
 describe("the automation rules", () => {
   it("lists the sections in the order a gift travels", () => {
-    expect(all().map((x) => x.id)).toEqual(["assign", "confirm", "allocate", "waiting", "release", "agreements", "lifecycle", "delivery", "reporting", "timing", "automatic"]);
+    expect(all().map((x) => x.id)).toEqual(["register", "assign", "confirm", "allocate", "waiting", "release", "agreements", "lifecycle", "delivery", "reporting", "timing", "access", "costs", "automatic"]);
   });
   it("gives every rule its words and the decision it comes from", () => {
     for (const s of all()) for (const r of s.rules) { expect(r.text.length).toBeGreaterThan(20); expect(r.decision).toMatch(/^DECISIONS \d+/); }
@@ -41,5 +42,34 @@ describe("the automation rules", () => {
     expect(changed.indexOf("least funded")).toBeLessThan(changed.indexOf("marked priority"));
     expect(changed.startsWith("Which place, in this order: the previous beneficiary")).toBe(true); // the fixed first step stays first
     expect(changed).toContain("then the earliest enrolled");
+  });
+});
+
+// --- Every rule shown is real (DECISIONS 345) ---
+// A rule that names a decision that is not in the record, or code that is not there, is a claim nobody can check. These two tests stop that.
+describe("every rule shown can be traced", () => {
+  const decisions = readFileSync("docs/DECISIONS.md", "utf8");
+  const known = new Set<number>();
+  for (const m of decisions.matchAll(/^(?:#+\s*)?(\d{1,3})[.\s(:]/gm)) known.add(Number(m[1]));
+  for (const m of decisions.matchAll(/^\s*(\d{1,3})\. \*\*/gm)) known.add(Number(m[1]));
+  const sections = automationRules({ graceDays: 15, requireRef: false });
+
+  it("names only decisions that are in docs/DECISIONS.md, and every rule names one", () => {
+    for (const sec of sections) for (const r of sec.rules) {
+      const nums = (r.decision.match(/\d+/g) ?? []).map(Number);
+      expect(nums.length, `${sec.id}: "${r.text.slice(0, 40)}" names no decision`).toBeGreaterThan(0);
+      for (const n of nums) expect(known.has(n), `${sec.id}: DECISIONS ${n} is not in the record`).toBe(true);
+    }
+  });
+  it("points at code that exists, and no section is empty", () => {
+    for (const sec of sections) {
+      expect(sec.rules.length, `${sec.id} has no rules`).toBeGreaterThan(0);
+      expect(sec.code.length, `${sec.id} names no code`).toBeGreaterThan(0);
+      for (const c of sec.code) expect(existsSync(c), `${sec.id}: ${c} does not exist`).toBe(true);
+    }
+  });
+  it("has no two sections with the same title or id", () => {
+    expect(new Set(sections.map((x) => x.id)).size).toBe(sections.length);
+    expect(new Set(sections.map((x) => x.title)).size).toBe(sections.length);
   });
 });
