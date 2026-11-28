@@ -194,6 +194,7 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
 }
 
 // --- Switch between staff and a partner's view, for testing (DECISIONS 255) ---
+// Rule: a platform administrator who looks as a partner and comes back is still a platform administrator (the flag is kept in `staff`; the partner view itself never carries it).
 // Rule: only a staff person who may change settings can look at the app as a partner, and only as a partner that exists. The partner view carries the real person in `staff`, so one press brings them back; it keeps the same expiry, so switching never extends a sign-in.
 async function viewAs(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   const c = sessionOf(req, d);
@@ -203,12 +204,12 @@ async function viewAs(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   let next: Claims;
   if (want === "") {
     if (!c.staff) return json(400, { error: "You are already on the staff view." });
-    next = { typ: "session", jti: d.newId(), sub: c.staff.sub, name: c.staff.name, org: c.org, perms: c.staff.perms, iat: now, exp: c.exp };
+    next = { typ: "session", jti: d.newId(), sub: c.staff.sub, name: c.staff.name, org: c.org, perms: c.staff.perms, ...(c.staff.platform ? { platform: true } : {}), iat: now, exp: c.exp };
   } else {
     if (c.partner !== undefined || !c.perms.includes(P.settings)) return json(403, { error: "Your account may not switch views." });
     const config = (await d.store.getConfig(c.org)) ?? defaultConfig();
     if (!(config.projects ?? []).some((p) => p.id === want)) return json(400, { error: "That partner was not found." });
-    next = { typ: "session", jti: d.newId(), sub: `view-${c.sub}`, name: c.name, org: c.org, perms: PARTNER_PERMISSIONS, partner: want, staff: { sub: c.sub, name: c.name, perms: c.perms }, iat: now, exp: c.exp };
+    next = { typ: "session", jti: d.newId(), sub: `view-${c.sub}`, name: c.name, org: c.org, perms: PARTNER_PERMISSIONS, partner: want, staff: { sub: c.sub, name: c.name, perms: c.perms, ...(c.platform ? { platform: true } : {}) }, iat: now, exp: c.exp };
   }
   return json(200, { ok: true }, { "set-cookie": sessionCookie(signToken(d.secrets.session, next), Math.max(1, c.exp - now)), "cache-control": "no-store" });
 }

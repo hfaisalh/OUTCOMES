@@ -1,70 +1,95 @@
 # Roadmap
 
 One module at a time. Each ends with: working screen, tests, module README, decisions logged, Faisal's sign-off.
+Last brought in line with the app: 28/11/26 (decisions up to 338). Detail for each module is in its README and in `docs/DECISIONS.md`.
 
-| # | Module | Status | What it does |
+## Where we are
+
+The gift journey is built from the CRM feed to a closed batch: work order, Assign, Confirm, Allocate, Progress (phases, review, report, complete), Feedback recorded by a person, and the reporting loop for living sponsorships. Around it are the Dashboard, the partner portal and dashboard, Automation, Home with the setup guide, the platform console and Users. The agreed order of work now is: **finish the engine (the rules and the earlier stages) before the donor feedback report.**
+
+## Next, in the agreed order (28/11/26)
+
+| # | What | Why | State |
 |---|---|---|---|
-| 1 | **Data sources and field mapping** | Rebuilt (generic), awaiting sign-off | Generic model with source presets (Salesforce is one). Load a file or Google Sheet. Drag columns onto fields, drop the rest, add manual or calculated fields. Three line layouts. Always the 8 classification fields. Auto-match, template, value mapping, issue list, saved setup. See `modules/01-data-mapping/README.md`. |
-| 0b | **Platform (sign-in, storage, pick-up)** | Built, needs the database | Launch token from the CRM, per-organisation storage, scheduled pick-up, live mode in the shell. See `modules/00-platform/README.md`, `docs/LAUNCH-SPEC.md`, `docs/SERVER-SETUP.md`. |
-| 0 | **Application shell** | Started | CRM-style shell in `app/`: side menu from CRM permissions, top bar, work orders home screen on the sample feed, dashboard, frameworks, settings. Grown with each module (DECISIONS 32 to 34). |
-| 1b | **Classification master lists** | After 1 | Master lists for the 8 fields with common fields. Drag raw file values onto master values (saved, reused). Dependency rules as warnings. |
-| 1c | **CRM connector and work orders** | Built (logic), awaiting sign-off | Read the CRM feed (database view or API), create work orders from lines whose item needs feedback, keep unmapped items unrouted, report status back to the CRM. See `modules/01c-crm-connector/README.md` and `docs/CRM-FEED-SPEC.md` (DECISIONS 28 to 31). |
-| 1d | **Pretend CRM for testing** | Built | A feed generator that behaves like a CRM, with new gifts arriving over time and later changes, plus a test sign-in, so OUTCOMES can be tested before the real CRM feed exists. See `modules/01d-mock-crm/README.md` (DECISIONS 39). |
-| 1e | **CRM export adapter (stopgap)** | Built | Turns the CRM Export Centre files (Donation lines, Catalogue items, Recurring plans) into feed rows so OUTCOMES can run on real data before the CRM has a feed. `npm run feed:from-exports`. See `modules/01e-crm-export-adapter/README.md` (DECISIONS 42). |
-| 1f | **Batch audit** | Built | Every import is compared with the saved work orders and reports added, changed, moved and removed lines. Audit page, owner sign-in and saved real data on the server. See `modules/01f-batch-audit/README.md` (DECISIONS 21, 43). |
-| 2 | **Project Rules** | Built (logic and screen), awaiting sign-off | Sort CRM items into categories (Sponsorship, Transactional...). Each category holds its framework, the flow settings. Per rule: unit, feedback cycle, report type. Duration and instalment counts are NOT held here, they come from the source (DECISIONS 18). Maps CRM items to frameworks (DECISIONS 31). An item flagged in the CRM but not mapped is unrouted, not lost. |
-| 3 | **Donor link and centres** | Capacity built, screens wait for the CRM | Optional credit chain (agent, group, organisation) and who a report goes to are built and tested (`modules/01c-crm-connector/credits.ts`, DECISIONS 44). The roll-up screens wait until the CRM holds the links. | CRM donor ID + display name only. creditTo / reportTo rules. Flag centre-only lines. |
-| 4 | **Needs attention (was import and triage)** | Built | One list of everything that needs a person: items to sort, import problems, changes held by the audit. Mark reviewed with a note, reopen. See `modules/04-triage/README.md` (DECISIONS 45). |
-| | *Menu: Gifts, Projects, Allocation, and a Settings gear for setup (DECISIONS 66). The earlier Intake entry is gone.* | | |
-| 4b | **Commitments** | Built | Each recurring gift as one record, instalments grouped by subscription, paid of planned, things needing a look, and unlinked recurring lines with suggestions. Read only, no allocation. See `modules/04b-commitments/README.md` (DECISIONS 52, 53). |
-| 6 | **Partners** (code: Projects) | Built | Projects with levels you define, types of beneficiary, places and numbered beneficiaries, with a roll-up. The partner profile pop-up with configurable types and fields, due diligence gating and items per partner, directed and general allocation, spreading, the payment buffer and the Place gifts page are in. Activities and profile fields come next. See `modules/06-projects/README.md` (DECISIONS 65, 66). |
-| 7 | **Beneficiary register** | Built (register and enrolment), Allocation rewiring next | People and households with a permanent ID and a duplicate check. Separate from outcomes (what is delivered). Next: the "who receives" setting per type and the Beneficiaries tab on every cluster to enrol. See `modules/07-beneficiaries/README.md`, DECISIONS 163. |
-| 8 | **Assignment** | Built | Each released gift goes to the first eligible partner with room, in the project's order, following the workflow's automatic or suggest setting. Results are separate records with a Reset. Next: Allocation rewired onto enrolments. See `modules/08-assignment/README.md`, DECISIONS 170. |
-| 9 | **Placement (Allocation rewired)** | Built | An assigned gift fills an open place (an approved beneficiary enrolled in a cluster for the benefit) or, where the gift comes first, creates an outcome. Lowest fill first, units must fit, reasons for waiting, a Reset. Next: Month by month on these records, releasing a place when a plan stops paying. See `modules/09-allocation/README.md`, DECISIONS 175. |
-| 10 | **Outcomes list** | Built (list), recipients and shared funding next | One line for each outcome a gift creates (OUT-0001) with benefit, project, partner, donor, plan, funded, twelve month pies, stage and status, filters and sort (DECISIONS 197). Not built: several gifts funding one outcome, recipients, stages after allocation. |
-| 11 | **Confirmation** | Built (page, storage, server, on-behalf) | The partner confirms or rejects an assigned gift within the workflow's days (3 if none). A rejection needs a reason and sends the gift back to Assignment (DECISIONS 202). Not built: storage, the page, the days setting, holding Placement until confirmed. |
-| 12 | **Progress** | Built (steps, page, batches close) | After allocation a gift moves through the partner's phases, Review, Report, Complete and Feedback, taken by a person for now. A batch closes once every gift in it is complete. See `modules/12-progress/README.md`. |
-| 8b | **Batches** | Label and covered count built | Each partner's assignments are numbered in batches of the partner's own size (10 if not set), without waiting to fill. A batch shows how many work orders are covered and what they wait for (DECISIONS 203). Not built: Complete state, the days to build records and transfer, auto confirm on behalf for prefilled stock, the advance rule (parked), orphans (parked). |
-| 9b | **Parked outcomes** | Built | A partner loads outcomes ahead of any gift (a pump site, a house plot), in a cluster. A gift assigned to the partner takes one, and the partner's capacity counts them (DECISIONS 209). Not built: requiring stock before assignment, more details per outcome, loading from a file. |
-| 5a | **Outcomes (first cut)** | Built | Outcomes with a framework and capacity, one pie per outcome by status, automatic allocation of recurring commitments, move and release. Expected, missed and one-off payments for per-period items are in. See `modules/05-outcomes/README.md` (DECISIONS 60 to 64). |
-| 13 | **Partner portal** | Started (own-data rule, email sign-in, partner home) | The partner's own sign-in, seeing only its own beneficiaries, gifts and outcomes (`partnerSlice`, DECISIONS 249). Next: adding children one by one or by CSV, accept or refuse a batch, work order details, one profile with two views, validated locations, partner costs. See `modules/13-partner-portal/README.md`. |
-| 14 | **Locations** | Built (Area picker for staff and partners, Dashboard map and fix window) | Validated places from a free search (Photon/OpenStreetMap), kept once per organisation, for reports by location and a map later (DECISIONS 274). The real map is on the Dashboard (DECISIONS 278, 279). Next: bulk-checking CSV areas, project location restrictions (parked). |
-| 15 | **Partner costs** | Built (record only) | Partners record administration, marketing, media and other costs for reporting; staff see totals by partner and category on the Dashboard (DECISIONS 280). Next: own categories, cost per beneficiary, export. |
-| 16 | **Automation rules** | Built (list and settings) | The rules behind auto assign, confirmation, auto allocate, the waiting list and release, in plain English, with the settings that can change (DECISIONS 283). The allocation order is a setting, dragged into order (DECISIONS 293). Next: the assignment order the same way, and rules per workflow. |
-| 5 | **Frameworks** | | One at a time, starting with Orphan Sponsorship: beneficiaries, care types, allocation, lifecycle (renewals, lapses, offboarding). |
-| 6 | **Field data capture** | | Institute / partner portal, mobile entry, approvals. |
-| 7 | **Donor feedback** | | Report templates (drag blocks), quarterly reports, write back to Salesforce. |
-| 8 | **Dashboards** | | Coverage, compliance, outstanding feedback. |
+| N1 | **Failed recurring payments follow the flow diagram** | The sponsorship flow shows what happens when an instalment fails. The rule must act, not only be drawn. | To build |
+| N2 | **Release a place when a plan stops paying** (15 days, manager approval, DECISIONS 74) on the current records | The rules page says it happens. On the rebuilt records (enrolments, allocations) it does not yet. A rule that is claimed but not running is the worst kind. | To build |
+| N3 | **Sponsorship lifecycle: renewals, lapses, offboarding** | Part of the sponsorship workflow and the sponsorship item type. A child whose sponsor lapses moves on, a renewal keeps the place. | To build |
+| N4 | **Several gifts funding one outcome, managed under Projects** | The project holds a funding pool for a shared outcome (a pump, a house) and gifts are counted towards it. Agreed 28/11/26. | Agreed, to build |
+| N5 | **Agreements library per partner** | Agreements with dated versions and a rate per benefit; new prices make a new agreement and the old one is closed. An agreement becomes active only when BOTH the organisation and the partner have approved it (agreed 28/11/26); batches then record the agreement they were made under. | Agreed, to build |
+| N6 | **Finalise the rules page and the workflow engine** | The engine that runs the platform. Every rule shown must be one the system really applies, and every applied rule must be shown. A coverage check was started (DECISIONS 326 onwards). | Ongoing |
 
-Reference: earlier prototype covering parts of 1, 5, 6, 8 in `github.com/hfaisalh/mwf-impact-tracker` (see `docs/` there for diagrams and the sprint mapping).
+After these: donor feedback (module 7 below), then partner data capture.
 
-## Later to-do: reorganise the code by feature (agreed in principle, 24/11/2026)
+## Built
 
-To do **after** the steps that make Outcomes work end to end (beneficiary enrolment, Assignment, Confirmation, Allocation, Review, Report, Feedback). Not before, so a move does not collide with building.
+| # | Module | State | What it does |
+|---|---|---|---|
+| 0 | **Application shell** | Built | CRM-style shell in `app/`, side menu from permissions, top bar, Home first. |
+| 0b | **Platform (sign-in, storage, pick-up)** | Built, in use | Launch token from the CRM, per-organisation storage, scheduled pick-up, live mode. Email and password accounts; the passphrase is gone (DECISIONS 334). See `modules/00-platform/README.md`, `docs/SERVER-SETUP.md`. |
+| 1 | **Data sources and field mapping** | Built | Generic model with source presets. Load a file, drag columns onto fields, value mapping, issue list, saved setup. `modules/01-data-mapping/README.md`. |
+| 1c | **CRM connector and work orders** | Built | Reads the feed, makes work orders for items that need feedback, keeps unmapped items unrouted, reports status back. `docs/CRM-FEED-SPEC.md`. |
+| 1d | **Pretend CRM for testing** | Built | A feed generator that behaves like a CRM (DECISIONS 39). |
+| 1e | **CRM export adapter** | Built | Turns the CRM export files into feed rows so OUTCOMES runs on uploaded CSV files, no CRM needed (DECISIONS 42). |
+| 1f | **Batch audit** | Built | Every import is compared with the saved work orders and reports added, changed, moved and removed lines. |
+| 2 | **Project rules** | Built | Items into categories, frameworks, workflows. Per workflow: stages, fulfilled stage, reporting loop in months, days to move an unanswered work order, review rules. `modules/02-project-rules/README.md`. |
+| 3 | **Donor link and centres** | Built (logic), screens wait for the CRM | Credit chain and who a report goes to (DECISIONS 44). |
+| 4 | **Needs attention** | Built | One list of everything that needs a person. |
+| 4b | **Commitments** | Built | Each recurring gift as one record, paid of planned, things needing a look. |
+| 5a | **Outcomes (first cut)** | Built | Outcomes with a framework and capacity, status pies, move and release. |
+| 6 | **Projects and partners** | Built | Projects with clusters, partner profile with nothing fixed, due diligence gating, benefit terms and agreed rates (DECISIONS 290). |
+| 7 | **Beneficiary register** | Built | People and households with a permanent ID, duplicate check, enrolments. Tiles, gaps and failed payments views. |
+| 8 | **Assignment** | Built | First eligible partner with room, in the project's order, automatic or suggested, with numbered batches. |
+| 8b | **Batches** | Built | Numbered per partner, covered count, close when every gift is complete. Not built: the days to build records and transfer, auto confirm for prefilled stock, the advance rule and orphans (both parked). |
+| 9 | **Allocate** | Built | A gift fills an open place or, where the gift comes first, creates an outcome. Lowest fill first, reasons for waiting, a Reset. |
+| 9b | **Parked outcomes** | Built | A partner loads outcomes ahead of any gift. Not built: more details per outcome, loading from a file. |
+| 10 | **Outcomes list** | Built | One line per outcome with filters, tiles and twelve month pies. Not built: several gifts funding one outcome (N4), recipients. |
+| 11 | **Confirmation** | Built | The partner confirms or refuses within the workflow's days. A refusal needs a reason and returns the gift to Assignment. On behalf included. |
+| 12 | **Progress** | Built | Phases, review with rejection and a review window, report, complete, feedback, loop rounds, closing a batch. The partner sees a rejection and its reason. |
+| 13 | **Partner portal** | Built (core) | Own-data rule, email sign-in, home dashboard, inbox, work order details, costs, rates. Not built: adding beneficiaries by CSV or one by one, mobile entry (later, after the rules). |
+| 14 | **Locations** | Built | Validated places from a free search, Area picker, Dashboard map and fix window. Not built: bulk check of CSV areas. |
+| 15 | **Partner costs** | Built (record only) | Costs by partner, category and benefit. Not built: own categories, cost per beneficiary, export, invoices. |
+| 16 | **Rules page** | Built | The rules the system applies, in plain English, with the settings that can change and a coverage view. See N6. |
+| 17 | **Dashboard** | Built | Seven-stage gift journey, age against stage scatter (click to open gifts), trends, partner and benefit sections, review as a metric, map. |
+| 18 | **Automation** | Built | Reminders, late notices, moving unanswered work orders (one by one, not by batch), partner inbox, assign and allocate, a daily run; every rule changeable. `modules/18-automation/README.md`. |
+| 19 | **Home and setup guide** | Built | Doors by role and a step by step setup guide. Not built: the Work today and See how it is going doors. |
+| 20 | **Platform administration** | Built | Platform administrators kept apart from organisations, organisation switcher, platform console (organisations, features, people, health, activity), feature switches (new features ship OFF), test organisations with sample data, Users page behind its switch (DECISIONS 326 to 338). `modules/20-platform/README.md`. |
+| 21 | **Sample world** | Built | An invented organisation, partners, gifts and a scenario, loadable only in test organisations (`docs/SAMPLE-WORLD.md`). |
 
-- **One folder per feature**, not one file: `features/<feature>/` with `rules/` (pure functions, portable to Apex), `screens/`, `tests/` and a `README.md`. Features: Gifts, Projects (with clusters), Partners, Beneficiaries, Allocation, Dashboard, Data, Workflows, Benefits. Plus `platform/` (sign-in, storage, pick-up, the server) and `shared/` (tables, windows, icons used by every feature).
-- Split the big switches by feature too: the server's `handlers.ts` and the click and change handlers in `app/main.ts` (about 1,600 lines).
-- Rename the code's `Project` to `Partner` and `GiftProject` to `Project` in the same pass, and remove the old partner Structure tab (replaced by clusters).
+## Later
+
+| Module | What it does |
+|---|---|
+| **Donor feedback** | Report templates (drag blocks), the report to the donor, write back to the CRM. Needs an outgoing channel from the CRM. After the engine is finished. |
+| **Partner data capture** | Beneficiaries by CSV or one by one, mobile entry, approvals. |
+| **CRM layer** | An OUTCOMES role for people arriving from the CRM button; they get the smaller of the two. Only matters once that button is live. |
+| **Two-step sign-in** | For administrators and platform administrators. |
+| **Staging database** | A separate Neon branch for trying changes before they reach MWF. Not yet agreed. |
+| **Messages by email or text** | Partner reminders outside the inbox; messages to donors need the CRM channel. |
+| **Platform console, more** | Suspend or delete an organisation from the console, health pages, editable roles. |
+| **Report text for donors by rounds** | Repeating report rounds in the partner figures. |
+
+## Later to-do: reorganise the code by feature (agreed in principle, 24/11/26)
+
+To do after the engine is finished. Not before, so a move does not collide with building.
+
+- One folder per feature, not one file: `features/<feature>/` with `rules/` (pure functions, portable to Apex), `screens/`, `tests/` and a `README.md`, plus `platform/` and `shared/`.
+- Split the big switches by feature too: the server's `handlers.ts` and the click and change handlers in `app/main.ts`.
+- Rename the code's `Project` to `Partner` and `GiftProject` to `Project` in the same pass.
 - Do it once, mechanically, one feature at a time, with the tests green after each. No behaviour change.
-- Until then, new files keep the current layout and carry the feature name in the file name (as `register-page.ts` does), so the later move is only a relocation.
 
-## Later to-do: a layered flow chart that shows the rules and what each stage needs (25/11/2026)
+## Later to-do: a layered flow chart that shows the rules and what each stage needs (25/11/26)
 
-Take the lead from layered, editorial diagram styles (for example diagramdesign.dev), without installing anything: improve the flow chart on the Workflows page. To be done with the UX work on outcomes, since the same card serves both.
-
-- **Three layers with a switch:** **Flow** (stages, approvals, rejections, as today), **Rules** (the decisions applied at that stage, in plain words, with this workflow's own settings), **Needs** (what the stage depends on, and whether it is ready now).
-- **Click a stage** to open a card beside the chart: what it does, its rules, its needs and what happens when it fails.
-- **Needs are live**, reusing the checks we already have (the connected-end-to-end check on the Benefits page, partner eligibility, room from children), shown as a tick or a cross with a count.
-- **Built or not built** is shown on every stage (Confirmation, Review, Report and Feedback are not built yet).
-- Written from the recorded decisions and the workflow's own settings, so the chart and the system cannot disagree. Plain words only. The same card is reused on the outcomes screen, for one gift.
+Improve the flow chart on the Workflows page with three layers (Flow, Rules, Needs), a card opened by clicking a stage, live Needs checks, and built or not built on each stage. Written from the recorded decisions and the workflow's own settings, so the chart and the system cannot disagree. This belongs with N6. Note: Confirmation, Review, Report and Feedback are now built; only the donor report is not.
 
 ## Quality and handover (28/11/26)
 
 | Area | State | Notes |
 |---|---|---|
-| Security | Hardened (DECISIONS 291, 295) | Headers and CSP, sign-in limit, cross-site refusal, partner isolation tested. Open items in `docs/SECURITY.md`. |
-| Accessibility | WCAG 2.2 AA clean on every staff page and window (DECISIONS 294, 297) | `npm run a11y`. Next: a manual screen-reader pass; partner screens in the automated run. |
-| Structure | `app/` grouped by feature (`docs/CONVENTIONS.md`) | Next: split `app/main.ts` (1,900 lines), `modules/06-projects/projects.ts` and `app/gifts/gifts-page.ts` to under 200 lines. |
-| Performance | One 620 KB script (180 KB compressed) | Next: load each page's code when first opened. |
+| Tests | 1,524 passing | `npx vitest run`, with `npx tsc --noEmit`, `npm run build` and `npm run a11y` before every push. |
+| Security | Hardened (DECISIONS 291, 295, 333, 334) | Headers and CSP, sign-in limit, cross-site refusal, partner isolation tested, no shared passphrase, hashed passwords, platform administrators kept apart. Open items in `docs/SECURITY.md`. |
+| Accessibility | WCAG 2.2 AA clean on every staff page and window | `npm run a11y`. Next: a manual screen-reader pass; partner screens in the automated run. |
+| Structure | `app/` grouped by feature | Next: split `app/main.ts`, `modules/06-projects/projects.ts` and `app/gifts/gifts-page.ts` to under 200 lines. |
+| Performance | One large script | Next: load each page's code when first opened. |
 | Brand | Logo, icons, manifest (DECISIONS 292) | |
-| Waiting on a decision | Agreements with dated versions and a locked rate; approval of unagreed partner costs | See the questions in the notes of 28/11/26. |
+| Safety | Backup, restore and delete scripts with dry runs; separate test organisations | `scripts/db-*.mjs`, `docs/SAMPLE-WORLD.md`. |
+| Waiting on a decision | Agreements with dated versions and a locked rate (N5); approval of unagreed partner costs; the developers' answer on Salesforce versus alongside | |

@@ -187,6 +187,16 @@ describe("the platform administrator signs in on the same screen (decision 333)"
     expect(me.perms.length).toBeGreaterThan(5);
   });
 
+  it("is still a platform administrator after looking at the app as a partner and coming back", async () => {
+    await d.store.putConfig("beta", { ...defaultConfig(), projects: [{ id: "p1", name: "Partner One" }] } as never);
+    await putPlatform([platformLogin("pat@platform.org", "a-long-platform-password")]);
+    const inBeta = cookieOf(await handleSignIn(by(cookieOf(await signIn("pat@platform.org", "a-long-platform-password")), { action: "switch-org", org: "beta" }), d));
+    const asPartner = cookieOf(await handleSignIn(by(inBeta, { action: "view-as", partner: "p1" }), d));
+    expect(((await handleMe(as(asPartner), d)).body as { platform?: boolean }).platform).toBeUndefined(); // the partner view itself never carries it
+    const back = (await handleMe(as(cookieOf(await handleSignIn(by(asPartner, { action: "view-as", partner: "" }), d))), d)).body as { platform?: boolean; org: string };
+    expect(back).toMatchObject({ platform: true, org: "beta" }); // so Platform settings is still offered
+  });
+
   it("switches organisation in one step, keeps the same person, and leaves a note in that organisation's change log", async () => {
     await d.store.putConfig("beta", { ...defaultConfig() });
     await putPlatform([platformLogin("pat@platform.org", "a-long-platform-password")]);

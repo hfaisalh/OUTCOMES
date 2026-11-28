@@ -24,7 +24,7 @@ export interface Claims {
   name: string; // display name only
   org: string; // the organisation. Every record belongs to one (DECISIONS 23)
   perms: string[]; // OUTCOMES permissions from the person's CRM role (menu.ts PERMISSIONS)
-  staff?: { sub: string; name: string; perms: string[] }; // set only while a staff person is testing as a partner (DECISIONS 255): who they really are, so they can switch back. Never accepted from a launch token
+  staff?: { sub: string; name: string; perms: string[]; platform?: boolean }; // set only while a staff person is testing as a partner (DECISIONS 255): who they really are, so they can switch back. Never accepted from a launch token
   platform?: boolean; // set only for a platform administrator (DECISIONS 333): the person runs OUTCOMES as a product and may switch between organisations. Never accepted from a CRM launch token
   mustChange?: boolean; // set when the person's password was set by someone else: they may only change it until they have (DECISIONS 338)
   partner?: string; // set only for a partner's sign-in: the one partner whose data this person may see (DECISIONS 249). Staff have none
