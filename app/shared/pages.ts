@@ -57,8 +57,9 @@ export interface View {
   requireRef?: boolean; // place gifts only on beneficiaries that have an ID (DECISIONS 75)
   graceDays?: number; // days a payment may be unpaid before the place may be released (DECISIONS 74)
   agreements?: import("../../modules/19-agreements/agreements").Agreements; // the agreements library (DECISIONS 343)
+  agrBase?: string; // the agreement a new one is a version of (DECISIONS 344). Absent: the latest
   agrEdit?: string; // "" none, "new" a new agreement, or the ID being corrected
-  agrDraft?: { from: string; note: string; rates: import("../../modules/19-agreements/agreements").Rate[] }; // what was typed and not saved yet
+  agrDraft?: { from: string; note: string; rates: import("../../modules/19-agreements/agreements").Rate[]; revises?: string; dropOk?: boolean }; // what was typed and not saved yet
   agrError?: string;
   canSendAgreements?: boolean; // false for a person who may not approve for MWF
   renewalDays?: number; // days a completed plan's beneficiary is kept for its sponsor's renewal (DECISIONS 340)

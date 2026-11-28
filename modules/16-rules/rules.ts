@@ -63,7 +63,7 @@ export function automationRules(s: LiveSettings): RuleSection[] {
     ] },
     { id: "agreements", title: "Agreements with a partner", intro: "The rate agreed for each benefit, and how it changes.", rules: [
       { text: "An agreement holds a rate for each benefit a partner delivers, from a date. MWF approves it, then the partner approves it. It is active only when both have approved, from its start day.", decision: "DECISIONS 343" },
-      { text: "Nothing is edited once approved. A new price is a new agreement: when both approve it, the one before ends the day before it starts and stays in the library as history. A partner can decline with a reason, and MWF corrects it and sends it again.", decision: "DECISIONS 343" },
+      { text: "Nothing is edited once approved. A price change is made by revising: the new version starts from every rate of the agreement it follows, shows what is different, and asks for confirmation before leaving a benefit out. When both approve it, the one before ends the day before it starts and stays in the library as history. A partner can decline with a reason, and MWF corrects it and sends it again.", decision: "DECISIONS 343" },
       { text: "Each assignment records the agreement in force on the day it was made, so a later price never changes work already given out. A partner sees only its own agreements, and never a draft.", decision: "DECISIONS 343" },
     ] },
     { id: "lifecycle", title: "Renewals, and a beneficiary who ends", intro: "How a sponsorship carries on, and what happens when the beneficiary leaves.", rules: [

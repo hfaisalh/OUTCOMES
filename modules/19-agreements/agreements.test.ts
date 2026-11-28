@@ -5,7 +5,7 @@
  * Who calls it: vitest. Depends on: agreements.ts.
  */
 import { describe, expect, it } from "vitest";
-import { agreementOn, carryOver, createAgreement, editAgreement, emptyAgreements, forPartner, orgApprove, partnerApprove, partnerDecline, rateFor, removeDraft, stampAgreements, statusOf, waitingFor, withdraw, type Agreement, type Agreements } from "./agreements.js";
+import { agreementOn, diffRates, carryOver, createAgreement, editAgreement, emptyAgreements, forPartner, orgApprove, partnerApprove, partnerDecline, rateFor, removeDraft, stampAgreements, statusOf, waitingFor, withdraw, type Agreement, type Agreements } from "./agreements.js";
 
 const rates = (rate = 40) => [{ itemId: "I10", rate, currency: "gbp", inclusive: true }];
 const ok = <T,>(r: { value: T } | { error: string }): T => { if ("error" in r) throw new Error(r.error); return r.value; };
@@ -139,5 +139,35 @@ describe("the requests the screens make", () => {
     const done = applyAgreementAction(sent.value, { action: "agr-approve", id: "AGR-0001" }, partner, "t");
     expect(done && "value" in done && statusOf(done.value.records[0] as Agreement, "2026-02-01")).toBe("active");
     expect(applyAgreementAction(emptyAgreements(), { action: "gift-priority" }, org, "t")).toBeNull();
+  });
+});
+
+describe("a new version of an agreement (DECISIONS 344)", () => {
+  const two = [{ itemId: "I10", rate: 40, currency: "GBP", inclusive: true }, { itemId: "I11", rate: 20, currency: "GBP", inclusive: true }];
+  const base = () => { const v = ok(createAgreement(emptyAgreements(), { partnerId: "p1", from: "2026-01-01", rates: two }, "Sam", "t")); return ok(partnerApprove(ok(orgApprove(v.agreements, v.id, "Sam", "t")), v.id, "p1", "Pat", "t")); };
+  it("lists what changed, what was added, what was left out and what stays", () => {
+    const d = diffRates(two as never, [{ itemId: "I10", rate: 45, currency: "GBP", inclusive: true }, { itemId: "I12", rate: 9, currency: "GBP", inclusive: true }] as never);
+    expect(d).toEqual({ changed: [{ itemId: "I10", currency: "GBP", from: 40, to: 45 }], added: ["I12"], dropped: ["I11"], unchanged: [] });
+    expect(diffRates(two as never, two as never).unchanged).toEqual(["I10", "I11"]);
+  });
+  it("makes a version from the one before, and records which it revises", () => {
+    const v = ok(createAgreement(base(), { partnerId: "p1", from: "2026-07-01", rates: [{ ...two[0], rate: 45 }, two[1]] as never, revises: "AGR-0001" }, "Sam", "t"));
+    expect(v.agreements.records.find((a) => a.id === v.id)?.revises).toBe("AGR-0001");
+  });
+  it("will not leave a benefit out by accident, but accepts it once confirmed", () => {
+    const rates = [{ ...two[0], rate: 45 }] as never;
+    const r = createAgreement(base(), { partnerId: "p1", from: "2026-07-01", rates, revises: "AGR-0001" }, "Sam", "t");
+    expect(r).toHaveProperty("error");
+    expect((r as { error: string }).error).toContain("I11");
+    expect(createAgreement(base(), { partnerId: "p1", from: "2026-07-01", rates, revises: "AGR-0001", dropOk: true }, "Sam", "t")).toHaveProperty("value");
+  });
+  it("refuses a version of an agreement that is not there, or of another partner", () => {
+    expect(createAgreement(base(), { partnerId: "p1", from: "2026-07-01", rates: two as never, revises: "AGR-0099" }, "Sam", "t")).toHaveProperty("error");
+    expect(createAgreement(base(), { partnerId: "p2", from: "2026-07-01", rates: two as never, revises: "AGR-0001" }, "Sam", "t")).toHaveProperty("error");
+  });
+  it("applies the same check when a draft version is corrected", () => {
+    const v = ok(createAgreement(base(), { partnerId: "p1", from: "2026-07-01", rates: two as never, revises: "AGR-0001" }, "Sam", "t"));
+    expect(editAgreement(v.agreements, v.id, { from: "2026-07-01", rates: [two[0]] as never }, "Sam")).toHaveProperty("error");
+    expect(editAgreement(v.agreements, v.id, { from: "2026-07-01", rates: [two[0]] as never, dropOk: true }, "Sam")).toHaveProperty("value");
   });
 });

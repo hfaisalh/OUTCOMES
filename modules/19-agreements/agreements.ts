@@ -28,6 +28,7 @@ export interface Agreement {
   orgApproved?: Approval;
   partnerApproved?: Approval;
   declined?: Approval & { reason: string };
+  revises?: string; // the agreement this is a new version of (DECISIONS 344), so a price change is made by revising, not by starting again
   carriedOver?: true; // made from the rates that were kept on the partner before agreements existed
 }
 export interface Agreements { records: Agreement[]; counter: number }
@@ -61,7 +62,7 @@ export function rateFor(list: Agreement[], partnerId: string, itemId: string, da
 }
 
 // --- Checking what a person typed ---
-export interface AgreementInput { partnerId: string; from: string; rates: Rate[]; note?: string }
+export interface AgreementInput { partnerId: string; from: string; rates: Rate[]; note?: string; revises?: string; dropOk?: boolean }
 function clean(raw: unknown): Done<{ from: string; rates: Rate[]; note: string }> {
   const b = (raw ?? {}) as Record<string, unknown>;
   if (!isDate(b["from"])) return { error: "Give the day the agreement starts." };
@@ -83,6 +84,22 @@ function clean(raw: unknown): Done<{ from: string; rates: Rate[]; note: string }
   return { value: { from: b["from"], rates, note: typeof b["note"] === "string" ? b["note"].trim().slice(0, 500) : "" } };
 }
 
+
+// --- What a revision changes ---
+// Rule (DECISIONS 344): a new version is made from an agreement, so a price change is editing one number. This lists what is different, so nothing is lost by accident.
+export interface RateChange { itemId: string; currency: string; from: number; to: number }
+export function diffRates(base: Rate[], next: Rate[]): { changed: RateChange[]; added: string[]; dropped: string[]; unchanged: string[] } {
+  const was = new Map(base.map((r) => [r.itemId, r]));
+  const now = new Map(next.map((r) => [r.itemId, r]));
+  const changed: RateChange[] = [], unchanged: string[] = [];
+  for (const [id, r] of now) {
+    const b = was.get(id);
+    if (!b) continue;
+    if (b.rate !== r.rate || b.currency !== r.currency || b.inclusive !== r.inclusive) changed.push({ itemId: id, currency: r.currency, from: b.rate, to: r.rate }); else unchanged.push(id);
+  }
+  return { changed, added: [...now.keys()].filter((id) => !was.has(id)), dropped: [...was.keys()].filter((id) => !now.has(id)), unchanged };
+}
+
 const find = (ag: Agreements, id: string): Agreement | undefined => ag.records.find((a) => a.id === id);
 const replace = (ag: Agreements, a: Agreement): Agreements => ({ ...ag, records: ag.records.map((x) => (x.id === a.id ? a : x)) });
 const editable = (a: Agreement): boolean => !a.orgApproved || a.declined !== undefined; // a draft, or one the partner declined
@@ -95,18 +112,26 @@ export function createAgreement(ag: Agreements, input: AgreementInput, by: strin
   if ("error" in c) return c;
   const latest = ag.records.filter((a) => a.partnerId === input.partnerId && a.orgApproved).sort((x, y) => y.from.localeCompare(x.from))[0];
   if (latest && c.value.from <= latest.from) return { error: `A new agreement must start after the last one (${latest.from}).` };
+  // Rule (DECISIONS 344): a new version cannot silently leave out a benefit the agreement it revises had. Each one left out must be confirmed.
+  const base = input.revises ? ag.records.find((a) => a.id === input.revises && a.partnerId === input.partnerId) : undefined;
+  if (input.revises && !base) return { error: "The agreement to revise was not found." };
+  const dropped = base ? diffRates(base.rates, c.value.rates).dropped : [];
+  if (dropped.length > 0 && input.dropOk !== true) return { error: `${dropped.join(", ")} would have no rate from this date. Add ${dropped.length === 1 ? "it" : "them"} back, or confirm that ${dropped.length === 1 ? "it" : "they"} should have none.` };
   const counter = ag.counter + 1;
   const id = `AGR-${String(counter).padStart(4, "0")}`;
-  return { value: { id, agreements: { counter, records: [...ag.records, { id, partnerId: input.partnerId, ...c.value, createdBy: by, createdAt: at }] } } };
+  return { value: { id, agreements: { counter, records: [...ag.records, { id, partnerId: input.partnerId, ...c.value, ...(base ? { revises: base.id } : {}), createdBy: by, createdAt: at }] } } };
 }
 
 // Rule: only a draft, or one the partner declined, can be corrected. Correcting a declined one puts it back to a draft.
-export function editAgreement(ag: Agreements, id: string, input: Omit<AgreementInput, "partnerId">, _by: string): Done<Agreements> {
+export function editAgreement(ag: Agreements, id: string, input: Omit<AgreementInput, "partnerId" | "revises">, _by: string): Done<Agreements> {
   const a = find(ag, id);
   if (!a) return { error: "That agreement was not found." };
   if (!editable(a)) return { error: "An approved agreement is not edited. Make a new agreement for a new price." };
   const c = clean(input);
   if ("error" in c) return c;
+  const base = a.revises ? ag.records.find((x) => x.id === a.revises) : undefined;
+  const dropped = base ? diffRates(base.rates, c.value.rates).dropped : [];
+  if (dropped.length > 0 && input.dropOk !== true) return { error: `${dropped.join(", ")} would have no rate from this date. Add ${dropped.length === 1 ? "it" : "them"} back, or confirm that ${dropped.length === 1 ? "it" : "they"} should have none.` };
   const { declined: _d, orgApproved: _o, partnerApproved: _p, ...rest } = a;
   return { value: replace(ag, { ...rest, ...c.value }) };
 }

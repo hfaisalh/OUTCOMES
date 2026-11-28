@@ -49,7 +49,7 @@ import { clusterStateOf } from "../modules/06-projects/clusters";
 import { closedClusters, clusterUi } from "./projects/clusters-tab";
 import { benefitRow, NEW_CONTACT_ROW, NEW_DOC_ROW, readPartnerForm } from "./partners/partner-form";
 import { partnerWindowHtml, type PartnerTab } from "./partners/partner-window";
-import { readAgreementForm } from "./partners/agreements-tab";
+import { readAgreementForm, refreshDiff } from "./partners/agreements-tab";
 import { addOutcomes, autoAllocate, perPeriodRule, releaseApprovals, moveAllocation, releaseAllocation, removeOutcome, removeUnused, setActive } from "../modules/05-outcomes/outcomes";
 import { allocatable } from "../modules/04b-commitments/commitments";
 import { filterWorkOrders, NO_CRITERIA, type Criteria } from "../modules/01c-crm-connector/filter";
@@ -230,7 +230,7 @@ function view(): View {
   else for (const l of readFeed(state.feedRows, MWF_CRM_CONFIG).lines.filter((x) => x.needsFeedback)) items.set(l.itemId, { id: l.itemId, name: l.itemName, count: (items.get(l.itemId)?.count ?? 0) + 1 });
   const flaggedItems = [...items.values()];
   return {
-    agreements: state.agreements, agrEdit: state.agrEdit, ...(state.agrDraft ? { agrDraft: state.agrDraft } : {}), agrError: state.agrError, canSendAgreements: !state.live() || (state.me?.perms ?? []).includes(PERMISSIONS.approveRelease),
+    agreements: state.agreements, agrEdit: state.agrEdit, agrBase: state.agrBase, ...(state.agrDraft ? { agrDraft: state.agrDraft } : {}), agrError: state.agrError, canSendAgreements: !state.live() || (state.me?.perms ?? []).includes(PERMISSIONS.approveRelease),
     renewalDays: state.renewalDays, behind: state.behind, releases: state.releases, releaseHolds: state.releaseHolds, releaseLog: state.releaseLog, canDecideReleases: !state.live() || (state.me?.perms ?? []).includes(PERMISSIONS.approveRelease),
     locations: state.locations, allocationSteps: state.allocationSteps, priorityGifts: state.priorityGifts, partnerCosts: state.partnerCosts, workOrders: state.workOrders, review: state.review, itemCategories: state.itemCategories, flaggedItems, filter: state.filter, criteria: state.criteria, scopeCriteria: state.scopeCriteria, selected: state.selected, openAttn: state.openAttn, outcomes: state.outcomes, beneficiaries: state.beneficiaries, enrolments: state.enrolments, assignments: state.assignments, confirmations: state.confirmations, progress: state.progress, prgFilter: state.prgFilter, assignFilter: state.assignFilter, pageTab: state.pageTab, allocations: state.allocations, allocFilter: state.allocFilter, cnfFilter: state.cnfFilter, pjFilter: state.pjFilter, registerFilter: state.registerFilter, giftSort: state.giftSort, giftColFilters: state.giftColFilters, giftKeys: state.giftKeys, giftFiltOpen: state.giftFiltOpen, giftHidden: state.giftHidden, giftColsOpen: state.giftColsOpen, registerSort: state.registerSort, outcomeRecFilter: state.outcomeRecFilter, outcomeRecSort: state.outcomeRecSort, outcomeAllocations: state.outcomeAllocations, projects: state.projects, giftProjects: state.giftProjects, benFilter: state.benFilter, nodes: state.nodes, graceDays: state.graceDays, requireRef: state.requireRef, openProject: state.openProject, today: new Date().toISOString().slice(0, 10), message: state.message, config: MWF_CRM_CONFIG,
     categories: state.categories, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, itemIcons: state.itemIcons, itemKinds: state.itemKinds, kindFeatures: state.kindFeatures, kindSel: state.kindSel, itemUnits: state.itemUnits, itemTimelines: state.itemTimelines, features: state.features, autoRules: state.autoRules, ...(state.autoLast ? { autoLast: state.autoLast } : {}), workflowSel: state.workflowSel, workflowSuggestions: Object.fromEntries(flaggedItems.filter((i) => resolveFrameworkId(setupNow(), i.id) === "").map((i) => [i.id, suggestWorkflowFor(i.name, state.frameworks.map((f) => f.id))]).filter(([, w]) => w !== "")), itemFramework: state.itemFramework, itemFrameworkSuggestions: suggestItemFrameworks(flaggedItems, setupNow()), suggestions: suggestAll(flaggedItems, state.itemCategories, state.categories), selectedItem: state.selectedItem,
@@ -1210,7 +1210,7 @@ function openPartnerWindow(id: string, tab: PartnerTab = "profile"): void {
 }
 function closePartnerWindow(): void {
   state.partnerWin = { open: false, id: "", tab: "profile", draft: null };
-  state.agrEdit = ""; state.agrDraft = undefined; state.agrError = ""; // an agreement form left open is not kept
+  state.agrEdit = ""; state.agrBase = ""; state.agrDraft = undefined; state.agrError = ""; // an agreement form left open is not kept
   dropWindow(document.getElementById("modal-root"));
 }
 // Shows the box for a new type's name only while "New type..." is chosen.
@@ -1583,13 +1583,16 @@ document.addEventListener("click", (e) => {
   else if (what === "undo") void outcomeChange({ action: "alc-undo", key: b.dataset.key ?? "" });
 });
 // Agreements (DECISIONS 343): the buttons of the partner window's Agreements tab. What was typed is kept when the server refuses it.
+// While a rate is typed, only the "what is different" box is redrawn.
+document.addEventListener("input", (e) => { if ((e.target as HTMLElement | null)?.closest?.(".ag-form")) refreshDiff(document); });
 document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest?.("[data-agr]") as HTMLElement | null;
   if (!b) return;
   const what = b.dataset.agr;
   const id = b.dataset.id ?? "";
   const again = (): void => renderPartnerWindow();
-  if (what === "new") { state.agrEdit = "new"; state.agrDraft = undefined; state.agrError = ""; return again(); }
+  if (what === "new") { state.agrEdit = "new"; state.agrBase = ""; state.agrDraft = undefined; state.agrError = ""; return again(); }
+  if (what === "revise") { state.agrEdit = "new"; state.agrBase = id; state.agrDraft = undefined; state.agrError = ""; return again(); }
   if (what === "edit") { state.agrEdit = id; state.agrDraft = undefined; state.agrError = ""; return again(); }
   if (what === "cancel") { state.agrEdit = ""; state.agrDraft = undefined; state.agrError = ""; return again(); }
   if (what === "save") {

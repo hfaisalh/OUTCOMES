@@ -18,8 +18,8 @@ export function applyAgreementAction(ag: Agreements, body: Record<string, unknow
   const wrap = (r: { value: Agreements } | { error: string }, message: string): ActionResult => ("error" in r ? r : { value: r.value, message });
   if (who.side === "org" && (ORG_ACTIONS as readonly string[]).includes(action)) {
     switch (action) {
-      case "agr-create": { const r = createAgreement(ag, { partnerId: String(body["partnerId"] ?? ""), from: String(body["from"] ?? ""), rates: Array.isArray(body["rates"]) ? (body["rates"] as never) : [], note: String(body["note"] ?? "") }, who.name, at); return "error" in r ? r : { value: r.value.agreements, message: `Draft ${r.value.id} made.`, id: r.value.id }; }
-      case "agr-edit": return wrap(editAgreement(ag, id, { from: String(body["from"] ?? ""), rates: Array.isArray(body["rates"]) ? (body["rates"] as never) : [], note: String(body["note"] ?? "") }, who.name), "Agreement saved.");
+      case "agr-create": { const r = createAgreement(ag, { partnerId: String(body["partnerId"] ?? ""), from: String(body["from"] ?? ""), rates: Array.isArray(body["rates"]) ? (body["rates"] as never) : [], note: String(body["note"] ?? ""), ...(typeof body["revises"] === "string" && body["revises"] ? { revises: body["revises"] } : {}), dropOk: body["dropOk"] === true }, who.name, at); return "error" in r ? r : { value: r.value.agreements, message: `Draft ${r.value.id} made.`, id: r.value.id }; }
+      case "agr-edit": return wrap(editAgreement(ag, id, { from: String(body["from"] ?? ""), rates: Array.isArray(body["rates"]) ? (body["rates"] as never) : [], note: String(body["note"] ?? ""), dropOk: body["dropOk"] === true }, who.name), "Agreement saved.");
       case "agr-send": return wrap(orgApprove(ag, id, who.name, at), "Approved by MWF and sent to the partner. It is active when the partner approves it too.");
       case "agr-withdraw": return wrap(withdraw(ag, id), "Taken back to a draft.");
       default: return wrap(removeDraft(ag, id), "Draft removed.");
