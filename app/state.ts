@@ -49,6 +49,11 @@ export const loadHiddenCols = (): string[] => {
 };
 export const saveHiddenCols = (cols: string[]): void => { try { (globalThis as { localStorage?: { setItem(k: string, v: string): void } }).localStorage?.setItem(GIFT_COLS_KEY, JSON.stringify(cols)); } catch { /* not kept this time */ } };
 
+// The side menu can fold to a strip of icons, to give the page more room. The choice is kept in this browser only, and a blocked store means the menu is open.
+export const MENU_KEY = "outcomes.menu.collapsed";
+export const loadMenuCollapsed = (): boolean => { try { return (globalThis as { localStorage?: { getItem(k: string): string | null } }).localStorage?.getItem(MENU_KEY) === "1"; } catch { return false; } };
+export const saveMenuCollapsed = (on: boolean): void => { try { (globalThis as { localStorage?: { setItem(k: string, v: string): void } }).localStorage?.setItem(MENU_KEY, on ? "1" : "0"); } catch { /* not kept this time */ } };
+
 // Rule: the page being looked at is kept in the address (#workflows), so a reload comes back to it instead of the first page. Only known pages are used.
 export function pageFromAddress(): PageId {
   try {
@@ -64,6 +69,7 @@ export function keepPageInAddress(page: PageId): void {
 }
 
 export const state = {
+  menuCollapsed: loadMenuCollapsed(), // the side menu is folded to icons (a person's own choice, kept in this browser)
   tt: newTableTools(), // sort, value filters and hidden columns of every list that is not Gifts (DECISIONS 222)
   live: (): boolean => state.me !== null,
   roleId: "admin",

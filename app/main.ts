@@ -117,7 +117,7 @@ import { renderPrgWindow } from "./allocation/progress-window-session";
 import { featureOn as featureOnIn } from "../modules/20-platform/features";
 import { homePage } from "./home/home-page";
 import "./home/home-events";
-import { state, keepPageInAddress } from "./state";
+import { state, keepPageInAddress, saveMenuCollapsed } from "./state";
 
 
 // Rule (DECISIONS 332): a feature is on unless this organisation has switched it off. Before the server has answered (and in the demo) each feature has its default.
@@ -531,7 +531,7 @@ function draw(): void {
   // Side menu (DECISIONS 66): the journey of a gift. A module is one entry and its pages are tabs above the page. Setup is behind the gear.
   const entries = menuEntries(permissions(), featureOn);
   const work = entries.filter((e) => e.section === "Work");
-  const link = (e: (typeof entries)[number]) => `<a data-page="${(e.pages[0] as { id: string }).id}" class="${e.pages.some((p) => p.id === state.page) ? "on" : ""}"><span class="ico">${e.icon}</span>${e.label}</a>`;
+  const link = (e: (typeof entries)[number]) => `<a data-page="${(e.pages[0] as { id: string }).id}" class="${e.pages.some((p) => p.id === state.page) ? "on" : ""}" title="${esc(e.label)}" aria-label="${esc(e.label)}"><span class="ico">${e.icon}</span><span class="lbl">${e.label}</span></a>`;
   const dataEntries = entries.filter((e) => e.section === "Data");
   const sections = `${work.length ? `<h4>Work</h4>${work.map(link).join("")}` : ""}${dataEntries.length ? `<h4>Data</h4>${dataEntries.map(link).join("")}` : ""}`;
   const setupEntry = entries.find((e) => e.section === "Set up");
@@ -548,8 +548,8 @@ function draw(): void {
     ? `<div class="modhead"><b>${esc(current.module.label)}</b><span class="muted">${esc(current.module.blurb)}</span></div><div class="modtabs">${current.pages.map((p) => `<button data-page="${p.id}" class="${p.id === state.page ? "on" : ""}">${esc(p.label)}${p.id === "attention" && openCount > 0 ? ` <span class="pill review">${openCount}</span>` : ""}</button>`).join("")}</div>`
     : "";
   const shell = document.getElementById("shell") as HTMLElement;
-  shell.innerHTML = `<a class="skip" href="#main">Skip to the page</a><div class="app">
-    <aside class="side"><div class="brand"><img class="brand-mark" src="/brand/mark-light.svg" alt="" width="30" height="30"><span>OUTCOMES<small>Minhaj Welfare Foundation</small></span></div><nav class="nav">${sections}</nav><div class="foot">${state.me ? "Live data from your CRM." : "Demo with invented data. Nothing is saved."}</div></aside>
+  shell.innerHTML = `<a class="skip" href="#main">Skip to the page</a><div class="app${state.menuCollapsed ? " collapsed" : ""}">
+    <aside class="side"><div class="brand"><img class="brand-mark" src="/brand/mark-light.svg" alt="" width="30" height="30"><span>OUTCOMES<small>Minhaj Welfare Foundation</small></span></div><nav class="nav">${sections}</nav><button type="button" class="menu-toggle" data-action="toggle-menu" aria-expanded="${!state.menuCollapsed}" aria-label="${state.menuCollapsed ? "Expand the menu" : "Collapse the menu"}" title="${state.menuCollapsed ? "Expand the menu" : "Collapse the menu"}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${state.menuCollapsed ? '<path d="M9 6l6 6-6 6"/>' : '<path d="M15 6l-6 6 6 6"/>'}</svg><span class="lbl">Collapse</span></button><div class="foot">${state.me ? "Live data from your CRM." : "Demo with invented data. Nothing is saved."}</div></aside>
     <header class="top">${state.me ? `<span class="badge-demo${state.me.orgKind === "test" || state.me.org === "mwf-test" ? " badge-test" : ""}">${state.me.orgKind === "test" || state.me.org === "mwf-test" ? "TEST ORGANISATION · invented data only" : signInLabel(state.me)}${state.me.storage === "memory" ? " · TEMPORARY STORAGE, nothing is kept" : ""}</span>` : `<span class="badge-demo">Demo with invented data</span>`}
       <span class="ver" title="The version of this page. If it is not the latest, refresh the page.">${esc(typeof __BUILD_LABEL__ === "string" ? __BUILD_LABEL__ : "dev")}</span>
       <div class="who">${gear}${person}</div></header>
@@ -727,6 +727,7 @@ document.addEventListener("click", (e) => {
   if (action?.startsWith("pt-")) return void handlePartnerAction(action, el, state.partnerSlice, (slice) => { state.partnerSlice = slice; }, draw);
   if (action === "show-signin") { state.topMenu = ""; state.gate = "signin"; return draw(); }
   if (action === "change-password") { state.topMenu = ""; state.gate = "password"; return draw(); }
+  if (action === "toggle-menu") { state.menuCollapsed = !state.menuCollapsed; saveMenuCollapsed(state.menuCollapsed); return draw(); }
   if (action === "sign-out") {
     void signOut().finally(() => (globalThis as { location?: { assign(u: string): void } }).location?.assign("/app/"));
     return;

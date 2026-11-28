@@ -303,3 +303,17 @@ describe("the Workflows page (DECISIONS 130, 131)", () => {
     expect(shell.innerHTML).not.toContain('data-page="categories"');
   });
 });
+
+describe("the side menu", () => {
+  it("folds to icons and opens again, keeping every link reachable by its name", () => {
+    expect(shell.innerHTML).toContain('class="app"');
+    expect(shell.innerHTML).toContain('aria-label="Collapse the menu"');
+    click({ action: "toggle-menu" }, "data-action");
+    expect(shell.innerHTML).toContain('class="app collapsed"');
+    expect(shell.innerHTML).toContain('aria-label="Expand the menu"');
+    expect(shell.innerHTML).toContain('aria-expanded="false"');
+    expect(shell.innerHTML).toMatch(/<a data-page="[a-z-]+" class="[^"]*" title="Gifts" aria-label="Gifts">/); // a folded link keeps its name
+    click({ action: "toggle-menu" }, "data-action");
+    expect(shell.innerHTML).toContain('class="app"');
+  });
+});

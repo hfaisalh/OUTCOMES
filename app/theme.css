@@ -896,3 +896,32 @@ ul.ag-diff li.chg{border-left-color:var(--brand,#2f4393)}ul.ag-diff li.add{borde
 .fc-cap h3{margin:0 0 4px;font-size:15px}.fc-cap h4{margin:0 0 4px;font-size:10.5px;font-weight:600;letter-spacing:.08em}.fc-cap h4.muted{margin-top:12px}
 .fc-cap p{margin:0;line-height:1.5}.fc-cap ul{margin:0;padding-left:16px;display:grid;gap:5px;line-height:1.45}
 .fc-cap ul.rl li::marker{color:var(--accent)}.fc-cap ul.nd li::marker{color:var(--fc-needs)}
+
+/* --- The side menu folds to a strip of icons (a person's choice), and the Workflows page gives the flow chart the whole width --- */
+.menu-toggle{display:flex;align-items:center;gap:10px;margin:0 10px 8px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:#fff;opacity:.75;cursor:pointer;font:inherit}
+.menu-toggle:hover{background:rgba(255,255,255,.1);opacity:1}
+.menu-toggle:focus-visible,.nav a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media (min-width:801px){
+  .app{transition:grid-template-columns .2s ease}
+  .app.collapsed{grid-template-columns:64px 1fr}
+  .app.collapsed .brand{padding:0;justify-content:center}.app.collapsed .brand span{display:none}
+  .app.collapsed .nav{padding:10px 8px}.app.collapsed .nav a,.app.collapsed .menu-toggle{justify-content:center;padding:10px 0;margin-inline:8px}
+  .app.collapsed .nav .lbl,.app.collapsed .menu-toggle .lbl{display:none}
+  .app.collapsed .nav h4{height:1px;margin:12px 14px;padding:0;font-size:0;opacity:1;background:rgba(255,255,255,.2);overflow:hidden}
+  .app.collapsed .foot{display:none}
+}
+@media (max-width:800px){.menu-toggle{display:none}}
+@media (prefers-reduced-motion:reduce){.app{transition:none}}
+
+.wf-layout{grid-template-columns:minmax(0,1fr)}
+.wf-layout>.card:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.wf-layout>.card:first-child>*{margin:0}
+.wf-layout>.card:first-child .wlist{flex-direction:row;flex-wrap:wrap;margin:0;flex:1 1 auto}
+.wf-layout>.card:first-child .wbtn{width:auto;min-width:210px}
+.wf-layout>.card:first-child .hint{flex-basis:100%}
+.fc{max-width:1500px;margin-inline:auto}
+.wf-main>.card:first-child{padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.wf-main>.card:first-child .wf-head{flex:1 1 100%}
+.wf-main>.card:first-child .wf-sentence{flex:1 1 auto;margin:0;font-size:12.5px;color:var(--muted)}
+.wf-main>.card:first-child .wf-merge{margin:0}
+.wf-layout>.card:first-child .hint{display:none}
