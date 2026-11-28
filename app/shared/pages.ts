@@ -148,20 +148,16 @@ export function liveBar(v: View): string {
     : `<div class="note" style="background:var(--bad-bg)">The last pick-up (${when} UTC) did not finish: ${esc(r.error)} Earlier work orders are kept.</div>`;
 }
 
-// Demo only: the owner signs in with a passphrase to use saved data. It is a plain form post, so it works without any script. Rule: the passphrase goes to the server over HTTPS and is never kept in the page.
+// Demo only: nothing is saved until a person signs in (DECISIONS 334: with an email and password, like everyone else).
 export const ownerCard = (v: View): string => `<div class="card"><h2>Not signed in: nothing is being saved</h2>
-  <div class="note warnnote"><b>Everything on this page is forgotten when you refresh or open a new address.</b> Sign in as the owner first to keep your work on the server, then load your files. Always use the same address, https://outcomes-beryl.vercel.app/app/, because the sign-in belongs to that address.</div>
-  <form method="post" action="/api/owner-login">
-    <div class="filebox"><input type="password" name="passphrase" placeholder="Owner passphrase" autocomplete="current-password" required></div>
-    <div class="actions loadbox"><button class="primary" type="submit">Sign in</button></div>
-  </form>
+  <div class="note warnnote"><b>Everything on this page is forgotten when you refresh or open a new address.</b> Sign in to keep your work on the server, then load your files. Always use the same address, https://outcomes-beryl.vercel.app/app/, because the sign-in belongs to that address.</div>
+  <div class="actions loadbox"><a class="primary" href="/app/">Go to the sign-in screen</a></div>
   ${v.ownerNote ? `<div class="note warnnote">${esc(v.ownerNote)}</div>` : ""}</div>`;
 
-// What the address says after a sign-in or account form was sent: ?signin=wrong (owner passphrase), ?signin=wrong-login (email or password), ?account=<what to fix> (adding an account).
+// What the address says after a sign-in or account form was sent: ?signin=wrong-login (email or password), ?account=<what to fix> (adding an account).
 export function signinNote(search: string): string {
   const q = new URLSearchParams(search);
   if (q.get("signin") === "wrong-login") return "That email or password is not right. Try again.";
-  if (q.get("signin") === "wrong") return "That passphrase is not right. Try again.";
   if (q.get("signin") === "wait") return "Too many tries. Wait a few minutes and try again.";
   return (q.get("account") ?? "").slice(0, 160); // a message from the server, kept short so a made-up link cannot show a long text
 }

@@ -14,7 +14,7 @@ How OUTCOMES protects its data and its users, what is done, and what is still op
 | Area | Control | Where |
 |---|---|---|
 | Sessions | Signed (HMAC), expiring, in an `HttpOnly; Secure; SameSite=Lax` cookie. A launch token from the CRM works once. | `modules/00-platform/launch-token.ts` |
-| Sign-in | Test accounts use salted scrypt hashes (never stored or returned in clear); a wrong email and a wrong password give the same answer; the owner passphrase is compared in constant time. | `logins.ts`, `handlers.ts` |
+| Sign-in | Test accounts use salted scrypt hashes (never stored or returned in clear); a wrong email and a wrong password give the same answer; an account password is compared in constant time. | `logins.ts`, `handlers.ts` |
 | Brute force | 8 wrong tries from one address, or 30 for one email, stop sign-in for 15 minutes. Best effort (memory of the running function). | `guard.ts` |
 | Cross-site | A change request carrying an Origin from another host is refused (403), on top of SameSite. | `guard.ts`, `api/_server.ts` |
 | Partner isolation | A partner session is refused at every staff endpoint; the partner slice is built by one pure function and tested not to carry another partner's records, rates or costs. | `13-partner-portal/scope.ts`, `http.ts` |
@@ -28,7 +28,7 @@ How OUTCOMES protects its data and its users, what is done, and what is still op
 ## Open items, in order
 
 1. **Database-backed sign-in limit.** The limit is per running function. A second function instance starts at zero. Move the count to the database for a hard guarantee.
-2. **Sign-in comes from the CRM.** The test accounts and the owner passphrase are for testing. Before real use, switch them off (`OWNER_PASSPHRASE` unset, `DEMO_LOGIN` unset) and sign in only from the CRM.
+2. **Sign-in comes from the CRM.** Everyone signs in with their own email and password, or from the CRM; there is no shared passphrase (DECISIONS 334). Before real use, switch the test sign-in off (`DEMO_LOGIN` unset) and sign in only from the CRM.
 3. **Row-level security in the database.** Today the server enforces which organisation and which partner. Postgres row-level security would add a second wall.
 4. **Backups and retention.** Agree the backup schedule, how long the change log is kept, and the process for erasing a beneficiary (the erase action exists, DECISIONS 240; the policy around it is the organisation's).
 5. **Framing by the CRM.** If OUTCOMES is shown inside the CRM in a frame, change `frame-ancestors` in `vercel.json` to name the CRM.

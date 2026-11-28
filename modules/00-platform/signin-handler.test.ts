@@ -13,7 +13,7 @@ import { defaultConfig, memoryStore } from "./store";
 
 const SECRETS = { launch: "launch-secret", session: "session-secret", cron: "cron-secret" };
 let n = 0;
-const deps = (): Deps => ({ store: memoryStore(), secrets: SECRETS, nowMs: () => 1_800_000_000_000, newId: () => `id${++n}`, connector: () => null, storage: "memory", ownerPassphrase: "a-long-owner-passphrase", demoLogin: false });
+const deps = (): Deps => ({ store: memoryStore(), secrets: SECRETS, nowMs: () => 1_800_000_000_000, newId: () => `id${++n}`, connector: () => null, storage: "memory", demoLogin: false });
 const post = (body: unknown, headers: Record<string, string> = {}): HttpRequest => ({ method: "POST", query: {}, headers, body });
 const as = (cookie: string, over: Partial<HttpRequest> = {}): HttpRequest => ({ method: "GET", query: {}, headers: { cookie }, ...over });
 const cookieOf = (r: { headers?: Record<string, string> }): string => (r.headers?.["set-cookie"] ?? "").split(";")[0] as string;
@@ -29,17 +29,20 @@ beforeEach(async () => {
     register = r.value;
   }
   await d.store.putConfig("mwf", { ...defaultConfig(), beneficiaries: register, projects: [{ id: "p1", name: "Alpha Trust" }, { id: "p2", name: "Beta Trust" }] as never, giftProjects: [{ id: "g1", name: "One", crmNames: [], partnerIds: ["p1"] }] as never });
-  owner = cookieOf(await handleSignIn(post({ passphrase: "a-long-owner-passphrase" }), d));
+  // The first administrator of the organisation is an account made by the command line (scripts/create-account.mjs); here it is put straight into the store.
+  await d.store.putConfig("mwf", { ...(await d.store.getConfig("mwf"))!, logins: [{ email: "owner@alpha.org", name: "Owner", role: "admin", hash: hashPassword("a-long-owner-password") }] } as never);
+  owner = cookieOf(await handleSignIn(post({ email: "owner@alpha.org", password: "a-long-owner-password" }), d));
 });
 
 // A request made by a signed-in person: the cookie goes in the headers.
 const by = (cookie: string, body: unknown): HttpRequest => ({ ...post(body), headers: { cookie } });
+const agentCookie = async (): Promise<string> => { const c = (await d.store.getConfig("mwf"))!; await d.store.putConfig("mwf", { ...c, logins: [...(c.logins ?? []), { email: "agent@alpha.org", name: "Agent", role: "agent", hash: hashPassword("a-long-agent-password") }] } as never); return cookieOf(await handleSignIn(post({ email: "agent@alpha.org", password: "a-long-agent-password" }), d)); }; // a person without the settings permission
 const add = (over: Record<string, unknown> = {}) => handleSignIn(by(owner, { action: "login-add", email: "Sara@Alpha.org", name: "Sara", role: "partner", partnerId: "p1", password: "correct horse battery", ...over }), d);
 
 describe("accounts", () => {
   it("only a person who may change settings can add or remove an account", async () => {
     expect((await handleSignIn(post({ action: "login-add", email: "a@b.org" }), d)).status).toBe(401);
-    const agent = cookieOf(await handleSignIn(post({ passphrase: "a-long-owner-passphrase", role: "agent" }), d));
+    const agent = await agentCookie();
     expect((await handleSignIn(by(agent, { action: "login-add", email: "a@b.org", name: "A", role: "admin", password: "long enough pw" }), d)).status).toBe(403);
   });
 
@@ -47,7 +50,7 @@ describe("accounts", () => {
     const form = { "content-type": "application/x-www-form-urlencoded" };
     const out = await handleSignIn(post({ action: "login-add", email: "a@b.org" }, form), d);
     expect([out.status, out.headers?.["location"]]).toEqual([302, "/app/?account=Your%20sign-in%20has%20run%20out%20(it%20lasts%20one%20hour).%20Sign%20in%20again."]);
-    const agent = cookieOf(await handleSignIn(post({ passphrase: "a-long-owner-passphrase", role: "agent" }), d));
+    const agent = await agentCookie();
     const no = await handleSignIn({ ...post({ action: "login-add" }, form), headers: { ...form, cookie: agent } }, d);
     expect(no.headers?.["location"]).toContain("not%20allowed");
   });
@@ -112,9 +115,9 @@ describe("signing in with an email", () => {
     expect((await handleSignIn(post({ email: "sara@alpha.org", password: "nope" }, form), d)).headers?.["location"]).toBe("/app/?signin=wrong-login");
   });
 
-  it("still lets the owner in with the passphrase", async () => {
-    expect((await handleSignIn(post({ passphrase: "wrong" }), d)).status).toBe(401);
-    expect(owner).toContain("outcomes_session=");
+  it("has no passphrase sign-in: a passphrase is not a way in (decision 334)", async () => {
+    expect((await handleSignIn(post({ passphrase: "a-long-owner-passphrase" }), d)).status).toBe(400);
+    expect((await handleSignIn(post({ passphrase: "wrong", role: "admin" }), d)).status).toBe(400);
   });
 });
 
@@ -148,7 +151,7 @@ describe("switching between the staff view and a partner's view (DECISIONS 255)"
   });
 
   it("is refused for a person who may not change settings, for a partner that does not exist, and from a partner's own sign-in", async () => {
-    const agent = cookieOf(await handleSignIn(post({ passphrase: "a-long-owner-passphrase", role: "agent" }), d));
+    const agent = await agentCookie();
     expect((await switchTo(agent, "p1")).status).toBe(403);
     expect((await switchTo(owner, "nobody")).status).toBe(400);
     await add({ email: "sara@alpha.org" });

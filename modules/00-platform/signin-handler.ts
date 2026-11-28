@@ -1,8 +1,7 @@
 /**
  * signin-handler.ts
  *
- * What it does: POST /api/owner-login (DECISIONS 250), the one address for the test sign-ins (the host allows only 12 functions). Three things arrive here:
- * (1) an email and password, which sign in as that account and as nothing else; (2) `action` login-add or login-remove, which manage the accounts and need the settings permission; (3) a passphrase, the owner's sign-in, handled as before (handleOwnerLogin) and the way to make the first account.
+ * What it does: POST /api/owner-login (DECISIONS 250, 333, 334), the one address for signing in and for the accounts (the host allows only 12 functions). Three things arrive here: (1) an email and password, which sign in as that account and as nothing else, for a platform administrator and for every organisation's people alike; (2) `action` login-add or login-remove, which manage an organisation's accounts and need the settings permission, and `switch-org` and `view-as`, which change what a person looks at; (3) nothing else: there is no passphrase sign-in.
  * Who calls it: api/owner-login.ts and the tests. Depends on: logins.ts, launch-token.ts, http.ts, store.ts and the owner sign-in in handlers.ts.
  * Rules: an account signs in only to the organisation that holds it. A wrong email and a wrong password give the same answer. A plain form post gets redirects, a script gets JSON.
  */
@@ -12,7 +11,7 @@ import { PERMISSIONS as P } from "../../app/menu.js";
 import { addLogin, findLogin, PLATFORM_ORG, removeLogin, sessionPartsFor } from "./logins.js";
 import { sessionCookie, sessionFrom, SESSION_SECONDS, signToken, type Claims } from "./launch-token.js";
 import { defaultConfig } from "./store.js";
-import { handleOwnerLogin, DEMO_ORG, OWNER_ORG } from "./handlers.js";
+import { DEMO_ORG, OWNER_ORG } from "./handlers.js";
 import { PARTNER_PERMISSIONS } from "../13-partner-portal/scope.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 
@@ -119,5 +118,5 @@ export async function handleSignIn(req: HttpRequest, d: Deps): Promise<HttpRespo
   if (b["action"] === "switch-org") return switchOrg(req, d);
   if (typeof b["action"] === "string") return withConflictRetry(manage, req, d);
   if (typeof b["email"] === "string") return signInWithAccount(req, d);
-  return handleOwnerLogin(req, d);
+  return json(400, { error: "That request is not known." }); // Rule (DECISIONS 334): there is no passphrase sign-in
 }

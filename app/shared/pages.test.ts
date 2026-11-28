@@ -141,8 +141,8 @@ describe("attentionPage", () => {
 });
 
 describe("signinNote", () => {
-  it("explains a wrong passphrase from the address, and says nothing otherwise", () => {
-    expect(signinNote("?signin=wrong")).toContain("not right");
+  it("explains a wrong email or password from the address, and says nothing otherwise", () => {
+    expect(signinNote("?signin=wrong-login")).toContain("not right");
     expect(signinNote("")).toBe("");
     expect(signinNote("?other=1")).toBe("");
   });

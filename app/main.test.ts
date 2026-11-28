@@ -124,19 +124,10 @@ describe("loading the CRM export files", () => {
   });
 });
 
-describe("owner sign-in form", () => {
-  it("is a real form that posts to the server, so it works without any script", () => {
-    click({ page: "data-feed" }, "data-page");
-    expect(shell.innerHTML).toContain('<form method="post" action="/api/owner-login">');
-    expect(shell.innerHTML).toContain('name="passphrase"');
-    expect(shell.innerHTML).toContain('type="submit"');
-  });
-});
-
 describe("typing in a field the page does not manage", () => {
-  it("does not redraw the page, so the owner passphrase box and Sign in button are not replaced", () => {
+  it("does not redraw the page, so the sign-in box and button are not replaced", () => {
     shell.innerHTML = "UNTOUCHED";
-    fire("change", { target: { id: "", dataset: {}, value: "typed passphrase" } });
+    fire("change", { target: { id: "", dataset: {}, value: "typed text" } });
     expect(shell.innerHTML).toBe("UNTOUCHED");
   });
 });

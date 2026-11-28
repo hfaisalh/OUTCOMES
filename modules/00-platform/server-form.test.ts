@@ -1,20 +1,18 @@
 /**
  * server-form.test.ts
  *
- * What it does: checks the server wrapper (api/_server.ts) reads a plain HTML form post, which is how
- * the owner sign-in form arrives, and answers with a redirect and a cookie. Uses a fake request, no network.
+ * What it does: checks the server wrapper (api/_server.ts) reads a plain HTML form post, which is how the sign-in form arrives, and answers with a redirect. Uses a fake request, no network. There is no passphrase sign-in (DECISIONS 334): this is the email and password form.
  */
 
 import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { node } from "../../api/_server";
-import { handleOwnerLogin } from "./handlers";
+import { handleSignIn } from "./signin-handler";
 
 const saved = { ...process.env };
 beforeEach(() => {
   process.env["LAUNCH_SECRET"] = "l";
   process.env["SESSION_SECRET"] = "s";
-  process.env["OWNER_PASSPHRASE"] = "a long owner passphrase";
   delete process.env["DATABASE_URL"];
 });
 afterEach(() => Object.assign(process.env, saved));
@@ -24,22 +22,21 @@ async function post(body: string, type: string) {
   const headers: Record<string, string> = {};
   let out = "";
   const res = { statusCode: 0, setHeader: (k: string, v: string) => (headers[k.toLowerCase()] = v), end: (s?: string) => (out = s ?? "") };
-  await node(handleOwnerLogin)(req as never, res as never);
+  await node(handleSignIn)(req as never, res as never);
   return { status: res.statusCode, headers, out };
 }
 
-describe("owner sign-in form post through the server wrapper", () => {
-  it("signs in and redirects to the app with a cookie", async () => {
-    const r = await post("passphrase=a+long+owner+passphrase", "application/x-www-form-urlencoded");
-    expect([r.status, r.headers["location"]]).toEqual([302, "/app/"]);
-    expect(r.headers["set-cookie"]).toMatch(/HttpOnly/);
-  });
-  it("redirects back with a wrong-passphrase flag and no cookie", async () => {
-    const r = await post("passphrase=nope", "application/x-www-form-urlencoded");
-    expect([r.status, r.headers["location"], r.headers["set-cookie"]]).toEqual([302, "/app/?signin=wrong", undefined]);
+describe("sign-in form post through the server wrapper", () => {
+  it("redirects back with a wrong-login flag and no cookie for an email and password that match no account", async () => {
+    const r = await post("email=nobody%40example.org&password=not-a-real-password", "application/x-www-form-urlencoded");
+    expect([r.status, r.headers["location"], r.headers["set-cookie"]]).toEqual([302, "/app/?signin=wrong-login", undefined]);
   });
   it("still reads JSON", async () => {
-    const r = await post(JSON.stringify({ passphrase: "nope" }), "application/json");
+    const r = await post(JSON.stringify({ email: "nobody@example.org", password: "not-a-real-password" }), "application/json");
     expect(r.status).toBe(401);
+  });
+  it("has no passphrase sign-in: a passphrase post is not known", async () => {
+    const r = await post(JSON.stringify({ passphrase: "anything at all" }), "application/json");
+    expect(r.status).toBe(400);
   });
 });

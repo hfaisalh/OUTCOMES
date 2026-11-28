@@ -23,7 +23,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | `pg-store.ts`, `../../sql/` | The Postgres version and its tables (001 tables, 002 setup version, 003 change log, 004 record tables) |
 | `record-tables.ts` | How a setup is split into its document and its lists of records, and put back (pure) |
 | `change-log.ts` | What a save changed, for the change log (pure) |
-| `OWNER_PASSPHRASE` sign-in, `/api/import`, `/api/audits` | Owner sign-in until the CRM sign-in exists, uploads of CRM export files, and the audit history (DECISIONS 43) |
+| `/api/import`, `/api/audits` | Uploads of CRM export files, and the audit history (DECISIONS 43). Sign-in is by email and password for everyone (DECISIONS 333, 334) |
 | `pickup.ts` | One pick-up for one organisation, and rerouting when an item is sorted |
 | `../../api/*.ts` | Thin Vercel files. `_server.ts` reads the environment and wires the database |
 

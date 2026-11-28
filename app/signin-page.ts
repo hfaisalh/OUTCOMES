@@ -2,14 +2,13 @@
  * signin-page.ts
  *
  * What it does: the screen shown before anything else when nobody is signed in (DECISIONS 91, 250). The usual email and password form (an account made for testing, which signs in as exactly what it was made as), a note that real sign-in comes from the CRM,
- * the owner's passphrase sign-in with an example role, and a link to the demo with invented data.
- * Who calls it: app/main.ts. Depends on: the example roles (modules/00-platform/roles.ts). Pure: it takes a few values and returns HTML.
+ * and a link to the demo with invented data. There is no passphrase (DECISIONS 334): a platform administrator and everyone else sign in with an email and password.
+ * Who calls it: app/main.ts. Depends on: nothing. Pure: it takes a few values and returns HTML.
  *
  * Rule: in the real product people come from the CRM with their role (DECISIONS 24). The email accounts are for testing the staff and partner journeys (DECISIONS 250).
- * Rule: the password and the passphrase go to the server in a plain form post, never into the address.
+ * Rule: the password goes to the server in a plain form post, never into the address.
  */
 
-import { ROLES } from "../modules/00-platform/roles";
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -29,16 +28,6 @@ export function signinHtml(note: string, version = ""): string {
       <h2>From the CRM</h2>
       <p class="muted">Open OUTCOMES from the button in your CRM. You are signed in with your CRM account, and what you can see depends on your CRM role. OUTCOMES has no separate passwords.</p>
     </section>
-    <details class="signin-owner">
-      <summary>Owner sign-in (passphrase)</summary>
-      <p class="muted">For the people building OUTCOMES, and to make the first accounts. Pick a role to see what that kind of person sees.</p>
-      <form method="post" action="/api/owner-login">
-        <label class="signin-field"><span>Passphrase</span><input type="password" name="passphrase" autocomplete="off" required></label>
-        <label class="signin-field"><span>Sign in as</span><select name="role">${ROLES.map((r) => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("")}</select></label>
-        <ul class="signin-roles muted">${ROLES.map((r) => `<li><b>${esc(r.name)}.</b> ${esc(r.blurb)}</li>`).join("")}</ul>
-        <button type="submit">Sign in as owner</button>
-      </form>
-    </details>
     <p class="muted"><a href="?demo=1">Look at the demo with invented data</a>. Nothing in it is saved.</p>
     ${version ? `<p class="signin-ver muted" title="The version of this page. If it is not the latest, refresh the page.">Version ${esc(version)}</p>` : ""}
   </div></main>`;

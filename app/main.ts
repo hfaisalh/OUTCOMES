@@ -1010,7 +1010,7 @@ document.addEventListener("change", (e) => {
     state.loadNote = "";
     return draw();
   }
-  // Rule: only a field the page knows about causes a redraw. Any other field (the owner passphrase box, for example)
+  // Rule: only a field the page knows about causes a redraw. Any other field (the sign-in box, for example)
   // must be left alone, because a redraw would wipe what was typed and replace the button the person is about to press.
   const known = t.id === "role" || t.dataset.assign !== undefined || !!t.dataset.rename || !!t.dataset.tpl || !!t.dataset.fwrename || t.dataset.catfw !== undefined || t.dataset.itemfw !== undefined || !!t.dataset.keywords || t.dataset.pjOpen !== undefined || t.dataset.levelParent !== undefined || t.dataset.placeSelect !== undefined || t.dataset.grace !== undefined || t.dataset.ref !== undefined || t.dataset.crmProject !== undefined || t.dataset.setPlace !== undefined || t.dataset.setGroup !== undefined || t.dataset.benf !== undefined;
   if (!known) return;
@@ -1073,7 +1073,7 @@ document.addEventListener("change", (e) => {
 
 refresh();
 state.message = "";
-// After the owner sign-in form was sent with a wrong passphrase the address says so. Show it, then tidy the address.
+// After the sign-in form was sent with a wrong email or password the address says so. Show it, then tidy the address.
 const loc = (globalThis as { location?: { search: string; pathname: string } }).location;
 const wantsDemo = new URLSearchParams(loc?.search ?? "").get("demo") === "1"; // read before the address is tidied
 if (loc) {

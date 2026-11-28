@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { PERMISSIONS as P } from "../../app/menu";
 import { rowsReader } from "../01c-crm-connector/reader";
 import { sampleRows } from "../01c-crm-connector/sample";
-import { handleAudits, handleConfig, handleOutcomes, handleDemoLogin, handleExclude, handleImport, handleOwnerLogin, handleTriage, handleLaunch, handleMe, handlePickup, handleWorkOrders, type Deps, type HttpRequest } from "./handlers";
+import { handleAudits, handleConfig, handleOutcomes, handleDemoLogin, handleExclude, handleImport, handleTriage, handleLaunch, handleMe, handlePickup, handleWorkOrders, type Deps, type HttpRequest } from "./handlers";
 import { signToken, verifyToken, type Claims } from "./launch-token";
 import { defaultConfig, memoryStore } from "./store";
 import { packFeed } from "../01e-crm-export-adapter/compact";
@@ -204,47 +204,6 @@ describe("test sign-in for the pretend CRM", () => {
     await t.store.putConfig("demo", { ...defaultConfig(), crm: { kind: "api", baseUrl: "x", tokenEnv: "X" } });
     await handleDemoLogin(req(), t);
     expect((await t.store.getConfig("demo"))?.crm.kind).toBe("api");
-  });
-});
-
-describe("owner sign-in", () => {
-  const t = (): Deps => ({ ...d, ownerPassphrase: "a-long-owner-passphrase" });
-  const post = (passphrase: unknown) => req({ method: "POST", body: { passphrase } });
-
-  it("does not exist unless a passphrase is set", async () => {
-    expect((await handleOwnerLogin(post("x"), d)).status).toBe(404);
-  });
-  it("refuses a wrong passphrase and signs the owner in with the right one", async () => {
-    expect((await handleOwnerLogin(post("nope"), t())).status).toBe(401);
-    expect((await handleOwnerLogin(post(123), t())).status).toBe(401);
-    const r = await handleOwnerLogin(post("a-long-owner-passphrase"), t());
-    expect(r.status).toBe(200);
-    const cookie = (r.headers?.["set-cookie"] ?? "").split(";")[0] as string;
-    expect((await handleMe(as(cookie), t())).body).toMatchObject({ org: "mwf", upload: true });
-  });
-  it("answers a plain form post with redirects: back to the app signed in, or with a wrong-passphrase flag", async () => {
-    const form = (passphrase: string) => req({ method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: { passphrase } });
-    const ok = await handleOwnerLogin(form("a-long-owner-passphrase"), t());
-    expect([ok.status, ok.headers?.["location"]]).toEqual([302, "/app/"]);
-    expect(ok.headers?.["set-cookie"]).toMatch(/HttpOnly/);
-    const bad = await handleOwnerLogin(form("nope"), t());
-    expect([bad.status, bad.headers?.["location"], bad.headers?.["set-cookie"]]).toEqual([302, "/app/?signin=wrong", undefined]);
-  });
-  it("signs in as the chosen example role, with only that role's permissions, and treats an unknown role as no permissions (DECISIONS 91)", async () => {
-    const as_ = async (role: string) => {
-      const r = await handleOwnerLogin(req({ method: "POST", body: { passphrase: "a-long-owner-passphrase", role } }), t());
-      return (await handleMe(as((r.headers?.["set-cookie"] ?? "").split(";")[0] as string), t())).body as { name: string; perms: string[] };
-    };
-    const viewer = await as_("viewer");
-    expect(viewer.perms).toEqual(["outcomes.access", "outcomes.dashboards"]);
-    expect(viewer.name).toBe("Test: Dashboard viewer");
-    expect((await as_("manager")).perms).toContain("outcomes.approve_release");
-    expect((await as_("gifts")).perms).not.toContain("outcomes.settings");
-    expect((await as_("nonsense")).perms).toEqual([]); // never the administrator by accident
-    expect((await as_("admin")).perms.length).toBeGreaterThan(5);
-  });
-  it("answers 404 to anything but POST", async () => {
-    expect((await handleOwnerLogin(req(), t())).status).toBe(404);
   });
 });
 

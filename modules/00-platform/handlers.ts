@@ -11,13 +11,10 @@
  * permission. A launch token works once. Errors are plain English and never show secrets.
  */
 
-import { callerOf, signInLimit, tooMany } from "./guard.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
-import { roleById } from "./roles.js";
 import { PLATFORM_ORG } from "./logins.js";
 import { currentFeedConfig } from "../01c-crm-connector/feed.js";
 import { isCurrentCategory, isFrameworkTemplate, migrateSetup, type Category, type FrameworkTemplate } from "../02-project-rules/categories.js";
-import { createHash, timingSafeEqual } from "node:crypto";
 import { EXPLAIN, sessionCookie, sessionFrom, SESSION_SECONDS, verifyToken, signToken, clearSessionCookie, type Claims } from "./launch-token.js";
 import { setCovers, setLooked, setParts, setPeriods } from "../04b-commitments/catch-up.js";
 import { setManual } from "../04b-commitments/parts.js";
@@ -192,42 +189,8 @@ export async function handlePickup(req: HttpRequest, d: Deps): Promise<HttpRespo
   return json(200, { results });
 }
 
-// POST /api/owner-login  { passphrase }  The owner signs in with a passphrase held in the server's settings (OWNER_PASSPHRASE),
-// until the CRM sign-in exists. Rule: it answers 404 when no passphrase is set, compares without leaking timing, and can only
-// open the organisation named OWNER_ORG. Use a long passphrase (16 characters or more).
-export const OWNER_ORG = "mwf";
-export const TEST_ORG = "mwf-test"; // Rule (DECISIONS 331): a second organisation for testing. Everything is kept by organisation, so its setup, gifts and records are apart from the real one.
-const digest = (s: string) => createHash("sha256").update(s).digest();
-export async function handleOwnerLogin(req: HttpRequest, d: Deps): Promise<HttpResponse> {
-  const secret = d.ownerPassphrase ?? "";
-  const testSecret = d.testPassphrase ?? "";
-  if ((secret === "" && testSecret === "") || req.method !== "POST") return text(404, "Not found.");
-  // A plain form post (the page's sign-in form) gets redirects back to the app. A script (JSON) gets JSON.
-  const isForm = (req.headers["content-type"] ?? "").includes("application/x-www-form-urlencoded");
-  const given = (req.body as { passphrase?: unknown } | undefined)?.passphrase;
-  // Rule (DECISIONS 291): too many wrong tries from one address stops sign-in for a while, even for the right passphrase.
-  const who = `owner|${callerOf(req)}`;
-  if (signInLimit.blocked(who, d.nowMs())) return isForm ? { status: 302, headers: { location: "/app/?signin=wait", "cache-control": "no-store" } } : tooMany(signInLimit.retrySeconds(who, d.nowMs()));
-  // Rule (DECISIONS 331): which passphrase was given decides which organisation is opened. Both are compared (never short-cut), so the answer does not show which exists.
-  const isOwner = typeof given === "string" && secret !== "" && timingSafeEqual(digest(given), digest(secret));
-  const isTest = typeof given === "string" && testSecret !== "" && timingSafeEqual(digest(given), digest(testSecret));
-  const org = isOwner ? OWNER_ORG : TEST_ORG;
-  if (!isOwner && !isTest) {
-    signInLimit.fail(who, d.nowMs());
-    return isForm ? { status: 302, headers: { location: "/app/?signin=wrong", "cache-control": "no-store" } } : json(401, { error: "That passphrase is not right." });
-  }
-  signInLimit.clear(who);
-  const now = nowSeconds(d);
-  const config = (await d.store.getConfig(org)) ?? defaultConfig();
-  if (config.crm.kind === "none") await d.store.putConfig(org, { ...config, crm: { kind: "upload" } });
-  // Rule (DECISIONS 91): the test sign-in can be taken as any example role, so each kind of person can be tried. No role means the administrator, as before.
-  const wanted = (req.body as { role?: unknown } | undefined)?.role;
-  const role = typeof wanted === "string" && wanted !== "" ? roleById(wanted) : roleById("admin");
-  const claims: Claims = { typ: "launch", jti: d.newId(), sub: `test-${role.id}`, name: role.id === "admin" ? (org === TEST_ORG ? "Owner (test organisation)" : "Owner") : `Test: ${role.name}`, org, perms: role.permissions, iat: now, exp: now + 60 };
-  const session = signToken(d.secrets.session, sessionFrom(claims, d.newId(), now));
-  const headers = { "set-cookie": sessionCookie(session, SESSION_SECONDS), "cache-control": "no-store" };
-  return isForm ? { status: 302, headers: { ...headers, location: "/app/" } } : json(200, { ok: true }, headers);
-}
+// Rule (DECISIONS 334): there is no passphrase sign-in. Everyone signs in on the one screen with an email and password (signin-handler.ts), or from the CRM. The first account of a place is made from a computer with scripts/create-account.mjs.
+export const OWNER_ORG = "mwf"; // the organisation a platform administrator opens first
 
 // POST /api/import  { columns, rows, source }  Lines from uploaded CRM export files, packed by the page (compact.ts).
 // Runs the same pick-up as a scheduled read, so work orders are made and the batch audit is kept. Needs the settings permission.

@@ -112,7 +112,7 @@ describe("the sign-in accounts card", () => {
   });
   it("turns the address notes into plain sentences", () => {
     expect(signinNote("?signin=wrong-login")).toContain("email or password");
-    expect(signinNote("?signin=wrong")).toContain("passphrase");
+    expect(signinNote("?signin=wrong")).toBe(""); // the passphrase sign-in is gone (decision 334)
     expect(signinNote("?account=That%20email%20already%20has%20an%20account.")).toBe("That email already has an account.");
     expect(signinNote("")).toBe("");
   });
