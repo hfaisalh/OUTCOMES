@@ -45,6 +45,7 @@ import { applyEnrolmentAction, heldByBeneficiary, heldInCluster, itemRulesOf } f
 import { applyBeneficiaryAction } from "../modules/07-beneficiaries/beneficiaries";
 import { projectFormHtml, readProjectForm } from "./projects/project-form";
 import { ICON_SETTINGS } from "./shared/icons";
+import { navIcon } from "./shared/nav-icons";
 import { clusterStateOf } from "../modules/06-projects/clusters";
 import { closedClusters, clusterUi } from "./projects/clusters-tab";
 import { benefitRow, NEW_CONTACT_ROW, NEW_DOC_ROW, readPartnerForm } from "./partners/partner-form";
@@ -65,7 +66,7 @@ import { PERMISSIONS } from "./menu";
 import { frameLists } from "./shared/list-frames";
 import { dataFeedPage, dataFilesPage } from "./setup/data-page";
 import { benefitsPage } from "./setup/benefits-page";
-import { unitPie, workflowsPage } from "./setup/workflows-page";
+import { flowChartOf, unitPie, workflowsPage } from "./setup/workflows-page";
 import { rulesPage } from "./setup/rules-page";
 import { initStepOrder } from "./setup/rules-steps";
 
@@ -231,7 +232,7 @@ function view(): View {
   const flaggedItems = [...items.values()];
   return {
     agreements: state.agreements, agrEdit: state.agrEdit, agrBase: state.agrBase, ...(state.agrDraft ? { agrDraft: state.agrDraft } : {}), agrError: state.agrError, canSendAgreements: !state.live() || (state.me?.perms ?? []).includes(PERMISSIONS.approveRelease),
-    renewalDays: state.renewalDays, behind: state.behind, releases: state.releases, releaseHolds: state.releaseHolds, releaseLog: state.releaseLog, canDecideReleases: !state.live() || (state.me?.perms ?? []).includes(PERMISSIONS.approveRelease),
+    flowWidth: state.flowWidth, renewalDays: state.renewalDays, behind: state.behind, releases: state.releases, releaseHolds: state.releaseHolds, releaseLog: state.releaseLog, canDecideReleases: !state.live() || (state.me?.perms ?? []).includes(PERMISSIONS.approveRelease),
     locations: state.locations, allocationSteps: state.allocationSteps, priorityGifts: state.priorityGifts, partnerCosts: state.partnerCosts, workOrders: state.workOrders, review: state.review, itemCategories: state.itemCategories, flaggedItems, filter: state.filter, criteria: state.criteria, scopeCriteria: state.scopeCriteria, selected: state.selected, openAttn: state.openAttn, outcomes: state.outcomes, beneficiaries: state.beneficiaries, enrolments: state.enrolments, assignments: state.assignments, confirmations: state.confirmations, progress: state.progress, prgFilter: state.prgFilter, assignFilter: state.assignFilter, pageTab: state.pageTab, allocations: state.allocations, allocFilter: state.allocFilter, cnfFilter: state.cnfFilter, pjFilter: state.pjFilter, registerFilter: state.registerFilter, giftSort: state.giftSort, giftColFilters: state.giftColFilters, giftKeys: state.giftKeys, giftFiltOpen: state.giftFiltOpen, giftHidden: state.giftHidden, giftColsOpen: state.giftColsOpen, registerSort: state.registerSort, outcomeRecFilter: state.outcomeRecFilter, outcomeRecSort: state.outcomeRecSort, outcomeAllocations: state.outcomeAllocations, projects: state.projects, giftProjects: state.giftProjects, benFilter: state.benFilter, nodes: state.nodes, graceDays: state.graceDays, requireRef: state.requireRef, openProject: state.openProject, today: new Date().toISOString().slice(0, 10), message: state.message, config: MWF_CRM_CONFIG,
     categories: state.categories, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, itemIcons: state.itemIcons, itemKinds: state.itemKinds, kindFeatures: state.kindFeatures, kindSel: state.kindSel, itemUnits: state.itemUnits, itemTimelines: state.itemTimelines, features: state.features, autoRules: state.autoRules, ...(state.autoLast ? { autoLast: state.autoLast } : {}), workflowSel: state.workflowSel, workflowSuggestions: Object.fromEntries(flaggedItems.filter((i) => resolveFrameworkId(setupNow(), i.id) === "").map((i) => [i.id, suggestWorkflowFor(i.name, state.frameworks.map((f) => f.id))]).filter(([, w]) => w !== "")), itemFramework: state.itemFramework, itemFrameworkSuggestions: suggestItemFrameworks(flaggedItems, setupNow()), suggestions: suggestAll(flaggedItems, state.itemCategories, state.categories), selectedItem: state.selectedItem,
     pendingFiles: state.pendingFiles.map((f) => f.name), loadNote: state.loadNote, loading: state.loading, ownerNote: state.ownerNote, ...(state.me?.logins ? { logins: state.me.logins } : {}), attention: state.live() ? state.attention : buildAttention({ workOrders: state.workOrders, review: state.review, notes: [], marks: {} }), audits: state.audits, upload: state.me?.upload === true, live: state.live(), canPickup: permissions().includes(PERMISSIONS.settings), run: state.run,
@@ -481,6 +482,15 @@ function platformShellHtml(me: Me): string {
 }
 
 let lastFocusedPage = ""; // the page focus was last moved to, so a redraw of the same page does not steal focus
+// The flow chart is drawn in real pixels, so it uses the width its card really has (DECISIONS 349). After a draw, and when the window or the menu changes the card's width, it is drawn again to that width.
+function fitFlow(): void {
+  const wrap = document.querySelector?.(".wf-flowwrap") as HTMLElement | null;
+  if (!wrap) return;
+  const w = Math.floor(wrap.clientWidth);
+  if (w > 0 && Math.abs(w - (state.flowWidth ?? 0)) > 6) { state.flowWidth = w; wrap.innerHTML = flowChartOf(view()); }
+}
+(globalThis as { addEventListener?: (t: string, h: () => void) => void }).addEventListener?.("resize", () => fitFlow());
+
 function draw(): void {
   // Rule (DECISIONS 91): until a session is found, or the demo is chosen, only the sign-in screen is shown.
   if (state.gate === "password" && state.me) {
@@ -531,7 +541,7 @@ function draw(): void {
   // Side menu (DECISIONS 66): the journey of a gift. A module is one entry and its pages are tabs above the page. Setup is behind the gear.
   const entries = menuEntries(permissions(), featureOn);
   const work = entries.filter((e) => e.section === "Work");
-  const link = (e: (typeof entries)[number]) => `<a data-page="${(e.pages[0] as { id: string }).id}" class="${e.pages.some((p) => p.id === state.page) ? "on" : ""}" title="${esc(e.label)}" aria-label="${esc(e.label)}"><span class="ico">${e.icon}</span><span class="lbl">${e.label}</span></a>`;
+  const link = (e: (typeof entries)[number]) => `<a data-page="${(e.pages[0] as { id: string }).id}" class="${e.pages.some((p) => p.id === state.page) ? "on" : ""}" title="${esc(e.label)}" aria-label="${esc(e.label)}"><span class="ico">${navIcon(e.id)}</span><span class="lbl">${e.label}</span></a>`;
   const dataEntries = entries.filter((e) => e.section === "Data");
   const sections = `${work.length ? `<h4>Work</h4>${work.map(link).join("")}` : ""}${dataEntries.length ? `<h4>Data</h4>${dataEntries.map(link).join("")}` : ""}`;
   const setupEntry = entries.find((e) => e.section === "Set up");
@@ -540,7 +550,7 @@ function draw(): void {
   // Icon menus in the top bar (DECISIONS 92): settings (a gear) and the person (name, role and sign out). One opens at a time, and a click elsewhere closes it.
   const ICON_GEAR = ICON_SETTINGS.replace("<svg ", '<svg width="18" height="18" ');
   const ICON_USER = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`;
-  const gear = setupEntry ? `<span class="popwrap"><button class="iconbtn${setupEntry.pages.some((p) => p.id === state.page) || state.topMenu === "settings" ? " on" : ""}" data-menu="settings" title="Settings" aria-label="Settings${openCount > 0 ? `, ${openCount} need attention` : ""}" aria-expanded="${state.topMenu === "settings"}">${ICON_GEAR}${openCount > 0 ? `<span class="dot" aria-hidden="true">${openCount}</span>` : ""}</button>${state.topMenu === "settings" ? `<div class="pop" role="menu"><div class="pophead">Settings</div>${state.me?.platform ? `<button class="item" data-action="switch-org" data-org="_platform">Platform settings</button>` : ""}${setupEntry.pages.map((p) => `<a data-page="${p.id}" role="menuitem" class="${p.id === state.page ? "on" : ""}"><span class="ico">${p.icon}</span>${esc(p.label)}${p.id === "attention" && openCount > 0 ? ` <span class="pill review">${openCount}</span>` : ""}</a>`).join("")}</div>` : ""}</span>` : "";
+  const gear = setupEntry ? `<span class="popwrap"><button class="iconbtn${setupEntry.pages.some((p) => p.id === state.page) || state.topMenu === "settings" ? " on" : ""}" data-menu="settings" title="Settings" aria-label="Settings${openCount > 0 ? `, ${openCount} need attention` : ""}" aria-expanded="${state.topMenu === "settings"}">${ICON_GEAR}${openCount > 0 ? `<span class="dot" aria-hidden="true">${openCount}</span>` : ""}</button>${state.topMenu === "settings" ? `<div class="pop" role="menu"><div class="pophead">Settings</div>${state.me?.platform ? `<button class="item" data-action="switch-org" data-org="_platform">Platform settings</button>` : ""}${setupEntry.pages.map((p) => `<a data-page="${p.id}" role="menuitem" class="${p.id === state.page ? "on" : ""}"><span class="ico">${navIcon(p.id)}</span>${esc(p.label)}${p.id === "attention" && openCount > 0 ? ` <span class="pill review">${openCount}</span>` : ""}</a>`).join("")}</div>` : ""}</span>` : "";
   const person = `<span class="popwrap"><button class="iconbtn${state.topMenu === "user" ? " on" : ""}" data-menu="user" title="${state.me ? esc(state.me.name) : "Sign in"}" aria-label="Your account" aria-expanded="${state.topMenu === "user"}">${ICON_USER}</button>${state.topMenu === "user" ? `<div class="pop" role="menu">${state.me
     ? `<div class="pophead">${esc(state.me.name)}<div class="muted">${state.me.platform ? "Platform administrator" : state.me.email ? esc(state.me.email) : "Signed in from the CRM"}${state.me.storage === "memory" ? " \u00B7 temporary storage" : ""}</div></div>${state.me.email || state.me.platform ? "" : `<div class="popnote muted">${state.me.perms.length} OUTCOMES permission${state.me.perms.length === 1 ? "" : "s"} from your CRM role.</div>`}${orgMenu(state.me.platform ? state.me.orgs : undefined, state.me.org)}${viewAsMenu(state.me.partners)}<div class="popsep" role="presentation"></div>${state.me.email ? '<button class="item" data-action="change-password">Change password</button>' : ""}<button class="item" data-action="sign-out">Sign out</button>`
     : `<div class="pophead">Demo<div class="muted">Invented data, nothing is saved.</div></div><label class="popnote muted">Pretend to hold this CRM role<select id="role">${DEMO_ROLES.map((r) => `<option value="${r.id}"${r.id === state.roleId ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select></label><button class="item" data-action="show-signin">Sign in</button>`}</div>` : ""}</span>`;
@@ -573,6 +583,7 @@ function draw(): void {
   renderGiftWindow();
   renderCnfWindow();
   renderPrgWindow();
+  fitFlow();
 }
 
 // The Confirmation window of one batch, drawn outside the page. It is drawn again after every answer, keeping the scroll place, and closes itself if the batch is gone.
@@ -727,7 +738,7 @@ document.addEventListener("click", (e) => {
   if (action?.startsWith("pt-")) return void handlePartnerAction(action, el, state.partnerSlice, (slice) => { state.partnerSlice = slice; }, draw);
   if (action === "show-signin") { state.topMenu = ""; state.gate = "signin"; return draw(); }
   if (action === "change-password") { state.topMenu = ""; state.gate = "password"; return draw(); }
-  if (action === "toggle-menu") { state.menuCollapsed = !state.menuCollapsed; saveMenuCollapsed(state.menuCollapsed); return draw(); }
+  if (action === "toggle-menu") { state.menuCollapsed = !state.menuCollapsed; saveMenuCollapsed(state.menuCollapsed); draw(); setTimeout(fitFlow, 260); return; } // the page widens after the menu's own slide
   if (action === "sign-out") {
     void signOut().finally(() => (globalThis as { location?: { assign(u: string): void } }).location?.assign("/app/"));
     return;

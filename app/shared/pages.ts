@@ -62,6 +62,7 @@ export interface View {
   agrDraft?: { from: string; note: string; rates: import("../../modules/19-agreements/agreements").Rate[]; revises?: string; dropOk?: boolean }; // what was typed and not saved yet
   agrError?: string;
   canSendAgreements?: boolean; // false for a person who may not approve for MWF
+  flowWidth?: number; // the width the Workflows chart is drawn to, measured by the page
   renewalDays?: number; // days a completed plan's beneficiary is kept for its sponsor's renewal (DECISIONS 340)
   behind?: Record<string, number>; // days overdue of each recurring gift behind on payment (DECISIONS 339)
   releases?: { key: string; days: number }[]; // the gifts waiting for a manager's answer on releasing the place

@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { FrameworkTemplate } from "../../modules/02-project-rules/categories";
-import { flowChart } from "./workflow-flowchart";
+import { flowChart, layoutFor } from "./workflow-flowchart";
 
 const fw = (over: Partial<FrameworkTemplate> = {}): FrameworkTemplate => ({ id: "w", name: "Orphan sponsorship", unit: "orphan", cycle: "quarterly", reportType: "Quarterly orphan update", instalment: "per_period", unitsPerBeneficiary: 3, assign: "auto", confirmDays: 3, approve: true, feedback: true, ...over }) as FrameworkTemplate;
 const text = (svg: string): string => svg.replace(/<title>.*?<\/title>/g, "").replace(/<[^>]*>/g, " ");
@@ -73,5 +73,33 @@ describe("the repeat (decision 317)", () => {
     expect(text(once)).not.toContain("Repeat ends");
     expect(once).not.toContain('data-wf-stage="8"');
     expect(text(flowChart(fw({ instalment: "per_period", cycle: "on_delivery" }), undefined, 6))).not.toContain("Repeat ends");
+  });
+});
+
+describe("the chart's width (decision 349)", () => {
+  const natural = layoutFor(0).total;
+  it("is drawn in real pixels, so a wider card gives wider gaps and a little wider boxes, never bigger words", () => {
+    const base = layoutFor(natural), wide = layoutFor(1700);
+    expect(wide.total).toBe(1700);
+    expect(wide.W).toBeGreaterThan(base.W);
+    expect(wide.W).toBeLessThanOrEqual(104);
+    const gapBase = base.x[1]! - base.x[0]! - base.W, gapWide = wide.x[1]! - wide.x[0]! - wide.W;
+    expect(gapWide).toBeGreaterThan(gapBase);
+    expect(flowChart(fw(), undefined, 1, undefined, 1700)).toContain('viewBox="0 0 1700 ');
+  });
+  it("keeps the two tick gaps wider than the others, and every step inside the chart, at any width", () => {
+    for (const w of [600, natural, 1300, 1800, 2600]) {
+      const { x, W, total } = layoutFor(w);
+      expect(total).toBe(Math.max(w, natural)); // never squeezed below its natural width
+      expect(x[0]!).toBeGreaterThanOrEqual(0);
+      expect(x[9]! + W).toBeLessThanOrEqual(total + 0.001);
+      const gap = (i: number): number => x[i + 1]! - x[i]! - W;
+      expect(gap(3)).toBeGreaterThan(gap(0)); // after Confirmation
+      expect(gap(6)).toBeGreaterThan(gap(0)); // after Review
+      for (let i = 1; i < x.length; i++) expect(x[i]!).toBeGreaterThan(x[i - 1]!);
+    }
+  });
+  it("uses its natural width until the page has measured", () => {
+    expect(flowChart(fw(), undefined, 1)).toContain(`viewBox="0 0 ${natural} `);
   });
 });

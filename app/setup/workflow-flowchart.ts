@@ -12,21 +12,29 @@ import type { OutcomeType } from "../../modules/05-outcomes/outcome-types";
 import { FLOW_STEPS, type FlowStep } from "../../modules/16-rules/flow-steps";
 
 // --- Layout ---
-// Steps sit on one spine. The two gaps that hold an accept tick are wider, so the tick is part of the journey.
-const W = 80, H = 52, GAP = 16, GATE = 58, X0 = 26, Y = 176, MID = Y + H / 2, DH = H + 20, HALF = W / 2 + 5;
-const gapAfter = (i: number): number => (FLOW_STEPS[i]?.id === "confirm" || FLOW_STEPS[i]?.id === "review" ? GATE : GAP);
-const X: number[] = [];
-{ let x = X0; FLOW_STEPS.forEach((_, i) => { X.push(x); x += W + gapAfter(i); }); }
-const nx = (i: number): number => X[i] as number;
-const cx = (i: number): number => nx(i) + W / 2;
+// Steps sit on one spine. The two gaps that hold an accept tick are wider, so the tick is part of the journey. The chart is drawn in real pixels, never scaled, so the words stay one size: given the width it has, the steps and gaps grow to use it, and below the natural width it scrolls.
+const H = 52, Y = 176, MID = Y + H / 2, DH = H + 20;
+const W0 = 80, GAP0 = 16, GATE0 = 58, MARGIN = 26;
+const gateAfter = (i: number): boolean => FLOW_STEPS[i]?.id === "confirm" || FLOW_STEPS[i]?.id === "review";
+const NATURAL = 2 * MARGIN + FLOW_STEPS.length * W0 + (FLOW_STEPS.length - 3) * GAP0 + 2 * GATE0;
+export function layoutFor(width?: number): { W: number; x: number[]; total: number } {
+  const n = FLOW_STEPS.length;
+  const total = Math.max(width ?? NATURAL, NATURAL); // below its natural width the chart is shrunk by the page, never squeezed together
+  const room = Math.max(0, total - NATURAL); // what the chart has beyond its natural size
+  const W = W0 + Math.min(24, (room * 0.2) / n); // the boxes grow a little
+  const f = Math.min(4, 1 + Math.max(0, room - (W - W0) * n) / ((n - 3) * GAP0 + 2 * GATE0)); // the gaps take the rest, so the arrows and ticks get room
+  const gap = GAP0 * f, gate = GATE0 * f;
+  const x: number[] = [];
+  let at = (total - (n * W + (n - 3) * gap + 2 * gate)) / 2;
+  FLOW_STEPS.forEach((_, i) => { x.push(at); at += W + (gateAfter(i) ? gate : gap); });
+  return { W, x, total };
+}
 const idx = (id: string): number => FLOW_STEPS.findIndex((s) => s.id === id);
 const isProcess = (i: number): boolean => FLOW_STEPS[i]?.kind === "process";
-const WIDTH = nx(FLOW_STEPS.length - 1) + W + X0;
 const LINE = 13;
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // Where a diamond's slanted edge, or a rectangle's straight edge, is at a distance from the centre.
-const edgeDown = (i: number, off: number): number => (isProcess(i) ? MID + (DH / 2) * (1 - off / HALF) : Y + H);
 
 // --- Icons, the same as the live chart and the Gifts list ---
 const RECURRING = '<path d="M20 11a8 8 0 0 0-14.6-3.2M4.5 4.5v3.8h3.8"/><path d="M4 13a8 8 0 0 0 14.6 3.2M19.5 19.5v-3.8h-3.8"/>';
@@ -43,12 +51,15 @@ export interface FlowShow { rules: boolean; needs: boolean }
  * Clicking a step opens its panel: Work order 1, Assignment 2, Confirmation 3, Allocation and Delivery 4, Review 5, Report and Complete 6, Feedback 7, the repeat 8. Gift has none.
  * A step the workflow switches off (no review, no feedback) is drawn dashed. Feedback is dashed too, since it is not built yet.
  */
-export function flowChart(fw: FrameworkTemplate, _type: OutcomeType | undefined, stage: number, show: FlowShow = { rules: true, needs: true }): string {
+export function flowChart(fw: FrameworkTemplate, _type: OutcomeType | undefined, stage: number, show: FlowShow = { rules: true, needs: true }, width?: number): string {
+  const { W, x: X, total: WIDTH } = layoutFor(width);
+  const HALF = W / 2 + 5, nx = (i: number): number => X[i] as number, cx = (i: number): number => nx(i) + W / 2;
+  const edgeDown = (i: number, off: number): number => (isProcess(i) ? MID + (DH / 2) * (1 - off / HALF) : Y + H);
   const step = (s: FlowStep): { skip: boolean; faint: boolean } => ({ skip: s.flag !== undefined && !flagOf(fw, s.flag), faint: !s.built });
-  const parts: string[] = [`<text x="${X0}" y="14" class="fc-h rl-t">${show.rules ? "RULES" : ""}</text>`];
+  const parts: string[] = [`<text x="${MARGIN}" y="14" class="fc-h rl-t">${show.rules ? "RULES" : ""}</text>`];
   // The spine, with an arrow into and out of each tick.
   for (let i = 0; i < FLOW_STEPS.length - 1; i++) {
-    const a = nx(i) + W, b = nx(i + 1), tick = gapAfter(i) === GATE;
+    const a = nx(i) + W, b = nx(i + 1), tick = gateAfter(i);
     if (tick) {
       const m = (a + b) / 2;
       parts.push(`<path d="M${a} ${MID} H${m - 14}" class="fc-edge" marker-end="url(#fc-arrow)"/><path d="M${m + 11} ${MID} H${b - 1}" class="fc-edge" marker-end="url(#fc-arrow)"/>${badge(m, MID, true, FLOW_STEPS[i]?.id === "confirm" ? "Accepted" : "Approved")}`);
@@ -85,5 +96,5 @@ export function flowChart(fw: FrameworkTemplate, _type: OutcomeType | undefined,
       + under("complete", "feedback", "Repeat ends", (x, y) => loopStep(loopBadge(x, y, true), "When the repeat ends: click to set the term of reporting"), -1).replace('class="fc-edge dashed"', 'class="fc-edge loop"')
     : "";
   const height = Y + H + 112 + 58 + 4 * LINE + 22;
-  return `<svg class="fc" viewBox="0 0 ${WIDTH} ${height}" role="group" aria-label="The flow of this workflow"><defs><marker id="fc-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" class="fc-head"/></marker></defs>${parts.join("")}${back}${loop}<text x="${X0}" y="${height - 4}" class="fc-h nd-t">${show.needs ? "NEEDS" : ""}</text></svg>`;
+  return `<svg class="fc" viewBox="0 0 ${WIDTH} ${height}" role="group" aria-label="The flow of this workflow"><defs><marker id="fc-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" class="fc-head"/></marker></defs>${parts.join("")}${back}${loop}<text x="${MARGIN}" y="${height - 4}" class="fc-h nd-t">${show.needs ? "NEEDS" : ""}</text></svg>`;
 }

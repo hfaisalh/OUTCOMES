@@ -111,6 +111,14 @@ const iconPopup = (wfId: string, pick: string): string => `<div class="wf-modal"
   <div class="wf-igrid">${ICONS.map((x) => `<button class="wf-ichoice${x.id === pick ? " on" : ""}" data-wf-iconchoose="${x.id}" aria-pressed="${x.id === pick}" title="${esc(x.label)}">${iconHtml(x.id, x.label, "lg")}<small>${esc(x.label)}</small></button>`).join("")}</div>
   <div class="actions"><button data-wf-iconcancel="1">Cancel</button><button class="primary" data-wf-iconok="${esc(wfId)}">OK</button></div></div></div>`;
 
+// The chart alone, drawn to the width the page measured (or its natural width before it has). main.ts redraws only this when the card's width changes.
+export function flowChartOf(v: View): string {
+  const fws = v.frameworks ?? [];
+  const sel = v.workflowSel ?? { id: "", stage: 1, parts: 1, allocated: false, pick: "" };
+  const f = fws.find((x) => x.id === sel.id) ?? fws[0];
+  return f ? flowChart(f, typeForFramework(v.outcomeTypes ?? [], f.id), Math.min(8, Math.max(1, sel.stage)), layersShown(sel.hide), v.flowWidth || undefined) : "";
+}
+
 export function workflowsPage(v: View): string {
   const fws = v.frameworks ?? [];
   const types = v.outcomeTypes ?? [];
@@ -155,7 +163,7 @@ export function workflowsPage(v: View): string {
           <button class="iconact" data-action="remove-framework" data-id="${esc(f.id)}" title="Remove this workflow" aria-label="Remove this workflow">${BIN}</button></div>
           <p class="wf-sentence">Items assigned to this workflow follow these set rules.</p>
           ${fws.length > 1 ? `<div class="wf-merge"><label class="muted">Same flow as another workflow? <select id="wf-merge-to" aria-label="Merge into">${fws.filter((x) => x.id !== f.id).map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label> <button type="button" data-action="merge-framework" data-id="${esc(f.id)}" title="Moves every item of this workflow to the one chosen, keeps each item's own units per beneficiary, and removes this workflow">Merge into it</button></div>` : ""}</div>
-        <section class="card"><div class="fc-bar"><h2 class="wf-h">The flow</h2>${flowTools(sel.hide)}</div><div class="wf-flowwrap">${flowChart(f, type, stage, layersShown(sel.hide))}</div>${flowKey()}${flowCaption(stage)}
+        <section class="card"><div class="fc-bar"><h2 class="wf-h">The flow</h2>${flowTools(sel.hide)}</div><div class="wf-flowwrap">${flowChartOf(v)}</div>${flowKey()}${flowCaption(stage)}
           <div class="wf-rules${stage === 1 ? "" : " one"}"><div class="wf-rule">${stagePanel(f, type, stage, v)}</div>${stage === 1 ? sim : ""}</div></section>
       </div></div>
     ${iconsCard}${iconModal(f)}`;

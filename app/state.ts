@@ -69,6 +69,7 @@ export function keepPageInAddress(page: PageId): void {
 }
 
 export const state = {
+  flowWidth: 0, // the width, in pixels, the Workflows chart was last drawn to
   menuCollapsed: loadMenuCollapsed(), // the side menu is folded to icons (a person's own choice, kept in this browser)
   tt: newTableTools(), // sort, value filters and hidden columns of every list that is not Gifts (DECISIONS 222)
   live: (): boolean => state.me !== null,
