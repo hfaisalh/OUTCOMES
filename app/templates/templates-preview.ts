@@ -37,6 +37,6 @@ export function previewHtml(ui: TemplatesUi, extras: ReportField[]): string {
   const frame = ui.html.trim() === ""
     ? '<div class="empty">Paste the HTML of the email to see it here.</div>'
     : ui.mode === "text" ? `<pre class="tp-text" tabindex="0" aria-label="Plain text version">${escapeHtml(p.text)}</pre>`
-    : `<div class="tp-frame-wrap"><iframe class="tp-frame ${ui.width}" title="Preview of the email" sandbox="" srcdoc="${escapeHtml(doc)}"></iframe></div>`;
+    : `<div class="tp-frame-wrap" tabindex="0" role="region" aria-label="Email preview"><iframe class="tp-frame ${ui.width}" title="Preview of the email" sandbox="" srcdoc="${escapeHtml(doc)}"></iframe></div>`;
   return `<p class="tp-subject"><b>Subject:</b> ${escapeHtml(p.subject) || '<span class="muted">none yet</span>'}</p>${frame}<h3 class="tp-h3">Checks</h3>${checks}`;
 }

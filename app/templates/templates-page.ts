@@ -14,6 +14,7 @@ import { CONDITIONS } from "../../modules/22-templates/fields";
 import { reportFieldsOf } from "../../modules/22-templates/report-fields";
 import type { SavedFeatures } from "../../modules/02-project-rules/kind-features";
 import { esc, type View } from "../shared/pages";
+import { switchHtml } from "../shared/switch";
 import { editorHtml } from "./templates-editor";
 import { listHtml } from "./templates-list";
 import { previewHtml } from "./templates-preview";
@@ -24,7 +25,7 @@ export function toolbarHtml(ui: TemplatesUi): string {
   return `<div class="tp-bar" role="group" aria-label="Preview controls">
     <span class="tp-seg" role="group" aria-label="Width"><button type="button" data-tpl="width" data-w="desktop"${pressed(ui.width === "desktop")}>Desktop</button><button type="button" data-tpl="width" data-w="mobile"${pressed(ui.width === "mobile")}>Mobile</button></span>
     <span class="tp-seg" role="group" aria-label="View"><button type="button" data-tpl="mode" data-m="email"${pressed(ui.mode === "email")}>Email</button><button type="button" data-tpl="mode" data-m="text"${pressed(ui.mode === "text")}>Plain text</button></span></div>
-    <fieldset class="tp-flags"><legend>Show the sections for</legend>${CONDITIONS.map((c) => `<label class="tp-flag" title="${esc(c.what)}"><input type="checkbox" data-tpl-flag="${c.id}"${ui.flags[c.id] ? " checked" : ""}> ${esc(c.label)}</label>`).join("")}</fieldset>`;
+    <fieldset class="tp-flags"><legend>Show the sections for</legend>${CONDITIONS.map((c) => switchHtml({ label: c.label, on: ui.flags[c.id] === true, attrs: `data-tpl-flag="${c.id}"`, hint: c.what })).join("")}</fieldset>`;
 }
 
 export function templatesPage(v: View, ui: TemplatesUi): string {

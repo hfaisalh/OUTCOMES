@@ -109,7 +109,7 @@ describe("the preview", () => {
     ui.flags["behind"] = true;
     const html = templatesPage(view(t, ui), ui);
     expect(srcdoc(html)).toContain("not received your payment");
-    expect(html).toMatch(/data-tpl-flag="behind" checked/);
+    expect(html).toMatch(/checked[^>]*data-tpl-flag="behind"|data-tpl-flag="behind"[^>]*checked/);
   });
 
   it("switches the width and the view, and marks the one in use", () => {
