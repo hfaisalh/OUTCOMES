@@ -10,7 +10,7 @@
  * - Rule: a link that does not exist, one switched off and a wrong password look and read the same, and take the same time (a dummy password check is made when there is no real one). Only a real link that is locked says to try again later.
  * - Rule: a wrong try is saved on the message, so five wrong tries in fifteen minutes lock it on every server instance. On top of that this function limits one caller to 20 wrong tries and one organisation to 300 in fifteen minutes, in memory, so a flood cannot make the setup be written over and over.
  * - Rule: a code is emailed through Deps.codeSender. Until real email is wired there is none: the page then says codes are not switched on, and offers the password only if the message carried one.
- * - Rule: every page is sent with no-store, no referrer, noindex, a frame ban and a strict content policy, and holds no script but /report-page.js.
+ * - Rule: every page is sent with no-store, a same-origin referrer policy, noindex, a frame ban and a strict content policy, and holds no script but /report-page.js. The policy is same-origin and not no-referrer on purpose: with no-referrer a browser sends Origin: null on a form post, and the cross-site refusal (guard.ts) would turn every donor away. No other site is told where a donor came from either way.
  */
 
 import { allocatable } from "../04b-commitments/commitments.js";
@@ -41,7 +41,7 @@ import { createHmac } from "node:crypto";
 const CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 const callerLimit = makeLimiter(20, WINDOW_MS), orgLimit = makeLimiter(300, WINDOW_MS);
 let dummy = ""; // a password hash nobody knows, so a try on a link that does not exist costs as much as a real one
-const page = (status: number, body: string, extra: Record<string, string> = {}): HttpResponse => ({ status, body, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "content-security-policy": CSP, ...extra } });
+const page = (status: number, body: string, extra: Record<string, string> = {}): HttpResponse => ({ status, body, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "same-origin", "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "content-security-policy": CSP, ...extra } });
 const notFound = (): HttpResponse => ({ ...text(404, "Not found."), headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
 
 type Mode = "password" | "code" | "no-code" | "none";

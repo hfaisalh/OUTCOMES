@@ -43,7 +43,7 @@ function pageRows(i: Instruction & { emailMask?: string; hasPassword?: boolean }
   const a = i.access, n = a?.opened ?? 0;
   const state = a && a.revokedAt !== "" ? `Switched off ${shortDateTime(a.revokedAt)}` : n === 0 ? "Not opened yet" : `Opened ${n} time${n === 1 ? "" : "s"}, last ${shortDateTime(a?.lastOpenedAt ?? "")}`;
   const tries = (a?.log ?? []).slice(-10).reverse().map((e) => `<li>${shortDateTime(e.at)}: ${TRY_WORD[e.outcome] ?? e.outcome}</li>`).join("");
-  return `<div><dt>Report page</dt><dd>${escapeHtml(state)}${i.hasPassword ? " (has a password)" : ""}</dd></div><div><dt>Donor email</dt><dd>${i.emailMask ? escapeHtml(i.emailMask) : '<span class="muted">not kept</span>'}</dd></div>${tries ? `<div><dt>Latest tries</dt><dd><ul class="obx-tries">${tries}</ul></dd></div>` : ""}`;
+  return `<div><dt>Report page</dt><dd>${escapeHtml(state)}${i.hasPassword ? " (has a password)" : ""}</dd></div><div><dt>Donor email</dt><dd>${i.emailMask ? escapeHtml(i.emailMask) : '<span class="muted">not kept</span>'}</dd></div>${tries ? `<div class="obx-wide"><dt>Latest tries</dt><dd><ul class="obx-tries">${tries}</ul></dd></div>` : ""}`;
 }
 
 export function detailHtml(i: Instruction, library: Template[], extras: ReportField[], ui: ObxUi): string {

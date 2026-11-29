@@ -30,5 +30,5 @@ const phaseText = (p: PhaseLine): string => (p.state === "done" ? `Done ${escape
 export function reportPage(m: ReportModel): string {
   const phases = m.phases.length === 0 ? "" : `<section aria-labelledby="rp-ph"><h2 id="rp-ph">Progress</h2><ol class="rp-steps">${m.phases.map((p) => `<li><strong>${escapeHtml(p.label)}</strong>: ${phaseText(p)}</li>`).join("")}</ol></section>`;
   const others = m.others.length === 0 ? "" : `<section class="rp-noprint" aria-labelledby="rp-ot"><h2 id="rp-ot">Your reports</h2><ul class="rp-list">${m.others.map((o) => `<li><a href="${escapeHtml(o.href)}">${escapeHtml(o.title)}</a> <span class="rp-mu">${escapeHtml(o.date)}</span></li>`).join("")}</ul></section>`;
-  return withPrint(shell(m.title, m.org, `<main class="rp-card" id="report"><div class="rp-mail">${m.bodyHtml}</div>${phases}${others}</main>`, m.styles));
+  return withPrint(shell(m.title, m.org, `<main class="rp-card rp-report" id="report"><h1 class="rp-sr">${escapeHtml(m.title)}</h1><div class="rp-mail">${m.bodyHtml}</div>${phases}${others}</main>`, m.styles));
 }

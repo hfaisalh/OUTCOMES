@@ -68,7 +68,7 @@ describe("who can reach the page at all", () => {
     const real = await open(token), fake = await open("b".repeat(32));
     expect(real.status).toBe(200);
     expect(html(real)).toBe(html(fake));
-    expect(real.headers).toMatchObject({ "cache-control": "no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow", "x-frame-options": "DENY", "x-content-type-options": "nosniff" });
+    expect(real.headers).toMatchObject({ "cache-control": "no-store", "referrer-policy": "same-origin", "x-robots-tag": "noindex, nofollow", "x-frame-options": "DENY", "x-content-type-options": "nosniff" });
     expect(real.headers!["content-security-policy"]).toContain("default-src 'none'");
     expect(real.headers!["content-security-policy"]).not.toMatch(/unsafe-eval|http:|\*/);
     expect(html(real)).not.toMatch(/<script(?![^>]*src="\/report-page\.js")/);

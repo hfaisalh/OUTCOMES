@@ -991,3 +991,10 @@ tr.rowlink.sel td{background:var(--accent-bg)}
 .pt-tabbed [role=tabpanel][hidden],.pf-box [role=tabpanel][hidden]{display:none!important}
 .pt-tabbed{display:block}.pf-box>.pt-panel{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}.pt-tabbed .win-tabs{padding:0;margin:0 0 10px}.pt-hist{margin-top:4px}
 .win-tabs{flex:0 0 auto}
+
+/* --- The report page protection and a message's tries (DECISIONS 355) --- */
+.obx-set select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);width:100%;min-width:0}
+.obx-set .obx-fields>label{min-width:0}
+.obx-set label.obx-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)}.obx-set label.obx-check input{width:auto;margin:0}
+.obx-detail .obx-facts .obx-wide{grid-column:1/-1}.obx-tries{columns:2;column-gap:28px;margin:0;padding-left:18px}.obx-tries li{break-inside:avoid;margin:0 0 2px}
+.obx-sure{display:inline-flex;gap:6px}
