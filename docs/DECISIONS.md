@@ -1391,3 +1391,7 @@ The message after an action sat at the top of the page, which a person working d
 - In a window's footer, Remove sits on the left in the warning colour, apart from Cancel and Save (beneficiary and project forms, as the partner form already did).
 - Fields in a row line up at the top, so a help line under one field no longer pushes the next field down (the beneficiary window's Area and Given by partner).
 - The partner's home no longer grows wider than a phone screen: its cards shrink, and a table inside scrolls in its own frame.
+
+## 368 (29/11/26): a file box you can see and drop files on
+
+The upload page showed the browser's plain file control. The file boxes (CRM export files, the partner's CSV) are now a large dashed target with a button that matches the app, a hover state and a visible keyboard focus. Files can be dropped on it as before. The long explanation above it is folded under How this works.
