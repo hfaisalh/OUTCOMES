@@ -135,7 +135,7 @@ describe("attentionPage", () => {
     expect(html.indexOf("Import problem")).toBeLessThan(html.indexOf("Changed in the CRM"));
   });
   it("says when nothing needs attention, and offers no review buttons in demo mode", () => {
-    expect(attentionPage(view({ attention: [] }))).toContain("Nothing needs attention.");
+    expect(attentionPage(view({ attention: [] }))).toContain("All clear. Nothing needs a person right now.");
     expect(attentionPage(view({ live: false, attention: items }))).not.toContain("data-attn=");
   });
 });

@@ -167,7 +167,8 @@ describe("giftsPage", () => {
     const narrowed = giftListHtml(view({ criteria: { text: "animal", itemId: "", categoryId: "", status: "", kind: "any", legacy: "", from: "", to: "" } }));
     expect(narrowed).toContain("Animal Sacrifice");
     expect(narrowed).toMatch(/Showing \d+ gift/);
-    expect(giftListHtml(view({ workOrders: [], filter: "all" }))).toContain("No gifts in this list.");
+    expect(giftListHtml(view({ workOrders: [], filter: "all" }))).toContain("No gifts here yet.");
+    expect(giftListHtml(view({ workOrders: [], filter: "all" }))).toContain('data-page="data-feed"'); // and a way to bring them in
   });
   it("has a tab for gifts that need a look, and shows only those", () => {
     const orders = [sub(1), sub(3), { ...base, key: "o1", subscriptionId: "", instalmentNumber: "", instalmentCount: "" }];
