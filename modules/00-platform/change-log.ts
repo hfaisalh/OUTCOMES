@@ -32,6 +32,7 @@ const SECTIONS: [string, (c: OrgConfig) => unknown[]][] = [
   ["enrolments", (c) => c.enrolments?.records ?? []],
   ["beneficiaries", (c) => c.beneficiaries?.records ?? []],
   ["partnerCosts", (c) => c.partnerCosts?.records ?? []],
+  ["templates", (c) => c.templates?.records ?? []], // an edit shows as the old record removed and the new one added, so the wording that was sent at any time can be found
 ];
 
 const keyOf = (r: unknown): string => {

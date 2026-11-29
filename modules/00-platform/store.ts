@@ -74,6 +74,7 @@ export interface OrgConfig {
   releaseLog?: { commitmentKey: string; outcomeId: string; by: string; at: string; daysOverdue: number }[]; // who approved which release, and when (DECISIONS 74)
   requireRef?: boolean; // place gifts only on beneficiaries that have an ID (DECISIONS 75)
   agreements?: { records: unknown[]; counter: number }; // the agreements library of the partners (DECISIONS 343). Typed in modules/19-agreements
+  templates?: { records: unknown[]; counter: number }; // the templates for donor reports and feedback requests (DECISIONS 350). Typed in modules/22-templates
   releaseHolds?: { key: string; until: string; by: string; at: string }[]; // gifts a manager chose to keep waiting before a release is asked for again (DECISIONS 339)
   renewalDays?: number; // days a completed plan's beneficiary is kept for its sponsor's renewal, default 60 (DECISIONS 340)
   graceDays?: number; // days a payment may be unpaid after it was due before the place may be released, default 15 (DECISIONS 74)

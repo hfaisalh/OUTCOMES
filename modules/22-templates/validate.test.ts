@@ -92,7 +92,7 @@ describe("the starter templates", () => {
   });
 
   it("hold no em dash and no name of an organisation", () => {
-    for (const s of STARTERS) expect(s.html + s.subject + s.name).not.toMatch(/—|Minhaj|MWF/);
+    for (const s of STARTERS) expect(s.html + s.subject + s.name).not.toMatch(/\u2014|Minhaj|MWF/);
   });
 });
 

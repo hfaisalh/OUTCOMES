@@ -17,6 +17,7 @@ import { DEFAULT_GRACE_DAYS } from "../../05-outcomes/outcomes.js";
 import { emptyRegister } from "../../07-beneficiaries/beneficiaries.js";
 import { emptyAllocations } from "../../09-allocation/allocation.js";
 import { carryOver, type Agreements } from "../../19-agreements/agreements.js";
+import { emptyTemplates, type Templates } from "../../22-templates/templates.js";
 import { pendingReleases } from "../../09-allocation/missed-payment.js";
 import { emptyAssignments } from "../../08-assignment/assignment.js";
 import { emptyConfirmations } from "../../11-confirmation/confirmation.js";
@@ -39,6 +40,7 @@ export function newState(config: OrgConfig, migrated: { partners: NonNullable<Or
       releaseHolds: config.releaseHolds ?? [],
       // Rule (DECISIONS 343): the agreements library. A partner with rates on its profile and no agreements yet gets one carried over, so nothing in use stops.
       agreements: ((config.agreements as Agreements | undefined) ?? carryOver(migrated.partners, "Carried over", nowIso)) as Agreements,
+      templates: ((config.templates as Templates | undefined) ?? emptyTemplates()) as Templates, // the report and feedback templates (DECISIONS 350)
       renewalDays: config.renewalDays ?? 60,
       releaseLog: config.releaseLog ?? [],
       requireRef: config.requireRef === true,
@@ -60,7 +62,7 @@ export type State = ReturnType<typeof newState>;
 
 // --- The answer: the whole picture ---
 export function replier(S: State, config: OrgConfig, behind: Record<string, number>, todayStr: string): (over?: Record<string, unknown>) => HttpResponse {
-  return (over: Record<string, unknown> = {}) => json(200, { agreements: S.agreements, behind, releases: pendingReleases(S.allocations.records, behind, S.graceDays, S.releaseHolds, todayStr), releaseHolds: S.releaseHolds.filter((h) => h.until > todayStr), releaseLog: (config.releaseLog ?? []).slice(-50), outcomes: S.outcomes, outcomeAllocations: S.outcomeAllocations, projects: S.projects, giftProjects: S.giftProjects, nodes: S.nodes, graceDays: S.graceDays, renewalDays: S.renewalDays, requireRef: S.requireRef, partnerTypes: S.partnerTypes, partnerFields: S.partnerFields, outcomeTypes: S.outcomeTypes, idCounters: S.idCounters, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, confirmations: S.confirmations, progress: S.progress, allocations: S.allocations, locations: config.locations ?? [], priorityGifts: config.priorityGifts ?? [], allocationSteps: normaliseSteps(config.allocationSteps), partnerCosts: config.partnerCosts?.records ?? [], itemIcons: config.itemIcons ?? {}, itemKinds: config.itemKinds ?? {}, itemUnits: config.itemUnits ?? {}, itemTimelines: config.itemTimelines ?? {}, features: resolvedFeatures(config.features), autoRules: config.autoRules ?? {}, ...(config.autoLast ? { autoLast: config.autoLast } : {}), kindFeatures: config.kindFeatures ?? {}, ...over });
+  return (over: Record<string, unknown> = {}) => json(200, { agreements: S.agreements, templates: S.templates, behind, releases: pendingReleases(S.allocations.records, behind, S.graceDays, S.releaseHolds, todayStr), releaseHolds: S.releaseHolds.filter((h) => h.until > todayStr), releaseLog: (config.releaseLog ?? []).slice(-50), outcomes: S.outcomes, outcomeAllocations: S.outcomeAllocations, projects: S.projects, giftProjects: S.giftProjects, nodes: S.nodes, graceDays: S.graceDays, renewalDays: S.renewalDays, requireRef: S.requireRef, partnerTypes: S.partnerTypes, partnerFields: S.partnerFields, outcomeTypes: S.outcomeTypes, idCounters: S.idCounters, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, confirmations: S.confirmations, progress: S.progress, allocations: S.allocations, locations: config.locations ?? [], priorityGifts: config.priorityGifts ?? [], allocationSteps: normaliseSteps(config.allocationSteps), partnerCosts: config.partnerCosts?.records ?? [], itemIcons: config.itemIcons ?? {}, itemKinds: config.itemKinds ?? {}, itemUnits: config.itemUnits ?? {}, itemTimelines: config.itemTimelines ?? {}, features: resolvedFeatures(config.features), autoRules: config.autoRules ?? {}, ...(config.autoLast ? { autoLast: config.autoLast } : {}), kindFeatures: config.kindFeatures ?? {}, ...over });
 }
 
 // --- IDs for older records ---
