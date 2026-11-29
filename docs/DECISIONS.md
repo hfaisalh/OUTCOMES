@@ -1304,3 +1304,13 @@ Step 3 of the plan in decision 350. **The page:** a donor opens the link in a me
 
 **Left for later:** real sending of codes and messages and the registered senders (steps 4 and 5), photos on the page (there is no photo storage, so `has_photo` stays false), a generated PDF file, and a table of its own for the outbox.
 
+
+## 356 (29/11/26): registered senders and sending rules (report mail, step 4)
+
+- An organisation registers the addresses it sends from (label, name shown, address, and a "Confirmed" tick) and writes rules: for a kind of message and optionally one benefit, which sender, which name shown, which reply-to and which "to". The first rule that fits wins.
+- Name shown and "to" may use a few variables ({{donor_email}}, {{supporter}}, {{organisation}}, {{benefit}}, {{partner}}, {{project}}). "To" is the donor's email by default; an organisation may put its own address there to test.
+- The rules are applied when a file is downloaded, so a change reaches messages already queued. The file's From carries "Name <address>", Reply-to the address, and the email column the "to".
+- "Confirmed" is the organisation's own statement. OUTCOMES cannot check an address until it sends mail itself (step 5), so an unconfirmed sender, or a kind no rule fits, is a warning on the download and never a block. An organisation that has set nothing up is not warned.
+- Safety: addresses, names and "to" refuse line breaks, angle brackets, quotes and commas, and a filled variable has them taken out, so a donor name can never add a header or a second recipient.
+- Reason: the organisation asked to choose the sender and its variables per rule; sending itself is step 5.
+- Also fixed with it: the delivered report said "completed on ." when the Complete step was not taken yet; it now uses the day of the latest step that is done.

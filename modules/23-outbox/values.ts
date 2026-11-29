@@ -25,7 +25,7 @@ export function mergeFor(f: GiftFacts, c: MergeContext): { values: Record<string
   const said: Record<string, string> = {
     supporter: f.donorName, organisation: c.settings.organisation, benefit: f.benefit, amount: f.amount, since: f.since, project: f.project, partner: f.partner,
     progress: f.progressText, percent: f.percent, next_due: c.kind === "report" && f.loopDays > 0 ? dmy(addDays(c.sendDate, f.loopDays)) : f.nextDue, beneficiary_first_name: f.beneficiaryFirst, beneficiary_photo: "", report_link: c.reportLink, report_password: c.password ?? "",
-    outcome_ref: f.outcomeRef, completed_on: dmy(f.completedOn || f.planCompletedOn || f.stoppedOn), renew_by: dmy(addDays(f.planCompletedOn, c.renewalDays)),
+    outcome_ref: f.outcomeRef, completed_on: dmy(f.completedOn || f.planCompletedOn || f.stoppedOn || f.lastDoneOn), renew_by: dmy(addDays(f.planCompletedOn, c.renewalDays)),
     grace_days: String(c.graceDays), giving_link: c.settings.givingUrl,
   };
   const values = Object.fromEntries(FIELDS.map((x) => [x.id, said[x.id] ?? ""]));

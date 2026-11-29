@@ -17,6 +17,7 @@ import { shortDate } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
 import { detailHtml, STATUS_PILL, STATUS_WORD } from "./communications-detail";
 import { toolbarHtml } from "./communications-toolbar";
+import { sendersCard } from "./communications-senders";
 import type { ObxUi } from "./communications-ui";
 
 const notes = (ui: ObxUi): string => [
@@ -62,5 +63,6 @@ export function communicationsPage(v: View, ui: ObxUi): string {
     ${toolbarHtml(ui, count("queued"))}
     <div class="card"><h2>Messages <span class="muted">(${shown.length}${ui.filter === "all" ? "" : ` ${ui.filter}`})</span>${ui.filter === "all" ? "" : ` <button type="button" data-obx="tile" data-s="all">Show all</button>`}</h2>${list}</div>
     ${open ? detailHtml(open, v.templates?.records ?? [], extras, ui) : ""}
+    ${sendersCard(box, ui.senders)}
     ${settingsCard(box.settings, box.host?.codesByEmail === true)}`;
 }

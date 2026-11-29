@@ -12,6 +12,7 @@
 
 import type { Format, Mode } from "../../modules/23-outbox/file";
 import type { Instruction, Status } from "../../modules/23-outbox/types";
+import type { Senders } from "../../modules/26-senders/types";
 
 export interface ObxUi {
   filter: "all" | Status; // the status being looked at
@@ -24,6 +25,7 @@ export interface ObxUi {
   skipped: { kind: string; giftKey: string; why: string }[]; // what could not be made, and why
   unknown: string[]; // IDs in a results file that are not in the outbox
   problems: string[]; // what a download could not finish, such as a message whose template is gone
+  senders?: Senders; // the list of senders and rules being edited on the page, not saved until Save is pressed (DECISIONS 356). Absent: the saved list is shown
 }
 
 export const newObxUi = (): ObxUi => ({ filter: "all", open: "", picked: [], format: "csv", mode: "fields", width: "desktop", confirm: "", note: "", error: "", skipped: [], unknown: [], problems: [] });

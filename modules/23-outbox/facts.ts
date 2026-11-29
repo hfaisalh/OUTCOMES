@@ -66,6 +66,7 @@ export interface GiftFacts {
   planCompletedOn: string; // the day the plan completed and a beneficiary's place was kept for the sponsor, "" when it did not
   stoppedOn: string; // the latest day the gift's allocation ended for its plan completing, being cancelled or released, "" when it did not
   completedOn: string; // the day the Complete step was taken, "" when not yet
+  lastDoneOn: string; // the day of the latest step that is done, "" when none: a report of delivered work says its work was completed on this day when the Complete step is not taken yet
   feedbackOn: string; // the day the Feedback step was taken, "" when not yet
   asksFeedback: boolean;
 }
@@ -121,7 +122,7 @@ export function gatherFacts(a: GatherInput): GiftFacts[] {
       percent: `${base.length === 0 ? 0 : Math.round((100 * base.filter((s) => s.done).length) / base.length)}%`,
       nextDue: dmy(progress.next?.due ?? ""), living: fw ? reportLoopOf(fw) !== null : false, loopDays: stepsFor(fw).loop?.everyDays ?? 0, shared: shared[asg.key] !== undefined,
       behindDays: a.behind[asg.key] ?? 0, allocatedOn: day(live.map((p) => p.at).sort()[0] ?? ""),
-      releasedOn: endedOn(["released"]), planCompletedOn: endedOn(["completed"], "beneficiary"), stoppedOn: endedOn(["completed", "cancelled", "released"]), completedOn: doneAt("complete"), feedbackOn: doneAt("feedback"),
+      releasedOn: endedOn(["released"]), planCompletedOn: endedOn(["completed"], "beneficiary"), stoppedOn: endedOn(["completed", "cancelled", "released"]), completedOn: doneAt("complete"), lastDoneOn: progress.steps.filter((s) => s.done).map((s) => day(s.doneAt ?? "")).sort().at(-1) ?? "", feedbackOn: doneAt("feedback"),
       asksFeedback: progress.steps.some((s) => s.id === "feedback"),
     });
   }

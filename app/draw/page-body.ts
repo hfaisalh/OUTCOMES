@@ -32,6 +32,7 @@ import { templatesPage } from "../templates/templates-page";
 import "../templates/templates-events";
 import { communicationsPage } from "../communications/communications-page";
 import "../communications/communications-events";
+import "../communications/communications-senders-events";
 import { attentionPage, auditPage, categoriesPage, settingsPage, type View } from "../shared/pages";
 import { homePage } from "../home/home-page";
 import { state } from "../state";

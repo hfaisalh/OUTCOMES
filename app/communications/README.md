@@ -15,6 +15,8 @@ Each file's own header says what it does, who calls it and what it depends on.
 | communications-events.ts | what happens on the Communications page (DECISIONS 352): look at one status, choose messages, open one, build what is due, download a file, mark messages... |
 | communications-page.ts | draws the Communications page (DECISIONS 352): the messages OUTCOMES asks a mailing system to send to donors, with how many are queued, exported, sent or... |
 | communications-reply.ts | puts the answer to one outbox request into the screen state (DECISIONS 352): the new outbox, the note to show, what could not be made, the IDs a results... |
+| communications-senders-events.ts | what happens on the "Who messages come from" card (DECISIONS 356): typing in a row, adding and removing a sender or a rule, and saving the whole list |
+| communications-senders.ts | draws the "Who messages come from" card of the Communications page (DECISIONS 356): the registered sender addresses, the rules that say which sender,... |
 | communications-toolbar.ts | the buttons above the list of messages (DECISIONS 352): build what is due, download as a file (Fields only or Ready to send, CSV or JSON), mark the chosen... |
 | communications-ui.ts | what the Communications page keeps on screen while a person works (DECISIONS 352): which messages are chosen, which one is open, the status being looked at,... |
 | communications-waiting.ts | the line on Home that tells a person how many messages are waiting to be sent (DECISIONS 353), with a button to the Communications tab in Settings |

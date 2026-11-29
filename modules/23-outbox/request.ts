@@ -23,7 +23,9 @@ import { addInstructions, applyOutboxAction, markExported } from "./outbox.js";
 import { recordReportSteps } from "./record-reports.js";
 import { forgetPasswords, reissueLink, revokeLinks } from "../25-report-page/links.js";
 import { applyResults, MAX_RESULT_ROWS, type ResultRow } from "./results.js";
-import type { Outbox } from "./types.js";
+import { cleanSenders } from "../26-senders/check.js";
+import { resolveSend, sendProblems } from "../26-senders/resolve.js";
+import { kindLabel, type Kind, type Outbox } from "./types.js";
 
 export interface World {
   box: Outbox; gather: GatherInput; library: Template[]; graceDays: number; renewalDays: number; orgName: string; extras: ReportField[]; newToken: () => string;
@@ -60,9 +62,12 @@ export function applyOutboxRequest(w: World, body: Record<string, unknown>, by: 
     const rows = box.records.filter((i) => (want ? want.has(i.id) : i.status === "queued"));
     if (rows.length === 0) return { error: want ? "Choose at least one message." : "There is nothing queued to download." };
     const keep = box.settings.keepDonorEmail === true;
-    const file = exportFile({ rows: rows.map((i) => ({ ...i, email: keep ? w.emails?.[i.donorId] ?? "" : "" })), format, mode, library: w.library, extras: w.extras, at });
+    // Rule (DECISIONS 356): the sending rules fill From, Reply-to and the email column of the file at download, so a change to a rule applies to messages already queued.
+    const withDonor = rows.map((i) => ({ ...i, email: keep ? w.emails?.[i.donorId] ?? "" : "" }));
+    const sends = box.senders !== undefined || box.rules !== undefined ? withDonor.map((i) => ({ i, r: resolveSend(box, i) })) : withDonor.map((i) => ({ i, r: null }));
+    const file = exportFile({ rows: sends.map(({ i, r }) => (r ? { ...i, fromProfile: r.from, replyToProfile: r.replyTo, email: r.to } : i)), format, mode, library: w.library, extras: w.extras, at });
     const noPassword = rows.filter((i) => i.flags["with_password"] === true && (i.access?.passwordPlain ?? "") === "").length;
-    const problems = [...file.problems, ...(noPassword > 0 ? [`${noPassword} message${noPassword === 1 ? " no longer holds its password" : "s no longer hold their password"}, because ${noPassword === 1 ? "it was" : "they were"} in an earlier download. Reissue ${noPassword === 1 ? "it" : "them"} to make a new link and password.`] : [])];
+    const problems = [...file.problems, ...sendProblems(box, withDonor, (k) => kindLabel(k as Kind)), ...(noPassword > 0 ? [`${noPassword} message${noPassword === 1 ? " no longer holds its password" : "s no longer hold their password"}, because ${noPassword === 1 ? "it was" : "they were"} in an earlier download. Reissue ${noPassword === 1 ? "it" : "them"} to make a new link and password.`] : [])];
     const ids = rows.map((i) => i.id);
     return { box: forgetPasswords(markExported(box, ids, at), ids), file, exported: rows.length, note: { message: `${rows.length} message${rows.length === 1 ? "" : "s"} in the file.`, problems } };
   }
@@ -85,6 +90,12 @@ export function applyOutboxRequest(w: World, body: Record<string, unknown>, by: 
     const rec = nowSent.some((i) => i.kind === "report") ? recordReportSteps(w.gather, nowSent, by, at) : { progress: w.gather.progress, taken: 0 };
     const said = rec.taken > 0 ? `${message} The Report step was recorded for ${rec.taken} gift${rec.taken === 1 ? "" : "s"}.` : message;
     return { box: next, ...(rec.taken > 0 ? { progress: rec.progress } : {}), note: { message: said, unknown } };
+  }
+
+  if (action === "obx-senders") {
+    const r = cleanSenders(body);
+    if ("error" in r) return { error: r.error };
+    return { box: { ...box, senders: r.value.senders, rules: r.value.rules }, note: { message: `Saved: ${r.value.senders.length} sender${r.value.senders.length === 1 ? "" : "s"} and ${r.value.rules.length} rule${r.value.rules.length === 1 ? "" : "s"}.` }, logged: { action: "obx-senders", key: "", count: r.value.senders.length } };
   }
 
   if (action === "obx-revoke") {

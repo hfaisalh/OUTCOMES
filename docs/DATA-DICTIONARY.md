@@ -374,3 +374,10 @@ Kept on the message (`outbox.records[].access`) in the saved setup. A staff scre
 
 **The link:** `<report page address>/r/<organisation id>/<token>`. The token is 24 random bytes, 32 characters. **Donor email:** `donorEmails` in the saved setup, CRM donor ID to address, kept only while "Keep donor email" is on. Never in a work order, a list, the change log or a reply; shown masked to staff who may change settings.
 
+
+## Sender and sending rule (DECISIONS 356)
+
+| Field | Meaning |
+|---|---|
+| Sender: label, name shown, address, confirmed | An address the organisation sends from. Confirmed is the organisation's own tick that it may send. |
+| Rule: kinds, benefit, from, name shown, reply to, to | Which sender, reply-to and "to" a kind of message (and optionally one benefit) uses. Empty kinds or benefit means all. The first rule that fits wins. |
