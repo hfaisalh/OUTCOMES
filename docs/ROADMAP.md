@@ -90,6 +90,7 @@ Built as DECISIONS 347 to 349. Kept here for the record. The original ask: impro
 | Accessibility | WCAG 2.2 AA clean on every staff page and window | `npm run a11y`. Next: a manual screen-reader pass; partner screens in the automated run. |
 | Structure | `app/` grouped by feature | **29/11/26:** `app/main.ts` split from 1,652 to 78 lines (folders `app/session/`, `outcomes/`, `draw/`, `windows/`, `events/`) and `app/gifts/gifts-page.ts` from 600 to 191, no change in behaviour. Next: `modules/00-platform/outcomes-handler.ts` (579, needs its shared variables put in one state object first), then `modules/06-projects/projects.ts` (968) and about 20 others. |
 | Performance | One large script | Next: load each page's code when first opened. |
+| Size guard | Built 29/11/26 | `modules/21-standards/file-size.test.ts` fails on any new file over 200 lines and on any listed file that grows, so the splitting is not needed again. |
 | Repository | Own code only | Third-party design skills were moved out to the global Claude skills folder and removed from git (29/11/26). |
 | Brand | Logo, icons, manifest (DECISIONS 292) | |
 | Safety | Backup, restore and delete scripts with dry runs; separate test organisations | `scripts/db-*.mjs`, `docs/SAMPLE-WORLD.md`. |

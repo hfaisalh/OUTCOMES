@@ -37,6 +37,7 @@ The code will be handed to MWF developers. Every change must follow these:
 6. **Decisions go in `docs/DECISIONS.md`** with date and reason. Field meanings go in `docs/DATA-DICTIONARY.md`.
 7. Names: use the generic terms in the core (Transaction, Line, Supporter, Fund, Outcome, Group, Commitment; see `docs/DATA-DICTIONARY.md`). Salesforce and MWF terms (Designation, Outcome Activity, Gift Commitment, Donor, Centre) live only in the Salesforce preset and in MWF's own wording (DECISIONS 26).
 8. Small commits with clear messages. Run tests before every push.
+9. **Files stay under 200 lines**, enforced by `modules/21-standards/file-size.test.ts`. A new action or screen is its own small file, never another block in an existing big one. When you split a listed file, remove it from the test's list. Update `docs/ROADMAP.md` in the same commit as each piece of work.
 
 ## Privacy
 
