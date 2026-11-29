@@ -46,6 +46,22 @@ describe("the shell", () => {
 const goTo = (page: string): void => fire("click", { target: el({ page }, "data-page") }); // the front door is Home (decision 328), so a test that looks at a page goes there first
 const toggle = (item: string, wf: string, on: boolean) => fire("change", { target: { id: "", dataset: { wfToggle: item, wf }, checked: on, value: "" } });
 
+  it("shows the Templates page, adds the starters, opens one with its sandboxed preview, and asks twice before a removal (DECISIONS 350)", () => {
+    goTo("templates");
+    expect(shell.innerHTML).toContain("<h1>Templates</h1>");
+    expect(shell.innerHTML).toContain("Add the starter templates");
+    click({ tpl: "starters" }, "data-tpl");
+    expect(shell.innerHTML).toContain("Progress report");
+    expect(shell.innerHTML).toContain("Feedback request");
+    click({ tpl: "open", id: "TPL-0001" }, "data-tpl");
+    expect(shell.innerHTML).toContain('id="tp-html"');
+    expect(shell.innerHTML).toContain('sandbox=""');
+    click({ tpl: "remove-ask" }, "data-tpl");
+    expect(shell.innerHTML).toContain("Yes, remove it");
+    click({ tpl: "remove-cancel" }, "data-tpl");
+    expect(shell.innerHTML).not.toContain("Yes, remove it");
+  });
+
   it("lists every item with a switch on the Workflows page, off for items with no workflow", () => {
     click({ page: "workflows" }, "data-page");
     expect(shell.innerHTML).toContain('data-wf-toggle="I14"');

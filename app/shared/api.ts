@@ -133,6 +133,8 @@ export interface OutcomesReply {
   renewalDays?: number;
   agreements?: import("../../modules/19-agreements/agreements").Agreements;
   agreementId?: string;
+  templates?: import("../../modules/22-templates/templates").Templates;
+  templateNote?: import("../templates/templates-reply").TemplateNote;
   requireRef?: boolean;
   partnerTypes?: string[];
   partnerFields?: string[];

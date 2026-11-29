@@ -28,6 +28,8 @@ import { trendsView } from "../dashboard/trends-session";
 import { areasView } from "../dashboard/areas-session";
 import { usersPage } from "../users/users-page";
 import { usersUi } from "../users/users-events";
+import { templatesPage } from "../templates/templates-page";
+import "../templates/templates-events";
 import { attentionPage, auditPage, categoriesPage, settingsPage, type View } from "../shared/pages";
 import { homePage } from "../home/home-page";
 import { state } from "../state";
@@ -38,6 +40,7 @@ export function pageBody(v: View, menuCount: number): string {
     ? `<h1>No access</h1><p class="sub">Your CRM role has no OUTCOMES permission. In the live product you would not have been shown the OUTCOMES button.</p>`
     : state.page === "home" ? homePage(v, state.home)
     : state.page === "users" ? usersPage(v, usersUi, state.me?.email ?? "")
+    : state.page === "templates" ? templatesPage(v, state.tplUi)
     : state.page === "work-orders" ? giftsPage(v)
     : state.page === "data-feed" ? dataFeedPage(v)
     : state.page === "data-files" ? dataFilesPage(v)

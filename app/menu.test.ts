@@ -23,7 +23,7 @@ describe("visibleMenu", () => {
   });
 
   it("shows everything to a role with every permission", () => {
-    expect(visibleMenu(Object.values(P))).toHaveLength(22);
+    expect(visibleMenu(Object.values(P))).toHaveLength(23);
   });
 
   it("keeps the registers and the journey in the side menu (Gifts, Projects, Partners, Beneficiaries, Outcomes, Allocation) and puts setup behind one Settings entry", () => {
@@ -35,7 +35,14 @@ describe("visibleMenu", () => {
     expect(all.find((e) => e.id === "data")?.pages.map((p) => p.id)).toEqual(["data-feed", "data-files", "audit", "sources"]);
     const setup = all.filter((e) => e.section === "Set up");
     expect(setup.map((e) => e.id)).toEqual(["setup"]);
-    expect(setup[0]?.pages.map((p) => p.id)).toEqual(["attention", "workflows", "rules", "benefits", "users", "settings"]);
+    expect(setup[0]?.pages.map((p) => p.id)).toEqual(["attention", "workflows", "rules", "benefits", "templates", "users", "settings"]);
+  });
+
+  it("shows the Templates tab only when the feature is on, and only to a person who may map frameworks (DECISIONS 350)", () => {
+    const tabs = (perms: string[], on: boolean) => menuEntries(perms, (id) => on || id !== "templates").find((e) => e.id === "setup")?.pages.map((p) => p.id) ?? [];
+    expect(tabs(Object.values(P), true)).toContain("templates");
+    expect(tabs(Object.values(P), false)).not.toContain("templates");
+    expect(tabs([P.access, P.viewWorkOrders, P.settings], true)).not.toContain("templates");
   });
 
   it("shows only the Settings tabs a role may use, and no Settings at all without any of them", () => {
