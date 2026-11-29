@@ -75,7 +75,7 @@ export function buildInstructions(a: BuildInput, existing: Instruction[]): { fre
       if (!e.template) { skipped.push({ kind: e.kind, giftKey: f.key, why: e.missing }); continue; }
       const token = a.newToken();
       const reportLink = `${a.settings.baseUrl.replace(/\/+$/, "")}/r/${token}`;
-      const { values, flags } = mergeFor(f, { settings: a.settings, graceDays: a.graceDays, renewalDays: a.renewalDays, reportLink, kind: e.kind, round: e.round ?? 1 });
+      const { values, flags } = mergeFor(f, { settings: a.settings, graceDays: a.graceDays, renewalDays: a.renewalDays, reportLink, kind: e.kind, round: e.round ?? 1, sendDate: e.sendDate });
       have.add(e.id);
       fresh.push({
         id: e.id, kind: e.kind, sendDate: e.sendDate, donorId: f.donorId, donorName: f.donorName, email: "", giftKey: f.key, benefit: f.benefit,

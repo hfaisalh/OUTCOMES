@@ -15,7 +15,7 @@ const ok = (o: Outcome | null) => o as Exclude<Outcome, { error: string }>;
 describe("one request after another", () => {
   it("builds, downloads (marking exported and counting), marks sent and records the Report step", () => {
     const built = ok(applyOutboxRequest(w(), { action: "obx-build" }, "Sam", NOW));
-    expect(built.note.message).toBe("1 message made.");
+    expect(built.note.message).toBe("1 message made. The report page address is not set yet, so the links are not complete: set it under Where the links point before you download.");
     expect(built.box.settings.organisation).toBe("");
     const file = ok(applyOutboxRequest(w({ box: built.box }), { action: "obx-export", format: "csv", mode: "fields" }, "Sam", NOW));
     expect(file.exported).toBe(1);

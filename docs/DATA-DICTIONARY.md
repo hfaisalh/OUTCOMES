@@ -333,5 +333,7 @@ Kept in the saved setup as `outbox: { records, settings }`. One message OUTCOMES
 | `mergeValues` | The value of every field of the template catalogue for this gift as it was when built. Display name and first name only, never a contact detail, a surname, a place or an ID number |
 | `builtAt` | When it was made |
 
+**The file's columns:** the fixed ones, then each other field of the template catalogue, then `if_<condition>` as yes or no. `benefit` and `report_link` appear once.
+
 **Settings** (`outbox.settings`): `baseUrl` (where the report page lives, https), `givingUrl` (where a donor can give again, https), `organisation` (the name signed in messages). **The file's columns** are fixed and listed in `modules/23-outbox/file.ts`.
 

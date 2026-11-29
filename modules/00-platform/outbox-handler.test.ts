@@ -63,7 +63,8 @@ describe("building", () => {
 
   it("makes the report that is due, signs it with the organisation name, and never makes it twice", async () => {
     const first = await build();
-    expect(first.outboxNote?.message).toBe("1 message made.");
+    expect(first.outboxNote?.message).toContain("1 message made.");
+    expect(first.outboxNote?.message).toContain("report page address is not set"); // and the note says so, since links cannot be complete without it
     expect(first.outbox?.records).toMatchObject([{ id: "report:sub:601:1", status: "queued", kind: "report" }]);
     expect(first.outbox!.records[0]!.reportToken.length).toBeGreaterThanOrEqual(32);
     expect((await d.store.getConfig("demo"))?.outbox?.records).toHaveLength(1);

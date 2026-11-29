@@ -7,6 +7,7 @@
  *
  * Rules:
  * - Rule (privacy): a value is only ever taken from the facts, which hold the donor's display name and the beneficiary's first name and nothing else. Every field of the catalogue is present, empty when there is nothing to say, so the file's columns never change.
+ * - Rule: for a progress report of a repeating gift, next_due is the day the next report falls due (one cycle after this one), so a template can say when the donor will hear next. Otherwise it is the day the gift's next step is due, empty when it has none.
  * - Rule: the photo is empty and has_photo is false, because OUTCOMES does not hold photos yet.
  * - Rule: last_report is true for a report that is the only one (a gift paid once, or work that is delivered) and for the report that ends a repeating one.
  */
@@ -15,7 +16,7 @@ import { FIELDS } from "../22-templates/fields.js";
 import { dmy, type GiftFacts } from "./facts.js";
 import type { Kind, Settings } from "./types.js";
 
-export interface MergeContext { settings: Settings; graceDays: number; renewalDays: number; reportLink: string; kind: Kind; round: number }
+export interface MergeContext { settings: Settings; graceDays: number; renewalDays: number; reportLink: string; kind: Kind; round: number; sendDate: string }
 
 const DAY = 86_400_000;
 export const addDays = (iso: string, days: number): string => (iso === "" ? "" : new Date(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10));
@@ -23,7 +24,7 @@ export const addDays = (iso: string, days: number): string => (iso === "" ? "" :
 export function mergeFor(f: GiftFacts, c: MergeContext): { values: Record<string, string>; flags: Record<string, boolean> } {
   const said: Record<string, string> = {
     supporter: f.donorName, organisation: c.settings.organisation, benefit: f.benefit, amount: f.amount, since: f.since, project: f.project, partner: f.partner,
-    progress: f.progressText, percent: f.percent, next_due: f.nextDue, beneficiary_first_name: f.beneficiaryFirst, beneficiary_photo: "", report_link: c.reportLink,
+    progress: f.progressText, percent: f.percent, next_due: c.kind === "report" && f.loopDays > 0 ? dmy(addDays(c.sendDate, f.loopDays)) : f.nextDue, beneficiary_first_name: f.beneficiaryFirst, beneficiary_photo: "", report_link: c.reportLink,
     outcome_ref: f.outcomeRef, completed_on: dmy(f.completedOn || f.planCompletedOn || f.stoppedOn), renew_by: dmy(addDays(f.planCompletedOn, c.renewalDays)),
     grace_days: String(c.graceDays), giving_link: c.settings.givingUrl,
   };

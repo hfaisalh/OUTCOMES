@@ -6,7 +6,7 @@
  * Data flow: the chosen instructions, the template library and the format and mode in; the file's text and name out.
  *
  * Rules:
- * - Rule: the columns are fixed and in this order: instruction_id, kind, send_date, donor_id, donor_name, email, gift_key, benefit, template_id, template_name, subject, report_link, from, reply_to, status, then one column for each field of the catalogue (the report link is not repeated), then one column for each condition as yes or no, named if_<condition>. Ready to send adds html and plain_text at the end.
+ * - Rule: the columns are fixed and in this order: instruction_id, kind, send_date, donor_id, donor_name, email, gift_key, benefit, template_id, template_name, subject, report_link, from, reply_to, status, then one column for each other field of the catalogue (the benefit and the report link are not repeated, so no name appears twice), then one column for each condition as yes or no, named if_<condition>. Ready to send adds html and plain_text at the end.
  * - Rule (privacy): the email column is always there and always empty, so an organisation that will not share contacts matches the donor ID on its own side.
  * - Rule (safety): a cell that a spreadsheet could read as a formula (it starts with =, +, - or @, or a tab or carriage return) gets a leading apostrophe, so a donor's display name can never run as one.
  */
@@ -25,7 +25,8 @@ export interface ExportInput { rows: Instruction[]; format: Format; mode: Mode; 
 export interface Exported { content: string; filename: string; mime: string; problems: string[] }
 
 export const BASE_COLUMNS = ["instruction_id", "kind", "send_date", "donor_id", "donor_name", "email", "gift_key", "benefit", "template_id", "template_name", "subject", "report_link", "from", "reply_to", "status"] as const;
-export const mergeColumns = (): string[] => FIELDS.map((f) => f.id).filter((id) => id !== "report_link");
+// A field already in the fixed columns (the benefit, the report link) is not repeated, so no column name appears twice.
+export const mergeColumns = (): string[] => FIELDS.map((f) => f.id).filter((id) => !(BASE_COLUMNS as readonly string[]).includes(id));
 export const flagColumns = (): string[] => CONDITIONS.map((c) => `if_${c.id}`);
 export const columnsFor = (mode: Mode): string[] => [...BASE_COLUMNS, ...mergeColumns(), ...flagColumns(), ...(mode === "ready" ? ["html", "plain_text"] : [])];
 
@@ -64,6 +65,8 @@ export function exportFile(a: ExportInput): Exported {
     if (f.problem) problems.push(f.problem);
     return rowOf(i, f);
   });
+  const open = a.rows.filter((i) => !/^https:\/\//.test(i.reportLink)).length;
+  if (open > 0) problems.push(`${open} report link${open === 1 ? " is" : "s are"} not complete, because the report page address is not set. Set it under Where the links point, then build again.`);
   const stamp = a.at.slice(0, 10);
   const name = `outcomes-communications-${stamp}-${a.mode === "ready" ? "ready" : "fields"}`;
   if (a.format === "json") {

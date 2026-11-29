@@ -19,7 +19,7 @@ import type { Assignment } from "../08-assignment/assignment.js";
 import type { Allocation } from "../09-allocation/allocation.js";
 import { sharedFor } from "../09-allocation/shared-work.js";
 import type { WorkOrder } from "../01c-crm-connector/work-orders.js";
-import { standings, type GiftStanding } from "../12-progress/context.js";
+import { standings, stepsFor, type GiftStanding } from "../12-progress/context.js";
 import type { ProgressEntry } from "../12-progress/progress.js";
 
 export interface GatherInput {
@@ -58,6 +58,7 @@ export interface GiftFacts {
   percent: string;
   nextDue: string; // DD/MM/YY or ""
   living: boolean; // the workflow repeats its report while payments continue
+  loopDays: number; // the days between the rounds of a repeating report, 0 when it does not repeat
   shared: boolean; // one outcome funded by several gifts
   behindDays: number;
   allocatedOn: string; // YYYY-MM-DD, "" when not allocated
@@ -118,7 +119,7 @@ export function gatherFacts(a: GatherInput): GiftFacts[] {
       beneficiaryFirst: person ? firstWord(person.name) : "", outcomeRef: outcome?.outcomeRef ?? "",
       progress, progressText: done.length === 0 ? "Your gift has been allocated and the work is under way." : `${list(done.map((s) => s.label))} ${done.length === 1 ? "is" : "are"} done (${done.length} of ${phases.length} phases).`,
       percent: `${base.length === 0 ? 0 : Math.round((100 * base.filter((s) => s.done).length) / base.length)}%`,
-      nextDue: dmy(progress.next?.due ?? ""), living: fw ? reportLoopOf(fw) !== null : false, shared: shared[asg.key] !== undefined,
+      nextDue: dmy(progress.next?.due ?? ""), living: fw ? reportLoopOf(fw) !== null : false, loopDays: stepsFor(fw).loop?.everyDays ?? 0, shared: shared[asg.key] !== undefined,
       behindDays: a.behind[asg.key] ?? 0, allocatedOn: day(live.map((p) => p.at).sort()[0] ?? ""),
       releasedOn: endedOn(["released"]), planCompletedOn: endedOn(["completed"], "beneficiary"), stoppedOn: endedOn(["completed", "cancelled", "released"]), completedOn: doneAt("complete"), feedbackOn: doneAt("feedback"),
       asksFeedback: progress.steps.some((s) => s.id === "feedback"),

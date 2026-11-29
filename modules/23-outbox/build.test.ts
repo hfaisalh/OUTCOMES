@@ -27,7 +27,7 @@ describe("a progress report", () => {
     expect(i.sendDate).toBe("2026-11-29");
     expect(i.status).toBe("queued");
     expect(i.flags).toMatchObject({ first_report: true, last_report: false, behind: false, has_photo: false });
-    expect(i.mergeValues).toMatchObject({ supporter: "Sample Supporter A", amount: "GBP 20 a month", since: "01/07/26", partner: "Sample Care Partners", project: "Aghosh Orphan Home", organisation: "Sample Foundation" });
+    expect(i.mergeValues).toMatchObject({ supporter: "Sample Supporter A", amount: "GBP 20 a month", since: "01/07/26", partner: "Sample Care Partners", project: "Aghosh Orphan Home", organisation: "Sample Foundation", next_due: "28/02/27" }); // a repeating report says when the donor hears next: one cycle (91 days) after this one
   });
 
   it("is not made while the gift is still with the partner, or before a repeating report is due", () => {

@@ -39,7 +39,8 @@ export function applyOutboxRequest(w: World, body: Record<string, unknown>, by: 
     const settings = { ...box.settings, organisation: box.settings.organisation || w.orgName };
     const r = buildInstructions({ ...w.gather, library: w.library, settings, graceDays: w.graceDays, renewalDays: w.renewalDays, nowIso: at, newToken: w.newToken, extras: w.extras }, box.records);
     const added = addInstructions(box, r.fresh, at);
-    return { box: added.value, note: { message: added.added === 0 ? "Nothing new is due." : `${added.added} message${added.added === 1 ? "" : "s"} made.`, skipped: r.skipped } };
+    const unset = added.added > 0 && settings.baseUrl === "" ? " The report page address is not set yet, so the links are not complete: set it under Where the links point before you download." : "";
+    return { box: added.value, note: { message: `${added.added === 0 ? "Nothing new is due." : `${added.added} message${added.added === 1 ? "" : "s"} made.`}${unset}`, skipped: r.skipped } };
   }
 
   if (action === "obx-export") {

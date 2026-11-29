@@ -28,6 +28,7 @@ describe("the CSV", () => {
     expect(table.length - 1).toBe(rows.length);
     expect(table[0]).toContain("if_behind");
     expect(table[0]!.filter((c) => c === "report_link")).toHaveLength(1);
+    expect(new Set(table[0]).size).toBe(table[0]!.length); // no column name appears twice
   });
 
   it("leaves the email empty and gives the condition flags as yes or no", () => {
@@ -67,6 +68,14 @@ describe("the CSV", () => {
     const plain = parseCsv(csv("ready").content.slice(1));
     expect(plain[1]![plain[0]!.indexOf("plain_text")]).not.toMatch(/<[a-z/]/); // and a normal message has no markup left in it
     expect(f.filename).toContain("-ready.csv");
+  });
+});
+
+describe("a link that is not complete", () => {
+  it("is said in the file's problems when the report page address is not set", () => {
+    const open = [{ ...rows[0]!, reportLink: "/r/abc" }];
+    expect(exportFile({ rows: open, format: "csv", mode: "fields", library: FULL_LIBRARY.records, at: NOW }).problems[0]).toContain("report page address is not set");
+    expect(csv().problems).toEqual([]);
   });
 });
 
