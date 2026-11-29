@@ -21,7 +21,8 @@ function paymentEvents(s: TimelineState, key: string): TimelineEvent[] {
   const mine = s.workOrders.filter((w) => (w.subscriptionId !== "" && `sub:${w.subscriptionId}` === key) || w.key === key).sort((a, b) => a.paidDate.localeCompare(b.paidDate));
   const first = mine[0], last = mine[mine.length - 1];
   if (!first || !last) return [];
-  const of = (w: typeof first): string => (w.instalmentNumber !== "" && w.instalmentCount !== "" ? ` (payment ${w.instalmentNumber} of ${w.instalmentCount})` : "");
+  // Rule: "2 of 12" for a plan with an end; "payment 2" for a plan that goes on with no end (the CRM says Indefinitely), never "2 of Indefinitely".
+  const of = (w: typeof first): string => (w.instalmentNumber === "" ? "" : /^\d+$/.test(w.instalmentCount) ? ` (payment ${w.instalmentNumber} of ${w.instalmentCount})` : ` (payment ${w.instalmentNumber})`);
   const out = [event({ id: `pay:${key}:first`, at: first.paidDate, stage: "gift", text: `Gift received from ${first.supporterName} for ${first.itemName}${of(first)}`, status: "Paid", tone: "ok" })];
   if (mine.length > 1) out.push(event({ id: `pay:${key}:last`, at: last.paidDate, stage: "payment", text: `Latest payment received${of(last)}; ${mine.length} payments in all`, status: "Paid", tone: "ok" }));
   return out;

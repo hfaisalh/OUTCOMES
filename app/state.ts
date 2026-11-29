@@ -37,6 +37,7 @@ import { demoCategories, demoFeedRows, starterFrameworks } from "./demo-data";
 import { isPageId, type PageId } from "./menu";
 import { noTemplatesUi } from "./templates/templates-ui";
 import { newObxUi } from "./communications/communications-ui";
+import { newTimelineUi } from "./timeline/timeline-ui";
 import { emptyOutbox } from "../modules/23-outbox/types";
 import { type Filter, type View } from "./shared/pages";
 
@@ -148,6 +149,7 @@ export const state = {
   requireRef: false, // place gifts only on beneficiaries that have an ID (DECISIONS 75)
   behind: {} as Record<string, number>, releases: [] as { key: string; days: number }[], releaseHolds: [] as { key: string; until: string; by: string; at: string }[], releaseLog: [] as { commitmentKey: string; outcomeId: string; by: string; at: string; daysOverdue: number }[], // missed payments (DECISIONS 339)
   outbox: emptyOutbox(), obxUi: newObxUi(), // the communications outbox and what the Communications page is showing (DECISIONS 352)
+  timelineUi: newTimelineUi(), // the history shown for a gift, a beneficiary or an outcome (DECISIONS 353)
   templates: { records: [], counter: 0 } as import("../modules/22-templates/templates").Templates, tplUi: noTemplatesUi(), // the report templates and what the Templates page is showing (DECISIONS 350)
   agreements: { records: [], counter: 0 } as import("../modules/19-agreements/agreements").Agreements, agrEdit: "", agrBase: "", agrDraft: undefined as import("./partners/agreements-tab").AgreementDraft | undefined, agrError: "", // the agreements library (DECISIONS 343)
   renewalDays: 60,

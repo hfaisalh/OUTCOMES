@@ -12,6 +12,9 @@ import { dropWindow, putWindow } from "../shared/windows";
 import { registerFormHtml } from "../beneficiaries/register-form";
 import { standingOf } from "../../modules/07-beneficiaries/waiting";
 import { type Beneficiary } from "../../modules/07-beneficiaries/beneficiaries";
+import { timelineCard } from "../timeline/timeline-card";
+import { ensureVisible } from "../timeline/timeline-load";
+import { view } from "../session/view";
 
 // ---- The Beneficiaries page and its window (DECISIONS 163) ----
 // The window that adds or changes one beneficiary, drawn outside the page that is redrawn. `draft` keeps what was typed when a save is refused.
@@ -30,6 +33,8 @@ export function renderBenWindow(error = "", draft?: Partial<Beneficiary>): void 
   const existing = state.beneficiaries.records.find((r) => r.id === w.id);
   const persons = state.beneficiaries.records.filter((r) => r.kind === "person");
   putWindow(root, registerFormHtml(draft ?? existing ?? {}, w.id, existing?.kind ?? w.kind, persons, error, state.projects.map((p) => ({ id: p.id, name: p.name })), state.beneficiaries.records.filter((r) => r.kind === "household"), state.giftProjects.map((p) => ({ id: p.id, name: p.name })), existing ? standingOf(state.beneficiaries, state.enrolments, state.giftProjects, existing) : ""));
+  // Rule (DECISIONS 353): a beneficiary that exists has its History under the form: what happened to them, with who took each step.
+  if (existing) { root.querySelector?.(".pf-body")?.insertAdjacentHTML("beforeend", timelineCard(view(), "beneficiary", existing.id)); ensureVisible(root); }
 }
 // What the window holds, as the fields of a request.
 function readBenWindow(): Record<string, unknown> {

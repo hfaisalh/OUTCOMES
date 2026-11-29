@@ -12,6 +12,7 @@ import { reducedMotion } from "../shared/windows";
 import { state } from "../state";
 import { view } from "../session/view";
 import { draw } from "../draw/draw";
+import { ensureVisible } from "../timeline/timeline-load";
 
 // A pop-up outside the redrawn page. It is drawn again from the new state after every change, and closes itself when the gift is no longer there.
 // Motion (DECISIONS 220): the window eases in when it OPENS and out when it closes, and is not replayed when it is redrawn after a change inside it.
@@ -39,6 +40,7 @@ export function renderGiftWindow(): void {
   if (html === "") state.giftWin.key = "";
   root.innerHTML = html;
   root.classList.toggle("gw-in", opening && html !== "" && !reducedMotion());
+  ensureVisible(root); // the History inside the window asks the server for who took each step, once (DECISIONS 353)
 }
 
 // --- Its clicks and keys ---

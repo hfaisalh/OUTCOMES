@@ -42,6 +42,7 @@ import "./shared/list-controls";
 import "./setup/workflow-events";
 import "./dashboard/scatter-open";
 import "./home/home-events";
+import "./timeline/timeline-events";
 
 // --- Set-up that needs the shell's calls ---
 initStepOrder(() => state.allocationSteps, (steps) => void outcomeChange({ action: "alloc-steps", steps }));

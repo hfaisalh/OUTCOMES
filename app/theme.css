@@ -973,3 +973,16 @@ ul.ag-diff li.chg{border-left-color:var(--brand,#2f4393)}ul.ag-diff li.add{borde
 .obx-set .obx-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 12px}
 .obx-set label{display:grid;gap:3px;font-size:12px;color:var(--muted)}.obx-set input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
 tr.rowlink.sel td{background:var(--accent-bg)}
+
+/* History of a gift, a beneficiary or an outcome (DECISIONS 353): a list with a line down the left, one icon for each stage, and the stage and status in words so nothing depends on colour. */
+.tl-card h3{margin:0 0 2px}.tl-sub{margin:0 0 8px}.tl-note{margin:6px 0;font-size:12.5px}
+.tl-filter{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.tl-filter button{padding:3px 10px;font-size:12px;border-radius:999px}
+.tl-filter button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl{list-style:none;margin:6px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.tl-item{display:flex;gap:12px;padding:6px 0;position:relative}
+.tl-ico{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:grid;place-items:center;border:2px solid var(--card);position:relative;z-index:1}
+.tl-ico svg{width:16px;height:16px}
+.tl-main{min-width:0;flex:1}.tl-text{font-weight:500;overflow-wrap:anywhere}
+.tl-meta{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.tl-meta .linkish{font-size:12px;margin-left:6px}
+@media (max-width:560px){.tl-item{gap:8px}.tl-ico{flex-basis:28px;width:28px;height:28px}.tl::before{left:13px}}

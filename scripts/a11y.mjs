@@ -58,7 +58,8 @@ const scenes = [{ name: "settings", js: go("settings") }, { name: "load the samp
   // The Communications page (DECISIONS 352): empty, and after Build when nothing is due. The demo has no gift taken as far as its report, so the list and the open message are checked in the click-through against the server (see modules/23-outbox/README.md).
   { name: "communications, empty", js: go("communications") }, { name: "communications, nothing due yet", js: click("[data-obx=build]") },
   { name: "workflows, the Report panel with its template rows", js: `${go("workflows")};${click("[data-wf-stage='6']")}` }, { name: "workflows, the Feedback panel with its template row", js: click("[data-wf-stage='7']") },
-  { name: "beneficiaries, person window", js: `${go("beneficiaries")};${click("[data-bn=open]")}` }, { name: "close", js: click("[data-bn=cancel]") }];
+  { name: "beneficiaries, person window", js: `${go("beneficiaries")};${click("[data-bn=open]")}` }, { name: "close", js: click("[data-bn=cancel]") },
+  { name: "outcomes, the history window of one outcome", js: `${go("outcome-records")};${click("[data-tl-open]")}` }, { name: "close the history window", js: click("[data-tl-close=x]") }];
 let broken = 0;
 for (const s of scenes) {
   await ev(s.js); await sleep(800);

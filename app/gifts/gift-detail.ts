@@ -19,6 +19,7 @@ import { unitsVisual, paymentsTable } from "./gift-payments";
 import { carried, instalmentNote } from "./gift-data";
 import { INFINITY, giftIcon, SYMBOL } from "./gift-cells";
 import { giftAllocationKey, stageFor, stagePill, allocationContext } from "./gift-allocation";
+import { timelineCard } from "../timeline/timeline-card";
 
 // The window for one gift: everything the list leaves out (DECISIONS 78). Returns "" when the gift is not in the data, so the caller closes the window.
 export function giftDetailHtml(v: View, giftKey: string, logOpen = false): string {
@@ -103,5 +104,6 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
       </div></section>
       </div>
       <section><h3>Payments (${g.payments.length})</h3>${paymentsTable(g, v)}</section>
+      ${giftAllocationKey(g) !== "" ? timelineCard(v, "gift", giftAllocationKey(g)) : ""}
     </div></div>${logWin}</div>`;
 }

@@ -48,6 +48,15 @@ describe("the timeline of a gift", () => {
   });
 });
 
+describe("a plan with no end", () => {
+  it("says the payment number, never 'of Indefinitely'", () => {
+    const open = state({ workOrders: [{ key: "S1", paidDate: "2026-07-01", supporterName: DONOR, itemName: "Orphan Sponsorship", subscriptionId: "601", instalmentNumber: "3", instalmentCount: "Indefinitely" }] });
+    const text = timelineOfGift(open, "sub:601").events.map((e) => e.text).join(" | ");
+    expect(text).toContain("(payment 3)");
+    expect(text).not.toContain("Indefinitely");
+  });
+});
+
 describe("the change log", () => {
   it("gives the maker of a step the record does not name, and does not list the step twice", () => {
     const manual = logEntry({ section: "assignments", key: "L20", change: "added", by: "Alex Admin", fields: { partnerId: "P-1", batch: "1", how: "manual", at: "2026-08-21T09:00:00.000Z" } });
