@@ -44,6 +44,12 @@ Choose A mail server (SMTP) and enter the host, port (587, or 465 with Secure co
 ### For both
 Ask your provider to set up SPF, DKIM and DMARC for the sender's domain, or mail lands in spam. Sending is manual, 15 messages at a time.
 
+## Start an organisation afresh (DECISIONS 361)
+1. `node --env-file=.env.local scripts/db-backup-all.mjs --org <code>` saves everything to real-data/ (git-ignored: it holds beneficiary data, never commit or email it).
+2. A dry run: `node --env-file=.env.local scripts/db-flush-org.mjs --org <code> --backup real-data/<the file>` counts what would go and checks the backup matches.
+3. To flush: the same with `--confirm <code> --yes`.
+4. To undo: `node --env-file=.env.local scripts/db-restore-all.mjs --file real-data/<the file> --yes`.
+
 ## Rules the server keeps
 - The organisation always comes from the signed session, never from the request.
 - Each endpoint checks the permission. A launch token works once.
