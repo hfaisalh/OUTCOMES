@@ -1049,3 +1049,6 @@ details.more{background:none;border:0;padding:0;box-shadow:none}
 .toast-x{flex:none;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;width:32px;height:32px;border-radius:8px;cursor:pointer;opacity:.8}.toast-x:hover{opacity:1;background:rgba(255,255,255,.14)}.toast-x:focus-visible{outline:2px solid #fff;outline-offset:1px}
 @keyframes toast-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
+/* Tick boxes and number boxes are big enough to hit (DECISIONS 365): at least 20 pixels, and number boxes 28 high. */
+input[type="checkbox"]:not(.tg-in):not(.sr-only),input[type="radio"]:not(.sr-only){width:20px;height:20px;accent-color:var(--accent);cursor:pointer;flex:none;vertical-align:middle}
+input.num-in{min-height:28px}
