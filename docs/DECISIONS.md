@@ -1379,3 +1379,8 @@ Faisal wants new team members not to be overwhelmed.
 ## 364 (29/11/26): a short message after an action, wherever the person is on the page
 
 The message after an action sat at the top of the page, which a person working down a long list never saw, so they could not tell whether anything had happened. The same message now also appears as a short toast at the bottom of the screen (app/shared/toast.ts): read out politely by a screen reader, never taking focus, gone after 5 seconds (8 for a refusal, in the warning colour), closable, one at a time, and without movement for a person who asks for less. The message still stays at the top of the page.
+
+## 365 and 366 (29/11/26): bigger tick boxes, and optional sections folded in the partner form
+
+- **365.** Tick boxes and radio buttons were 13 pixels and number boxes 20 high, too small to hit. They are now 20 pixels (number boxes 28 high), in the accent colour.
+- **366.** The partner profile had eleven sections open at once, though only the name and the type are required. The sections about the law and funding, safeguarding, where they work, how they report, notes and documents, and extra fields are folded away under their names with the word optional, and a section that already holds something is open, so nothing filled in is hidden. Everything is still saved and read back exactly as before.

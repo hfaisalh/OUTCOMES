@@ -42,7 +42,8 @@ export const NEW_CONTACT_ROW = contactRow();
 export const NEW_DOC_ROW = docRow();
 
 // The profile form as the body of the partner window: the fields, then the Save button (DECISIONS 69, 70).
-export function partnerProfileHtml(p: Partial<Project>, id: string, ctx: FormContext, error = ""): string {
+export const partnerProfileHtml = (p: Partial<Project>, id: string, ctx: FormContext, error = ""): string => foldOptional(profileHtml(p, id, ctx, error));
+function profileHtml(p: Partial<Project>, id: string, ctx: FormContext, error = ""): string {
   const types = [...new Set([...(p.type && !ctx.types.includes(p.type) ? [p.type] : []), ...ctx.types])];
   const picked = new Set(p.itemIds ?? []);
   const contacts = p.contacts && p.contacts.length ? p.contacts : [{}, {}];
@@ -81,6 +82,17 @@ export function partnerProfileHtml(p: Partial<Project>, id: string, ctx: FormCon
     </div>
     <footer>${id ? `<button class="danger" data-pf="remove" title="Remove this partner">Remove partner</button>` : ""}<span id="pf-error" class="pf-error" role="alert">${esc(error)}</span><button data-pf="cancel">Close</button><button class="primary" data-pf="save">Save partner</button></footer>
   </div>`;
+}
+
+// --- The optional sections (DECISIONS 366) ---
+// Only the name and the type are needed, so the sections about the law, safeguarding, where they work, how they report, notes and extra fields are folded away. A section that already holds something is open, so nothing filled in is hidden.
+const OPTIONAL = ["Legal and funding", "Safeguarding", "Where they work", "How they report", "Notes and documents", "Extra fields"];
+export function foldOptional(html: string): string {
+  return html.replace(/<section><h3>([^<]+)<\/h3>([\s\S]*?)<\/section>/g, (whole, name: string, inner: string) => {
+    if (!OPTIONAL.includes(name)) return whole;
+    const filled = /\svalue="[^"\s][^"]*"/.test(inner) || /<textarea[^>]*>[^<\s]/.test(inner);
+    return `<details class="pf-opt"${filled ? " open" : ""}><summary><h3>${name}</h3><span class="muted">optional</span></summary>${inner}</details>`;
+  });
 }
 
 // Reads the form back as the profile the server expects. Needs a page.
