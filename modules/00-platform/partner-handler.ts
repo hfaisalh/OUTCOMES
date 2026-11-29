@@ -25,6 +25,7 @@ import { allocatable } from "../04b-commitments/commitments.js";
 import { perPeriodRule, DEFAULT_GRACE_DAYS } from "../05-outcomes/outcomes.js";
 import { behindByKey, partnerNotice } from "../09-allocation/missed-payment.js";
 import { partnerSlice, PARTNER_PERMISSION } from "../13-partner-portal/scope.js";
+import { partnerHistory, type PartnerHistoryKind } from "../24-timeline/partner.js";
 import { acceptPlace, upsertPlace } from "../14-locations/locations.js";
 import { markRead } from "../18-automation/messages.js";
 import { resolvedFeatures } from "../20-platform/features.js";
@@ -169,5 +170,12 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
     messages: config.partnerMessages ?? [],
     agreements: ((config.agreements as { records: never[] } | undefined)?.records ?? []) as never,
   }, a.claims.partner as string);
+  // Rule (DECISIONS 354): a partner may ask for the History of one gift assigned to it or one beneficiary it gave ("gift:<key>" or "beneficiary:<id>"). It is built from the partner's own slice only. A thing that is not the partner's own, or that does not exist, is a plain 404, the same for both.
+  const asked = req.method === "GET" ? req.query["history"] : undefined;
+  if (typeof asked === "string") {
+    const cut = asked.indexOf(":"), kind = asked.slice(0, cut), id = asked.slice(cut + 1);
+    const found = slice && cut > 0 && id.length > 0 && id.length <= 120 && (kind === "gift" || kind === "beneficiary") ? partnerHistory(slice, kind as PartnerHistoryKind, id) : undefined;
+    return found ? json(200, { history: { kind, id, events: found.events } }, { "cache-control": "no-store" }) : json(404, { error: "Not found." });
+  }
   return slice ? json(200, message ? { ...slice, features: resolvedFeatures(config.features), message, ...(upload ? { upload } : {}) } : { ...slice, features: resolvedFeatures(config.features) }, { "cache-control": "no-store" }) : json(404, { error: "This partner was not found." });
 }

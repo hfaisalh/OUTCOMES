@@ -17,7 +17,7 @@ import { eventsFromRecords, type Pieces } from "./records.js";
 import type { Scope } from "./scopes.js";
 import { STAGES, type Audience, type Timeline, type TimelineEvent, type TimelineState } from "./types.js";
 
-const PARTNER_SEES = new Set(["assignment", "confirmation", "allocation", "delivery", "review", "release"]);
+const PARTNER_SEES = new Set(["assignment", "confirmation", "allocation", "delivery", "review", "release", "register"]); // register: its own beneficiary being registered and enrolled (DECISIONS 354)
 const order = (e: TimelineEvent): number => STAGES.findIndex((x) => x.id === e.stage);
 
 export interface Asking { audience: Audience; partnerId?: string; extras?: TimelineEvent[] }
@@ -41,7 +41,9 @@ export function buildTimeline(s: TimelineState, scope: Scope, ask: Asking): Time
   const registered: TimelineEvent[] = reg ? [{ id: `reg:${scope.id}`, at: reg, who: "", stage: "register", text: "Registered", status: "", tone: "info", source: "record" }] : [];
   const all = [...fromRecords, ...merged.removals, ...registered, ...(staff ? communicationEvents(s, scope.giftKeys, scope.kind) : []), ...(ask.extras ?? [])];
   const seen = new Set<string>();
+  // Rule (DECISIONS 354): a partner is given no link, because a link opens a staff screen.
   const events = all.filter((e) => (staff || PARTNER_SEES.has(e.stage)) && !seen.has(e.id) && !!seen.add(e.id))
+    .map((e) => { if (staff || !e.link) return e; const { link: _gone, ...rest } = e; return rest; })
     .sort((x, y) => y.at.localeCompare(x.at) || order(y) - order(x) || x.id.localeCompare(y.id));
   return { events, notes: staff ? notesFor(s, events) : [] };
 }

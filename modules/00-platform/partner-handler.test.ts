@@ -438,3 +438,45 @@ describe("agreements (DECISIONS 343)", () => {
     expect((await post(worker, { action: "agr-send", id: "AGR-0001" })).status).toBe(403); // approving for MWF needs the manager permission
   });
 });
+
+describe("a partner's own History (DECISIONS 354)", () => {
+  const seed = async () => {
+    const cfg = (await d.store.getConfig("demo"))!;
+    const gift = (key: string, partnerId: string) => ({ key, partnerId, giftProjectId: "g1", itemId: "S", parts: 1, how: "manual" as const, at: "2026-11-01T00:00:00Z", batch: 1 });
+    await d.store.putConfig("demo", { ...cfg,
+      assignments: { records: [gift("L1", "p1"), gift("L2", "p2")] },
+      confirmations: { records: [{ key: "L1", partnerId: "p1", answer: "confirmed", at: "2026-11-02T00:00:00Z", by: "Demo partner", reason: "" }, { key: "L2", partnerId: "p2", answer: "confirmed", at: "2026-11-02T00:00:00Z", by: "Other Partner User", reason: "" }] },
+      progress: { records: [{ key: "L1", kind: "reject", id: "review", reason: "The photo is missing", at: "2026-11-05T00:00:00Z", by: "Sam Manager" }, { key: "L1", kind: "stage", id: "report", at: "2026-11-06T00:00:00Z", by: "Sam Manager" }] },
+    } as never);
+    const order = (key: string) => ({ key, lineId: key, transactionRef: "T-SECRET", paidDate: "2026-10-05", supporterId: "DONOR-1", supporterName: "Private Donor", group: "Secret Group", itemId: "S", itemName: "Small Pump", amount: 30, quantity: 1, intention: "Memory", cause: "Water", tribute: "", status: "ready" });
+    await d.store.saveWorkOrders("demo", [order("L1") as never, order("L2") as never]);
+    return cookieOf(await handleDemoLogin(req({ query: { partner: "p1" } }), d));
+  };
+
+  it("gives a partner the History of its own gift, with nobody named and nothing about the donor", async () => {
+    const c = await seed();
+    const r = await handleOutcomes(as(c, { query: { history: "gift:L1" } }), d);
+    expect(r.status).toBe(200);
+    const events = (r.body as { history: { events: { text: string; who: string; stage: string }[] } }).history.events;
+    expect(events.map((e) => e.text).join("\n")).toContain("Sent back to the partner: The photo is missing");
+    expect(events.every((e) => e.who === "" || e.who === "the organisation")).toBe(true);
+    expect(events.map((e) => e.stage)).not.toContain("report");
+    const all = JSON.stringify(r.body);
+    for (const secret of ["Sam Manager", "Private Donor", "DONOR-1", "Secret Group", "T-SECRET", "Other Partner User", "Beta Trust", "Bilal"]) expect(all, secret).not.toContain(secret);
+  });
+  it("gives the History of a partner's own beneficiary, and a plain 404 for another partner's gift or beneficiary or an odd request", async () => {
+    const c = await seed();
+    const reg = (await d.store.getConfig("demo"))!.beneficiaries!.records;
+    const mine = reg.find((b) => b.name === "Amina Khan")!.id, theirs = reg.find((b) => b.name === "Bilal Ahmed")!.id;
+    expect((await handleOutcomes(as(c, { query: { history: `beneficiary:${mine}` } }), d)).status).toBe(200);
+    for (const bad of ["gift:L2", `beneficiary:${theirs}`, "gift:nope", "gift:", "outcome:PMP-1", "nonsense", `gift:${"x".repeat(200)}`]) expect((await handleOutcomes(as(c, { query: { history: bad } }), d)).status, bad).toBe(404);
+  });
+  it("is not given to anyone not signed in, and a staff sign-in keeps its own History read", async () => {
+    await seed();
+    expect((await handleOutcomes(req({ query: { history: "gift:L1" } }), d)).status).toBe(401);
+    const staff = cookieOf(await handleDemoLogin(req(), d));
+    const r = await handleOutcomes(as(staff, { query: { history: JSON.stringify(["L1"]) } }), d);
+    expect(r.status).toBe(200);
+    expect(r.body).toHaveProperty("changes"); // the staff read, not the partner's
+  });
+});

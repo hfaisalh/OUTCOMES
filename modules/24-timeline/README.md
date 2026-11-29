@@ -26,6 +26,7 @@
 | communications.ts | the messages OUTCOMES asked a mailing system to send, as timeline events (DECISIONS 353): which message, its status (queued, exported, sent or failed) and... |
 | fixture.ts | an invented organisation for the timeline tests (DECISIONS 353): a recurring sponsorship that went through every stage, a water pump funded by one gift, a... |
 | log.ts | brings the change log into the timeline (DECISIONS 353) |
+| partner.ts | the History a partner sees on its own work order and its own beneficiary (DECISIONS 354) |
 | plain.ts | the small plain-English helpers the timeline uses (DECISIONS 353): a day as DD/MM/YY, a word for a step that has no label, and one event made from a few... |
 | records.ts | turns the records of the journey into timeline events (DECISIONS 353): assignment, the partner's answer, allocation (and when it ended), the delivery... |
 | scopes.ts | works out what belongs to a gift, a beneficiary or an outcome (DECISIONS 353): which gifts are involved, which allocations count, and which change-log... |
