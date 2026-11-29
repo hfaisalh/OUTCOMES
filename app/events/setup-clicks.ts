@@ -11,7 +11,7 @@ import { addCategory, addFramework, resolveFrameworkId, duplicateFramework, fram
 import { saveConfig } from "../shared/api";
 import { mergeWorkflow, addStarterWorkflows, assignToWorkflow, linkStarterTypes, removeWorkflow, suggestWorkflowFor } from "../../modules/02-project-rules/workflows";
 import { state } from "../state";
-import { refresh, reloadLive, setupNow, afterConfig } from "../session/live";
+import { refresh, reloadLive, setupNow, afterConfig, featureOn } from "../session/live";
 import { view } from "../session/view";
 import { outcomeChange } from "../outcomes/outcome-change";
 import { draw } from "../draw/draw";
@@ -35,6 +35,7 @@ export function setupClicks(el: HTMLElement, action: string | undefined): unknow
         try {
           await saveConfig({ categories: state.categories, itemMap: state.itemCategories, frameworks: state.frameworks, itemFramework: state.itemFramework });
           await outcomeChange({ action: "ot-starters" });
+          if (featureOn("templates")) await outcomeChange({ action: "tpl-starters" }); // the library is there for the new workflows to find (DECISIONS 351)
           await reloadLive();
         } catch (e) {
           state.message = e instanceof Error ? e.message : "Could not save.";
@@ -43,6 +44,7 @@ export function setupClicks(el: HTMLElement, action: string | undefined): unknow
       })();
     } else {
       state.outcomeTypes = linkStarterTypes(r.types, state.frameworks.map((f) => f.id));
+      if (featureOn("templates")) void outcomeChange({ action: "tpl-starters" });
       draw();
     }
   }

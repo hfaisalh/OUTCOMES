@@ -9,6 +9,7 @@
 import { shell } from "../shell";
 import { state } from "../state";
 import { updateTemplate, type FrameworkTemplate } from "../../modules/02-project-rules/categories";
+import { setTemplateChoice } from "../../modules/22-templates/choice";
 import { addTask, assignToWorkflow, removeTask, setTask, setUnitRule, setFlag, setConfirm, addStage, setStage, removeStage, moveStage, setAssign, setFulfilled, setLoopMonths, setMoveAfter, setReportLoop, unassignItem } from "../../modules/02-project-rules/workflows";
 import { csvChange } from "../portal/partner-csv-session";
 
@@ -162,6 +163,13 @@ document.addEventListener("change", (e) => {
   }
   if (t.dataset?.wfLoop !== undefined) {
     const r = setReportLoop(state.frameworks, t.dataset.wfLoop, (t as HTMLInputElement).checked);
+    if ("error" in r) { state.message = r.error; shell.draw(); } else { state.frameworks = r.frameworks; shell.afterConfig(false); shell.draw(); }
+    return;
+  }
+  // A template chosen for the report, the payment reminder or the feedback request of a workflow (DECISIONS 351). The first option is the default and takes the choice back.
+  if (t.dataset?.wfTemplate !== undefined) {
+    const [wf, slot] = t.dataset.wfTemplate.split("|");
+    const r = setTemplateChoice(state.frameworks, state.templates.records, wf ?? "", slot ?? "", t.value);
     if ("error" in r) { state.message = r.error; shell.draw(); } else { state.frameworks = r.frameworks; shell.afterConfig(false); shell.draw(); }
     return;
   }

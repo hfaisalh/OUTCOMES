@@ -49,9 +49,9 @@ const toggle = (item: string, wf: string, on: boolean) => fire("change", { targe
   it("shows the Templates page, adds the starters, opens one with its sandboxed preview, and asks twice before a removal (DECISIONS 350)", () => {
     goTo("templates");
     expect(shell.innerHTML).toContain("<h1>Templates</h1>");
-    expect(shell.innerHTML).toContain("Add the starter templates");
+    expect(shell.innerHTML).toContain("Load the full set");
     click({ tpl: "starters" }, "data-tpl");
-    expect(shell.innerHTML).toContain("Progress report");
+    expect(shell.innerHTML).toContain("Sponsorship progress report");
     expect(shell.innerHTML).toContain("Feedback request");
     click({ tpl: "open", id: "TPL-0001" }, "data-tpl");
     expect(shell.innerHTML).toContain('id="tp-html"');
@@ -272,6 +272,32 @@ describe("the Workflows page (DECISIONS 130, 131)", () => {
     expect(shell.innerHTML).toContain("Basic details");
     click({ action: "add-starters" }, "data-action");
     expect(shell.innerHTML).toContain("already there");
+  });
+  it("loads the full set of templates with the standard workflows, shows each workflow its default, keeps a choice, and opens the template (DECISIONS 351)", () => {
+    click({ page: "workflows" }, "data-page");
+    click({ action: "add-starters" }, "data-action");
+    click({ wfSelect: "orphan-sponsorship" }, "data-wf-select");
+    stageClick("6");
+    expect(shell.innerHTML).toContain("Default: Sponsorship progress report");
+    expect(shell.innerHTML).toContain("Default: Missed payment reminder");
+    expect(shell.innerHTML).toContain("Using the default: Sponsorship progress report, version 1.");
+    const milestone = /<option value="(TPL-\d+)">Milestone report<\/option>/.exec(shell.innerHTML)?.[1] ?? "";
+    expect(milestone).not.toBe("");
+    fire("change", { target: { id: "", dataset: { wfTemplate: "orphan-sponsorship|report" }, value: milestone, checked: false } });
+    expect(shell.innerHTML).toContain(`<option value="${milestone}" selected>Milestone report</option>`);
+    expect(shell.innerHTML).toContain("Using your choice: Milestone report, version 1.");
+    fire("change", { target: { id: "", dataset: { wfTemplate: "orphan-sponsorship|report" }, value: "", checked: false } });
+    expect(shell.innerHTML).toContain("Using the default: Sponsorship progress report");
+    click({ wfSelect: "water-pump" }, "data-wf-select");
+    stageClick("6");
+    expect(shell.innerHTML).toContain("Default: Delivered once report");
+    expect(shell.innerHTML).not.toContain("Default: Missed payment reminder"); // a gift paid once cannot be behind
+    stageClick("7");
+    expect(shell.innerHTML).toContain("Default: Feedback request");
+    click({ tplGoto: milestone }, "data-tpl-goto");
+    expect(shell.innerHTML).toContain("<h1>Templates</h1>");
+    expect(shell.innerHTML).toContain('id="tp-html"');
+    expect(shell.innerHTML).toContain("Used by");
   });
   it("sets the type of benefit of an item, and manages the features of a type (DECISIONS 143, 146)", () => {
     click({ page: "benefits" }, "data-page");

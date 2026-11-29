@@ -5,6 +5,8 @@
  * Who calls it: vitest. Depends on: the page files in app/templates and the pure rules in modules/22-templates. Invented data only.
  */
 import { describe, expect, it } from "vitest";
+import { addStarterWorkflows } from "../../modules/02-project-rules/workflows";
+import { starterOutcomeTypes } from "../../modules/05-outcomes/outcome-types";
 import { emptyTemplates, applyTemplateAction, type Templates } from "../../modules/22-templates/templates";
 import type { View } from "../shared/pages";
 import { templatesPage } from "./templates-page";
@@ -20,7 +22,7 @@ describe("the page with nothing in it", () => {
   it("invites a person to add the starters or make a template, and shows no form", () => {
     const html = templatesPage(view(emptyTemplates()), noTemplatesUi());
     expect(html).toContain("<h1>Templates</h1>");
-    expect(html).toContain("Add the starter templates");
+    expect(html).toContain("Load the full set");
     expect(html).toContain('data-tpl="new"');
     expect(html).toContain("Nothing is sent from this page");
     expect(html).not.toContain('id="tp-html"');
@@ -29,7 +31,7 @@ describe("the page with nothing in it", () => {
   it("offers only the starters that are missing", () => {
     const all = made({ action: "tpl-starters" });
     expect(templatesPage(view(all), noTemplatesUi())).not.toContain('data-tpl="starters"');
-    expect(templatesPage(view(made()), noTemplatesUi())).toContain("Add the missing starters");
+    expect(templatesPage(view(made()), noTemplatesUi())).toContain("Load the full set");
   });
 });
 
@@ -163,5 +165,16 @@ describe("the preview", () => {
     const ui = open(t);
     ui.html = "";
     expect(templatesPage(view(t, ui), ui)).toContain("Paste the HTML of the email to see it here.");
+  });
+});
+
+describe("where a template is used", () => {
+  it("says which workflows use each template, counting the defaults, and says when none does", () => {
+    const full = made({ action: "tpl-starters" });
+    const added = addStarterWorkflows([], starterOutcomeTypes());
+    const html = templatesPage(view(full, noTemplatesUi(), { frameworks: added.frameworks, outcomeTypes: added.types }), noTemplatesUi());
+    expect(html).toContain("Used by Orphan sponsorship, Student sponsorship");
+    expect(html).toContain("Used by Water pump, House build");
+    expect(html).toContain("Not used by a workflow yet");
   });
 });

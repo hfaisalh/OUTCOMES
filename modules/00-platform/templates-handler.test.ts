@@ -7,7 +7,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { PERMISSIONS as P } from "../../app/menu";
 import { starterOutcomeTypes } from "../05-outcomes/outcome-types";
-import { handleDemoLogin, handleLaunch, handleOutcomes, type Deps, type HttpRequest } from "./handlers";
+import { handleConfig, handleDemoLogin, handleLaunch, handleOutcomes, type Deps, type HttpRequest } from "./handlers";
 import { signToken } from "./launch-token";
 import { defaultConfig, memoryStore } from "./store";
 
@@ -81,13 +81,16 @@ describe("saving, reading and the refusals", () => {
     expect((await read()).templates.records[0]?.html).toBe(GOOD.html + "<img>");
   });
 
-  it("adds the three starters and resets one", async () => {
+  it("adds the nine starters, never twice, and resets one", async () => {
     await post(staff, { action: "tpl-starters" });
-    expect((await read()).templates.records.map((t) => t.name)).toEqual(["Progress report", "Payment reminder note", "Feedback request"]);
-    await post(staff, { action: "tpl-save", id: "TPL-0001", name: "Progress report", kind: "report", subject: "Mine", html: "<p>{{report_link}}</p>" });
+    const names = (await read()).templates.records.map((t) => t.name);
+    expect(names).toHaveLength(9);
+    expect(names.slice(0, 2)).toEqual(["Sponsorship progress report", "Delivered once report"]);
+    expect(JSON.stringify((await post(staff, { action: "tpl-starters" })).body)).toContain("already there");
+    await post(staff, { action: "tpl-save", id: "TPL-0001", name: "Sponsorship progress report", kind: "report", subject: "Mine", html: "<p>{{report_link}}</p>" });
     await post(staff, { action: "tpl-reset", id: "TPL-0001" });
     expect((await read()).templates.records[0]).toMatchObject({ version: 3 });
-    expect((await post(staff, { action: "tpl-reset", id: "TPL-0009" })).status).toBe(400);
+    expect((await post(staff, { action: "tpl-reset", id: "TPL-0099" })).status).toBe(400);
   });
 
   it("accepts a beneficiary detail only once it is switched on for the report, and never an unsafe one", async () => {
@@ -122,5 +125,21 @@ describe("what a partner can reach", () => {
     expect(JSON.stringify(r.body)).not.toMatch(/Spring report|TPL-0001|report_link|"templates":\{|"records":\[\{"id":"TPL/);
     expect((await post(partner, GOOD)).status).toBeGreaterThanOrEqual(400);
     expect((await read()).templates.records).toHaveLength(1);
+  });
+});
+
+describe("a workflow's template choice (DECISIONS 351)", () => {
+  const save = (frameworks: unknown) => handleConfig(as(staff, { method: "PUT", body: { categories: [], itemMap: {}, frameworks, itemFramework: {} } }), d);
+  const fw = { id: "water-pump", name: "Water pump", unit: "pump", cycle: "on_delivery", reportType: "Handover report", unitsPerBeneficiary: 1, instalment: "share_of_whole" };
+
+  it("is saved with the setup and read back, and a choice of the wrong type is refused", async () => {
+    expect((await save([{ ...fw, reportTemplate: "TPL-0002", feedbackTemplate: "TPL-0008" }])).status).toBe(200);
+    const read = (await handleConfig(as(staff), d)).body as { frameworks: { reportTemplate?: string; feedbackTemplate?: string }[] };
+    expect(read.frameworks[0]).toMatchObject({ reportTemplate: "TPL-0002", feedbackTemplate: "TPL-0008" });
+    expect((await save([{ ...fw, reportTemplate: 5 }])).status).toBe(400);
+  });
+
+  it("keeps working when the template it names was removed: the setup still saves", async () => {
+    expect((await save([{ ...fw, reportTemplate: "TPL-0404" }])).status).toBe(200);
   });
 });

@@ -954,3 +954,10 @@ ul.ag-diff li.chg{border-left-color:var(--brand,#2f4393)}ul.ag-diff li.add{borde
 .tp-h3{font-size:13px;margin:14px 0 6px}
 .tp-checks{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .tp-ok{margin:0}
+
+/* The Template row on a workflow's Report and Feedback panels (DECISIONS 351). */
+.wf-tpl{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--accent-bg)}
+.wf-tpl .wf-field{margin:0}.wf-tpl-label{font-weight:600;color:var(--text)}
+.wf-tpl select{width:100%;max-width:440px}
+.wf-tpl p{margin:6px 0 0}
+.tp-used{font-size:12px;line-height:1.35}

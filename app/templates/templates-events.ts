@@ -55,6 +55,9 @@ document.addEventListener("change", (e) => {
 });
 
 document.addEventListener("click", (e) => {
+  // From a workflow's Template row: go to the Templates page, with that template open when there is one.
+  const g = (e.target as HTMLElement).closest?.("[data-tpl-goto]") as HTMLElement | null;
+  if (g && g.dataset["tplGoto"] !== undefined) { const t = state.templates.records.find((x) => x.id === g.dataset["tplGoto"]); if (t) openTemplate(ui(), t); state.page = "templates"; return shell.draw(); }
   const b = (e.target as HTMLElement).closest?.("[data-tpl]") as HTMLElement | null;
   if (!b) return;
   const u = ui();

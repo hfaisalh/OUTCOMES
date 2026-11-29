@@ -15,6 +15,7 @@ import { flowChart } from "./workflow-flowchart";
 import { flowCaption, flowKey, flowTools, layersShown } from "./workflow-flow-panel";
 import { ICONS, iconHtml, itemIcon } from "../shared/icons";
 import { esc, type View } from "../shared/pages";
+import { templateRowHtml } from "../templates/workflow-template-row";
 
 const TICK = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const BIN = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>`;
@@ -85,6 +86,7 @@ function stagePanel(f: FrameworkTemplate, type: OutcomeType | undefined, stage: 
   if (stage === 7) return `<h3>Feedback</h3>
     <h3 class="wf-h">Decision: ask the donor for feedback</h3>
     ${flag("feedback", "Once the order is complete, the donor is asked for feedback")}
+    ${templateRowHtml(f, "feedback", v)}
     <p class="muted">This improves the quality of delivery. When the donor is asked, how, and the questions come later.</p>`;
   const living = unitModeOf(f) !== "once";
   const loop = reportLoopOf(f);
@@ -103,6 +105,7 @@ function stagePanel(f: FrameworkTemplate, type: OutcomeType | undefined, stage: 
     <p class="muted">${living ? "A living order: it is not finished by one delivery. The donor hears back on the cycle for as long as it runs, and it ends when the support ends." : "A transactional order: once it is complete the donor gets one completion report, and the order is closed."}</p>
     <div class="wf-two"><label class="wf-field"><span>The report the donor gets</span><input data-tpl="reportType" ${t} value="${esc(f.reportType)}" placeholder="Quarterly update"></label>
     ${living ? `<div class="wf-field"><span>The report repeats</span><button type="button" class="chipbtn" data-wf-stage="8">${loop ? `${esc(CYCLE_LABELS[loop])}${f.loopMonths ? `, for ${f.loopMonths} months` : ""}` : "Not repeated"}: set the loop</button></div></div>` : `<label class="wf-field"><span>How often the donor hears back</span><select data-tpl="cycle" ${t}>${(Object.keys(CYCLE_LABELS) as Cycle[]).map((y) => `<option value="${y}"${y === f.cycle ? " selected" : ""}>${esc(CYCLE_LABELS[y])}</option>`).join("")}</select></label></div>`}
+    ${templateRowHtml(f, "report", v)}${f.instalment === "per_period" ? templateRowHtml(f, "reminder", v) : ""}
     <p class="muted">Feedback from the donor after the order is complete comes later.</p>`;
 }
 

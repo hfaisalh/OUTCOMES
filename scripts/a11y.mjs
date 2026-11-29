@@ -55,6 +55,7 @@ const scenes = [{ name: "settings", js: go("settings") }, { name: "load the samp
   { name: "gifts, gift window", js: `${go("work-orders")};${click("tr[data-gift-open]")}` }, { name: "close the gift window", js: click("[data-gift-close]") },
   { name: "templates, empty", js: go("templates") }, { name: "templates, the starters added", js: click("[data-tpl=starters]") }, { name: "templates, one open with its preview", js: click("[data-tpl=open][data-id=TPL-0001]") },
   { name: "templates, a section switched on and the plain text view", js: `${click("[data-tpl-flag=behind]")};${click("[data-tpl=mode][data-m=text]")}` }, { name: "templates, the mobile view", js: `${click("[data-tpl=mode][data-m=email]")};${click("[data-tpl=width][data-w=mobile]")}` },
+  { name: "workflows, the Report panel with its template rows", js: `${go("workflows")};${click("[data-wf-stage='6']")}` }, { name: "workflows, the Feedback panel with its template row", js: click("[data-wf-stage='7']") },
   { name: "beneficiaries, person window", js: `${go("beneficiaries")};${click("[data-bn=open]")}` }, { name: "close", js: click("[data-bn=cancel]") }];
 let broken = 0;
 for (const s of scenes) {
