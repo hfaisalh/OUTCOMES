@@ -59,6 +59,8 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | pickup.ts | one pick-up for one organisation |
 | places-handler.ts | answers GET /api/outcomes?places=<letters> with place suggestions for the Area pickers (DECISIONS 274) |
 | record-tables.ts | the pure rules for keeping records in their own tables (DECISIONS 237) |
+| report-cookie.ts | the small signed cookie that remembers, for an hour, that a donor got into a report (DECISIONS 355) |
+| report-handler.ts | the public report page (DECISIONS 355) |
 | roles.ts | the example roles OUTCOMES knows how to test with, and which OUTCOMES permissions each holds (DECISIONS 91) |
 | signin-handler.ts | POST /api/owner-login (DECISIONS 250, 333, 334), the one address for signing in and for the accounts (the host allows only 12 functions) |
 | store.ts | the storage interface OUTCOMES needs from any database, and an in-memory version for tests and for a demo with no database |

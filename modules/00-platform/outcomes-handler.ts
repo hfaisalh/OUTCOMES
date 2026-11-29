@@ -14,6 +14,7 @@ import { perPeriodRule } from "../05-outcomes/outcomes.js";
 import { behindByKey } from "../09-allocation/missed-payment.js";
 import { handlePartner } from "./partner-handler.js";
 import { handlePlaces } from "./places-handler.js";
+import { handleReport } from "./report-handler.js";
 import { need, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { defaultConfig, setupOf } from "./store.js";
 import { writeContext } from "./outcomes/context.js";
@@ -29,6 +30,8 @@ export { MAX_OUTCOMES };
 // POST /api/outcomes  { action, ... }  see outcomes/table.ts for every action.
 // Needs permission to map items to change anything. Rule (DECISIONS 61): the server works out the commitments itself from the saved work orders, so a request cannot invent one.
 export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpResponse> {
+  // Rule (DECISIONS 355): the public report page. A donor opens it from the link in a message, with no staff or partner session, so it is answered before anything that looks for one.
+  if (req.query["report"] !== undefined) return handleReport(req, d);
   const write = req.method === "POST";
   if (req.method !== "GET" && !write) return text(404, "Not found.");
   // Rule (DECISIONS 274): place suggestions for the Area pickers, for staff and partners alike.

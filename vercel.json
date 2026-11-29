@@ -11,6 +11,12 @@
       "permanent": false
     }
   ],
+  "rewrites": [
+    {
+      "source": "/r/:org/:token",
+      "destination": "/api/outcomes?report=:token&org=:org"
+    }
+  ],
   "crons": [
     {
       "path": "/api/pickup",

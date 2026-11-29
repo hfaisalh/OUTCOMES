@@ -27,7 +27,7 @@ import type { HttpResponse } from "../http.js";
 import type { OutCtx } from "./context.js";
 
 // --- What the pure rules read ---
-function gatherOf(c: OutCtx, workOrders: WorkOrder[]): GatherInput {
+export function gatherOf(c: Pick<OutCtx, "S" | "config" | "fw" | "behind" | "todayStr">, workOrders: WorkOrder[]): GatherInput {
   const { S, config } = c;
   return {
     today: c.todayStr, workOrders, assignments: S.assignments.records, allocations: S.allocations.records, progress: S.progress.records, frameworks: c.fw, outcomeTypes: S.outcomeTypes,
