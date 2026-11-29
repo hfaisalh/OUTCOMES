@@ -29,12 +29,15 @@
 
 | File | What it holds |
 |---|---|
+| choice.ts | the template choices a workflow may hold (DECISIONS 351): one for its report, one for its reminder about payments and one for its feedback request |
+| defaults.ts | picks the starter template a workflow gets when it has made no choice of its own (DECISIONS 351), from what the workflow is |
 | fields.ts | the catalogue of what a donor report or feedback template may say (DECISIONS 350): the fields it can merge in, such as {{supporter}} and {{benefit}}, and... |
 | parse.ts | reads the words of a template (DECISIONS 350) into a small tree and reports what is wrong with it |
 | plain-text.ts | makes the plain-text version of a finished HTML email (DECISIONS 350), for mail programs that do not show HTML and for the preview's text view |
 | render.ts | merges one gift into a template (DECISIONS 350): each {{field}} becomes its value, and each section is kept or dropped by its condition |
 | report-fields.ts | finds the beneficiary details an organisation has switched on "In the donor report", from its outcome types and its kinds of benefit, so a template may... |
+| resolve.ts | works out which template each slot of a workflow uses (DECISIONS 351), and which workflows use each template |
 | sanitise.ts | cleans the HTML a person pastes into a template (DECISIONS 350), so it is safe to preview and to email |
-| templates.ts | the templates an organisation has (DECISIONS 350) and the requests that change them: save (add or change), remove, add the starter templates, and reset one... |
+| templates.ts | the templates an organisation has (DECISIONS 350) and the requests that change them: save (add or change), remove, load the full set of starters, and reset... |
 | validate.ts | checks a template before it is saved (DECISIONS 350) and gives back the clean HTML to keep |
 <!-- files:end -->

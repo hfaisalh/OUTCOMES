@@ -20,6 +20,7 @@
  * What it does hold is how an instalment COUNTS toward a unit (DECISIONS 52, 58): that is a property of the kind of
  * item, so it is a setting of the category.
  */
+import type { TemplateChoice } from "../22-templates/choice.js";
 
 // How often a donor hears back.
 export type Cycle = "monthly" | "quarterly" | "half_yearly" | "annual" | "on_delivery";
@@ -47,7 +48,7 @@ export const INSTALMENT_LABELS: Record<InstalmentRule, string> = {
 };
 
 // The settings that decide the flow of an order. Before decision 59 these were held inside each category (the "legacy" shape, still read and migrated).
-export interface Framework {
+export interface Framework extends TemplateChoice {
   assign?: "auto" | "suggest"; // how a released work order is handed to a partner (DECISIONS 137). Absent: the outcome type's setting, else suggest
   confirmDays?: number; // days a partner has to confirm (approve or reject) an assigned batch (DECISIONS 139). Absent: 3
   confirmTell?: string; // what the donor is told when the partner has confirmed
@@ -140,7 +141,6 @@ export function removeCategory(categories: Category[], map: ItemMap, id: string)
 }
 
 // ---- Framework templates (DECISIONS 59) ----
-
 const freshId = (name: string, taken: string[]): string => {
   const base = slugify(name) || "framework";
   let id = base;
@@ -352,7 +352,7 @@ export const isCurrentCategory = (x: unknown): x is Category => {
 export const isFrameworkTemplate = (x: unknown): x is FrameworkTemplate => {
   const f = x as FrameworkTemplate | null;
   return !!f && typeof f.id === "string" && f.id !== "" && typeof f.name === "string" && typeof f.unit === "string" && typeof f.reportType === "string" && typeof f.cycle === "string" && f.cycle in CYCLE_LABELS
-    && Number.isInteger(f.unitsPerBeneficiary) && f.unitsPerBeneficiary >= 1 && (f.instalment === undefined || f.instalment === "per_period" || f.instalment === "share_of_whole") && (f.icon === undefined || typeof f.icon === "string") && (f.assign === undefined || f.assign === "auto" || f.assign === "suggest") && (f.confirmDays === undefined || (Number.isInteger(f.confirmDays) && f.confirmDays >= 0 && f.confirmDays <= 60)) && (f.confirmTell === undefined || typeof f.confirmTell === "string") && [f.reassign, f.urgent, f.approve, f.feedback].every((b) => b === undefined || typeof b === "boolean")
+    && Number.isInteger(f.unitsPerBeneficiary) && f.unitsPerBeneficiary >= 1 && (f.instalment === undefined || f.instalment === "per_period" || f.instalment === "share_of_whole") && (f.icon === undefined || typeof f.icon === "string") && (f.assign === undefined || f.assign === "auto" || f.assign === "suggest") && (f.confirmDays === undefined || (Number.isInteger(f.confirmDays) && f.confirmDays >= 0 && f.confirmDays <= 60)) && (f.confirmTell === undefined || typeof f.confirmTell === "string") && [f.reassign, f.urgent, f.approve, f.feedback].every((b) => b === undefined || typeof b === "boolean") && [f.reportTemplate, f.reminderTemplate, f.feedbackTemplate].every((t) => t === undefined || (typeof t === "string" && t.length <= 40))
     && (f.stages === undefined || (Array.isArray(f.stages) && f.stages.length <= 20 && f.stages.every((t) => !!t && typeof t.id === "string" && typeof t.label === "string" && Number.isInteger(t.days) && t.days >= 0 && t.days <= 365 && Array.isArray(t.needs) && t.needs.every((n) => typeof n === "string") && typeof t.photo === "boolean" && typeof t.canPause === "boolean" && typeof t.tell === "string")))
     && (f.tasks === undefined || (Array.isArray(f.tasks) && f.tasks.length <= 30 && f.tasks.every((t) => !!t && typeof t.id === "string" && typeof t.label === "string" && Number.isInteger(t.afterMonths) && t.afterMonths >= 0 && t.afterMonths <= 120 && typeof t.photo === "boolean")))
 ;

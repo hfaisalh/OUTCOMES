@@ -85,10 +85,11 @@ export function automationRules(s: LiveSettings): RuleSection[] {
       { text: "A shared outcome (several gifts funding one) is one piece of work. It is collecting until its gifts reach the whole, and has no start, no clock and no steps until then. It starts the day it was funded, a step is taken once for every gift in it, and each donor's report says their gift helped fund it with others.", decision: "DECISIONS 342" },
       { text: "A batch is closed by a person, once every gift in it has completed its first round.", decision: "DECISIONS 232, 319" },
     ] },
-    { code: ["modules/12-progress"], id: "reporting", title: "Reporting that repeats", intro: "For a living gift, such as a sponsorship, where payments keep coming.", rules: [
+    { code: ["modules/12-progress", "modules/22-templates"], id: "reporting", title: "Reporting that repeats", intro: "For a living gift, such as a sponsorship, where payments keep coming.", rules: [
       { text: "A living workflow repeats its report on its cycle for as long as payments continue. Each round is Report, then Complete, and the next Report falls due one cycle after the last Complete.", decision: "DECISIONS 317, 319" },
       { text: "The loop ends, and the gift goes on to Feedback, when its plan was completed or when the months set for reporting have passed since the first report.", decision: "DECISIONS 318, 319" },
       { text: "If the plan is paused or cancelled, or the beneficiary leaves, the allocation ends. The gift falls back to before allocation and is no longer followed. Allocated again, its rounds start afresh.", decision: "DECISIONS 186, 319" },
+      { text: "What each report, reminder and feedback request says comes from a template. A workflow uses the template it was given, else a default picked from what the workflow is (a sponsorship that repeats, a gift delivered once, work in phases, an activity). Nobody has to match them by hand.", decision: "DECISIONS 350, 351" },
     ] },
     { code: ["modules/02-project-rules/timeline.ts"], id: "timing", title: "How the clock runs", intro: "When a gift's journey starts, and how long it has.", rules: [
       { text: "A single payment starts the journey the day it is paid. A workflow that releases only when fully paid starts it at the last payment; any other starts it at the first.", decision: "DECISIONS 316" },

@@ -297,7 +297,17 @@ Kept in the saved setup as `templates: { records, counter }`. Made once for the 
 | `html` | The email as cleaned HTML, up to 200 KB. It may use `{{fields}}` and `{{#if condition}}` sections |
 | `version` | 1 at the start, up by one on every change, so an old send can be traced to the wording it used |
 | `updatedAt`, `updatedBy` | When and by whom it was last saved |
-| `starter` | Set when it was made from a starter template (`report`, `reminder`, `feedback`), so it can be reset to it |
+| `starter` | Set when it was made from a starter template (its key, such as `sponsorship-report`; the nine keys are in `modules/22-templates/starters/index.ts`), so it can be reset to it and found as a workflow's default |
 
-**Fields a template may use:** supporter, organisation, benefit, amount, since, project, partner, progress, percent, next_due, beneficiary_first_name, beneficiary_photo, report_link, and `beneficiary.<detail>` for a detail switched on "In the donor report" with a safe name. **Conditions:** behind, first_report, last_report, has_photo, shared_outcome (with `#if` or `#unless`). No contact detail, ID number, surname or place is ever a field.
+**Fields a template may use:** supporter, organisation, benefit, amount, since, project, partner, progress, percent, next_due, beneficiary_first_name, beneficiary_photo, report_link, giving_link, outcome_ref (a reference such as PMP-0007, never a place), completed_on, renew_by, grace_days, and `beneficiary.<detail>` for a detail switched on "In the donor report" with a safe name. **Conditions:** behind, first_report, last_report, has_photo, shared_outcome (with `#if` or `#unless`). No contact detail, ID number, surname or place is ever a field.
 
+## Template choices of a workflow (DECISIONS 351)
+Three optional fields on a workflow (the saved framework template). A workflow that has none uses the default picked from what it is (`modules/22-templates/defaults.ts`).
+
+| Field | Meaning |
+|---|---|
+| `reportTemplate` | The ID of the template used for the workflow's report (kind `report`). Absent: the default |
+| `reminderTemplate` | The ID of the template used for the missed payment reminder (kind `reminder`). Absent: the default for a gift paid again and again, none for a gift paid once |
+| `feedbackTemplate` | The ID of the template used for the feedback request (kind `feedback`). Absent: the default Feedback request, none if the workflow switched feedback off |
+
+A choice that points at a template that was removed, or one of the wrong kind, is ignored and the default is used.
