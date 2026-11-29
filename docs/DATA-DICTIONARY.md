@@ -284,3 +284,20 @@ Stored on the organisation's setup as `itemUnits`, by CRM item id.
 
 ## itemTimelines (DECISIONS 316)
 Per item id, an optional `days`: the days a gift of that benefit has to be fulfilled, counted from the start of its journey. Absent: the default (90). The workflow, not the item, says when the journey starts (full payment when it releases only when fully paid, else the first payment) and which stage counts as fulfilled (`fulfilled` on the workflow: allocated, delivered or complete).
+
+## Template (DECISIONS 350)
+Kept in the saved setup as `templates: { records, counter }`. Made once for the organisation; a workflow uses one later.
+
+| Field | Meaning |
+|---|---|
+| `id` | TPL-0001, permanent, never reused |
+| `name` | What staff call it, used once in the organisation (capitals ignored), up to 80 characters |
+| `kind` | `report` (progress to the donor), `reminder` (a note about payments, added to a report) or `feedback` (asking how it went) |
+| `subject` | One line of plain text that may use fields, up to 150 characters |
+| `html` | The email as cleaned HTML, up to 200 KB. It may use `{{fields}}` and `{{#if condition}}` sections |
+| `version` | 1 at the start, up by one on every change, so an old send can be traced to the wording it used |
+| `updatedAt`, `updatedBy` | When and by whom it was last saved |
+| `starter` | Set when it was made from a starter template (`report`, `reminder`, `feedback`), so it can be reset to it |
+
+**Fields a template may use:** supporter, organisation, benefit, amount, since, project, partner, progress, percent, next_due, beneficiary_first_name, beneficiary_photo, report_link, and `beneficiary.<detail>` for a detail switched on "In the donor report" with a safe name. **Conditions:** behind, first_report, last_report, has_photo, shared_outcome (with `#if` or `#unless`). No contact detail, ID number, surname or place is ever a field.
+

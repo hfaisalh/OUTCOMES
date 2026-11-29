@@ -59,7 +59,7 @@ After these: donor feedback (module 7 below), then partner data capture.
 
 | Module | What it does |
 |---|---|
-| **Donor feedback** | Report templates (drag blocks), the report to the donor, write back to the CRM. Needs an outgoing channel from the CRM. After the engine is finished. |
+| **Donor feedback** | The templates, the report to the donor and the way back to the CRM. Agreed 29/11/26 (DECISIONS 350): templates are pasted HTML with a field catalogue, a CRM outbox, a hosted report page with an emailed code. Order: 1 templates and preview (**built 29/11/26, behind the switch Report templates**), 2 outbox record and file download, 3 hosted report page, 4 registered senders and sending rules, 5 sending from OUTCOMES. |
 | **Partner data capture** | Beneficiaries by CSV or one by one, mobile entry, approvals. |
 | **CRM layer** | An OUTCOMES role for people arriving from the CRM button; they get the smaller of the two. Only matters once that button is live. |
 | **Two-step sign-in** | For administrators and platform administrators. |
@@ -104,5 +104,5 @@ Open, in the order to do them:
 
 1. **Split by subject** the 9 files over the 300 line alarm, when next worked on: `modules/06-projects/projects.ts` (968), `app/shared/pages.ts` (413), `modules/07-beneficiaries/sample-setup.ts` (412), `modules/01e-crm-export-adapter/export-adapter.ts` (385), `modules/05-outcomes/outcomes.ts` (366), `modules/02-project-rules/categories.ts` (359), `modules/02-project-rules/workflows.ts` (339), `modules/09-allocation/allocation.ts` (331) and `modules/08-assignment/assignment.ts` (322). Done already: `app/main.ts`, `app/gifts/gifts-page.ts`, `modules/00-platform/outcomes-handler.ts`.
 2. **Staging database** (a separate Neon branch) so Preview deployments stop sharing the live database. Not yet agreed.
-3. **Donor report and feedback templates and the outgoing channel** (see Later). Today a person records that a report or feedback was sent.
+3. **Donor report and feedback** (DECISIONS 350). Step 1, templates and preview, is built behind the switch Report templates. Next: the outbox record and its file download. Today a person records that a report or feedback was sent.
 4. Small gaps already listed above: a partner view of a shared outcome as one line, Agreements in the demo, reminders for approvals and agreements that wait a long time.
