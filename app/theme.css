@@ -1066,3 +1066,6 @@ details.pf-opt>summary{justify-content:flex-start}details.pf-opt>summary::after{
 /* The partner's home must never be wider than the screen: its cards may shrink, and a table inside one scrolls in its own frame (DECISIONS 367). */
 .phome-main,.phome-main>*,.phome-grid>*{min-width:0;max-width:100%}.phome-main .tablewrap{max-width:100%;overflow-x:auto}
 .phome-col,.phome-side,.pd-col{grid-template-columns:minmax(0,1fr)}
+
+/* In the partner's form, only what is needed shows first and the details for a complete record are one press away (DECISIONS 367). */
+details.pe-more{margin-top:12px}details.pe-more>.pe-grid{padding-top:6px;margin-bottom:6px}details.pe-more>summary .muted{margin-left:8px}

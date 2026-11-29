@@ -1384,3 +1384,10 @@ The message after an action sat at the top of the page, which a person working d
 
 - **365.** Tick boxes and radio buttons were 13 pixels and number boxes 20 high, too small to hit. They are now 20 pixels (number boxes 28 high), in the accent colour.
 - **366.** The partner profile had eleven sections open at once, though only the name and the type are required. The sections about the law and funding, safeguarding, where they work, how they report, notes and documents, and extra fields are folded away under their names with the word optional, and a section that already holds something is open, so nothing filled in is hidden. Everything is still saved and read back exactly as before.
+
+## 367 (29/11/26): smaller first views for the long forms, and a few alignment fixes
+
+- The partner's Add a beneficiary form now shows the name and the project, which are all that is required, and keeps the date of birth, guardian, ID, family, place and own reference under "Details for a complete record", open when editing or when something is already filled in. Nothing is dropped from the request.
+- In a window's footer, Remove sits on the left in the warning colour, apart from Cancel and Save (beneficiary and project forms, as the partner form already did).
+- Fields in a row line up at the top, so a help line under one field no longer pushes the next field down (the beneficiary window's Area and Given by partner).
+- The partner's home no longer grows wider than a phone screen: its cards shrink, and a table inside scrolls in its own frame.
