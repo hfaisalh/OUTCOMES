@@ -1,11 +1,11 @@
 # Roadmap
 
 One module at a time. Each ends with: working screen, tests, module README, decisions logged, Faisal's sign-off.
-Last brought in line with the app: 28/11/26 (decisions up to 338). Detail for each module is in its README and in `docs/DECISIONS.md`.
+Last brought in line with the app: 29/11/26 (decisions up to 349). **Kept up to date as we go:** every piece of work ends with this file changed in the same commit. Detail for each module is in its README and in `docs/DECISIONS.md`.
 
 ## Where we are
 
-The gift journey is built from the CRM feed to a closed batch: work order, Assign, Confirm, Allocate, Progress (phases, review, report, complete), Feedback recorded by a person, and the reporting loop for living sponsorships. Around it are the Dashboard, the partner portal and dashboard, Automation, Home with the setup guide, the platform console and Users. The agreed order of work now is: **finish the engine (the rules and the earlier stages) before the donor feedback report.**
+The gift journey is built from the CRM feed to a closed batch: work order, Assign, Confirm, Allocate, Progress (phases, review, report, complete), Feedback recorded by a person, and the reporting loop for living sponsorships. Around it are the Dashboard, the partner portal and dashboard, Automation, Home with the setup guide, the platform console and Users. The Workflows page now shows the agreed flow chart (rules above, needs below), the side menu folds to icons, and the code is being split into feature files (see Quality and handover). The agreed order of work now is: **finish the engine (the rules and the earlier stages) before the donor feedback report.**
 
 ## Next, in the agreed order (28/11/26)
 
@@ -16,7 +16,7 @@ The gift journey is built from the CRM feed to a closed batch: work order, Assig
 | N3 | **Sponsorship lifecycle: renewals, lapses, offboarding** | Part of the sponsorship workflow and the sponsorship item type. | Built 28/11/26 (DECISIONS 340): renewal keeps the child for the renewal days, lapses by N1 and N2, offboarding follows the benefit's When a beneficiary ends setting. Telling the sponsor waits for the donor report |
 | N4 | **Several gifts funding one outcome, managed under Projects** | The project holds a funding pool for a shared outcome (a pump, a house) and gifts are counted towards it. Agreed 28/11/26. | Built 28/11/26, first part (DECISIONS 341): gifts join one outcome, shown as one row with every donor, project switch. Second part (DECISIONS 342): a shared outcome is one piece of work that starts when funded. Not built: a partner view of the shared outcome as one line |
 | N5 | **Agreements library per partner** | Agreements with dated versions and a rate per benefit; new prices make a new agreement and the old one is closed. Active only when BOTH the organisation and the partner have approved it. | Built 28/11/26 (DECISIONS 343): Agreements tab on the partner window, the partner approves or declines on its screen, assignments record their agreement. Not built: costs above the agreement, the agreement on the batch card, invoices |
-| N6 | **Finalise the rules page and the workflow engine** | Every rule shown must be one the system really applies, and every applied rule must be shown. | First part built 28/11/26 (DECISIONS 345): each rule and group is traceable to a decision and to code, checked by a test; Beneficiaries, Who sees what and Partner costs added. Workflow diagram agreed 28/11/26 (DECISIONS 346): acceptance is recorded not awaited, agreements never required. Diagram built into the Workflows page 28/11/26 (DECISIONS 347) |
+| N6 | **Finalise the rules page and the workflow engine** | Every rule shown must be one the system really applies, and every applied rule must be shown. | First part built 28/11/26 (DECISIONS 345): each rule and group is traceable to a decision and to code, checked by a test; Beneficiaries, Who sees what and Partner costs added. Workflow diagram agreed 28/11/26 (DECISIONS 346): acceptance is recorded not awaited, agreements never required. Diagram built into the Workflows page 28/11/26 (DECISIONS 347), given the full width, a folding side menu and one icon family 29/11/26 (DECISIONS 348, 349). Done unless the rules change |
 
 After these: donor feedback (module 7 below), then partner data capture.
 
@@ -77,19 +77,31 @@ To do after the engine is finished. Not before, so a move does not collide with 
 - Rename the code's `Project` to `Partner` and `GiftProject` to `Project` in the same pass.
 - Do it once, mechanically, one feature at a time, with the tests green after each. No behaviour change.
 
-## Later to-do: a layered flow chart that shows the rules and what each stage needs (25/11/26)
+## Done: a layered flow chart that shows the rules and what each stage needs (25/11/26, built 28/11/26)
 
-Improve the flow chart on the Workflows page with three layers (Flow, Rules, Needs), a card opened by clicking a stage, live Needs checks, and built or not built on each stage. Written from the recorded decisions and the workflow's own settings, so the chart and the system cannot disagree. This belongs with N6. Note: Confirmation, Review, Report and Feedback are now built; only the donor report is not.
+Built as DECISIONS 347 to 349. Kept here for the record. The original ask: improve the flow chart on the Workflows page with three layers (Flow, Rules, Needs), a card opened by clicking a stage, live Needs checks, and built or not built on each stage. Written from the recorded decisions and the workflow's own settings, so the chart and the system cannot disagree. This belongs with N6. Note: Confirmation, Review, Report and Feedback are now built; only the donor report is not.
 
 ## Quality and handover (28/11/26)
 
 | Area | State | Notes |
 |---|---|---|
-| Tests | 1,524 passing | `npx vitest run`, with `npx tsc --noEmit`, `npm run build` and `npm run a11y` before every push. |
+| Tests | 1,636 passing | `npx vitest run`, with `npx tsc --noEmit`, `npm run build` and `npm run a11y` before every push. |
 | Security | Hardened (DECISIONS 291, 295, 333, 334) | Headers and CSP, sign-in limit, cross-site refusal, partner isolation tested, no shared passphrase, hashed passwords, platform administrators kept apart. Open items in `docs/SECURITY.md`. |
 | Accessibility | WCAG 2.2 AA clean on every staff page and window | `npm run a11y`. Next: a manual screen-reader pass; partner screens in the automated run. |
-| Structure | `app/` grouped by feature | Next: split `app/main.ts`, `modules/06-projects/projects.ts` and `app/gifts/gifts-page.ts` to under 200 lines. |
+| Structure | `app/` grouped by feature | **In progress 29/11/26:** `app/main.ts` (1,652 lines) is being split into feature files with no change in behaviour, then `modules/00-platform/outcomes-handler.ts` and `app/gifts/gifts-page.ts`. Still over 200 lines after that: `modules/06-projects/projects.ts` (968) and about 20 others (list in the 29/11/26 review below). |
 | Performance | One large script | Next: load each page's code when first opened. |
+| Repository | Own code only | Third-party design skills were moved out to the global Claude skills folder and removed from git (29/11/26). |
 | Brand | Logo, icons, manifest (DECISIONS 292) | |
 | Safety | Backup, restore and delete scripts with dry runs; separate test organisations | `scripts/db-*.mjs`, `docs/SAMPLE-WORLD.md`. |
 | Waiting on a decision | The developers' answer on Salesforce versus alongside. (Agreements are built, and partner costs stay record only.) | |
+
+## Review of everything built (29/11/26)
+
+Checked: types clean, 1,636 tests pass, no audit findings, every file has its header, no em dash in our code or docs.
+
+Open, in the order to do them:
+
+1. **Split the big files** to under 200 lines: `app/main.ts`, `modules/00-platform/outcomes-handler.ts` (579), `app/gifts/gifts-page.ts` (600), then `modules/06-projects/projects.ts` (968), `app/shared/pages.ts` (413), `modules/07-beneficiaries/sample-setup.ts` (412), `modules/01e-crm-export-adapter/export-adapter.ts` (385) and the rest. In progress.
+2. **Staging database** (a separate Neon branch) so Preview deployments stop sharing the live database. Not yet agreed.
+3. **Donor report and feedback templates and the outgoing channel** (see Later). Today a person records that a report or feedback was sent.
+4. Small gaps already listed above: a partner view of a shared outcome as one line, Agreements in the demo, reminders for approvals and agreements that wait a long time.

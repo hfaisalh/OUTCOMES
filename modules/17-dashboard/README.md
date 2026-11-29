@@ -1,0 +1,20 @@
+# 17 Dashboard
+
+**Purpose:** the numbers behind the Dashboard (DECISIONS 301, 304, 311, 316): how far each gift has travelled from "paid" to "complete", how old it is against the time its benefit has, and how that changed month by month.
+
+**Inputs:** counts and dates the screens already hold. `facts.ts` takes the journey counts, `age.ts` takes each gift's dates and the days its benefit has, `trends.ts` takes each gift's dates for every step. The screens in `app/dashboard/` gather them.
+
+**Outputs:**
+- `facts.ts`: the seven stages (in, assigned, confirmed, allocated, delivered, reviewed, complete) with done, of, late and a percentage, one fulfilment score, and splits (the biggest parts plus "Other").
+- `age.ts`: a count for each stage and age band, for the age against stage scatter.
+- `trends.ts`: one point per month (the state at month end and what happened in the month), the median days between steps, and a short list of what improved.
+
+**Decisions:**
+- A stage with nothing to measure says "no data yet" and is left out of the score. It is never shown as zero.
+- Late is advice only. Nothing moves by itself.
+- The score of an old month never changes when later months do.
+- A speed is the median, so one very slow gift does not hide a good month.
+
+**Code:** pure functions with no database and no screen, so they can be ported to another stack (CLAUDE.md rule 4).
+
+**How to test:** `npx vitest run modules/17-dashboard`. The tests use invented gifts only.
