@@ -1,0 +1,26 @@
+# app/shared
+
+Where things are in this folder. Each file's own header says what it does, who calls it and what it depends on.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| api.ts | the page's calls to the OUTCOMES server (modules/00-platform/handlers.ts) |
+| dates.ts | how dates are shown everywhere in OUTCOMES (DECISIONS 120): day, month and year in two digits each, 22/11/26, and 22/11/26 21:21 with a time |
+| icons.ts | the icon set for items and outcomes (DECISIONS 107): an orphan, a student, a Hifz student, an Aalim, a university student, a small pump, a large pump, a... |
+| list-controls.ts | the controls shared by the lists (DECISIONS 214, 215, 217): sorting by a column heading, the funnel that filters a column by its values, the column chooser... |
+| list-events.ts | the clicks, changes and keys of the lists' shared tools (DECISIONS 222, 224, 226, 229, 231, 232): sort by a heading, filter by value, choose columns, the... |
+| list-frames.ts | gives every list in a page the same frame (DECISIONS 208): the heading row stays in view while the rows scroll inside a framed box, and the box is a white... |
+| nav-icons.ts | the icons of the side menu and the Settings menu (DECISIONS 349) |
+| page-tabs.ts | Purpose: tabs inside a page (Assignment, Allocate), so one table is on screen at a time and nobody scrolls past the others. |
+| pages.ts | turns the app state into the HTML of each page (work orders, dashboard, categories, other sources, settings) |
+| place-picker.ts | the Area field with place suggestions (DECISIONS 274) |
+| popover.ts | the one drop-down panel the lists use for "filter this column by its values" and "choose the columns" (DECISIONS 229) |
+| site-chip.ts | the small country code chip (GB, US, NO) that shows where a gift came from (DECISIONS 261), so the flow of a gift can be followed by country |
+| switch.ts | the one on/off switch used everywhere a setting or a mark can be on or off (DECISIONS 285), first for every Priority control, so they look and behave the... |
+| symbols.ts | the one set of small icons the lists use for what a gift is and what state it is in (DECISIONS 216) |
+| table-tools.ts | gives every list in OUTCOMES the tools the Gifts list has (DECISIONS 222): click a heading to sort, a funnel in a heading to keep only some values, and a... |
+| windows.ts | opens and closes the pop-up windows (DECISIONS 225, 220): a window eases in when it opens (not when it is redrawn after a change inside it) and out when it... |
+<!-- files:end -->

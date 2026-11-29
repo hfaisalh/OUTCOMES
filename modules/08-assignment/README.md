@@ -36,3 +36,13 @@ The screen is `app/allocation/assignment-page.ts`. Assignments are saved on the 
 ## Batches (DECISIONS 203)
 
 `batches.ts` labels each assignment with its partner's batch number (a new batch after every N, N is the partner's Batch size setting, 10 if empty), and works out for each batch how many work orders it holds and how many are covered by a place or an outcome. Nothing waits for a batch to fill. Seen on the Assignment page (Batches card and Batch column) and in the gift window. Test: `npx vitest run modules/08-assignment`.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| assignment.ts |  |
+| batches.ts | Batches (DECISIONS 203) |
+| priority-gifts.ts | gifts marked Priority (DECISIONS 284) |
+<!-- files:end -->

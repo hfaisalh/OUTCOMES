@@ -36,3 +36,14 @@ No centre column, no deleted or replaced markers, no line total. Replaced orders
 
 ## How to test
 `npm test`. Tests use the invented `samples/export-*.csv` files.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| compact.ts | packs feed rows into a small table for sending to the server, and unpacks them |
+| export-adapter.ts | turns the CRM Export Centre's files (Donation lines, Catalogue items, Recurring plans) into feed rows in the shape of docs/CRM-FEED-SPEC.md, so OUTCOMES can... |
+| old-site.ts | finds the payments a carried-over recurring plan already had on the previous website (DECISIONS 269), from the CRM's Legacy donations export, and summarises... |
+| site.ts | turns the CRM's site (the website a gift was given on: UK, USA, Norway, and others to come) into a short country code, so every gift carries where it came... |
+<!-- files:end -->

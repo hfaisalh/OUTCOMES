@@ -49,3 +49,13 @@ The screens are `app/projects/projects-page.ts` and `app/projects/project-form.t
 
 ## How to test
 `npm test`. To try it: Partners, New partner (name and type), Save. Then on its Structure tab add the levels (Branch, then Class and House under it), a type (Child, belongs to Branch, grouped by Class and House, sponsored as shared parts) and a place (Branch 1) with its groups (Class 5A, Rose House). Then on its Beneficiaries tab add 20 to Branch 1 in Class 5A and Rose House.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| clusters.ts | the clusters of a project (DECISIONS 152, 158, 161) |
+| projects.ts | projects, the structure each one defines for itself (levels such as Branch, Block, Class), the places in that structure (nodes), the types of beneficiary... |
+| readiness.ts | checks that each gift item is connected end to end before Assignment is built on top (DECISIONS 156): it has a workflow, a type, at least one partner that... |
+<!-- files:end -->

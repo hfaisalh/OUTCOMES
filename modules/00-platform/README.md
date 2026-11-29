@@ -41,3 +41,25 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 
 ## How to test
 `npm test`. The handlers are tested without a network, using the memory store and invented data.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| change-log.ts | works out what a save changed, for the change log (DECISIONS 235 step 2, docs/DATABASE-REVIEW.md) |
+| guard.ts | two small protections for the server (DECISIONS 291): a limit on wrong sign-in tries, and a refusal of requests that change something but come from another... |
+| handlers.ts | the server's endpoints written as plain functions: a request goes in, a response comes out |
+| http.ts | the small shared pieces every endpoint uses (DECISIONS 233): the request and response shapes, the dependencies an endpoint is given, the JSON and text... |
+| launch-token.ts | makes and checks the signed tokens used for sign-in (DECISIONS 32) |
+| logins.ts | the test sign-in accounts (DECISIONS 250) |
+| outcomes-handler.ts | the /api/outcomes endpoint (DECISIONS 233) |
+| partner-handler.ts | the partner's own slice, its answers to gifts (accept or refuse) (DECISIONS 254), and its own beneficiaries (add and complete, DECISIONS 260) (DECISIONS... |
+| pg-store.ts | the Store (store.ts) on a Postgres database |
+| pickup.ts | one pick-up for one organisation |
+| places-handler.ts | answers GET /api/outcomes?places=<letters> with place suggestions for the Area pickers (DECISIONS 274) |
+| record-tables.ts | the pure rules for keeping records in their own tables (DECISIONS 237) |
+| roles.ts | the example roles OUTCOMES knows how to test with, and which OUTCOMES permissions each holds (DECISIONS 91) |
+| signin-handler.ts | POST /api/owner-login (DECISIONS 250, 333, 334), the one address for signing in and for the accounts (the host allows only 12 functions) |
+| store.ts | the storage interface OUTCOMES needs from any database, and an in-memory version for tests and for a demo with no database |
+<!-- files:end -->

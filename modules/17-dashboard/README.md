@@ -18,3 +18,13 @@
 **Code:** pure functions with no database and no screen, so they can be ported to another stack (CLAUDE.md rule 4).
 
 **How to test:** `npx vitest run modules/17-dashboard`. The tests use invented gifts only.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| age.ts | the "age against stage" measure of the Dashboard (DECISIONS 311, reworked in 316) |
+| facts.ts | the numbers behind the Dashboard (DECISIONS 301), worked out from counts the screens already hold: the journey of a gift from "in" to "complete" with how... |
+| trends.ts | the monthly trends behind the Dashboard (DECISIONS 304): how the journey of a gift looked at the end of each month, how fast each step was taken, and what... |
+<!-- files:end -->

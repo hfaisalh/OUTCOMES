@@ -13,3 +13,11 @@
 **Not built, on purpose.** Holding Placement until a gift is confirmed (Allocate still works on any assigned gift). Moving a late gift automatically: a late answer is advised only (the page says how many days late and points to Assignment), by agreement. Skipping the rejecting partner when the automatic rule runs again: a rejected gift stays assigned until a person chooses another partner.
 
 **How to test.** `npx vitest run modules/11-confirmation`. Tests use invented data and double as examples.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| confirmation.ts | Confirmation (DECISIONS 139, 202) |
+<!-- files:end -->

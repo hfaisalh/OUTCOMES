@@ -88,9 +88,9 @@ Built as DECISIONS 347 to 349. Kept here for the record. The original ask: impro
 | Tests | 1,636 passing | `npx vitest run`, with `npx tsc --noEmit`, `npm run build` and `npm run a11y` before every push. |
 | Security | Hardened (DECISIONS 291, 295, 333, 334) | Headers and CSP, sign-in limit, cross-site refusal, partner isolation tested, no shared passphrase, hashed passwords, platform administrators kept apart. Open items in `docs/SECURITY.md`. |
 | Accessibility | WCAG 2.2 AA clean on every staff page and window | `npm run a11y`. Next: a manual screen-reader pass; partner screens in the automated run. |
-| Structure | `app/` grouped by feature | **29/11/26:** `app/main.ts` split from 1,652 to 78 lines (folders `app/session/`, `outcomes/`, `draw/`, `windows/`, `events/`), `app/gifts/gifts-page.ts` from 600 to 191, and `modules/00-platform/outcomes-handler.ts` from 579 to 59 (one file per feature in `modules/00-platform/outcomes/`, actions listed in `table.ts`), all with no change in behaviour. Next: `modules/06-projects/projects.ts` (968) and about 20 others. |
+| Structure | `app/` grouped by feature | **29/11/26:** `app/main.ts` split from 1,652 to 78 lines (folders `app/session/`, `outcomes/`, `draw/`, `windows/`, `events/`), `app/gifts/gifts-page.ts` from 600 to 191, and `modules/00-platform/outcomes-handler.ts` from 579 to 59 (one file per feature in `modules/00-platform/outcomes/`, actions listed in `table.ts`), all with no change in behaviour. Over the 300 line alarm: 9 files (list in the 29/11/26 review below), to be split by subject when next worked on. |
 | Performance | One large script | Next: load each page's code when first opened. |
-| Size guard | Built 29/11/26 | `modules/21-standards/file-size.test.ts` fails on any new file over 200 lines and on any listed file that grows, so the splitting is not needed again. |
+| Structure guard | Built 29/11/26 | One subject per file, named for what it holds. `modules/21-standards/structure.test.ts` checks every file has a header and is listed in its folder's README (`npm run readmes` writes the tables), with 300 lines as an alarm only. Replaces the 200 line limit. |
 | Repository | Own code only | Third-party design skills were moved out to the global Claude skills folder and removed from git (29/11/26). |
 | Brand | Logo, icons, manifest (DECISIONS 292) | |
 | Safety | Backup, restore and delete scripts with dry runs; separate test organisations | `scripts/db-*.mjs`, `docs/SAMPLE-WORLD.md`. |
@@ -102,7 +102,7 @@ Checked: types clean, 1,636 tests pass, no audit findings, every file has its he
 
 Open, in the order to do them:
 
-1. **Split the big files** to under 200 lines. Done: `app/main.ts`, `app/gifts/gifts-page.ts`, `modules/00-platform/outcomes-handler.ts`. Next: `modules/06-projects/projects.ts` (968), `app/shared/pages.ts` (413), `modules/07-beneficiaries/sample-setup.ts` (412), `modules/01e-crm-export-adapter/export-adapter.ts` (385) and the rest.
+1. **Split by subject** the 9 files over the 300 line alarm, when next worked on: `modules/06-projects/projects.ts` (968), `app/shared/pages.ts` (413), `modules/07-beneficiaries/sample-setup.ts` (412), `modules/01e-crm-export-adapter/export-adapter.ts` (385), `modules/05-outcomes/outcomes.ts` (366), `modules/02-project-rules/categories.ts` (359), `modules/02-project-rules/workflows.ts` (339), `modules/09-allocation/allocation.ts` (331) and `modules/08-assignment/assignment.ts` (322). Done already: `app/main.ts`, `app/gifts/gifts-page.ts`, `modules/00-platform/outcomes-handler.ts`.
 2. **Staging database** (a separate Neon branch) so Preview deployments stop sharing the live database. Not yet agreed.
 3. **Donor report and feedback templates and the outgoing channel** (see Later). Today a person records that a report or feedback was sent.
 4. Small gaps already listed above: a partner view of a shared outcome as one line, Agreements in the demo, reminders for approvals and agreements that wait a long time.

@@ -49,3 +49,18 @@ The screens are `app/beneficiaries/register-page.ts` (the table and filters), `a
 
 ## How to test
 `npm test`. To try it: open Beneficiaries, New person (a name and date of birth), Save. Add the same name and date again and see it refused with the ID. Add the same name with another date and see the possible match tick box. New household, tick the person, Save.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| beneficiaries.ts |  |
+| enrolments.ts | enrolment (DECISIONS 167) |
+| erasure.ts | the two rules for a child's data on its own (DECISIONS 240): take a copy of everything OUTCOMES holds about one beneficiary, and erase it for good |
+| implementation.ts | builds the "implementation of gifts" view of the Beneficiaries list (DECISIONS 190) |
+| project-stats.ts | the figures of one project for the Projects list (DECISIONS 245): the people enrolled in it, its clusters, the capacity of its top clusters and how many are... |
+| sample-scenario.ts | the sample scenario (DECISIONS 329): on top of the sample world's gifts and the sample setup, it makes the records of a working organisation, dated back... |
+| sample-setup.ts |  |
+| waiting.ts | the pool and the waiting list (DECISIONS 246) |
+<!-- files:end -->

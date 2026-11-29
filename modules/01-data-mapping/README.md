@@ -94,3 +94,21 @@ npm test        # tests only
 
 ## Where the page is
 The page for this module is inside the OUTCOMES shell under Data, Other sources (`app/setup/mapping-page.ts` and `app/setup/mapping-controller.ts`, DECISIONS 93). The views it draws are in `ui/views.ts`, and the Google sign-in helper in `ui/google.ts`. The old standalone page is gone.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| csv.ts | turns CSV text into rows, and rows into records keyed by column name |
+| field-hints.ts | extra knowledge about each generic field that helps auto-matching and the expected-format guide: other names a column might have, an invented example, and... |
+| fields.ts | the generic fields every transaction can be mapped onto |
+| lines.ts | the generic transaction line, how lines are built from a source row or a source's lines column, and how fund and outcome names are filled in from lookup lists |
+| lookups.ts | reads a lookup list (names for fund and outcome IDs) from CSV text |
+| mapping.ts | suggests which generic field each source column belongs to, and applies a mapping to one source row to produce a standard transaction |
+| pipeline.ts | runs a source file through the whole Module 1 pipeline for one setup: maps the columns, builds the lines, fills in names from the lookup lists, applies... |
+| setup.ts | a "setup" is everything an organisation decided for one data source: which preset and lines layout it uses, which column goes to which field, extra manual... |
+| sheets-api.ts | reads one tab of a Google Sheet with the Google Sheets API, using a read-only access token |
+| sheets.ts | pure helpers for reading a Google Sheet: understand a pasted sheet link, and turn the values Google returns into the same table a CSV file gives |
+| template.ts | describes the file format a source is expected to have, as a table (for the page) and as a downloadable CSV template (header row plus one invented example row) |
+<!-- files:end -->

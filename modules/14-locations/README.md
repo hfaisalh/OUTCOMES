@@ -18,3 +18,13 @@
 **Decisions.** DECISIONS 274.
 
 **How to test.** `npx vitest run modules/14-locations modules/00-platform/partner-handler.test.ts app/shared/place-picker.test.ts`. The tests use a fake fetch and never reach the internet.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| areas.ts | the rules that work on the Area of beneficiaries (DECISIONS 275): which areas are only typed text and still to be checked, resolving one typed area to a... |
+| locations.ts | the rules for validated places (DECISIONS 274) |
+| search.ts | asks the free place search (Photon, built on OpenStreetMap) for places that match some typed letters, and keeps answers for a day so the same search is not... |
+<!-- files:end -->

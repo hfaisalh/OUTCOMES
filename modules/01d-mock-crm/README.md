@@ -38,3 +38,11 @@ The test sign-in only exists when the server has `DEMO_LOGIN=1`, and only ever o
 ## How to test
 
 `npx vitest run modules/01d-mock-crm`. The tests double as examples of the feed.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| mock-crm.ts | pretends to be a CRM for testing |
+<!-- files:end -->

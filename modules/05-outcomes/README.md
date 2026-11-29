@@ -43,3 +43,13 @@ The endpoint is `/api/outcomes` (`handleOutcomes`), the screens are Allocation, 
 
 ## IDs (DECISIONS 105)
 `refs.ts` gives every outcome and allocation an ID: a prefix from its outcome type (CHD, PMP, ...) or AL for allocations, a dash and a number (CHD-0007). Numbers count up per prefix and are never used twice. `ensureRefs` gives an ID to anything without one, so older outcomes get theirs. Tests: `refs.test.ts`.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| outcome-types.ts | outcome types as configuration (DECISIONS 101, 103) |
+| outcomes.ts | outcomes (what a gift is for: a child, a student, a widow, a tutor, a bride, a building, a location, an activity), how full each is, and the rules that... |
+| refs.ts | IDs for outcomes and allocations (DECISIONS 105) |
+<!-- files:end -->

@@ -66,3 +66,18 @@ This module was called Placement. People and code now use the same words, so a d
 ## A shared outcome is one piece of work (DECISIONS 342)
 
 `shared-work.ts` works out which outcomes are shared work, when each started (the day it was funded) and its lead gift. Progress reads it through `shared` on the progress context, so a collecting outcome has no steps, a step is recorded once under the lead, and every gift of the outcome shows it. Test: `shared-work.test.ts`.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| allocation.ts |  |
+| history.ts | the allocation history (DECISIONS 186) |
+| lifecycle.ts | the sponsorship lifecycle rules that sit around Allocate (DECISIONS 340): a renewal keeps its beneficiary, and a beneficiary who ends is handled the way the... |
+| missed-payment.ts | the rule for a sponsor whose payment has not arrived (DECISIONS 74, 339) |
+| order.ts | the order in which a gift looks for a place, as settings an organisation can change (DECISIONS 293) |
+| pooling.ts | several gifts funding one outcome (DECISIONS 341) |
+| shared-work.ts | a shared outcome is ONE piece of work (DECISIONS 342) |
+| stock.ts | parked outcomes (DECISIONS 209), also called stock |
+<!-- files:end -->

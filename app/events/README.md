@@ -1,0 +1,20 @@
+# app/events
+
+Where things are in this folder. Each file's own header says what it does, who calls it and what it depends on.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| assign-allocate-events.ts | the buttons and lists of the Assignment page (DECISIONS 170) and the Allocate page (DECISIONS 175): run, confirm, reset, unassign, pick a partner or a place... |
+| button-events.ts | the buttons that save a decision: the Agreements tab of the partner window (DECISIONS 343), the release approvals (DECISIONS 339) and the sample setup... |
+| change-events.ts | the one listener for fields that change: priority switches, the require-ID setting, tick boxes, the file box, and every setting of the workflows,... |
+| drag-events.ts | drag and drop: an item chip onto a category or Unsorted, and a waiting gift onto a place (DECISIONS 66) |
+| filter-events.ts | the filter boxes of the Gifts page and of the Needs attention entries |
+| mapping-events.ts | hands the events inside the Other sources page to its controller (DECISIONS 93) |
+| next.ts | the marker a click helper returns when it did not handle the click, so the next helper is asked |
+| page-clicks.ts | the main click listener of the shell: tap to sort, remove a category, mark a needs-attention entry, exclude or restore gifts, the top bar menus, page and... |
+| project-clicks.ts | the buttons that match CRM names to projects, add levels, types, places and beneficiaries, give IDs, release a place and remove unused outcomes (DECISIONS... |
+| setup-clicks.ts | the buttons of the setup pages: workflows (add, standard ones, suggest, copy, merge, remove, apply), categories, and the two demo buttons that make the... |
+<!-- files:end -->

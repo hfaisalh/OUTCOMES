@@ -26,3 +26,15 @@ The saved work orders (excluded ones are left out).
 
 ## Gifts that need a person (DECISIONS 129)
 `parts.ts` marks gifts of the CRM's Custom Amount item for manual allocation, and nothing else. No price is checked: an item's price is fixed in the catalogue, so a payment of an item is a unit at whatever price it was paid. A person decides each custom amount gift. Tests: `parts.test.ts`.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| catch-up.ts | finds recurring payments that look like a catch-up (one payment that covers more than one instalment, for example a failed month taken together with the... |
+| commitments.ts | groups work orders into commitments |
+| gifts.ts | turns work orders (one per paid line) into gifts for one list (DECISIONS 77) |
+| parts.ts | the parts of a gift, and the gifts that need a person (DECISIONS 129) |
+| stage.ts | works out which stage of its workflow a gift is in now (DECISIONS 141, 142), from what is known about it: whether it has a workflow, whether it is funded,... |
+<!-- files:end -->

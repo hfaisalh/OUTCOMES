@@ -17,3 +17,11 @@ A list of entries, open first: items not in a category, import problems, and hel
 
 ## How to test
 `npm test`. `triage.test.ts` is pure, `handlers.test.ts` covers the endpoint.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| triage.ts | gathers everything that needs a person into one "Needs attention" list: items not yet in a category, problems found when files were imported, and changes... |
+<!-- files:end -->

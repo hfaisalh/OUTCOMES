@@ -20,3 +20,11 @@ DECISIONS 197.
 
 ## Not built yet
 Several gifts funding one outcome, recipients, and the stages after allocation.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| outcome-records.ts | builds the Outcomes list (DECISIONS 197): one row for each outcome a gift has created (OUT-0001 and so on), for the benefits where the gift comes first (a... |
+<!-- files:end -->

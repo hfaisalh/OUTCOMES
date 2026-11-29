@@ -27,3 +27,11 @@ An audit record per import: lines read, dates covered, counts and the findings. 
 
 ## How to test
 `npm test`. `audit.test.ts` uses invented lines.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| audit.ts | the batch audit (DECISIONS 21, 43) |
+<!-- files:end -->

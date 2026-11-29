@@ -1,0 +1,15 @@
+# app/session
+
+Where things are in this folder. Each file's own header says what it does, who calls it and what it depends on.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| boot.ts | what happens once, when the page opens: the demo feed is read, the address is tidied, and the session is checked, so the person lands on the sign-in, the... |
+| lists.ts | the Gifts list and the lists of Needs attention: which keys are shown now (for "tick all") and drawing every list again without touching the filter boxes |
+| live.ts | the shell's link to the data: which features and permissions apply, the demo feed, loading everything from the server (live mode), saving the setup, signing... |
+| load-files.ts | loading the CSV files chosen on the data page: read each file in the browser, match the items, then send the lines to the server (signed in) or make work... |
+| view.ts | builds the View: the one object every page is drawn from, made of the shell state, the flagged items and the permissions of the person |
+<!-- files:end -->

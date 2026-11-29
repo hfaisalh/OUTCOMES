@@ -13,3 +13,11 @@
 **Decisions.** DECISIONS 280.
 
 **How to test.** `npx vitest run modules/15-partner-costs modules/00-platform/partner-handler.test.ts app/portal/partner-costs.test.ts`.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| costs.ts | the rules for the costs a partner records (DECISIONS 280): what it spent on running its work, beyond what each work order delivers, such as administration,... |
+<!-- files:end -->

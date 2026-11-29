@@ -1,0 +1,28 @@
+# modules/00-platform/outcomes
+
+Where things are in this folder. Each file's own header says what it does, who calls it and what it depends on.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| agreements.ts | MWF's side of the agreements library (agr-*) |
+| allocation.ts | Allocation (alc-*), the order a gift looks for a place in, and the Priority mark on a gift |
+| assignment.ts | Assignment (asg-*): the same pure rule the demo uses, stamped with the agreement in force |
+| automation.ts | The automatic work and feature switches: feature-set, auto-rule, auto-note, auto-sweep and auto-run |
+| beneficiaries.ts | The Beneficiary register and enrolments: ben-*, enr-*, erasing one beneficiary and giving a typed area a checked place |
+| confirmation.ts | Confirmation (cnf-*): a person answers for the partner |
+| context.ts | everything an outcomes action is given: the request, who is signed in, the saved configuration, the shared state (S) and the helpers every action uses... |
+| items.ts | The settings of one item: its icon, kind of benefit, units per beneficiary, timeline, and the features of a kind of benefit |
+| progress.ts | Progress after allocation (prg-*) |
+| projects.ts | Projects (DECISIONS 65): the structure each project defines, and the beneficiaries in it |
+| records.ts | Outcomes and the commitments allocated to them (the older outcomes list): add, active, remove, auto, move, allocate-in-*, legacy, approve-release and release |
+| release.ts | A manager's decision on a release after missed payments (rel-approve, rel-wait) |
+| run-automation.ts | runs the automatic work as a whole (DECISIONS 326): the sweep, Assign and Allocate, each only if its setting is on, then notes what was done |
+| sample.ts | The sample setup and the sample scenario: invented data loaded and removed as one, for test organisations |
+| settings.ts | Three organisation settings: whether an outcome needs a reference, the renewal days and the grace days |
+| state.ts | the records one outcomes request reads and may change, kept together in one object (S), the answer every request sends back (the whole picture), and the... |
+| table.ts | the list of outcomes actions |
+| types.ts | Outcome types (ot-*) and the starter types linked to the workflows that exist |
+<!-- files:end -->

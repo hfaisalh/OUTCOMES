@@ -20,3 +20,15 @@
 - The hosting plan allows the scheduled job once a day, so the time of day is not a setting.
 
 **How to test.** `npx vitest run modules/18-automation`. The server run and the scheduled run are tested in `modules/00-platform/partner-handler.test.ts` with an invented organisation.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| input.ts | turns the records the app holds into what the sweep needs (DECISIONS 326), and works out the messages that follow an assignment run and a rejection at review |
+| messages.ts | the partner's inbox (DECISIONS 326): short messages OUTCOMES leaves for a partner, shown behind the bell in the partner portal |
+| rules.ts | the settings of the automatic work (DECISIONS 326): whether OUTCOMES runs by itself once a day, which jobs it does when it runs (assign, allocate, remind),... |
+| run.ts | the sweep applied to a whole set of records (DECISIONS 326): from the work orders, partners, workflows and the records of assignments, answers, allocations... |
+| sweep.ts | the daily sweep (DECISIONS 326): looks at every gift waiting for a partner's answer and every phase waiting to be done, and works out which partners to... |
+<!-- files:end -->

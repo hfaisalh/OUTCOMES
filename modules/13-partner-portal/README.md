@@ -15,3 +15,18 @@
 **Not built.** A limit on wrong passwords, households by CSV and a download of the rows not added (one by one, CSV), accept or refuse a batch, work order details for its own gifts, the partner profile with two views, validated locations, partner costs.
 
 **How to test.** `npx vitest run modules/13-partner-portal modules/00-platform/partner-handler.test.ts`. Tests use invented data and double as examples.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| answer.ts | lets a partner answer for itself (DECISIONS 254): accept or refuse one gift, or a whole batch at once, from its own screen |
+| dashboard.ts | the figures behind the partner's own dashboard (DECISIONS 327): what the partner has to answer, what is late, what MWF sent back, its quality, and each of... |
+| entry.ts | lets a partner add its own beneficiaries and complete their records (DECISIONS 260) |
+| gift-details.ts | what a partner may know about a gift assigned to it, so it can decide whether to accept (DECISIONS 259): what the gift is, how big, one-off or recurring,... |
+| import.ts | lets a partner add many beneficiaries at once from a CSV file (DECISIONS 271) |
+| outcomes.ts | shows a partner how outcomes work for it (DECISIONS 251) |
+| profile.ts | the one partner profile, seen in two ways (DECISIONS 281) |
+| scope.ts | the "only their data" rule of the partner portal (DECISIONS 249) |
+<!-- files:end -->

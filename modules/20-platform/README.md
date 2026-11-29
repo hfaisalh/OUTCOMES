@@ -16,3 +16,11 @@
 **How to add a feature.** Add it to `FEATURES` in `features.ts` with `default: false`, check `featureOn` where it shows or runs, switch it on for the test organisation on the Organisation page, and on for the real one when ready.
 
 **How to test.** `npx vitest run modules/20-platform`; the server and the partner screen are tested in `modules/00-platform/partner-handler.test.ts`.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| features.ts | the feature switches of each organisation (DECISIONS 332) |
+<!-- files:end -->

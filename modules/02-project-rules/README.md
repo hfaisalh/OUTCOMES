@@ -42,3 +42,15 @@ The screen is the Categories page in `app/` (`pages.ts`, `main.ts`). `app/main.t
 
 ## Workflows (DECISIONS 130)
 `workflows.ts` holds the pure parts of workflows: the tasks, the plain sentence, the six stages and their badges, the starting workflows (Orphan sponsorship, Student sponsorship, Water pump, House build, Livelihood, Activity) with their outcome types, and which workflow suits an item by its name. A workflow is a framework template plus its outcome type. Tests: `workflows.test.ts`.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| benefits.ts | the types of benefit (DECISIONS 143) and which type each gift item has |
+| categories.ts | the categories an organisation delivers through (Sponsorship, Transactional and so on) and the rules for sorting CRM items into them: add, rename and remove... |
+| kind-features.ts | the features of each type of benefit (DECISIONS 146) |
+| timeline.ts | the time a benefit has to be fulfilled, and when a gift's journey starts (DECISIONS 316, which replaces the first version in 314) |
+| workflows.ts | workflows (DECISIONS 130) |
+<!-- files:end -->

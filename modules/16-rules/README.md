@@ -15,3 +15,12 @@
 **Decisions.** DECISIONS 283.
 
 **How to test.** `npx vitest run modules/16-rules app/setup/rules-page.test.ts`.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| flow-steps.ts | the plain-English description of each step of the workflow chart (DECISIONS 347): what the step is, the rules it applies, what it needs, and what happens... |
+| rules.ts | the plain-English list of the rules OUTCOMES follows when it works by itself (DECISIONS 283): how a gift is assigned to a partner, how a partner confirms,... |
+<!-- files:end -->
