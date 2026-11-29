@@ -18,7 +18,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | `launch-token.ts` | Signs and checks tokens. Launch tokens live 2 minutes at most, sessions one hour |
 | `http.ts` | The shared pieces of every endpoint: request and response shapes, the dependencies, JSON and text answers, who is signed in, the permission check |
 | `handlers.ts` | The endpoints as plain functions: launch, logout, me, config, work orders, pick-up, import, audits, triage, exclude |
-| `outcomes-handler.ts` | The Outcomes endpoint, the largest: outcomes, projects, partners, the Beneficiary register, enrolments, assignment, confirmation, progress, placement. Answers every request with the whole picture (`reply`) |
+| `outcomes-handler.ts` | The Outcomes endpoint: checks who is asking, builds the state, hands a change to the action in the table and saves. Answers every request with the whole picture (`reply`). The actions live in `outcomes/`, one file per feature (items, assignment, agreements, release, allocation, progress, confirmation, sample, beneficiaries, automation, types, records, settings, projects). `outcomes/table.ts` lists every action name. To add an action: write one function in its feature file and add one line to the table (exact names first, then prefixes, then the projects handler for the rest) |
 | `store.ts` | The storage interface, and a memory version for tests and demos |
 | `pg-store.ts`, `../../sql/` | The Postgres version and its tables (001 tables, 002 setup version, 003 change log, 004 record tables) |
 | `record-tables.ts` | How a setup is split into its document and its lists of records, and put back (pure) |

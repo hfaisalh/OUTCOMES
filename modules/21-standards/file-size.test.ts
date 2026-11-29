@@ -24,7 +24,6 @@ const ALLOWED: Record<string, number> = {
   "app/setup/workflow-events.ts": 224,
   "app/shared/pages.ts": 413,
   "modules/00-platform/handlers.ts": 282,
-  "modules/00-platform/outcomes-handler.ts": 579,
   "modules/00-platform/signin-handler.ts": 227,
   "modules/01-data-mapping/pipeline.ts": 206,
   "modules/01-data-mapping/setup.ts": 238,

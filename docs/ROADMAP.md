@@ -88,7 +88,7 @@ Built as DECISIONS 347 to 349. Kept here for the record. The original ask: impro
 | Tests | 1,636 passing | `npx vitest run`, with `npx tsc --noEmit`, `npm run build` and `npm run a11y` before every push. |
 | Security | Hardened (DECISIONS 291, 295, 333, 334) | Headers and CSP, sign-in limit, cross-site refusal, partner isolation tested, no shared passphrase, hashed passwords, platform administrators kept apart. Open items in `docs/SECURITY.md`. |
 | Accessibility | WCAG 2.2 AA clean on every staff page and window | `npm run a11y`. Next: a manual screen-reader pass; partner screens in the automated run. |
-| Structure | `app/` grouped by feature | **29/11/26:** `app/main.ts` split from 1,652 to 78 lines (folders `app/session/`, `outcomes/`, `draw/`, `windows/`, `events/`) and `app/gifts/gifts-page.ts` from 600 to 191, no change in behaviour. Next: `modules/00-platform/outcomes-handler.ts` (579, needs its shared variables put in one state object first), then `modules/06-projects/projects.ts` (968) and about 20 others. |
+| Structure | `app/` grouped by feature | **29/11/26:** `app/main.ts` split from 1,652 to 78 lines (folders `app/session/`, `outcomes/`, `draw/`, `windows/`, `events/`), `app/gifts/gifts-page.ts` from 600 to 191, and `modules/00-platform/outcomes-handler.ts` from 579 to 59 (one file per feature in `modules/00-platform/outcomes/`, actions listed in `table.ts`), all with no change in behaviour. Next: `modules/06-projects/projects.ts` (968) and about 20 others. |
 | Performance | One large script | Next: load each page's code when first opened. |
 | Size guard | Built 29/11/26 | `modules/21-standards/file-size.test.ts` fails on any new file over 200 lines and on any listed file that grows, so the splitting is not needed again. |
 | Repository | Own code only | Third-party design skills were moved out to the global Claude skills folder and removed from git (29/11/26). |
@@ -102,7 +102,7 @@ Checked: types clean, 1,636 tests pass, no audit findings, every file has its he
 
 Open, in the order to do them:
 
-1. **Split the big files** to under 200 lines. Done: `app/main.ts`, `app/gifts/gifts-page.ts`. Next: `modules/00-platform/outcomes-handler.ts` (579), then `modules/06-projects/projects.ts` (968), `app/shared/pages.ts` (413), `modules/07-beneficiaries/sample-setup.ts` (412), `modules/01e-crm-export-adapter/export-adapter.ts` (385) and the rest.
+1. **Split the big files** to under 200 lines. Done: `app/main.ts`, `app/gifts/gifts-page.ts`, `modules/00-platform/outcomes-handler.ts`. Next: `modules/06-projects/projects.ts` (968), `app/shared/pages.ts` (413), `modules/07-beneficiaries/sample-setup.ts` (412), `modules/01e-crm-export-adapter/export-adapter.ts` (385) and the rest.
 2. **Staging database** (a separate Neon branch) so Preview deployments stop sharing the live database. Not yet agreed.
 3. **Donor report and feedback templates and the outgoing channel** (see Later). Today a person records that a report or feedback was sent.
 4. Small gaps already listed above: a partner view of a shared outcome as one line, Agreements in the demo, reminders for approvals and agreements that wait a long time.

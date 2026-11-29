@@ -1,0 +1,52 @@
+/**
+ * table.ts
+ *
+ * What it does: the list of outcomes actions. Each action name maps to the function that handles it. A new action is one new line here and one new function in its feature file, so no existing action is ever edited to add another.
+ * Who calls it: outcomes-handler.ts, for every change. Depends on: the action files in this folder.
+ * Data flow: the action name from the request in, the function that handles it out.
+ *
+ * Rules:
+ * - Rule: an exact name is looked up first, then a prefix (asg-, agr-, alc-, prg-, cnf-, ben-, enr-, kf-, ot-). So ben-erase and ben-area win over ben-, and ot-starters over ot-.
+ * - Rule: an action no one claims goes to the projects handler, which answers "not understood" if it does not know it.
+ */
+
+import type { Action } from "./context.js";
+import { agreementAction } from "./agreements.js";
+import { allocationAction, allocationSteps, giftPriority } from "./allocation.js";
+import { assignmentAction } from "./assignment.js";
+import { autoNote, autoRule, autoRun, autoSweep, featureSet } from "./automation.js";
+import { beneficiaryAction, beneficiaryErase, benArea, enrolmentAction } from "./beneficiaries.js";
+import { confirmationAction } from "./confirmation.js";
+import { itemIcon, itemKind, itemTimeline, itemUnits, kindFeatures } from "./items.js";
+import { progressAction } from "./progress.js";
+import { projectAction } from "./projects.js";
+import { activeAction, addOutcome, adoptLegacyAction, allocateInNodeAction, allocateInPartnerAction, approveRelease, autoAllocateAction, clearLegacyAction, moveOne, releaseOne, removeMany, removeOne } from "./records.js";
+import { releaseDecision } from "./release.js";
+import { sampleScenarioLoad, sampleScenarioRemove, sampleSetup } from "./sample.js";
+import { setGrace, setRenewal, setRequireRef } from "./settings.js";
+import { outcomeTypeAction, outcomeTypeStarters } from "./types.js";
+
+// --- Exact names ---
+const EXACT = new Map<string, Action>([
+  ["item-icon", itemIcon], ["item-kind", itemKind], ["item-units", itemUnits], ["item-timeline", itemTimeline],
+  ["rel-approve", releaseDecision], ["rel-wait", releaseDecision],
+  ["sample-scenario-remove", sampleScenarioRemove], ["sample-scenario-load", sampleScenarioLoad], ["sample-load", sampleSetup], ["sample-remove", sampleSetup],
+  ["ben-erase", beneficiaryErase], ["ben-area", benArea], ["alloc-steps", allocationSteps], ["gift-priority", giftPriority],
+  ["feature-set", featureSet], ["auto-rule", autoRule], ["auto-note", autoNote], ["auto-sweep", autoSweep], ["auto-run", autoRun],
+  ["ot-starters", outcomeTypeStarters],
+  ["add", addOutcome], ["active", activeAction], ["remove-many", removeMany], ["remove", removeOne], ["auto", autoAllocateAction], ["move", moveOne],
+  ["allocate-in-node", allocateInNodeAction], ["allocate-in-partner", allocateInPartnerAction], ["adopt-legacy", adoptLegacyAction], ["clear-legacy", clearLegacyAction],
+  ["set-require-ref", setRequireRef], ["set-renewal", setRenewal], ["set-grace", setGrace], ["approve-release", approveRelease], ["release", releaseOne],
+]);
+
+// --- Prefixes, in the order they are tried ---
+const PREFIXED: [string, Action][] = [
+  ["asg-", assignmentAction], ["agr-", agreementAction], ["alc-", allocationAction], ["prg-", progressAction], ["cnf-", confirmationAction],
+  ["ben-", beneficiaryAction], ["enr-", enrolmentAction], ["kf-", kindFeatures], ["ot-", outcomeTypeAction],
+];
+
+// --- The lookup ---
+export function actionFor(action: unknown): Action {
+  if (typeof action !== "string") return projectAction;
+  return EXACT.get(action) ?? PREFIXED.find(([p]) => action.startsWith(p))?.[1] ?? projectAction;
+}

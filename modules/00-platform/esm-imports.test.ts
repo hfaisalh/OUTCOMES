@@ -10,7 +10,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const root = new URL("../../", import.meta.url);
-const dirs = ["api", "modules/00-platform", "modules/01c-crm-connector", "modules/02-project-rules", "app"];
+const dirs = ["api", "modules/00-platform", "modules/00-platform/outcomes", "modules/01c-crm-connector", "modules/02-project-rules", "app"];
 // app/ is only read by the server through menu.ts.
 const served = (dir: string, name: string) => name.endsWith(".ts") && !name.endsWith(".test.ts") && !name.endsWith("sample.ts") && (dir !== "app" || name === "menu.ts");
 
