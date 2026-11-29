@@ -17,7 +17,7 @@ export const missedPayment: Starter = {
   subject: "A note about your {{benefit}}",
   html: page("A note about your {{benefit}}", [
     p("Dear {{supporter}},"),
-    p("We have not received your latest payment for your {{benefit}} of {{amount}}."),
+    p("Thank you for your {{benefit}} of {{amount}}. This is a short note about its latest payment."),
     note(`${BEHIND} You have {{grace_days}} days.`),
     p("If you have already paid, thank you, and please ignore this note."),
   ].join("")),

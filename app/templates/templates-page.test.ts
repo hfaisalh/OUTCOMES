@@ -99,7 +99,7 @@ describe("the preview", () => {
   it("draws the email in a frame that is allowed to do nothing, merged with an invented gift", () => {
     const ui = open(t);
     const html = templatesPage(view(t, ui), ui);
-    expect(html).toMatch(/<iframe class="tp-frame desktop" title="Preview of the email" sandbox="" srcdoc="/);
+    expect(html).toMatch(/<iframe class="tp-frame desktop" style="height:\d+px" title="Preview of the email" sandbox="" srcdoc="/);
     expect(srcdoc(html)).toContain("Dear Sample Supporter A");
     expect(srcdoc(html)).toContain('href="https://reports.example.org/r/sample"');
     expect(html).toContain("<b>Subject:</b> Hello Sample Supporter A");
@@ -175,6 +175,8 @@ describe("where a template is used", () => {
     const html = templatesPage(view(full, noTemplatesUi(), { frameworks: added.frameworks, outcomeTypes: added.types }), noTemplatesUi());
     expect(html).toContain("Used by Orphan sponsorship, Student sponsorship");
     expect(html).toContain("Used by Water pump, House build");
+    expect(html).toMatch(/Used by [^<]*, [^<]*, [^<]* and 3 more/); // the feedback request: six workflows, three shown
+    expect(html).toContain('title="Used by Orphan sponsorship (feedback request)');
     expect(html).toContain("Not used by a workflow yet");
   });
 });

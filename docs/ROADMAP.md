@@ -85,7 +85,7 @@ Built as DECISIONS 347 to 349. Kept here for the record. The original ask: impro
 
 | Area | State | Notes |
 |---|---|---|
-| Tests | 1,826 passing | `npx vitest run`, with `npx tsc --noEmit`, `npm run build` and `npm run a11y` before every push. |
+| Tests | 1,863 passing | `npx vitest run`, with `npx tsc --noEmit`, `npm run build` and `npm run a11y` before every push. |
 | Security | Hardened (DECISIONS 291, 295, 333, 334) | Headers and CSP, sign-in limit, cross-site refusal, partner isolation tested, no shared passphrase, hashed passwords, platform administrators kept apart. Open items in `docs/SECURITY.md`. |
 | Accessibility | WCAG 2.2 AA clean on every staff page and window | `npm run a11y`. Next: a manual screen-reader pass; partner screens in the automated run. |
 | Structure | `app/` grouped by feature | **29/11/26:** `app/main.ts` split from 1,652 to 78 lines (folders `app/session/`, `outcomes/`, `draw/`, `windows/`, `events/`), `app/gifts/gifts-page.ts` from 600 to 191, and `modules/00-platform/outcomes-handler.ts` from 579 to 59 (one file per feature in `modules/00-platform/outcomes/`, actions listed in `table.ts`), all with no change in behaviour. Over the 300 line alarm: 9 files (list in the 29/11/26 review below), to be split by subject when next worked on. |
