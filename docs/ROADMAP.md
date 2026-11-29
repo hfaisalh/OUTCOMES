@@ -5,7 +5,7 @@ Last brought in line with the app: 29/11/26 (decisions up to 349). **Kept up to 
 
 ## Where we are
 
-The gift journey is built from the CRM feed to a closed batch: work order, Assign, Confirm, Allocate, Progress (phases, review, report, complete), Feedback recorded by a person, and the reporting loop for living sponsorships. Around it are the Dashboard, the partner portal and dashboard, Automation, Home with the setup guide, the platform console and Users. The Workflows page now shows the agreed flow chart (rules above, needs below), the side menu folds to icons, and the code is being split into feature files (see Quality and handover). The agreed order of work now is: **finish the engine (the rules and the earlier stages) before the donor feedback report.**
+The gift journey is built from the CRM feed to a closed batch: work order, Assign, Confirm, Allocate, Progress (phases, review, report, complete), Feedback recorded by a person, and the reporting loop for living sponsorships. Around it are the Dashboard, the partner portal and dashboard, Automation, Home with the setup guide, the platform console and Users. The Workflows page now shows the agreed flow chart (rules above, needs below), the side menu folds to icons, and the app's two largest files are split into feature files (see Quality and handover). The agreed order of work now is: **finish the engine (the rules and the earlier stages) before the donor feedback report.**
 
 ## Next, in the agreed order (28/11/26)
 
@@ -88,7 +88,7 @@ Built as DECISIONS 347 to 349. Kept here for the record. The original ask: impro
 | Tests | 1,636 passing | `npx vitest run`, with `npx tsc --noEmit`, `npm run build` and `npm run a11y` before every push. |
 | Security | Hardened (DECISIONS 291, 295, 333, 334) | Headers and CSP, sign-in limit, cross-site refusal, partner isolation tested, no shared passphrase, hashed passwords, platform administrators kept apart. Open items in `docs/SECURITY.md`. |
 | Accessibility | WCAG 2.2 AA clean on every staff page and window | `npm run a11y`. Next: a manual screen-reader pass; partner screens in the automated run. |
-| Structure | `app/` grouped by feature | **In progress 29/11/26:** `app/main.ts` (1,652 lines) is being split into feature files with no change in behaviour, then `modules/00-platform/outcomes-handler.ts` and `app/gifts/gifts-page.ts`. Still over 200 lines after that: `modules/06-projects/projects.ts` (968) and about 20 others (list in the 29/11/26 review below). |
+| Structure | `app/` grouped by feature | **29/11/26:** `app/main.ts` split from 1,652 to 78 lines (folders `app/session/`, `outcomes/`, `draw/`, `windows/`, `events/`) and `app/gifts/gifts-page.ts` from 600 to 191, no change in behaviour. Next: `modules/00-platform/outcomes-handler.ts` (579, needs its shared variables put in one state object first), then `modules/06-projects/projects.ts` (968) and about 20 others. |
 | Performance | One large script | Next: load each page's code when first opened. |
 | Repository | Own code only | Third-party design skills were moved out to the global Claude skills folder and removed from git (29/11/26). |
 | Brand | Logo, icons, manifest (DECISIONS 292) | |
@@ -101,7 +101,7 @@ Checked: types clean, 1,636 tests pass, no audit findings, every file has its he
 
 Open, in the order to do them:
 
-1. **Split the big files** to under 200 lines: `app/main.ts`, `modules/00-platform/outcomes-handler.ts` (579), `app/gifts/gifts-page.ts` (600), then `modules/06-projects/projects.ts` (968), `app/shared/pages.ts` (413), `modules/07-beneficiaries/sample-setup.ts` (412), `modules/01e-crm-export-adapter/export-adapter.ts` (385) and the rest. In progress.
+1. **Split the big files** to under 200 lines. Done: `app/main.ts`, `app/gifts/gifts-page.ts`. Next: `modules/00-platform/outcomes-handler.ts` (579), then `modules/06-projects/projects.ts` (968), `app/shared/pages.ts` (413), `modules/07-beneficiaries/sample-setup.ts` (412), `modules/01e-crm-export-adapter/export-adapter.ts` (385) and the rest.
 2. **Staging database** (a separate Neon branch) so Preview deployments stop sharing the live database. Not yet agreed.
 3. **Donor report and feedback templates and the outgoing channel** (see Later). Today a person records that a report or feedback was sent.
 4. Small gaps already listed above: a partner view of a shared outcome as one line, Agreements in the demo, reminders for approvals and agreements that wait a long time.
