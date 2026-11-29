@@ -321,7 +321,7 @@ Kept in the saved setup as `outbox: { records, settings }`. One message OUTCOMES
 | `kind` | `report`, `reminder`, `released`, `renewal`, `feedback` or `continue` |
 | `sendDate` | The day it is due, YYYY-MM-DD |
 | `donorId`, `donorName` | The CRM donor ID and the display name only |
-| `email` | Always empty. The organisation's own system finds the address from the donor ID |
+| `email` | Always empty on the message. Filled into the file at download only when the organisation keeps donor email (DECISIONS 355); otherwise the organisation's own system finds the address from the donor ID |
 | `giftKey`, `benefit` | The gift (`sub:` and the subscription ID, or the work order) and what it pays for |
 | `templateId`, `templateName`, `templateVersion` | The template used, as it was when the message was built |
 | `subject` | The subject, already merged |
@@ -332,10 +332,11 @@ Kept in the saved setup as `outbox: { records, settings }`. One message OUTCOMES
 | `flags` | The conditions true when it was built: behind, first_report, last_report, has_photo, shared_outcome |
 | `mergeValues` | The value of every field of the template catalogue for this gift as it was when built. Display name and first name only, never a contact detail, a surname, a place or an ID number |
 | `builtAt` | When it was made |
+| `access` | How the report page of the message is protected and who opened it (DECISIONS 355). See Report access below |
 
 **The file's columns:** the fixed ones, then each other field of the template catalogue, then `if_<condition>` as yes or no. `benefit` and `report_link` appear once.
 
-**Settings** (`outbox.settings`): `baseUrl` (where the report page lives, https), `givingUrl` (where a donor can give again, https), `organisation` (the name signed in messages). **The file's columns** are fixed and listed in `modules/23-outbox/file.ts`.
+**Settings** (`outbox.settings`): `baseUrl` (where the report page lives, https), `givingUrl` (where a donor can give again, https), `organisation` (the name signed in messages), `protection` (`code`, the default, or `password`) and `keepDonorEmail` (off by default). **The file's columns** are fixed and listed in `modules/23-outbox/file.ts`.
 
 ## Timeline event (DECISIONS 353)
 Not stored: built each time from the records and the change log (`modules/24-timeline`). One event is one thing that happened to a gift, a beneficiary or an outcome. Shown on a History tab of the gift and beneficiary windows (DECISIONS 354); the tab chosen is kept in memory only while the window is open (`state.winTabs`).
@@ -357,4 +358,19 @@ Not stored: built each time from the records and the change log (`modules/24-tim
 **History read:** `GET /api/outcomes?history=["key", ...]` (up to 60 keys, each up to 120 characters) gives the summaries of the logged changes of those keys, newest first, at most 300. Same permission as any read of the outcomes; a partner never gets it.
 
 **Partner History read:** `GET /api/outcomes?history=gift:<key>` or `beneficiary:<id>` on a partner's own sign-in gives `{ history: { kind, id, events } }`, the timeline events of one gift assigned to that partner or one beneficiary it gave, built from its own slice (`modules/24-timeline/partner.ts`). `who` is "the organisation" or empty, never a person. Anything else is a 404.
+
+## Report access (DECISIONS 355)
+Kept on the message (`outbox.records[].access`) in the saved setup. A staff screen is given the counts and the latest ten tries, never a secret.
+
+| Field | Meaning |
+|---|---|
+| `passwordHash` | The report password hashed with the accounts' scheme (`scrypt$salt$hash`). Empty when the message has no password. Never sent to a screen |
+| `passwordPlain` | The readable password (three words and four digits) until the file carrying it is downloaded, then empty. Never sent to a screen. The same value is in `mergeValues.report_password` until then |
+| `revokedAt` | When the link was switched off, empty while it works. A switched-off link reads as one that never existed |
+| `code` | The emailed one-time code while one is out: a keyed `hash`, `expiresAt` (ten minutes) and `tries` (five). Never sent to a screen |
+| `log` | The latest 60 tries, each only `at` and `outcome` (`opened`, `wrong`, `locked`, `revoked`, `reissued`, `code-sent`). No address, no browser |
+| `opened`, `lastOpenedAt` | How many times the report was opened and when last, kept apart from the log |
+| `reissued` | How many times a new link was made |
+
+**The link:** `<report page address>/r/<organisation id>/<token>`. The token is 24 random bytes, 32 characters. **Donor email:** `donorEmails` in the saved setup, CRM donor ID to address, kept only while "Keep donor email" is on. Never in a work order, a list, the change log or a reply; shown masked to staff who may change settings.
 
