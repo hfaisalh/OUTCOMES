@@ -35,7 +35,7 @@ export function forgetHistory(): void { state.timelineUi.asked = {}; state.timel
 
 // Draws every history on screen again, in place, so a form being filled in next to it is never wiped (the beneficiary window) and a window does not flicker.
 export function refreshCards(): void {
-  for (const el of document.querySelectorAll<HTMLElement>(".tl-card[data-tl-ensure]")) {
+  for (const el of document.querySelectorAll<HTMLElement>(".hist-card[data-tl-ensure]")) {
     const at = el.dataset["tlEnsure"] ?? "", cut = at.indexOf(":");
     if (cut > 0) el.outerHTML = timelineCard(view(), at.slice(0, cut) as ScopeKind, at.slice(cut + 1));
   }

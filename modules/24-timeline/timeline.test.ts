@@ -125,6 +125,11 @@ describe("the timeline of a beneficiary and of an outcome", () => {
       for (const secret of [DONOR, "Sample Supporter B", SECRET_LINK, SECRET_SUBJECT, "token0001", "@"]) expect(all, secret).not.toContain(secret);
     }
   });
+  it("does not link an event to the page it is already on", () => {
+    expect(b.events.some((e) => e.link?.kind === "beneficiary")).toBe(false);
+    expect(o.events.some((e) => e.link?.kind === "outcome")).toBe(false);
+    expect(timelineOfGift(state(), "sub:601").events.some((e) => e.link?.kind === "beneficiary")).toBe(true);
+  });
   it("asks the change log for these keys only", () => {
     expect(keysFor("gift", "sub:601", state())).toEqual(["sub:601"]);
     expect(keysFor("beneficiary", "B-0001", state())).toEqual(["B-0001", "EN-0001", "sub:601"]);

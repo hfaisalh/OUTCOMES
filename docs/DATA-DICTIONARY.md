@@ -337,3 +337,22 @@ Kept in the saved setup as `outbox: { records, settings }`. One message OUTCOMES
 
 **Settings** (`outbox.settings`): `baseUrl` (where the report page lives, https), `givingUrl` (where a donor can give again, https), `organisation` (the name signed in messages). **The file's columns** are fixed and listed in `modules/23-outbox/file.ts`.
 
+## Timeline event (DECISIONS 353)
+Not stored: built each time from the records and the change log (`modules/24-timeline`). One event is one thing that happened to a gift, a beneficiary or an outcome.
+
+| Field | Meaning |
+|---|---|
+| `id` | Stable and made from the record (for example `asg:sub:601`, `cnf:<key>:<time>`), so a step in a record and in the log is one event |
+| `at` | When: an ISO time, or a day when only the day is known (an allocation's end, a payment) |
+| `who` | A person's display name, a partner's name, or "the system". Empty when not known: it is never guessed |
+| `stage` | register, gift, payment, assignment, confirmation, allocation, delivery, review, report, complete, feedback, communication, release or renewal |
+| `text` | What happened, in plain words |
+| `status` | One or two words ("Rejected", "Sent", "Taken back"), shown as words as well as colour |
+| `tone` | ok, bad or info, only for the colour of the status |
+| `link` | What to open: a gift, beneficiary, outcome or partner. Never the page the event is already on |
+| `source` | `record`, or `log` when the record is gone and the change log remembers it |
+
+**Change summary** (what the server gives from the change log, `modules/24-timeline/summary.ts`): `at`, `by`, `action`, `section`, `key`, `change` (added or removed) and `fields`, a short list of named facts for that section. Never a whole record, a beneficiary's details, a donor's name or the words of a message.
+
+**History read:** `GET /api/outcomes?history=["key", ...]` (up to 60 keys, each up to 120 characters) gives the summaries of the logged changes of those keys, newest first, at most 300. Same permission as any read of the outcomes; a partner never gets it.
+

@@ -55,7 +55,8 @@ export function eventsFromRecords(s: TimelineState, p: Pieces, v: Voice): Timeli
   for (const a of p.allocations) {
     const child = a.kind === "beneficiary" ? childOf(s, a.enrolmentId) : { id: "", name: "" };
     const target = a.kind === "outcome" ? `outcome ${a.outcomeRef}` : child.name;
-    const link = a.kind === "outcome" ? { kind: "outcome" as const, id: a.outcomeRef } : child.id ? { kind: "beneficiary" as const, id: child.id } : undefined;
+    // Rule: an event never links to the page it is already on, so an outcome's own history has no link to the outcome and a beneficiary's none to the beneficiary.
+    const link = a.kind === "outcome" ? (v.scope === "outcome" ? undefined : { kind: "outcome" as const, id: a.outcomeRef }) : child.id && v.scope !== "beneficiary" ? { kind: "beneficiary" as const, id: child.id } : undefined;
     const who = v.whoOf(ids.allocation(a)) || (a.how === "auto" ? "the system" : "");
     out.push(event({ id: ids.allocation(a), at: a.at, who, stage: "allocation", text: `Allocated to ${target}${a.pooled ? " (shared with other gifts)" : ""}${a.parts > 1 ? `, ${a.parts} units` : ""}`, ...(link ? { link } : {}) }));
     if (a.to !== undefined) {

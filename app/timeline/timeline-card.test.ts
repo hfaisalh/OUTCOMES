@@ -51,7 +51,7 @@ describe("the History card", () => {
   it("says so when nothing has happened, and shows no filter", () => {
     const html = timelineCard(view(), "gift", "none");
     expect(html).toContain("Nothing has happened to this gift yet.");
-    expect(html).not.toContain("tl-filter");
+    expect(html).not.toContain("hist-filter");
   });
   it("never shows a beneficiary or outcome history the sponsor's name, a link or a message's words", () => {
     for (const html of [timelineCard(view(), "beneficiary", "B-0001"), timelineCard(view(), "outcome", "PMP-0007")]) {
