@@ -311,3 +311,27 @@ Three optional fields on a workflow (the saved framework template). A workflow t
 | `feedbackTemplate` | The ID of the template used for the feedback request (kind `feedback`). Absent: the default Feedback request, none if the workflow switched feedback off |
 
 A choice that points at a template that was removed, or one of the wrong kind, is ignored and the default is used.
+
+## Communication instruction (DECISIONS 352)
+Kept in the saved setup as `outbox: { records, settings }`. One message OUTCOMES asks a mailing system to send to a donor. OUTCOMES sends nothing itself yet.
+
+| Field | Meaning |
+|---|---|
+| `id` | Made from the kind, the gift and the round or day (`report:sub:601:2`, `reminder:sub:601:2026-11-19`, `released:...`, `renewal:...`, `feedback:L20`, `continue:L20`), so building twice never makes a second one |
+| `kind` | `report`, `reminder`, `released`, `renewal`, `feedback` or `continue` |
+| `sendDate` | The day it is due, YYYY-MM-DD |
+| `donorId`, `donorName` | The CRM donor ID and the display name only |
+| `email` | Always empty. The organisation's own system finds the address from the donor ID |
+| `giftKey`, `benefit` | The gift (`sub:` and the subscription ID, or the work order) and what it pays for |
+| `templateId`, `templateName`, `templateVersion` | The template used, as it was when the message was built |
+| `subject` | The subject, already merged |
+| `reportToken`, `reportLink` | An unguessable token (24 random bytes) and the link made from it and the report page address in the settings. Never in the change log, never shown to a partner |
+| `fromProfile`, `replyToProfile` | The registered sender, filled by the sending rules (a later step). Empty now |
+| `status`, `statusAt`, `statusNote` | `queued`, `exported`, `sent` or `failed`, when it last changed, and what a person or a results file said |
+| `round` | A repeating report: which round |
+| `flags` | The conditions true when it was built: behind, first_report, last_report, has_photo, shared_outcome |
+| `mergeValues` | The value of every field of the template catalogue for this gift as it was when built. Display name and first name only, never a contact detail, a surname, a place or an ID number |
+| `builtAt` | When it was made |
+
+**Settings** (`outbox.settings`): `baseUrl` (where the report page lives, https), `givingUrl` (where a donor can give again, https), `organisation` (the name signed in messages). **The file's columns** are fixed and listed in `modules/23-outbox/file.ts`.
+
