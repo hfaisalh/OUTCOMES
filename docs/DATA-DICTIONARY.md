@@ -381,3 +381,11 @@ Kept on the message (`outbox.records[].access`) in the saved setup. A staff scre
 |---|---|
 | Sender: label, name shown, address, confirmed | An address the organisation sends from. Confirmed is the organisation's own tick that it may send. |
 | Rule: kinds, benefit, from, name shown, reply to, to | Which sender, reply-to and "to" a kind of message (and optionally one benefit) uses. Empty kinds or benefit means all. The first rule that fits wins. |
+
+## Email settings (DECISIONS 357)
+
+| Field | Meaning |
+|---|---|
+| enabled | The organisation's own switch for sending from OUTCOMES. Off by default. |
+| host, port, secure, username | The organisation's mail server (SMTP). |
+| secretName | The name of the host setting that holds the password (starts with EMAIL_). The password itself is never saved in OUTCOMES. |

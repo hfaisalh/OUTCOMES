@@ -53,6 +53,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | http.ts | the small shared pieces every endpoint uses (DECISIONS 233): the request and response shapes, the dependencies an endpoint is given, the JSON and text... |
 | launch-token.ts | makes and checks the signed tokens used for sign-in (DECISIONS 32) |
 | logins.ts | the test sign-in accounts (DECISIONS 250) |
+| mailer.ts | the server's link to an organisation's mail server (DECISIONS 357): makes a Mailer from the saved settings and the password held on the host, and gives the... |
 | outcomes-handler.ts | the /api/outcomes endpoint (DECISIONS 233) |
 | partner-handler.ts | the partner's own slice, its answers to gifts (accept or refuse) (DECISIONS 254), and its own beneficiaries (add and complete, DECISIONS 260) (DECISIONS... |
 | pg-store.ts | the Store (store.ts) on a Postgres database |

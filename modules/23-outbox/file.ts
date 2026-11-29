@@ -37,7 +37,7 @@ export function csvCell(value: string): string {
 }
 
 // --- The finished email of one instruction ---
-function finished(i: Instruction, library: Template[], extras: ReportField[]): { html: string; text: string; problem: string } {
+export function finished(i: Instruction, library: Template[], extras: ReportField[]): { html: string; text: string; problem: string } {
   const t = library.find((x) => x.id === i.templateId);
   if (!t) return { html: "", text: "", problem: `${i.id}: its template is not in your templates any more, so it has no finished email.` };
   const html = renderTemplate(t.html, knownOf(extras), { values: i.mergeValues, flags: i.flags }).text;

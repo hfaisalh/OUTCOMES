@@ -18,7 +18,7 @@ import type { SavedFeatures } from "../../02-project-rules/kind-features.js";
 import { batchSizeOf } from "../../08-assignment/batches.js";
 import { reportFieldsOf } from "../../22-templates/report-fields.js";
 import type { GatherInput } from "../../23-outbox/facts.js";
-import { applyOutboxRequest } from "../../23-outbox/request.js";
+import { applyOutboxRequest, type World } from "../../23-outbox/request.js";
 import { randomToken } from "../../23-outbox/token.js";
 import { newPassword } from "../../25-report-page/words.js";
 import { hashPassword } from "../logins.js";
@@ -36,15 +36,21 @@ export function gatherOf(c: Pick<OutCtx, "S" | "config" | "fw" | "behind" | "tod
   };
 }
 
+// --- The world the outbox rules run in ---
+export async function worldOf(c: OutCtx): Promise<World> {
+  const { d, org, config, S } = c;
+  return {
+    box: S.outbox, gather: gatherOf(c, await d.store.listWorkOrders(org)), library: S.templates.records, graceDays: S.graceDays, renewalDays: S.renewalDays, orgName: config.orgName ?? "",
+    extras: reportFieldsOf(S.outcomeTypes, (config.kindFeatures ?? {}) as SavedFeatures), newToken: randomToken,
+    org, newPassword, hash: hashPassword, ...(S.outbox.settings.keepDonorEmail === true ? { emails: config.donorEmails ?? {} } : {}),
+  };
+}
+
 // --- outboxAction ---
 export async function outboxAction(c: OutCtx): Promise<HttpResponse> {
   const { d, org, a, config, b, at, S, fail, save, reply } = c;
   if (!featureOn(config.features, "outbox")) return fail("The communications outbox is not switched on for this organisation.");
-  const r = applyOutboxRequest({
-    box: S.outbox, gather: gatherOf(c, await d.store.listWorkOrders(org)), library: S.templates.records, graceDays: S.graceDays, renewalDays: S.renewalDays, orgName: config.orgName ?? "",
-    extras: reportFieldsOf(S.outcomeTypes, (config.kindFeatures ?? {}) as SavedFeatures), newToken: randomToken,
-    org, newPassword, hash: hashPassword, ...(S.outbox.settings.keepDonorEmail === true ? { emails: config.donorEmails ?? {} } : {}),
-  }, b, a.claims.name, at);
+  const r = applyOutboxRequest(await worldOf(c), b, a.claims.name, at);
   if (!r) return fail("That request is not understood.");
   if ("error" in r) return fail(r.error);
   const keptBefore = S.outbox.settings.keepDonorEmail === true;

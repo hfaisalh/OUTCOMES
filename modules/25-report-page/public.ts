@@ -18,6 +18,6 @@ export function publicInstruction(i: Instruction, emailMask = ""): Instruction &
   return { ...i, email: "", mergeValues: { ...i.mergeValues, report_password: i.mergeValues["report_password"] ? "(in the file)" : "" }, access: { ...a, passwordHash: "", passwordPlain: "", code: undefined, log: a.log.slice(-10) }, hasPassword: a.passwordHash !== "" || a.passwordPlain !== "", emailMask };
 }
 
-export function publicOutbox(box: Outbox, maskOf: (donorId: string) => string = () => "", codesByEmail = false): Outbox {
-  return { ...box, records: box.records.map((i) => publicInstruction(i, maskOf(i.donorId))), host: { codesByEmail } };
+export function publicOutbox(box: Outbox, maskOf: (donorId: string) => string = () => "", host: NonNullable<Outbox["host"]> = { codesByEmail: false }): Outbox {
+  return { ...box, records: box.records.map((i) => publicInstruction(i, maskOf(i.donorId))), host };
 }

@@ -12,6 +12,7 @@ Each file's own header says what it does, who calls it and what it depends on.
 | communications-demo.ts | an outbox request in the demo (not signed in): the same pure function the server runs (modules/23-outbox/request.ts), applied to the shell state in the browser |
 | communications-detail.ts | the panel under the list for the message that is open (DECISIONS 352): who it is for, when it is due, which template and version, the subject, what a person... |
 | communications-download.ts | hands a file made by the outbox to the browser to save (DECISIONS 352) |
+| communications-email.ts | draws the "Email sending" card of the Communications page (DECISIONS 357): the organisation's mail server, where the password lives on the host, whether... |
 | communications-events.ts | what happens on the Communications page (DECISIONS 352): look at one status, choose messages, open one, build what is due, download a file, mark messages... |
 | communications-page.ts | draws the Communications page (DECISIONS 352): the messages OUTCOMES asks a mailing system to send to donors, with how many are queued, exported, sent or... |
 | communications-reply.ts | puts the answer to one outbox request into the screen state (DECISIONS 352): the new outbox, the note to show, what could not be made, the IDs a results... |

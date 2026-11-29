@@ -9,10 +9,12 @@
  * - Rule: nothing here uses or makes a staff or partner session. It answers a plain "Not found." when the Communications outbox is off or the organisation is unknown.
  * - Rule: a link that does not exist, one switched off and a wrong password look and read the same, and take the same time (a dummy password check is made when there is no real one). Only a real link that is locked says to try again later.
  * - Rule: a wrong try is saved on the message, so five wrong tries in fifteen minutes lock it on every server instance. On top of that this function limits one caller to 20 wrong tries and one organisation to 300 in fifteen minutes, in memory, so a flood cannot make the setup be written over and over.
- * - Rule: a code is emailed through Deps.codeSender. Until real email is wired there is none: the page then says codes are not switched on, and offers the password only if the message carried one.
+ * - Rule: a code is emailed through the organisation's mail server (mailer.ts), or Deps.codeSender where a test gives one. With neither there is none: the page then says codes are not switched on, and offers the password only if the message carried one.
  * - Rule: every page is sent with no-store, a same-origin referrer policy, noindex, a frame ban and a strict content policy, and holds no script but /report-page.js. The policy is same-origin and not no-referrer on purpose: with no-referrer a browser sends Origin: null on a form post, and the cross-site refusal (guard.ts) would turn every donor away. No other site is told where a donor came from either way.
  */
 
+import type { CodeSender } from "../25-report-page/sender.js";
+import { codeSenderFor } from "./mailer.js";
 import { allocatable } from "../04b-commitments/commitments.js";
 import { perPeriodRule } from "../05-outcomes/outcomes.js";
 import { behindByKey } from "../09-allocation/missed-payment.js";
@@ -45,10 +47,10 @@ const page = (status: number, body: string, extra: Record<string, string> = {}):
 const notFound = (): HttpResponse => ({ ...text(404, "Not found."), headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
 
 type Mode = "password" | "code" | "no-code" | "none";
-function modeOf(i: Instruction, box: Outbox, email: string | undefined, d: Deps): Mode {
+function modeOf(i: Instruction, box: Outbox, email: string | undefined, sender: CodeSender | undefined): Mode {
   const hasPassword = accessOf(i.access).passwordHash !== "";
   if ((box.settings.protection ?? "code") === "password") return hasPassword ? "password" : "none";
-  if (email && d.codeSender) return "code";
+  if (email && sender) return "code";
   return i.flags["with_password"] === true && hasPassword ? "password" : "no-code"; // the password is a way in only if the message really carried it
 }
 
@@ -59,6 +61,7 @@ export async function handleReport(req: HttpRequest, d: Deps): Promise<HttpRespo
   if (callerLimit.blocked(who, now) || orgLimit.blocked(org, now)) return page(429, lockedPage(""), { "retry-after": String(Math.max(callerLimit.retrySeconds(who, now), 60)) });
   const config = await d.store.getConfig(org);
   if (!config || !featureOn(config.features, "outbox")) return notFound();
+  const sender = codeSenderFor(d, config); // Rule (DECISIONS 357): the code is emailed through the organisation's own mail server
   const box = (config.outbox as Outbox | undefined) ?? emptyOutbox();
   const orgName = box.settings.organisation || config.orgName || "";
   let i: Instruction | undefined;
@@ -67,7 +70,7 @@ export async function handleReport(req: HttpRequest, d: Deps): Promise<HttpRespo
   const tooMany = (): void => { callerLimit.fail(who, now); orgLimit.fail(org, now); };
   const save = (access: ReturnType<typeof accessOf>): Promise<void> => d.store.putConfig(org, { ...config, outbox: { ...box, records: box.records.map((x) => (x.id === i?.id ? { ...x, access } : x)) } });
   const email = i && box.settings.keepDonorEmail === true ? config.donorEmails?.[i.donorId] : undefined;
-  const mode: Mode = live && i ? modeOf(i, box, email, d) : "password";
+  const mode: Mode = live && i ? modeOf(i, box, email, sender) : "password";
   const masked = email ? maskEmail(email) : "";
   const secret = d.secrets.session;
   const form = (message = ""): HttpResponse => page(200, mode === "code" ? (accessOf(i?.access).code ? codeEntryPage(orgName, masked, message) : codeAskPage(orgName, masked, message)) : mode === "no-code" ? noCodePage(orgName) : passwordPage(orgName, message));
@@ -102,11 +105,11 @@ export async function handleReport(req: HttpRequest, d: Deps): Promise<HttpRespo
     await save(access); tooMany();
     return lockedFor(access, now) > 0 ? page(429, lockedPage(orgName)) : page(200, passwordPage(orgName, WRONG));
   }
-  if (mode === "code" && email && d.codeSender && act === "send_code") {
+  if (mode === "code" && email && sender && act === "send_code") {
     if (accessOf(i.access).log.filter((e) => e.outcome === "code-sent" && now - Date.parse(e.at) < WINDOW_MS).length >= 5) return page(429, lockedPage(orgName));
     const code = newCode(cryptoBytes);
     const hash = (c: string): string => createHmac("sha256", secret).update(`code|${org}|${i?.id}|${c}`).digest("hex");
-    if (!(await d.codeSender.send(email, code, orgName))) return page(200, codeAskPage(orgName, masked, "We could not send the code. Try again later."));
+    if (!(await sender.send(email, code, orgName))) return page(200, codeAskPage(orgName, masked, "We could not send the code. Try again later."));
     await save(issueCode(i.access, now, code, hash));
     return page(200, codeEntryPage(orgName, masked));
   }

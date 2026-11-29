@@ -17,6 +17,7 @@ import { shortDate } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
 import { detailHtml, STATUS_PILL, STATUS_WORD } from "./communications-detail";
 import { toolbarHtml } from "./communications-toolbar";
+import { emailCard } from "./communications-email";
 import { sendersCard } from "./communications-senders";
 import type { ObxUi } from "./communications-ui";
 
@@ -30,7 +31,7 @@ const notes = (ui: ObxUi): string => [
 
 function settingsCard(s: { baseUrl: string; givingUrl: string; organisation: string; protection?: string; keepDonorEmail?: boolean }, codesByEmail: boolean): string {
   const level = s.protection === "password" ? "password" : "code";
-  const noCodes = level === "code" && !codesByEmail ? `<p class="note obx-err" role="status">Sending codes by email is not switched on yet, so a donor cannot get a code. Until it is, choose "Password in the message" below, or the report page cannot be opened.</p>` : "";
+  const noCodes = level === "code" && !codesByEmail ? `<p class="note obx-err" role="status">Sending codes by email is not ready: set up the mail server under Email sending below and confirm a sender. Until then, choose "Password in the message" below, or the report page cannot be opened.</p>` : "";
   return `<div class="card obx-set"><h2>Where the links point</h2>
     <p class="muted">The report link in each message is made from the report page address. Both addresses must start with https://.</p>
     <div class="obx-fields">
@@ -60,9 +61,10 @@ export function communicationsPage(v: View, ui: ObxUi): string {
     <p class="sub">The messages to send to donors: a progress report, a payment reminder, a notice when a place is released, an invitation to renew, a request for feedback. OUTCOMES makes the instructions and keeps track. Another system sends them.</p>
     ${notes(ui)}
     <div class="metrics">${STATUSES.map((s) => tile(s.id, s.label)).join("")}</div>
-    ${toolbarHtml(ui, count("queued"))}
+    ${toolbarHtml(ui, count("queued"), box.host?.ready === true)}
     <div class="card"><h2>Messages <span class="muted">(${shown.length}${ui.filter === "all" ? "" : ` ${ui.filter}`})</span>${ui.filter === "all" ? "" : ` <button type="button" data-obx="tile" data-s="all">Show all</button>`}</h2>${list}</div>
     ${open ? detailHtml(open, v.templates?.records ?? [], extras, ui) : ""}
     ${sendersCard(box, ui.senders)}
+    ${emailCard(box.host)}
     ${settingsCard(box.settings, box.host?.codesByEmail === true)}`;
 }

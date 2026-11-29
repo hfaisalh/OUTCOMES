@@ -1314,3 +1314,13 @@ Step 3 of the plan in decision 350. **The page:** a donor opens the link in a me
 - Safety: addresses, names and "to" refuse line breaks, angle brackets, quotes and commas, and a filled variable has them taken out, so a donor name can never add a header or a second recipient.
 - Reason: the organisation asked to choose the sender and its variables per rule; sending itself is step 5.
 - Also fixed with it: the delivered report said "completed on ." when the Complete step was not taken yet; it now uses the day of the latest step that is done.
+
+## 357 (29/11/26): sending email from OUTCOMES (report mail, step 5)
+
+- OUTCOMES can email donor messages itself through the organisation's own mail server (SMTP, with the nodemailer library), as well as by file or through a CRM. The organisation enters the server, port, user name and the NAME of a host setting (it must start with EMAIL_) on the Communications page.
+- The password is never typed into OUTCOMES, saved in the database, sent to a page, logged or put in a message. Whoever runs the server adds it to the host (SERVER-SETUP). The page only says whether the host has found it. A setting name that does not start with EMAIL_ is refused, so a setting can never name another secret such as the database address.
+- Sending is manual and needs: the outbox switch, the organisation's own Sending switch, the password on the host, a rule that fits the message, a Confirmed sender, a donor email kept by the organisation, and a second press ("Send N by email now"). The server also refuses a send without `confirm: true`. At most 15 messages per press, so a request ends inside the server's time limit.
+- A message that cannot be sent stays queued with the reason (no rule, sender not confirmed, no address, its password was in an earlier download, template gone). A refused one becomes Failed with what the mail server said, with any address replaced by "(address)". A sent one becomes Sent, the Report step is recorded once, and its plain password is forgotten, as after a download.
+- Emailed codes for the report page now work: the code is sent through the same mail server from the report sender (or the first Confirmed sender). With no working server or no Confirmed sender, the page still says codes are not available and falls back to the password.
+- The change log gets one line per send with counts only. No address, password or message text.
+- Not built: sending by itself each day (manual only for now), checking that an address is allowed to send (the organisation ticks Confirmed), bounce and open tracking, a queue that retries, other providers' APIs.

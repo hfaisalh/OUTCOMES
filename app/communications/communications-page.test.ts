@@ -1,7 +1,7 @@
 /**
  * communications-page.test.ts
  *
- * What it does: tests the Communications page (DECISIONS 352): the empty state and the plain statement that OUTCOMES sends nothing itself, the tiles, the list and how a donor's name is escaped, choosing messages, the open message with its sandboxed preview, a message whose template is gone, and every note and refusal said in words. Invented data only.
+ * What it does: tests the Communications page (DECISIONS 352): the empty state and the plain statement that sending from OUTCOMES is off until the mail server is set up, the tiles, the list and how a donor's name is escaped, choosing messages, the open message with its sandboxed preview, a message whose template is gone, and every note and refusal said in words. Invented data only.
  * Who calls it: vitest. Depends on: communications-page.ts, communications-ui.ts and the invented organisation in modules/23-outbox/fixture.ts.
  */
 import { describe, expect, it } from "vitest";
@@ -20,7 +20,8 @@ describe("an empty outbox", () => {
   it("says there is nothing yet, what to do, and that OUTCOMES sends nothing itself", () => {
     const h = page(emptyOutbox());
     expect(h).toContain("No messages yet");
-    expect(h).toContain("OUTCOMES does not send anything itself yet");
+    expect(h).toContain("Sending from OUTCOMES is off");
+    expect(h).toMatch(/data-key="send" disabled/);
     expect(h).toMatch(/data-obx="download" disabled/);
     expect(h).toContain("Build today&#39;s instructions".replace("&#39;", "'"));
   });
@@ -139,9 +140,21 @@ describe("the report page of a message (DECISIONS 355)", () => {
   });
   it("says plainly when codes by email are not switched on, and offers both levels and the email setting", () => {
     const h = page({ ...box(), host: { codesByEmail: false } });
-    expect(h).toContain("Sending codes by email is not switched on yet");
+    expect(h).toContain("Sending codes by email is not ready");
     expect(h).toContain("A password in the message");
     expect(h).toContain("Keep the donor&#39;s email address in OUTCOMES".replace("&#39;", "'"));
-    expect(page({ ...box(), host: { codesByEmail: true } })).not.toContain("not switched on yet");
+    expect(page({ ...box(), host: { codesByEmail: true } })).not.toContain("Sending codes by email is not ready");
+  });
+});
+
+describe("sending by email (DECISIONS 357)", () => {
+  it("turns Send on only when the host says it is ready, and never asks for the password", () => {
+    const off = page({ ...box(), records: [{ ...box().records[0]! }], host: { codesByEmail: false, ready: false, secretFound: false } } as never);
+    expect(off).toMatch(/data-key="send" disabled/);
+    expect(off).toContain("Email sending");
+    expect(off).not.toMatch(/type="password"/);
+    expect(off).toContain("EMAIL_PASSWORD");
+    const on = page({ ...box(), host: { codesByEmail: true, ready: true, secretFound: true } } as never);
+    expect(on).toContain("Ready: messages can be sent by email.");
   });
 });

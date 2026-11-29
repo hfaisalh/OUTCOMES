@@ -16,6 +16,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | context.ts | everything an outcomes action is given: the request, who is signed in, the saved configuration, the shared state (S) and the helpers every action uses... |
 | history.ts | the server's read of the change log for the timeline (DECISIONS 353): GET /api/outcomes?history=["key", ...] |
 | items.ts | The settings of one item: its icon, kind of benefit, units per beneficiary, timeline, and the features of a kind of benefit |
+| outbox-send.ts | the server side of sending email from OUTCOMES (DECISIONS 357): save the mail server settings, send a test email, and send the queued messages... |
 | outbox.ts | the server side of the communications outbox (obx-*): build the instructions that are due, download them as a file, mark some sent or failed, apply a... |
 | progress.ts | Progress after allocation (prg-*) |
 | projects.ts | Projects (DECISIONS 65): the structure each project defines, and the beneficiaries in it |

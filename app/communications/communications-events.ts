@@ -26,6 +26,7 @@ async function run(body: Record<string, unknown>): Promise<void> {
   if (e !== "") { ui().error = e; shell.draw(); }
 }
 
+const eml = (name: string): HTMLInputElement | null => document.querySelector<HTMLInputElement>(`[data-obx-eml="${name}"]`);
 const checked = (name: string): boolean => document.querySelector<HTMLInputElement>(`[data-obx-set="${name}"]`)?.checked === true;
 const input = (name: string): string => (document.querySelector<HTMLInputElement>(`[data-obx-set="${name}"]`)?.value ?? "").trim();
 
@@ -50,6 +51,9 @@ document.addEventListener("click", (e) => {
   else if (what === "revoke-donor") void run({ action: "obx-revoke", donorId: d["donor"] });
   else if (what === "remove-one") void run({ action: "obx-remove", ids: [d["id"]] });
   else if (what === "upload") document.getElementById("obx-file")?.click();
+  else if (what === "save-email") void run({ action: "obx-email-save", host: eml("host")?.value.trim() ?? "", port: Number(eml("port")?.value ?? 587), username: eml("username")?.value.trim() ?? "", secretName: eml("secretName")?.value.trim() ?? "", secure: eml("secure")?.checked === true, enabled: eml("enabled")?.checked === true });
+  else if (what === "test-email") void run({ action: "obx-email-test", to: eml("testTo")?.value.trim() ?? "" });
+  else if (what === "send") { ui().confirm = ""; void run({ action: "obx-send", confirm: true, ...(ui().picked.length > 0 ? { ids: ui().picked } : {}) }); }
   else if (what === "save-settings") void run({ action: "obx-settings", baseUrl: input("baseUrl"), givingUrl: input("givingUrl"), organisation: input("organisation"), protection: input("protection"), keepDonorEmail: checked("keep") });
 });
 

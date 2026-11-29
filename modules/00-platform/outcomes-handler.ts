@@ -6,6 +6,7 @@
  * Rules: the organisation always comes from the signed session; a read needs to view work orders, a change needs to map frameworks; the rules themselves are the pure functions the demo uses too.
  */
 
+import { emailHostOf } from "./mailer.js";
 import { featureOn } from "../20-platform/features.js";
 import { allocatable } from "../04b-commitments/commitments.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
@@ -50,7 +51,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   const todayStr = new Date(d.nowMs()).toISOString().slice(0, 10);
   const behind = behindByKey(allocatable(await d.store.listWorkOrders(org), perPeriodRule(setupOf(config).frameworks), todayStr), todayStr);
   const S = newState(config, migrated, new Date(d.nowMs()).toISOString());
-  const reply = replier(S, config, behind, todayStr, featureOn(config.features, "outbox") && a.claims.perms.includes(P.mapFrameworks), d.codeSender !== undefined); // the outbox holds report links (DECISIONS 352)
+  const reply = replier(S, config, behind, todayStr, featureOn(config.features, "outbox") && a.claims.perms.includes(P.mapFrameworks), emailHostOf(d, config)); // the outbox holds report links (DECISIONS 352)
 
   if (write) {
     const c = writeContext({ req, d, org, a, config, S, behind, todayStr, reply });

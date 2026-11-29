@@ -25,8 +25,15 @@ The server parts run as Vercel functions in `api/` (the logic is in `modules/00-
 ## Connect an organisation's CRM
 An organisation's setup holds `crm: { kind: "api", baseUrl, tokenEnv }`. Set the variable named by `tokenEnv` to the read token, and give the CRM developers `docs/CRM-FEED-SPEC.md`. The scheduled job runs daily at 03:00 UTC (the free Vercel plan allows once a day). "Run pickup now" on the Work orders page runs one at any time.
 
+## Send email from OUTCOMES (DECISIONS 357)
+1. In OUTCOMES, open Settings > Communications. Under Email sending, enter the mail server (SMTP) host, the port (587, or 465 with Secure connection), the user name, and the name of the password setting (EMAIL_PASSWORD, or any name starting with EMAIL_).
+2. Add the password on the host under that name: `vercel env add EMAIL_PASSWORD production`, then redeploy. Never type the password into OUTCOMES or send it in chat.
+3. Register a sender under Who messages come from and tick Confirmed once your provider allows that address to send (set up SPF, DKIM and DMARC for its domain with the provider first, or mail lands in spam).
+4. Switch sending on, press Send a test email, then use Send by email on the Communications page. Sending is manual, 15 messages at a time.
+
 ## Rules the server keeps
 - The organisation always comes from the signed session, never from the request.
 - Each endpoint checks the permission. A launch token works once.
 - With no secrets set the server answers 503 instead of accepting anyone.
 - The CRM token is never stored in the database or sent to the page.
+- The mail server password is never stored in the database or sent to the page: only the name of the host setting that holds it is saved, and it must start with EMAIL_.

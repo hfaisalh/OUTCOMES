@@ -16,6 +16,7 @@
  *   <TOKEN_ENV>     the read token for an organisation's CRM, named in its setup
  */
 
+import { smtpMailerFor } from "../modules/00-platform/mailer.js";
 import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -66,6 +67,7 @@ export function deps(): Deps {
     nowMs: () => Date.now(),
     newId: () => randomUUID(),
     connector,
+    mailer: (config) => smtpMailerFor(config, process.env), // Rule (DECISIONS 357): the organisation's mail server, with its password from the host
     demoLogin: process.env["DEMO_LOGIN"] === "1",
   };
 }

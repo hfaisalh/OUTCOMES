@@ -26,6 +26,7 @@ import { sampleScenarioLoad, sampleScenarioRemove, sampleSetup } from "./sample.
 import { setGrace, setRenewal, setRequireRef } from "./settings.js";
 import { templateAction } from "./templates.js";
 import { outboxAction } from "./outbox.js";
+import { emailSave, emailTest, outboxSend } from "./outbox-send.js";
 import { outcomeTypeAction, outcomeTypeStarters } from "./types.js";
 
 // --- Exact names ---
@@ -36,6 +37,7 @@ const EXACT = new Map<string, Action>([
   ["ben-erase", beneficiaryErase], ["ben-area", benArea], ["alloc-steps", allocationSteps], ["gift-priority", giftPriority],
   ["feature-set", featureSet], ["auto-rule", autoRule], ["auto-note", autoNote], ["auto-sweep", autoSweep], ["auto-run", autoRun],
   ["ot-starters", outcomeTypeStarters],
+  ["obx-email-save", emailSave], ["obx-email-test", emailTest], ["obx-send", outboxSend],
   ["add", addOutcome], ["active", activeAction], ["remove-many", removeMany], ["remove", removeOne], ["auto", autoAllocateAction], ["move", moveOne],
   ["allocate-in-node", allocateInNodeAction], ["allocate-in-partner", allocateInPartnerAction], ["adopt-legacy", adoptLegacyAction], ["clear-legacy", clearLegacyAction],
   ["set-require-ref", setRequireRef], ["set-renewal", setRenewal], ["set-grace", setGrace], ["approve-release", approveRelease], ["release", releaseOne],
