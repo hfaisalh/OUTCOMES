@@ -1,0 +1,90 @@
+/**
+ * draw.ts
+ *
+ * What it does: draws the whole shell again from the state: the sign-in, password or console screens until a session is found, otherwise the app, then everything that sits outside the page (windows, the map, the flow chart width). Rule (DECISIONS 91): until a session is found, or the demo is chosen, only the sign-in screen is shown.
+ * Who calls it: almost everything: every change ends in draw(). Depends on app/draw/shell-html.ts, app/draw/page-body.ts and the window files.
+ * Depends on: app/state.ts, app/session/ and app/windows/.
+ */
+
+import { enhanceTables } from "../shared/table-tools";
+import { placePopover } from "../shared/list-events";
+import { flowChartOf } from "../setup/workflows-page";
+import { checkingHtml, signinHtml } from "../signin-page";
+import { partnerHomeHtml } from "../portal/partner-home";
+import { partnerUi } from "../portal/partner-session";
+import { mountAreasMap } from "../dashboard/areas-map";
+import { passwordHtml } from "../users/password-screen";
+import { pwUi } from "../users/users-events";
+import { landingPage, menuEntries, visibleMenu } from "../menu";
+import { reducedMotion } from "../shared/windows";
+import { renderPrgWindow } from "../allocation/progress-window-session";
+import { state, keepPageInAddress } from "../state";
+import { featureOn, permissions } from "../session/live";
+import { view } from "../session/view";
+import { buildLabel } from "./build-label";
+import { platformShellHtml } from "./platform-shell";
+import { pageBody } from "./page-body";
+import { appShellHtml } from "./shell-html";
+import { renderCnfWindow } from "../windows/cnf-window";
+import { renderGiftWindow } from "../windows/gift-window";
+import { renderPartnerWindow } from "../windows/partner-window-view";
+
+// --- Keeping the focus and the motion between draws ---
+let lastFocusedPage = ""; // the page focus was last moved to, so a redraw of the same page does not steal focus
+let lastListSig = "";
+
+// --- The flow chart width ---
+// The flow chart is drawn in real pixels, so it uses the width its card really has (DECISIONS 349). After a draw, and when the window or the menu changes the card's width, it is drawn again to that width.
+export function fitFlow(): void {
+  const wrap = document.querySelector?.(".wf-flowwrap") as HTMLElement | null;
+  if (!wrap) return;
+  const w = Math.floor(wrap.clientWidth);
+  if (w > 0 && Math.abs(w - (state.flowWidth ?? 0)) > 6) { state.flowWidth = w; wrap.innerHTML = flowChartOf(view()); }
+}
+(globalThis as { addEventListener?: (t: string, h: () => void) => void }).addEventListener?.("resize", () => fitFlow());
+
+// --- Draw ---
+export function draw(): void {
+  // Rule (DECISIONS 91): until a session is found, or the demo is chosen, only the sign-in screen is shown.
+  if (state.gate === "password" && state.me) {
+    (document.getElementById("shell") as HTMLElement).innerHTML = passwordHtml(state.me.name, state.me.mustChange === true, pwUi.error);
+    return;
+  }
+  if (state.gate === "platform" && state.me) {
+    (document.getElementById("shell") as HTMLElement).innerHTML = platformShellHtml(state.me);
+    document.title = "Platform settings \u00B7 OUTCOMES";
+    return;
+  }
+  if (state.gate !== "app") {
+    const html = state.gate === "checking" ? checkingHtml() : state.gate === "partner" && state.partnerSlice && state.me ? partnerHomeHtml(state.partnerSlice, state.me.name, buildLabel(), partnerUi, state.me.canReturn === true) : signinHtml(state.ownerNote, buildLabel());
+    (document.getElementById("shell") as HTMLElement).innerHTML = html;
+    return;
+  }
+  const menu = visibleMenu(permissions(), featureOn);
+  // Rule: if the current page is not allowed for this role, go to the first allowed page.
+  if (!menu.some((m) => m.id === state.page)) state.page = landingPage(permissions(), featureOn) ?? state.page;
+  keepPageInAddress(state.page);
+  const v = view();
+  const body = pageBody(v, menu.length);
+  (document.getElementById("shell") as HTMLElement).innerHTML = appShellHtml(body);
+  const entries = menuEntries(permissions(), featureOn);
+  // Moving between pages (DECISIONS 297): the tab says where the person is, and focus goes to the page so a screen reader starts at its title and a keyboard user is not left in the menu.
+  const here = entries.flatMap((e) => e.pages).find((p) => p.id === state.page);
+  document.title = here ? `${here.label} \u00B7 OUTCOMES` : "OUTCOMES";
+  if (lastFocusedPage !== state.page) {
+    if (lastFocusedPage !== "") (document.getElementById("main") as HTMLElement | null)?.focus({ preventScroll: true });
+    lastFocusedPage = state.page;
+  }
+  void mountAreasMap(); // the real map on the Dashboard card, when it is on the page (DECISIONS 279)
+  // Motion (DECISIONS 220): the visual indicators (bars, meters, pies, tile figures) draw in, and the first rows of the Gifts list ease in, when the list itself changes (page, tab, tile, column filter or sort), not on every redraw or keystroke.
+  const sig = `${state.page}|${state.filter}|${JSON.stringify(state.giftColFilters)}|${JSON.stringify(state.giftSort ?? "")}`;
+  if (sig !== lastListSig) { lastListSig = sig; if (!reducedMotion()) { document.querySelector?.(".giftlist")?.classList.add("rows-in"); document.querySelector?.("main.content")?.classList.add("fx"); } }
+  // The partner window sits outside the page, so it is drawn again from the new state, except on the profile tab, and on the Agreements tab while its form is open, which keep what is being typed (DECISIONS 343).
+  if (state.partnerWin.open && state.partnerWin.tab !== "profile" && !(state.partnerWin.tab === "agreements" && state.agrEdit !== "")) renderPartnerWindow();
+  enhanceTables(document.querySelector?.("main.content") as ParentNode, state.tt, state.page);
+  placePopover();
+  renderGiftWindow();
+  renderCnfWindow();
+  renderPrgWindow();
+  fitFlow();
+}

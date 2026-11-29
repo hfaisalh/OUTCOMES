@@ -1,0 +1,44 @@
+/**
+ * live-reply.ts
+ *
+ * What it does: puts the server's answer to one change into the shell state, and says what happened in words (removed, moved, allocated).
+ * Who calls it: app/outcomes/outcome-change.ts, when signed in.
+ * Depends on: app/state.ts and the answer type of app/shared/api.ts.
+ */
+
+import { changeOutcomes } from "../shared/api";
+import { state } from "../state";
+
+export function applyLiveReply(r: Awaited<ReturnType<typeof changeOutcomes>>, body: Record<string, unknown>): void {
+      state.outcomes = r.outcomes;
+      state.outcomeAllocations = r.outcomeAllocations;
+      state.projects = r.projects ?? state.projects;
+      state.giftProjects = r.giftProjects ?? state.giftProjects;
+      state.nodes = r.nodes ?? state.nodes;
+      state.graceDays = r.graceDays ?? state.graceDays; state.renewalDays = r.renewalDays ?? state.renewalDays; state.agreements = r.agreements ?? state.agreements;
+      state.requireRef = r.requireRef ?? state.requireRef;
+      state.partnerTypes = r.partnerTypes ?? state.partnerTypes;
+      state.partnerFields = r.partnerFields ?? state.partnerFields;
+      state.outcomeTypes = r.outcomeTypes ?? state.outcomeTypes;
+      state.idCounters = r.idCounters ?? state.idCounters;
+      state.beneficiaries = r.beneficiaries ?? state.beneficiaries;
+      state.locations = r.locations ?? state.locations;
+      state.partnerCosts = r.partnerCosts ?? state.partnerCosts;
+      state.priorityGifts = r.priorityGifts ?? state.priorityGifts;
+      state.behind = r.behind ?? state.behind; state.releases = r.releases ?? state.releases; state.releaseHolds = r.releaseHolds ?? state.releaseHolds; state.releaseLog = r.releaseLog ?? state.releaseLog;
+      state.allocationSteps = r.allocationSteps ?? state.allocationSteps;
+      state.itemUnits = r.itemUnits ?? state.itemUnits; state.itemTimelines = r.itemTimelines ?? state.itemTimelines; state.autoRules = r.autoRules ?? state.autoRules; state.features = r.features ?? state.features; state.autoLast = r.autoLast ?? state.autoLast;
+      state.enrolments = r.enrolments ?? state.enrolments;
+      state.assignments = r.assignments ?? state.assignments;
+      state.confirmations = r.confirmations ?? state.confirmations;
+      state.progress = r.progress ?? state.progress;
+      state.allocations = r.allocations ?? state.allocations;
+      state.itemIcons = r.itemIcons ?? state.itemIcons;
+      state.itemKinds = r.itemKinds ?? state.itemKinds;
+      state.kindFeatures = r.kindFeatures ?? state.kindFeatures;
+      if (body["action"] === "remove-many") state.message = `Removed ${r.removed ?? 0}${r.kept ? `, kept ${r.kept} that hold commitments` : ""}.`;
+      else if (body["action"] === "adopt-legacy") state.message = `Moved ${(r as unknown as { moved?: number }).moved ?? 0} into the partner.`;
+      else if (body["action"] === "clear-legacy") state.message = `Removed ${(r as unknown as { removed?: number }).removed ?? 0} and released ${(r as unknown as { released?: number }).released ?? 0} gifts.`;
+      else if (body["action"] === "auto") state.message = `Allocated ${r.allocated ?? 0}, released ${r.released ?? 0}, ${r.unallocated?.length ?? 0} waiting.`;
+      else state.message = r.warning ?? "";
+}

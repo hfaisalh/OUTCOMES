@@ -1,0 +1,62 @@
+/**
+ * page-body.ts
+ *
+ * What it does: picks the page to draw for the page the person is on.
+ * Who calls it: app/draw/draw.ts.
+ * Depends on: every page file under app/.
+ */
+
+import { giftsPage } from "../gifts/gifts-page";
+import { partnersPage } from "../partners/partners-page";
+import { projectsPage } from "../projects/projects-page";
+import { beneficiariesPage } from "../beneficiaries/beneficiaries-page";
+import { registerPage } from "../beneficiaries/register-page";
+import { outcomeRecordsPage } from "../beneficiaries/outcome-records-page";
+import { progressPage } from "../allocation/progress-page";
+import { confirmationPage } from "../allocation/confirmation-page";
+import { assignmentPage } from "../allocation/assignment-page";
+import { allocatePage } from "../allocation/allocate-page";
+import { dataFeedPage, dataFilesPage } from "../setup/data-page";
+import { benefitsPage } from "../setup/benefits-page";
+import { workflowsPage } from "../setup/workflows-page";
+import { rulesPage } from "../setup/rules-page";
+import { areasCard } from "../dashboard/areas-page";
+import { costsCard } from "../dashboard/costs-card";
+import { withSetupCard } from "../dashboard/setup-card";
+import { dashboardPage } from "../dashboard/dashboard-page";
+import { trendsView } from "../dashboard/trends-session";
+import { areasView } from "../dashboard/areas-session";
+import { usersPage } from "../users/users-page";
+import { usersUi } from "../users/users-events";
+import { attentionPage, auditPage, categoriesPage, settingsPage, type View } from "../shared/pages";
+import { homePage } from "../home/home-page";
+import { state } from "../state";
+import { mapping } from "./mapping";
+
+export function pageBody(v: View, menuCount: number): string {
+  return menuCount === 0
+    ? `<h1>No access</h1><p class="sub">Your CRM role has no OUTCOMES permission. In the live product you would not have been shown the OUTCOMES button.</p>`
+    : state.page === "home" ? homePage(v, state.home)
+    : state.page === "users" ? usersPage(v, usersUi, state.me?.email ?? "")
+    : state.page === "work-orders" ? giftsPage(v)
+    : state.page === "data-feed" ? dataFeedPage(v)
+    : state.page === "data-files" ? dataFilesPage(v)
+    : state.page === "workflows" ? workflowsPage(v)
+    : state.page === "rules" ? rulesPage(v)
+    : state.page === "benefits" ? benefitsPage(v)
+    : state.page === "attention" ? attentionPage(v)
+    : state.page === "projects" ? projectsPage(v)
+    : state.page === "partners" ? partnersPage(v)
+    : state.page === "beneficiaries" ? registerPage(v)
+    : state.page === "outcome-records" ? outcomeRecordsPage(v)
+    : state.page === "assignment" ? assignmentPage(v)
+    : state.page === "allocate" ? allocatePage(v)
+    : state.page === "confirmation" ? confirmationPage(v)
+    : state.page === "progress" ? progressPage(v)
+    : state.page === "outcome-list" ? beneficiariesPage(v)
+    : state.page === "audit" ? auditPage(v)
+    : state.page === "dashboard" ? withSetupCard(dashboardPage(v, trendsView), v) + areasCard(v, areasView) + costsCard(v)
+    : state.page === "categories" ? categoriesPage(v)
+    : state.page === "sources" ? mapping.html()
+    : settingsPage(v);
+}
