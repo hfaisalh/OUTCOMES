@@ -26,7 +26,12 @@
 | codes.ts | the one-time code a donor is emailed to open a report (DECISIONS 355): make one, check one |
 | donor-email.ts | the rules for the donor's email address, which an organisation may choose to keep (DECISIONS 355, amending 43): read it from the feed, keep one for each... |
 | links.ts | what staff can do to a report link (DECISIONS 355): switch one off (revoke), switch off every link for a donor, make a new one (reissue), and forget the... |
+| page-forms.ts | the pages that stand in front of a report (DECISIONS 355): the password form, the page that offers to email a code and takes it, the "try again later" page,... |
+| page-report.ts | the report itself as the donor sees it (DECISIONS 355): the message of the gift, drawn from the current records so it never goes out of date, the phases... |
+| page-shell.ts | the frame every page of the hosted report page sits in (DECISIONS 355): a plain HTML document with the organisation's name at the top, its own small... |
 | public.ts | the outbox as a staff screen may see it (DECISIONS 355): every secret blanked, and the access log trimmed to the latest tries |
+| sender.ts | the one thing the report page needs from an email service (DECISIONS 355): send a one-time code to a donor's address |
 | types.ts | the shapes of the hosted report page (DECISIONS 355): how a report is protected, what is kept about each try to open it, and the one code a donor is emailed |
+| view.ts | works out what the report page of one message says (DECISIONS 355): the template of the message merged with today's facts about the gift, the phases of the... |
 | words.ts | makes the password that goes in a message with a report link (DECISIONS 355): three short words and four digits, such as maple-river-stone-4827 |
 <!-- files:end -->
