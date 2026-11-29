@@ -56,7 +56,7 @@ export interface Instruction {
 
 // What a template needs that is the organisation's own: where its report page lives, where a donor can give again, and the name to sign with.
 export interface Settings { baseUrl: string; givingUrl: string; organisation: string; protection?: Protection; keepDonorEmail?: boolean }
-export interface Outbox { records: Instruction[]; settings: Settings }
+export interface Outbox { records: Instruction[]; settings: Settings; host?: { codesByEmail: boolean } } // host: what the server can do today, given to a screen only (never saved)
 
 export const MAX_RECORDS = 5000;
 export const emptyOutbox = (): Outbox => ({ records: [], settings: { baseUrl: "", givingUrl: "", organisation: "", protection: "code", keepDonorEmail: false } });

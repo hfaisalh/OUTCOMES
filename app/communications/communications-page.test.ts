@@ -106,3 +106,42 @@ describe("notes and refusals", () => {
     expect(h).toContain('data-obx="save-settings"');
   });
 });
+
+describe("the report page of a message (DECISIONS 355)", () => {
+  const withAccess = (access: Instruction["access"]): Outbox => box(made.map((i, n) => (n === 0 ? { ...i, access } : i)));
+  const open = (b: Outbox, ui: Partial<ObxUi> = {}): string => page(b, { ...newObxUi(), open: b.records[0]!.id, ...ui });
+
+  it("says how often it was opened and the latest tries in words, and shows no secret", () => {
+    const h = open(withAccess({ passwordHash: "scrypt$a$b", passwordPlain: "maple-river-stone-4827", revokedAt: "", log: [{ at: "2026-11-29T09:00:00.000Z", outcome: "wrong" }, { at: "2026-11-29T09:05:00.000Z", outcome: "opened" }], opened: 2, lastOpenedAt: "2026-11-29T09:05:00.000Z", reissued: 0 }));
+    expect(h).toContain("Opened 2 times, last");
+    expect(h).toContain("Wrong password or code");
+    expect(h).toContain("Opened</li>");
+    expect(h).not.toMatch(/scrypt|maple-river/);
+  });
+  it("says when a link is switched off and does not offer to switch it off again", () => {
+    const h = open(withAccess({ passwordHash: "", passwordPlain: "", revokedAt: "2026-11-29T10:00:00.000Z", log: [], opened: 0, lastOpenedAt: "", reissued: 0 }));
+    expect(h).toContain("Switched off");
+    expect(h).toMatch(/data-key="revoke:[^"]*" disabled/);
+  });
+  it("asks for a second press before it switches a link off, makes a new one or switches off a donor's links", () => {
+    const b = box();
+    const id = b.records[0]!.id;
+    expect(open(b)).toMatch(/data-obx="ask" data-key="revoke:/);
+    expect(open(b)).not.toContain('data-obx="revoke-one"');
+    expect(open(b, { confirm: `revoke:${id}` })).toContain('data-obx="revoke-one"');
+    expect(open(b, { confirm: `reissue:${id}` })).toContain('data-obx="reissue-one"');
+    expect(open(b, { confirm: `donor:${b.records[0]!.donorId}` })).toContain('data-obx="revoke-donor"');
+  });
+  it("shows the donor's email only masked, or says it is not kept", () => {
+    const b = box(made.map((i, n) => (n === 0 ? ({ ...i, emailMask: "s***@example.org" } as Instruction) : i)));
+    expect(open(b)).toContain("s***@example.org");
+    expect(open(box())).toContain("not kept");
+  });
+  it("says plainly when codes by email are not switched on, and offers both levels and the email setting", () => {
+    const h = page({ ...box(), host: { codesByEmail: false } });
+    expect(h).toContain("Sending codes by email is not switched on yet");
+    expect(h).toContain("A password in the message");
+    expect(h).toContain("Keep the donor&#39;s email address in OUTCOMES".replace("&#39;", "'"));
+    expect(page({ ...box(), host: { codesByEmail: true } })).not.toContain("not switched on yet");
+  });
+});

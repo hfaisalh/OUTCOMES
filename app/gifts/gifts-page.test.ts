@@ -45,6 +45,10 @@ describe("giftsPage", () => {
     const detail = giftDetailHtml(view({ workOrders: orders }), "S9");
     expect(detail).toContain("3 of 10");
     expect(detail).toContain("Payments (3)");
+    // Rule (DECISIONS 355): a kept donor email is shown masked, and only when the staff screen was given a mask.
+    const donor = orders[0]!.supporterId;
+    expect(giftDetailHtml(view({ workOrders: orders, outbox: { records: [{ donorId: donor, emailMask: "s***@example.org" }], settings: {} } as never }), "S9")).toContain("s***@example.org");
+    expect(giftDetailHtml(view({ workOrders: orders }), "S9")).not.toContain("Donor email");
     expect(giftListHtml(view({ workOrders: [sub(1), sub(3)] }))).toContain('title="Missing instalment 2'); // what needs a look is a symbol with the words in its tooltip
     expect(giftDetailHtml(view({ workOrders: [sub(1), sub(3)] }), "S9")).toContain("Missing instalment 2"); // and in words in the window
     expect(giftDetailHtml(view({ workOrders: orders }), "nope")).toBe(""); // a gift that is gone closes the window

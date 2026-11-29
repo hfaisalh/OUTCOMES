@@ -19,13 +19,14 @@ export interface ObxUi {
   picked: string[]; // the IDs chosen for a download or a mark
   format: Format; mode: Mode;
   width: "desktop" | "mobile"; // the width of the preview
+  confirm: string; // the action waiting for a second press, such as revoke:<id>, so a link is never switched off by one stray click
   note: string; error: string;
   skipped: { kind: string; giftKey: string; why: string }[]; // what could not be made, and why
   unknown: string[]; // IDs in a results file that are not in the outbox
   problems: string[]; // what a download could not finish, such as a message whose template is gone
 }
 
-export const newObxUi = (): ObxUi => ({ filter: "all", open: "", picked: [], format: "csv", mode: "fields", width: "desktop", note: "", error: "", skipped: [], unknown: [], problems: [] });
+export const newObxUi = (): ObxUi => ({ filter: "all", open: "", picked: [], format: "csv", mode: "fields", width: "desktop", confirm: "", note: "", error: "", skipped: [], unknown: [], problems: [] });
 
 // Keep the open message and the choice only while they are still in the outbox.
 export function tidyUi(ui: ObxUi, records: Instruction[]): void {

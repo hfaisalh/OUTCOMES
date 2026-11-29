@@ -9,6 +9,7 @@
  * - Rule: a refusal is shown in words under the title and nothing is changed.
  * - Rule: a results file is read in the browser and only its rows (ID, status, time, note) are sent. Nothing else leaves the computer.
  * - Rule: choosing a message by its box never opens it, and opening a row never changes the choice.
+ * - Rule (DECISIONS 355): switching a link off, making a new one and switching off all the links of a donor ask for a second press, and anything else the person does cancels the question.
  */
 
 import { parseResults } from "../../modules/23-outbox/results";
@@ -25,6 +26,7 @@ async function run(body: Record<string, unknown>): Promise<void> {
   if (e !== "") { ui().error = e; shell.draw(); }
 }
 
+const checked = (name: string): boolean => document.querySelector<HTMLInputElement>(`[data-obx-set="${name}"]`)?.checked === true;
 const input = (name: string): string => (document.querySelector<HTMLInputElement>(`[data-obx-set="${name}"]`)?.value ?? "").trim();
 
 document.addEventListener("click", (e) => {
@@ -32,6 +34,7 @@ document.addEventListener("click", (e) => {
   if (!t || (e.target as HTMLElement).closest("[data-obx-pick]")) return;
   const d = t.dataset;
   const what = d["obx"];
+  if (what !== "ask" && ui().confirm !== "") ui().confirm = ""; // any other click cancels the question
   if (what === "tile") { ui().filter = d["s"] === ui().filter || d["s"] === "all" ? "all" : (d["s"] as typeof state.obxUi.filter); shell.draw(); }
   else if (what === "open") { ui().open = ui().open === d["id"] ? "" : (d["id"] ?? ""); shell.draw(); document.getElementById("obx-detail")?.scrollIntoView?.({ block: "nearest" }); }
   else if (what === "close") { ui().open = ""; shell.draw(); }
@@ -40,9 +43,14 @@ document.addEventListener("click", (e) => {
   else if (what === "download") void run({ action: "obx-export", format: ui().format, mode: ui().mode, ...(ui().picked.length > 0 ? { ids: ui().picked } : {}) });
   else if (what === "mark-chosen") void run({ action: "obx-mark", status: d["status"], ids: ui().picked });
   else if (what === "mark-one") void run({ action: "obx-mark", status: d["status"], ids: [d["id"]] });
+  else if (what === "ask") { ui().confirm = d["key"] ?? ""; shell.draw(); document.querySelector<HTMLElement>(".obx-sure button")?.focus(); }
+  else if (what === "unsure") { shell.draw(); }
+  else if (what === "revoke-one") void run({ action: "obx-revoke", ids: [d["id"]] });
+  else if (what === "reissue-one") void run({ action: "obx-reissue", id: d["id"] });
+  else if (what === "revoke-donor") void run({ action: "obx-revoke", donorId: d["donor"] });
   else if (what === "remove-one") void run({ action: "obx-remove", ids: [d["id"]] });
   else if (what === "upload") document.getElementById("obx-file")?.click();
-  else if (what === "save-settings") void run({ action: "obx-settings", baseUrl: input("baseUrl"), givingUrl: input("givingUrl"), organisation: input("organisation") });
+  else if (what === "save-settings") void run({ action: "obx-settings", baseUrl: input("baseUrl"), givingUrl: input("givingUrl"), organisation: input("organisation"), protection: input("protection"), keepDonorEmail: checked("keep") });
 });
 
 // A row opens from the keyboard too.

@@ -177,3 +177,36 @@ describe("nothing secret leaks, and nothing becomes markup", () => {
     expect(text).toContain("&lt;img src=x");
   });
 });
+
+describe("what staff see and what is written down", () => {
+  it("writes switching a link off and making a new one to the change log by count, never a secret", async () => {
+    const { password, id } = await ready("password");
+    await post(staff, { action: "obx-revoke", ids: [id] });
+    await post(staff, { action: "obx-reissue", id });
+    const log = JSON.stringify((await d.store.listChanges("demo", 500)).filter((c) => c.section === "outbox"));
+    expect(log).toContain("obx-revoke");
+    expect(log).toContain("obx-reissue");
+    expect(log).not.toMatch(new RegExp(`${password}|scrypt|reportToken|passwordHash`));
+  });
+  it("keeps only the time and the outcome of each try: no address, no browser", async () => {
+    const { token, password } = await ready("password");
+    await handleOutcomes(req({ method: "POST", query: { report: token, org: "demo" }, headers: { "x-forwarded-for": "203.0.113.77", "user-agent": "Mozilla/5.0 TestBrowser" }, body: { do: "password", password: "nope-nope-nope-2222" } }), d);
+    await handleOutcomes(req({ method: "POST", query: { report: token, org: "demo" }, headers: { "x-forwarded-for": "203.0.113.77", "user-agent": "Mozilla/5.0 TestBrowser" }, body: { do: "password", password } }), d);
+    const stored = JSON.stringify(await d.store.getConfig("demo"));
+    expect(stored).not.toMatch(/203\.0\.113\.77|TestBrowser/);
+    const log = ((await d.store.getConfig("demo"))!.outbox!.records[0] as unknown as { access: { log: Record<string, string>[] } }).access.log;
+    expect(log.map((e) => Object.keys(e).sort().join(","))).toEqual(["at,outcome", "at,outcome"]);
+    expect(log.map((e) => e.outcome)).toEqual(["wrong", "opened"]);
+  });
+  it("tells a screen whether codes can be emailed, and that the lock is on the record", async () => {
+    await ready("password");
+    expect(((await read()) as unknown as { outbox: { host: { codesByEmail: boolean } } }).outbox.host.codesByEmail).toBe(true);
+    delete d.codeSender;
+    expect(((await read()) as unknown as { outbox: { host: { codesByEmail: boolean } } }).outbox.host.codesByEmail).toBe(false);
+    const { token } = { token: (await read()).outbox!.records[0]!.reportToken };
+    for (let k = 0; k < 5; k++) await submit(token, { do: "password", password: "nope-nope-nope-2222" });
+    const log = ((await read()).outbox!.records[0]!.access as unknown as { log: { outcome: string }[] }).log.map((e) => e.outcome);
+    expect(log.filter((o) => o === "wrong")).toHaveLength(5);
+    expect(log).toContain("locked");
+  });
+});

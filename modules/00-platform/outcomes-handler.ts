@@ -50,7 +50,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   const todayStr = new Date(d.nowMs()).toISOString().slice(0, 10);
   const behind = behindByKey(allocatable(await d.store.listWorkOrders(org), perPeriodRule(setupOf(config).frameworks), todayStr), todayStr);
   const S = newState(config, migrated, new Date(d.nowMs()).toISOString());
-  const reply = replier(S, config, behind, todayStr, featureOn(config.features, "outbox") && a.claims.perms.includes(P.mapFrameworks)); // the outbox holds report links (DECISIONS 352)
+  const reply = replier(S, config, behind, todayStr, featureOn(config.features, "outbox") && a.claims.perms.includes(P.mapFrameworks), d.codeSender !== undefined); // the outbox holds report links (DECISIONS 352)
 
   if (write) {
     const c = writeContext({ req, d, org, a, config, S, behind, todayStr, reply });

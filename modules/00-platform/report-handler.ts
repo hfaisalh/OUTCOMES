@@ -97,7 +97,9 @@ export async function handleReport(req: HttpRequest, d: Deps): Promise<HttpRespo
   if (act === "password" && mode === "password") {
     const ok = checkPassword(String(body["password"] ?? "").slice(0, 100), accessOf(i.access).passwordHash);
     if (ok) { await save(addAccess(i.access, "opened", at)); return grant("p", token); }
-    const access = addAccess(i.access, "wrong", at); await save(access); tooMany();
+    let access = addAccess(i.access, "wrong", at);
+    if (lockedFor(access, now) > 0) access = addAccess(access, "locked", at); // the moment it locks is on the record
+    await save(access); tooMany();
     return lockedFor(access, now) > 0 ? page(429, lockedPage(orgName)) : page(200, passwordPage(orgName, WRONG));
   }
   if (mode === "code" && email && d.codeSender && act === "send_code") {
@@ -111,9 +113,10 @@ export async function handleReport(req: HttpRequest, d: Deps): Promise<HttpRespo
   if (mode === "code" && act === "code") {
     const hash = (c: string): string => createHmac("sha256", secret).update(`code|${org}|${i?.id}|${c}`).digest("hex");
     const r = checkCode(i.access, now, String(body["code"] ?? "").slice(0, 12), hash);
-    await save(r.access);
+    const after = r.verdict === "wrong" && lockedFor(r.access, now) > 0 ? addAccess(r.access, "locked", at) : r.access;
+    await save(after);
     if (r.verdict === "ok") return grant("c", i.donorId);
-    if (r.verdict === "wrong") { tooMany(); return lockedFor(r.access, now) > 0 ? page(429, lockedPage(orgName)) : page(200, codeEntryPage(orgName, masked, "That code did not work. Check it and try again.")); }
+    if (r.verdict === "wrong") { tooMany(); return lockedFor(after, now) > 0 ? page(429, lockedPage(orgName)) : page(200, codeEntryPage(orgName, masked, "That code did not work. Check it and try again.")); }
     return page(200, codeAskPage(orgName, masked, "That code has run out. Ask for a new one."));
   }
   return form();

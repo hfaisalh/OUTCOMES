@@ -27,18 +27,24 @@ const notes = (ui: ObxUi): string => [
   ui.problems.length > 0 ? `<div class="note"><b>The file is made, with this to look at:</b> <ul>${ui.problems.slice(0, 6).map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>` : "",
 ].join("");
 
-function settingsCard(s: { baseUrl: string; givingUrl: string; organisation: string }): string {
+function settingsCard(s: { baseUrl: string; givingUrl: string; organisation: string; protection?: string; keepDonorEmail?: boolean }, codesByEmail: boolean): string {
+  const level = s.protection === "password" ? "password" : "code";
+  const noCodes = level === "code" && !codesByEmail ? `<p class="note obx-err" role="status">Sending codes by email is not switched on yet, so a donor cannot get a code. Until it is, choose "Password in the message" below, or the report page cannot be opened.</p>` : "";
   return `<div class="card obx-set"><h2>Where the links point</h2>
-    <p class="muted">The report link in each message is made from the report page address. Both addresses must start with https://. The hosted report page itself comes in a later step.</p>
+    <p class="muted">The report link in each message is made from the report page address. Both addresses must start with https://.</p>
     <div class="obx-fields">
       <label>Report page address<input data-obx-set="baseUrl" type="url" value="${esc(s.baseUrl)}" placeholder="https://reports.example.org" autocomplete="off"></label>
       <label>Giving page address<input data-obx-set="givingUrl" type="url" value="${esc(s.givingUrl)}" placeholder="https://giving.example.org/give" autocomplete="off"></label>
       <label>Name to sign messages with<input data-obx-set="organisation" type="text" value="${esc(s.organisation)}" placeholder="The name of the organisation" autocomplete="off"></label>
-    </div><button type="button" data-obx="save-settings">Save addresses</button></div>`;
+      <label>How a donor opens the report<select data-obx-set="protection"><option value="code"${level === "code" ? " selected" : ""}>A code emailed to the donor (needs the donor email kept)</option><option value="password"${level === "password" ? " selected" : ""}>A password in the message</option></select></label>
+      <label class="obx-check"><input data-obx-set="keep" type="checkbox"${s.keepDonorEmail === true ? " checked" : ""}> Keep the donor's email address in OUTCOMES (off by default)</label>
+    </div>${noCodes}
+    <p class="muted">The link never expires. The password is in the download once and then only a hash is kept, so a lost file means a new link. Keeping the email lets OUTCOMES email a code and fill the email column of a download; switching it off forgets every kept address.</p>
+    <button type="button" data-obx="save-settings">Save</button></div>`;
 }
 
 export function communicationsPage(v: View, ui: ObxUi): string {
-  const box = v.outbox ?? { records: [], settings: { baseUrl: "", givingUrl: "", organisation: "" } };
+  const box = v.outbox ?? { records: [], settings: { baseUrl: "", givingUrl: "", organisation: "" } } as NonNullable<View["outbox"]>;
   const all = [...box.records].sort((a, b) => b.sendDate.localeCompare(a.sendDate) || a.id.localeCompare(b.id));
   const count = (s: Status): number => box.records.filter((i) => i.status === s).length;
   const shown = all.filter((i) => ui.filter === "all" || i.status === ui.filter);
@@ -56,5 +62,5 @@ export function communicationsPage(v: View, ui: ObxUi): string {
     ${toolbarHtml(ui, count("queued"))}
     <div class="card"><h2>Messages <span class="muted">(${shown.length}${ui.filter === "all" ? "" : ` ${ui.filter}`})</span>${ui.filter === "all" ? "" : ` <button type="button" data-obx="tile" data-s="all">Show all</button>`}</h2>${list}</div>
     ${open ? detailHtml(open, v.templates?.records ?? [], extras, ui) : ""}
-    ${settingsCard(box.settings)}`;
+    ${settingsCard(box.settings, box.host?.codesByEmail === true)}`;
 }

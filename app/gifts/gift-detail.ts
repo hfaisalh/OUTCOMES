@@ -57,6 +57,8 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
   const manualBox = g.manual !== "" && firstReal
     ? `<div class="suggest-box"><b>Allocate manually.</b> ${esc(g.manual)}. Choose how many units each payment is under <b>Units</b> below and press Save, then allocate it in Allocation. Or leave it out of project management by excluding its payments.${firstReal.partsByPerson ? `<div class="actions"><button data-manual-set="${esc(firstReal.key)}" data-keys="${esc(realKeys)}" data-on="0">Back to automatic</button></div>` : ""}</div>`
     : "";
+  // Rule (DECISIONS 355): a kept donor email is shown only masked, and only to staff who may change settings (the server gives the masks to nobody else).
+  const donorEmailRow = (view: View, donorId: string): string => { const m = (view.outbox?.records ?? []).map((i) => i as { donorId: string; emailMask?: string }).find((i) => i.donorId === donorId && i.emailMask)?.emailMask; return m ? row("Donor email", `${esc(m)} <span class="muted">kept, shown masked</span>`) : ""; };
   // Parts (DECISIONS 116): a standing control, always there. Choose, then Save. Reset takes a person's choice back.
   const fixed = g.payments.some((w) => w.legacyUpload !== true && w.partsFixed !== undefined);
   const partOptions = [...new Set([1, 2, 3, 4, 5, 6, g.parts])].sort((x, y) => x - y);
@@ -106,6 +108,7 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
         </div></section>
       <section class="gw-card"><h3>Donor and status</h3><div class="fgrid two">
         ${row("Donor", `${esc(g.supporterName)} <span class="muted">${esc(g.supporterId)}</span>${first && first.group ? ` <span class="muted">· ${esc(first.group)}</span>` : ""}`)}
+        ${donorEmailRow(v, g.supporterId)}
         ${row("Status", `${status} ${logBtn}${markManual ? `<div class="statusact">${markManual}</div>` : ""}`)}
         ${first ? row("Credit", creditLine(first), true) : ""}
         ${row("Could belong to", link, true)}

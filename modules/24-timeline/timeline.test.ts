@@ -9,6 +9,7 @@ import { DONOR, logEntry, SECRET_LINK, SECRET_SUBJECT, state } from "./fixture";
 import { summariseChange } from "./summary";
 import { keysFor, timelineOfBeneficiary, timelineOfGift, timelineOfOutcome } from "./timeline";
 import { STAGES } from "./types";
+import type { AccessOutcome } from "../25-report-page/types";
 
 const stages = (t: { events: { stage: string }[] }): Set<string> => new Set(t.events.map((e) => e.stage));
 const texts = (t: { events: { text: string }[] }): string => t.events.map((e) => e.text).join(" | ");
@@ -165,5 +166,30 @@ describe("the change summary", () => {
   it("gives nothing for a section no timeline shows", () => {
     expect(summariseChange({ at: "a", by: "b", action: "c", section: "partnerCosts", key: "k", change: "added", record: { amount: 5 } })).toBeNull();
     expect(summariseChange({ at: "a", by: "b", action: "c", section: "templates", key: "k", change: "added", record: { html: "<p>x</p>" } })).toBeNull();
+  });
+});
+
+describe("the report page in the timeline (DECISIONS 355)", () => {
+  const base = state();
+  const log: { at: string; outcome: AccessOutcome }[] = [{ at: "2026-09-05T10:00:00.000Z", outcome: "wrong" }, { at: "2026-09-05T10:01:00.000Z", outcome: "locked" }, { at: "2026-09-06T08:00:00.000Z", outcome: "opened" }, { at: "2026-09-07T08:00:00.000Z", outcome: "revoked" }, { at: "2026-09-08T08:00:00.000Z", outcome: "reissued" }];
+  const withLog = state({ outbox: base.outbox.map((i, n) => (n === 0 ? { ...i, access: { passwordHash: "scrypt$secret$hash", passwordPlain: "maple-river-stone-4827", revokedAt: "", code: { hash: "c0de", expiresAt: "", tries: 0 }, log, opened: 1, lastOpenedAt: "2026-09-06T08:00:00.000Z", reissued: 1 } } : i)) });
+
+  it("shows when the donor opened the report, and when a link was locked, switched off or made new, but not each wrong try", () => {
+    const t = timelineOfGift(withLog, "sub:601");
+    expect(texts(t)).toContain("The donor opened the report");
+    expect(texts(t)).toContain("The report link was locked after wrong tries");
+    expect(texts(t)).toContain("The report link was switched off");
+    expect(texts(t)).toContain("A new report link was made");
+    expect(texts(t)).not.toMatch(/wrong try|wrong password/i);
+  });
+  it("says the sponsor, not the donor's name, on a beneficiary or outcome timeline, and holds no secret anywhere", () => {
+    const b = timelineOfBeneficiary(withLog, "B-0001");
+    expect(texts(b)).toContain("The sponsor opened the report");
+    const all = JSON.stringify([timelineOfGift(withLog, "sub:601"), b, timelineOfOutcome(withLog, "PMP-0007")]);
+    expect(all).not.toMatch(/scrypt|maple-river|c0de|passwordHash|passwordPlain/);
+  });
+  it("is never in a partner's timeline: the partner's state holds no outbox at all", async () => {
+    const { partnerTimelineState } = await import("./partner");
+    expect(partnerTimelineState.toString()).toContain("outbox: []");
   });
 });
