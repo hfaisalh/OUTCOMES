@@ -42,5 +42,5 @@ export function answerCell(r: Row): string {
   return `<span class="pill">${SYM.waiting} Waiting</span>`;
 }
 export const actions = (r: Row): string => r.st.state === "waiting"
-  ? `<button type="button" class="primary" data-cnf="confirm" data-key="${esc(r.key)}">Confirm</button> <input data-cnf-reason="${esc(r.key)}" placeholder="Why, to reject" aria-label="Reason for rejecting" /> <button type="button" data-cnf="reject" data-key="${esc(r.key)}">Reject</button>`
+  ? `<button type="button" class="primary" data-cnf="confirm" data-key="${esc(r.key)}">Confirm</button> <details class="rj-det"><summary>Reject\u2026</summary><input data-cnf-reason="${esc(r.key)}" placeholder="Why, so the partner knows" aria-label="Reason for rejecting" /><button type="button" data-cnf="reject" data-key="${esc(r.key)}">Reject</button></details>`
   : r.st.state === "rejected" ? `<button type="button" data-nav="assignment">Choose another partner</button>` : "";

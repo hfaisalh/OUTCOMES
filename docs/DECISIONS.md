@@ -1360,3 +1360,11 @@ Faisal finished testing and wanted a full flush of the real organisation (`mwf`)
 - The flush refuses to run unless it is given a backup of the same organisation that matches the database exactly (the same setup version and row counts), needs the organisation named twice, and stops on a setting it does not know (scripts/lib/flush-plan.mjs sorts every setting into kept or cleared, and a test fails if a new one is not sorted). It writes one line to the new change log saying it happened.
 - Kept: workflows, benefits, rules, outcome types, templates, features, logins, the CRM connection, the outbox's addresses, senders and rules, the email settings. Cleared: the gifts and audits, the register, enrolments, assignments, allocations, confirmations, progress, the whole change log, the partners, projects, outcomes, ID counters (so IDs start at 1), messages, partner agreements, kept donor emails and the checked places.
 - The restore puts the setup and every table back exactly (proved on a throwaway organisation: tables and setup identical, then the throwaway was deleted).
+
+## 362 (29/11/26): one shape for every pop-up window, and Reject asks for its reason only when pressed
+
+Faisal found the pop-up windows misaligned and inconsistent. They had grown five different widths (860 to 980), several overlapping rules, and on a phone a window left a gap at the edge and the answer buttons of a batch were cut off.
+- Every window now has three widths: small (460), standard (860) and wide (960, the gift and the review). The header is the title on the left and Close on the right, wrapping cleanly; the body scrolls on its own and the footer stays in view; a label and its value line up the same way.
+- On a phone (640 and under) a window is a full-screen sheet, so nothing is cut off and the buttons stay in reach. A table inside a window scrolls sideways inside its own frame; the batch of answers becomes a card for each gift. Touch targets are 44px on a touch screen, and every control has a visible focus ring.
+- In Confirmation, a waiting gift shows Confirm and a quiet Reject..., which opens the reason box beside it, so a row is no longer three controls at once. The buttons and the request are the same as before.
+- The rules are one block at the end of app/theme.css (The window system), and the older widths were taken out.

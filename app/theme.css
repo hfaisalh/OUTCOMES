@@ -115,7 +115,7 @@ td.bad{color:#d23b3b;font-weight:600}
 
 /* The partner profile pop-up (DECISIONS 69) */
 .pf-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
-.pf-box{background:var(--card);border-radius:14px;max-width:920px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
+.pf-box{background:var(--card);border-radius:14px;max-width:860px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
 .pf-box header,.pf-box footer{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}.pf-box header{justify-content:space-between}.pf-box header h2{margin:0}
 .pf-box footer{border-bottom:0;border-top:1px solid var(--line);justify-content:flex-end}.pf-error{margin-right:auto;color:#d23b3b;font-size:13px}
 .pf-body{padding:8px 18px 18px;overflow:auto}.pf-body section{margin-top:14px}.pf-body h3{margin:0 0 6px;font-size:15px}
@@ -141,10 +141,10 @@ td.bad{color:#d23b3b;font-weight:600}
 .subtable{margin-top:8px;font-size:13px;width:100%}.subtable th,.subtable td{padding:4px 8px}
 
 .pf-body.compact{padding:6px 16px 14px}.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;margin-top:8px}.fgrid .f{display:flex;flex-direction:column;gap:1px;font-size:13px;min-width:0}.fgrid .f.w{grid-column:1/-1}.fgrid .f>span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.fgrid .bar{width:100%}
-.pf-body.compact section{margin-top:12px}.pf-body.compact h3{margin:0 0 4px}.pf-box:has(.compact){max-width:760px}
+.pf-body.compact section{margin-top:12px}.pf-body.compact h3{margin:0 0 4px}
 .ubar{position:relative;height:16px;border-radius:8px;background:var(--line);overflow:hidden;max-width:360px}.ubar span{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.85}.ubar b{position:relative;font-size:11px;font-weight:600;padding-left:8px;line-height:16px;color:var(--text)}
 .dots{display:flex;align-items:center;gap:5px;margin-top:6px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);box-sizing:border-box}.dots i.on{background:var(--accent)}.dots .muted{font-size:12px;margin-left:4px}
-.small{font-size:12px;margin-top:4px}.fgrid .f.w{grid-column:span 2}.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:640px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}.pf-box:has(.compact){max-width:860px}
+.small{font-size:12px;margin-top:4px}.fgrid .f.w{grid-column:span 2}.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:640px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .subtable th,.subtable td{padding:3px 8px}.subtable .num{font-variant-numeric:tabular-nums;text-align:right}
 .upie .seg.p{stroke:#1f8a4c}.upie .seg.e{stroke:#e08a1e}.upie .seg.f{stroke:var(--line)}
 .suggest-box{margin:8px 0;padding:10px 12px;border:1px solid #e08a1e;border-radius:10px;background:rgba(224,138,30,.08);font-size:13px}.suggest-box .actions{margin-top:6px;display:flex;gap:8px}
@@ -408,7 +408,7 @@ button.metric.tile:focus-visible{outline:2px solid var(--accent,#2b3f9e);outline
 .valuebox b{margin-right:6px}
 
 /* Gift window (DECISIONS 218, 219): compact. The window is a size container, so its columns follow its own width (container query), not the screen: four headline figures in one slim bar, Units as one strip, and three cards that sit in a row when there is room and stack when there is not. */
-.pf-box:has(.gw){max-width:980px}
+.pf-box:has(.gw){max-width:960px}
 .gw-head{align-items:flex-start!important;padding:10px 16px!important}.gw-head h2{font-size:18px;letter-spacing:-.01em}.gw-sub{margin-top:2px;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pf-body.gw{container-type:inline-size;display:flex;flex-direction:column;gap:8px;padding:8px 16px 12px}.pf-body.gw>section{margin-top:0}
 .gw-hero{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important;margin:0!important;padding:6px 12px;background:#f6f8fb;border:1px solid var(--line);border-radius:8px;gap:4px 16px!important}
@@ -518,7 +518,7 @@ button.metric.tile:active,.chipbtn:active,.pf-box button:active{transform:scale(
 .rg-danger{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:6px}.rg-danger summary{cursor:pointer;font-weight:600;font-size:14px}.rg-dangerrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rg-dangerrow input{flex:1 1 160px;min-width:0}.rg-dangerrow .danger{margin:0;border:1px solid #d23b3b;color:#d23b3b;background:none;border-radius:8px;padding:6px 12px}.rg-dangerrow .danger:hover{background:rgba(210,59,59,.1)}
 
 /* The beneficiary window (DECISIONS 241): the gift window's look. Cards in two columns when the window is wide, one when narrow; fields in two columns inside a card. */
-.pf-box:has(.rg-body){max-width:900px}
+
 .rg-body{gap:8px}.rg-cols{grid-template-columns:1fr}
 @container (min-width:640px){.rg-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rg-col{display:grid;gap:8px;align-content:start;min-width:0}
@@ -544,7 +544,7 @@ button.metric.tile:active,.chipbtn:active,.pf-box button:active{transform:scale(
 .cw-bar{display:flex;height:8px;border-radius:999px;background:var(--unfilled,#e6eaf1);overflow:hidden;min-width:90px;flex:1}.cw-bar i{display:block;height:100%}.cw-bar .ok{background:#1f8a4c}.cw-bar .no{background:#d23b3b}.cw-bar .late{background:#e08a1e}
 .cw-answers{display:flex;align-items:center;gap:8px;white-space:nowrap}.cw-answers .cw-bar{max-width:160px}
 tr.rowlink[data-cnfwin]{cursor:pointer}tr.rowlink[data-cnfwin]:hover td{background:var(--accent-bg,#eef2ff)}
-.pf-box:has(.cw-body){max-width:860px}.cw-body{gap:8px}
+.cw-body{gap:8px}
 .cw-hero{display:grid;gap:6px;padding:4px 2px}.cw-hero .cw-bar{height:10px;max-width:none}.cw-stats{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.cw-stat b{font-size:16px}.cw-stat.warn b{color:#9a6200}
 .cw-bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cw-bulk input{flex:1 1 200px;min-width:0;font:inherit;font-size:13px;padding:5px 9px}.cw-note{font-size:12px;margin:6px 0 0}
 .cw-list{max-height:46vh;overflow:auto}.cw-list table{width:100%}.cw-list thead th{position:sticky;top:0;background:#f7f9fd;z-index:2}.cw-list td.acts{white-space:nowrap}.cw-list td.acts input{width:130px;font:inherit;font-size:12px;padding:3px 7px}
@@ -1001,3 +1001,38 @@ tr.rowlink.sel td{background:var(--accent-bg)}
 .obx-set label.obx-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)}.obx-set label.obx-check input{width:auto;margin:0}
 .obx-detail .obx-facts .obx-wide{grid-column:1/-1}.obx-tries{columns:2;column-gap:28px;margin:0;padding-left:18px}.obx-tries li{break-inside:avoid;margin:0 0 2px}
 .obx-sure{display:inline-flex;gap:6px}
+
+/* ==== The window system (DECISIONS 362) ====
+   Every pop-up window shares one shape: three widths (small 460, standard 860, wide 960), a header with the title on the left and Close on the right, a body that scrolls on its own, and a footer that stays in view. On a phone a window is a full-screen sheet, so nothing is cut off at the edge and the buttons stay in reach. */
+.pf-overlay{overscroll-behavior:contain;scroll-padding:16px}
+.pf-box{max-height:calc(100dvh - 48px);outline:none}
+.pf-box header{flex:none;align-items:flex-start;flex-wrap:wrap;row-gap:6px}
+.pf-box header>div:first-child{min-width:0;flex:1 1 220px}
+.pf-box header h2{overflow-wrap:anywhere}
+.pf-box header>button,.pf-box header>.gw-acts{flex:none}
+.pf-box header>.gw-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.pf-box>.pf-body,.pf-box>#pw-content,.pf-box>.pf-profile{flex:1 1 auto;min-height:0}
+.pf-box footer{flex:none;background:var(--card);border-radius:0 0 14px 14px;flex-wrap:wrap;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+.pf-box .pf-tabs{flex:none;overflow-x:auto;scrollbar-width:none}.pf-box .pf-tabs button{white-space:nowrap}
+.pf-body .tablewrap,.pf-body .cw-list{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pf-body .tablewrap>table{min-width:460px}
+.pf-box button:focus-visible,.pf-box a:focus-visible,.pf-box input:focus-visible,.pf-box select:focus-visible,.pf-box textarea:focus-visible,.pf-box summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* A label and its value line up the same way in every window. */
+.pf-box .gd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 24px;margin:0}.pf-box .gd-row{display:grid;gap:2px;min-width:0}.pf-box .gd-row dt{font-size:12px;color:var(--muted)}.pf-box .gd-row dd{margin:0;overflow-wrap:anywhere}
+/* Reject asks for its reason only when it is pressed, so a row is one clear button and one quiet one. */
+.rj-det{display:inline-block;vertical-align:middle}.rj-det summary{list-style:none;display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:13px}.rj-det summary::-webkit-details-marker{display:none}.rj-det[open] summary{border-color:var(--accent);color:var(--accent)}
+.rj-det[open]{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.rj-det[open] summary{flex:none}.rj-det input{flex:1 1 150px;min-width:0;font:inherit;font-size:13px;padding:5px 9px}
+.cw-list td.acts{white-space:normal}.cw-list td.acts .rj-det input{width:auto}
+@media (max-width:640px){
+  .pf-overlay{padding:0;align-items:stretch}
+  .pf-box,.pf-box:has(.gw){max-width:none;width:100%;height:100dvh;max-height:none;border-radius:0}
+  .pf-box header{padding:10px 14px}.pf-box footer{border-radius:0}.pf-body{padding-left:14px;padding-right:14px}.pf-body.gw,.pf-body.compact{padding-left:14px;padding-right:14px}
+  .pf-box .gd{grid-template-columns:minmax(0,1fr)}
+  .pf-box footer button{flex:1 1 auto}.pf-box footer .danger{margin-right:0}
+  .pf-body .cw-list{max-height:none}
+  /* A table of answers becomes a card for each gift, so the buttons are never off the edge. */
+  .cw-list table,.cw-list tbody,.cw-list tr,.cw-list td{display:block;min-width:0}.cw-list thead{display:none}.cw-list tr{padding:10px 0;border-bottom:1px solid var(--line)}.cw-list td{padding:2px 0!important;border:0!important;white-space:normal!important;text-align:left!important}
+  .cw-list td.num{display:inline-block;margin-right:14px;font-size:12px;color:var(--muted)}.cw-list td.num::before{content:attr(data-l) " "}.cw-list td.acts{padding-top:8px!important}
+  .pf-body .tablewrap>table{min-width:420px}
+}
+@media (pointer:coarse){.pf-box header button,.pf-box footer button,.rj-det summary{min-height:44px}}
