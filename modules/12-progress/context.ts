@@ -23,10 +23,14 @@ export interface ProgressInput {
   shared?: Record<string, SharedWork>; // the outcomes that are one piece of work for several gifts (DECISIONS 342). Absent: none
 }
 
-// Rule: the steps of a gift are its workflow's phases, then review and feedback unless the workflow turns them off. A gift with no workflow gets the usual: no phases, review and feedback on.
+// Rule: the steps of a gift are its workflow's phases, then review and feedback unless the workflow turns them off. A gift with no workflow gets the usual: review and feedback on, and the one implied phase.
 export function stepsFor(fw: FrameworkTemplate | undefined): Steps {
   const every = fw ? reportLoopOf(fw) : null;
-  return { phases: (fw?.stages ?? []).map((s) => ({ id: s.id, label: s.label, days: s.days })), review: fw ? flagOf(fw, "approve") : true, feedback: fw ? flagOf(fw, "feedback") : true, ...(every && fw ? { loop: { everyDays: CYCLE_DAYS[every] ?? 30, ...(fw.loopMonths ? { months: fw.loopMonths } : {}) } } : {}) };
+  const phases: Steps["phases"] = (fw?.stages ?? []).map((s) => ({ id: s.id, label: s.label, days: s.days }));
+  const review = fw ? flagOf(fw, "approve") : true;
+  // Rule (DECISIONS 360): MWF reviews what the partner delivered, so a workflow that asks for a review and has no phase still has one: the partner says the work is delivered. A living gift (its report repeats) keeps its own loop.
+  if (phases.length === 0 && review && !every) phases.push({ id: "delivered", label: "Delivered by the partner", days: 0, implicit: true });
+  return { phases, review, feedback: fw ? flagOf(fw, "feedback") : true, ...(every && fw ? { loop: { everyDays: CYCLE_DAYS[every] ?? 30, ...(fw.loopMonths ? { months: fw.loopMonths } : {}) } } : {}) };
 }
 
 export function progressContext(a: ProgressInput): ProgressContext {

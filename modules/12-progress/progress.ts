@@ -8,6 +8,7 @@
  * - Rule: a gift has no progress until it is allocated. Placing it is what starts the partner's work.
  * - Rule: the steps run in order: the workflow's implementation phases, then Review (unless the workflow does not ask MWF to approve), Report, Complete, and Feedback (unless the workflow does not ask the donor). The next step is the first one not yet taken.
  * - Rule: a phase is due its number of days after the step before it was taken (the first, after the gift was allocated). A phase not taken past its due day is late. Late is advised, not acted on.
+ * - Rule (DECISIONS 360): a workflow that asks MWF to review but has no phase gets one implied phase, "Delivered by the partner", so Review waits until the partner says the work is done. Without it a gift was reviewable the moment it was allocated.
  * - Rule (DECISIONS 320): at Review, MWF can reject the work and send it back to the partner, with a reason that is kept. The last phase of the workflow is opened again and falls due its days after the rejection; the steps before it stay done. Review is taken again once the partner has done it again. A workflow with no phases has none to open, so the gift gets a step of its own, "Put right by the partner", which a person marks when the partner has done it; Review comes after. Taking back the latest step also takes back a rejection.
  * - Rule: a person can take back the latest step, one at a time, so a slip can be put right without a record being edited.
  * - Rule: a step of a gift in a closed batch cannot be taken back until the batch is opened again, so a closed batch never holds a gift that is not complete.
@@ -32,7 +33,7 @@ export interface Progress { records: ProgressEntry[] }
 export const emptyProgress = (): Progress => ({ records: [] });
 
 // What the workflow says about a gift: its phases, and whether MWF reviews and the donor is asked for feedback.
-export interface Steps { phases: { id: string; label: string; days: number }[]; review: boolean; feedback: boolean; loop?: { everyDays: number; months?: number } } // loop: the report repeats every so many days, for so many months at most (DECISIONS 319)
+export interface Steps { phases: { id: string; label: string; days: number; implicit?: boolean }[]; review: boolean; feedback: boolean; loop?: { everyDays: number; months?: number } } // loop: the report repeats every so many days, for so many months at most (DECISIONS 319)
 
 export interface StepRow { kind: "phase" | "stage"; id: string; label: string; done: boolean; doneAt: string; due: string; lateDays: number }
 export interface GiftProgress {
@@ -50,9 +51,9 @@ const DAY = 86400000;
 const addDays = (iso: string, days: number): string => new Date(Date.parse(iso.slice(0, 10) + "T00:00:00Z") + days * DAY).toISOString().slice(0, 10);
 
 // The steps of a gift, in order, from its workflow (Rule: review and feedback are left out when the workflow does not ask for them).
-export function stepsOf(s: Steps): { kind: "phase" | "stage"; id: string; label: string; days: number }[] {
+export function stepsOf(s: Steps): { kind: "phase" | "stage"; id: string; label: string; days: number; implicit?: boolean }[] {
   return [
-    ...s.phases.map((p) => ({ kind: "phase" as const, id: p.id, label: p.label, days: p.days })),
+    ...s.phases.map((p) => ({ kind: "phase" as const, id: p.id, label: p.label, days: p.days, ...(p.implicit ? { implicit: true } : {}) })),
     ...(s.review ? [{ kind: "stage" as const, id: "review", label: STAGE_LABELS.review, days: 0 }] : []),
     { kind: "stage" as const, id: "report", label: STAGE_LABELS.report, days: 0 },
     { kind: "stage" as const, id: "complete", label: STAGE_LABELS.complete, days: 0 },
@@ -71,7 +72,9 @@ export function progressOf(key: string, allocatedAt: string | undefined, records
   const rows: StepRow[] = stepsOf(steps).map((s) => {
     // Rule (DECISIONS 320): after a rejection at review, the last phase counts only if it was done again after it, and is due its days after the rejection.
     const reopened = s.kind === "phase" && s.id === lastPhase && rejectAt !== undefined;
-    const hit = mine.filter((r) => r.kind === s.kind && r.id === s.id && (!reopened || r.at > (rejectAt as string))).sort((x, y) => y.at.localeCompare(x.at))[0];
+    let hit = mine.filter((r) => r.kind === s.kind && r.id === s.id && (!reopened || r.at > (rejectAt as string))).sort((x, y) => y.at.localeCompare(x.at))[0];
+    // Rule (DECISIONS 360): the implied phase "Delivered by the partner" counts as taken for a gift that is already past it (a stage was taken before this phase existed), so no finished gift is reopened.
+    if (!hit && s.implicit && !reopened) hit = mine.filter((r) => r.kind === "stage" && r.id !== "resubmit").sort((x, y) => x.at.localeCompare(y.at))[0];
     // Rule: a phase is due its days after the step before it was taken (the first, after the gift was allocated).
     const due = allocated && s.days > 0 && from !== "" ? addDays(reopened ? (rejectAt as string) : from, s.days) : "";
     const late = !hit && due !== "" ? Math.max(0, Math.round((Date.parse(today.slice(0, 10) + "T00:00:00Z") - Date.parse(due + "T00:00:00Z")) / DAY)) : 0;

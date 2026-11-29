@@ -21,7 +21,7 @@ const place = (key: string) => ({ key, kind: "outcome" as const, enrolmentId: ""
 const fw = { id: "wf", name: "Pump", unitsPerBeneficiary: 1, unit: "pump", cycle: "one_off", reportType: "r", stages: [{ id: "check", label: "Basic check", days: 14, needs: [], photo: false, canPause: true, tell: "" }] };
 const view = (over: Partial<View> = {}): View => ({
   workOrders: [wo("G01"), wo("G02"), wo("G03")], projects: [partner], giftProjects: [], today: "2026-11-26", frameworks: [fw] as unknown as View["frameworks"],
-  assignments: { records: [asg("G01"), asg("G02"), asg("G03")] }, allocations: { records: [place("G01"), place("G02")], counter: 2 }, progress: { records: [] }, ...over,
+  assignments: { records: [asg("G01"), asg("G02"), asg("G03")] }, allocations: { records: [place("G01"), place("G02")], counter: 2 }, progress: { records: [] }, review: [], ...over,
 }) as View;
 
 describe("the Progress page", () => {
@@ -68,15 +68,46 @@ describe("the review window on the Progress page (decisions 320, 322)", () => {
     expect(html).not.toContain('data-prg="reject"'); // the decision is in the window, not in the row
     expect(html).toContain('data-prg="next" data-key="G02">Done: Basic check'); // another step keeps its one-click button
   });
-  it("opens on the gift with what is reviewed, its steps, and Reviewed or Reject with a reason", () => {
+  it("opens at Review on the Gift tab, with a tab for what it funds and one for the decision (DECISIONS 360)", () => {
     const html = progressWindowHtml(view({ progress: { records: [phase] } }), "G01");
-    expect(html).toContain("What you are reviewing");
+    expect(html).toContain("Ready for your review");
+    expect(html).toMatch(/role="tab"[^>]*>Gift</);
+    expect(html).toMatch(/role="tab"[^>]*>Outcome</);
+    expect(html).toMatch(/role="tab"[^>]*>Review</);
     expect(html).toContain("Donor G01");
     expect(html).toContain("OUT-G01"); // what it funds
     expect(html).toContain("Basic check");
-    expect(html).toContain('data-prg="next" data-key="G01" data-prgwinclose="1">Reviewed');
     expect(html).toContain('data-rj="G01"');
     expect(html).toContain('data-prg="reject" data-key="G01" data-prgwinclose="1"');
+  });
+  it("offers Reviewed only once the gift and the outcome are ticked, and says what is left", () => {
+    const recs = { progress: { records: [phase] } };
+    const none = progressWindowHtml(view(recs), "G01");
+    expect(none).toMatch(/data-prg="next" data-key="G01" data-prgwinclose="1" disabled>Reviewed/);
+    expect(none).toContain("2 left");
+    const one = progressWindowHtml(view(recs), "G01", { gift: true, subject: false, report: false });
+    expect(one).toMatch(/data-rv-check="gift" checked/);
+    expect(one).toContain("1 left");
+    const all = progressWindowHtml(view(recs), "G01", { gift: true, subject: true, report: false });
+    expect(all).toContain('data-prg="next" data-key="G01" data-prgwinclose="1">Reviewed');
+    expect(all).not.toContain("left.");
+  });
+  it("lets Reject through with nothing ticked, and does not ask for ticks before the review step", () => {
+    expect(progressWindowHtml(view({ progress: { records: [phase] } }), "G01")).toContain('data-prg="reject" data-key="G01" data-prgwinclose="1">Reject');
+    const early = progressWindowHtml(view(), "G01");
+    expect(early).not.toContain("data-rv-check");
+    expect(early).toMatch(/role="tab"[^>]*>Steps</);
+  });
+  it("says in words what an outcome is checked against, and shows a beneficiary's details with the gaps said", () => {
+    expect(progressWindowHtml(view({ progress: { records: [phase] } }), "G01")).toContain("keep an outcome's own details yet");
+    const person = { id: "PRS-1", kind: "person", name: "Sample Child", status: "active", area: "", notes: "", dob: "2016-03-01", gender: "", guardian: "", guardianRelation: "", placeOfBirth: "", idNumber: "", fatherStatus: "", motherStatus: "", eligibility: "", eligibilityNote: "", partnerId: "", partnerRef: "", memberIds: [] };
+    const ben = view({ progress: { records: [phase] }, beneficiaries: { records: [person], counters: {} } as never, enrolments: { records: [{ id: "EN-1", beneficiaryId: "PRS-1", giftProjectId: "gp", clusterId: "c", itemId: "I11", role: "", status: "active", since: "2026-10-01" }], counter: 1 } as never, allocations: { records: [{ key: "G01", kind: "beneficiary" as const, enrolmentId: "EN-1", outcomeRef: "", giftProjectId: "", itemId: "I11", parts: 1, how: "auto" as const, at: "2026-11-01T09:00:00Z" }], counter: 1 } });
+    const html = progressWindowHtml(ben, "G01");
+    expect(html).toMatch(/role="tab"[^>]*>Beneficiary</);
+    expect(html).toContain("Sample Child");
+    expect(html).toContain("10 years old");
+    expect(html).toContain('<span class="muted">Not recorded</span>'); // the guardian is missing and it says so
+    expect(html).not.toContain("national"); // the ID number itself is never shown
   });
   it("shows why a rejected gift was sent back, and its history", () => {
     const rej = { key: "G01", kind: "reject" as const, id: "review", at: "2026-11-12T00:00:00Z", by: "MWF", reason: "Photo is blurred" };
@@ -85,10 +116,13 @@ describe("the review window on the Progress page (decisions 320, 322)", () => {
     expect(html).toContain("Sent back before");
     expect(html).not.toContain('data-prg="reject"'); // it is with the partner again, so there is nothing to reject yet
   });
-  it("offers Reject in a workflow with no phases too, since it then asks for the step Put right by the partner", () => {
+  it("waits for the partner in a workflow with no phases: nothing to review until the partner says it is delivered (DECISIONS 360)", () => {
     const none = { ...fw, stages: [] };
-    const html = progressWindowHtml(view({ frameworks: [none] as unknown as View["frameworks"] }), "G01");
-    expect(html).toContain('data-prg="reject" data-key="G01"');
+    const waiting = progressWindowHtml(view({ frameworks: [none] as unknown as View["frameworks"] }), "G01");
+    expect(waiting).toContain("Delivered by the partner");
+    expect(waiting).not.toContain('data-prg="reject" data-key="G01"');
+    const delivered = { key: "G01", kind: "phase" as const, id: "delivered", at: "2026-11-10T00:00:00Z", by: "Partner" };
+    expect(progressWindowHtml(view({ frameworks: [none] as unknown as View["frameworks"], progress: { records: [delivered] } }), "G01")).toContain('data-prg="reject" data-key="G01"');
   });
   it("is empty for a gift that is not allocated", () => {
     expect(progressWindowHtml(view(), "G03")).toBe("");

@@ -52,7 +52,7 @@ describe("what a partner may know about a gift", () => {
     const d = giftDetails({ assignments: [asg("sub:S9")], workOrders: [wo("L2", { subscriptionId: "S9", planPaid: 5, frameworkId: "" })], frameworks: [fw] })["sub:S9"]!;
     expect(d.paid).toBe(5);
     expect(d.answerBy).toBe("2026-11-05");
-    expect(d.phases).toEqual([]);
+    expect(d.phases).toEqual([expect.objectContaining({ label: "Delivered by the partner" })]); // no workflow phase: the one implied phase (DECISIONS 360)
   });
 
   it("never carries the donor or any money, whatever the work order holds", () => {
@@ -63,7 +63,7 @@ describe("what a partner may know about a gift", () => {
   });
 
   it("still describes a gift whose work order is missing, with empty facts", () => {
-    expect(run([asg("GONE")], [])["GONE"]).toMatchObject({ cause: "", intention: "", tribute: "", phases: [], recurring: false });
+    expect(run([asg("GONE")], [])["GONE"]).toMatchObject({ cause: "", intention: "", tribute: "", phases: [expect.objectContaining({ label: "Delivered by the partner" })], recurring: false });
   });
 });
 

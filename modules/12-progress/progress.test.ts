@@ -87,7 +87,7 @@ describe("the context built from the app's records", () => {
     expect(ctx.gift("sub:S1")?.steps).toMatchObject({ review: false, feedback: true, phases: [{ id: "check", days: 7 }] });
     expect(ctx.gift("other")).toBeUndefined();
     expect(ctx.batchKeys("trust", 1)).toEqual(["sub:S1", "sub:S2"]);
-    expect(stepsFor(undefined)).toEqual({ phases: [], review: true, feedback: true });
+    expect(stepsFor(undefined)).toEqual({ phases: [{ id: "delivered", label: "Delivered by the partner", days: 0, implicit: true }], review: true, feedback: true }); // no workflow: the usual, with the one implied phase (DECISIONS 360)
   });
 });
 
