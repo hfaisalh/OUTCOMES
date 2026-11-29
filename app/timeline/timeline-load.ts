@@ -14,7 +14,7 @@ import type { ChangeSummary } from "../../modules/24-timeline/types";
 import type { ScopeKind } from "../../modules/24-timeline/scopes";
 import { view } from "../session/view";
 import { state } from "../state";
-import { timelineCard } from "./timeline-card";
+import { historyCount, timelineCard } from "./timeline-card";
 import { timelineState } from "./timeline-state";
 import { scopeId } from "./timeline-ui";
 
@@ -37,13 +37,21 @@ export function forgetHistory(): void { state.timelineUi.asked = {}; state.timel
 export function refreshCards(): void {
   for (const el of document.querySelectorAll<HTMLElement>(".hist-card[data-tl-ensure]")) {
     const at = el.dataset["tlEnsure"] ?? "", cut = at.indexOf(":");
-    if (cut > 0) el.outerHTML = timelineCard(view(), at.slice(0, cut) as ScopeKind, at.slice(cut + 1));
+    if (cut > 0) {
+      const kind = at.slice(0, cut) as ScopeKind, id = at.slice(cut + 1);
+      el.outerHTML = timelineCard(view(), kind, id);
+      // The number on the History tab follows what the history now holds (DECISIONS 354).
+      for (const n of document.querySelectorAll<HTMLElement>("[data-wcount$=':history']")) n.textContent = `(${historyCount(view(), kind, id)})`;
+    }
   }
 }
 
-// After a window is drawn: if it holds a history that has not been asked for, ask. The card says which thing it is about (data-tl-ensure="kind:id"), so each window needs only this one call.
+// After a window is drawn, or a tab is shown: if it holds a history that has not been asked for, ask. The card says which thing it is about (data-tl-ensure="kind:id"), so each window needs only this one call.
+// Rule (DECISIONS 354): a history on a tab that is not open is not asked for. It is asked once, when its tab is first shown.
 export function ensureVisible(root: ParentNode | null): void {
-  const at = (root?.querySelector?.("[data-tl-ensure]") as HTMLElement | null | undefined)?.dataset["tlEnsure"] ?? "";
+  const card = root?.querySelector?.("[data-tl-ensure]") as HTMLElement | null | undefined;
+  if (card?.closest("[role=tabpanel][hidden]")) return;
+  const at = card?.dataset["tlEnsure"] ?? "";
   const cut = at.indexOf(":");
   if (cut > 0) ensureHistory(at.slice(0, cut) as ScopeKind, at.slice(cut + 1));
 }

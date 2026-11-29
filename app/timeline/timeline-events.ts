@@ -10,8 +10,12 @@ import { renderBenWindow } from "../beneficiaries/beneficiary-window";
 import { renderGiftWindow } from "../windows/gift-window";
 import { openPartnerWindow } from "../windows/partner-window-view";
 import { state } from "../state";
-import { refreshCards } from "./timeline-load";
+import { onTabShown } from "../shared/window-tabs-events";
+import { ensureVisible, refreshCards } from "./timeline-load";
 import { renderTimelineWindow } from "./timeline-window";
+
+// Rule (DECISIONS 354): a History on a tab asks the server when its tab is first shown, not when the window opens.
+onTabShown.push(ensureVisible);
 
 document.addEventListener("click", (e) => {
   const t = e.target as HTMLElement;

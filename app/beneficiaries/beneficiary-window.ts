@@ -12,7 +12,9 @@ import { dropWindow, putWindow } from "../shared/windows";
 import { registerFormHtml } from "../beneficiaries/register-form";
 import { standingOf } from "../../modules/07-beneficiaries/waiting";
 import { type Beneficiary } from "../../modules/07-beneficiaries/beneficiaries";
-import { timelineCard } from "../timeline/timeline-card";
+import { historyCount, timelineCard } from "../timeline/timeline-card";
+import { winTabOf } from "../shared/window-tabs";
+import { forgetWindowTab } from "../shared/window-tabs-events";
 import { ensureVisible } from "../timeline/timeline-load";
 import { view } from "../session/view";
 
@@ -28,13 +30,15 @@ export function placeOfWindow(): Record<string, unknown> {
 export function renderBenWindow(error = "", draft?: Partial<Beneficiary>): void {
   const w = state.benWin;
   let root = document.getElementById("ben-root");
-  if (!w.open) { dropWindow(root); return; }
+  if (!w.open) { forgetWindowTab("ben"); dropWindow(root); return; }
   if (!root) { root = document.createElement("div"); root.id = "ben-root"; document.body.appendChild(root); }
   const existing = state.beneficiaries.records.find((r) => r.id === w.id);
   const persons = state.beneficiaries.records.filter((r) => r.kind === "person");
-  putWindow(root, registerFormHtml(draft ?? existing ?? {}, w.id, existing?.kind ?? w.kind, persons, error, state.projects.map((p) => ({ id: p.id, name: p.name })), state.beneficiaries.records.filter((r) => r.kind === "household"), state.giftProjects.map((p) => ({ id: p.id, name: p.name })), existing ? standingOf(state.beneficiaries, state.enrolments, state.giftProjects, existing) : ""));
-  // Rule (DECISIONS 353): a beneficiary that exists has its History under the form: what happened to them, with who took each step.
-  if (existing) { root.querySelector?.(".pf-body")?.insertAdjacentHTML("beforeend", timelineCard(view(), "beneficiary", existing.id)); ensureVisible(root); }
+  // Rule (DECISIONS 354): a beneficiary that exists has two tabs, Profile and History. The History is read only and is asked for from the server when its tab is first shown, so what is typed in the Profile is never lost by looking at it.
+  const tabs = [{ id: "profile", label: "Profile" }, { id: "history", label: "History" }];
+  const history = existing ? { tab: winTabOf(state.winTabs["ben"], existing.id, tabs), count: historyCount(view(), "beneficiary", existing.id), card: timelineCard(view(), "beneficiary", existing.id) } : undefined;
+  putWindow(root, registerFormHtml(draft ?? existing ?? {}, w.id, existing?.kind ?? w.kind, persons, error, state.projects.map((p) => ({ id: p.id, name: p.name })), state.beneficiaries.records.filter((r) => r.kind === "household"), state.giftProjects.map((p) => ({ id: p.id, name: p.name })), existing ? standingOf(state.beneficiaries, state.enrolments, state.giftProjects, existing) : "", history));
+  if (existing) ensureVisible(root); // asks for the History only if its tab is the one open (DECISIONS 354)
 }
 // What the window holds, as the fields of a request.
 function readBenWindow(): Record<string, unknown> {

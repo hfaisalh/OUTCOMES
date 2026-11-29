@@ -986,3 +986,7 @@ tr.rowlink.sel td{background:var(--accent-bg)}
 .hist-main{min-width:0;flex:1}.hist-text{font-weight:500;overflow-wrap:anywhere}
 .hist-meta{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.hist-meta .linkish{font-size:12px;margin-left:6px}
 @media (max-width:560px){.hist-item{gap:8px}.hist-ico{flex-basis:28px;width:28px;height:28px}.hist::before{left:13px}}
+
+/* Window tabs (DECISIONS 354): a panel that is not the open one is out of the layout, whatever display its class sets. */
+.pf-box [role=tabpanel][hidden]{display:none!important}
+.win-tabs{flex:0 0 auto}

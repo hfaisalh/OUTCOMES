@@ -233,3 +233,28 @@ describe("the beneficiary window", () => {
     expect(registerFormHtml({ name: "Ayesha Khan" }, "", "person", [], "Ayesha Khan (PRS-0001) is already in the register.")).not.toContain('id="rg-different"');
   });
 });
+
+describe("the tabs of the beneficiary window (DECISIONS 354)", () => {
+  const rec = { id: "PRS-0001", name: "Sample Child", kind: "person" as const };
+  const history = { tab: "profile", count: 4, card: '<section class="hist-card" data-tl-ensure="beneficiary:PRS-0001">History</section>' };
+  it("has Profile and History tabs for a beneficiary that exists, and the form keeps all its fields", () => {
+    const html = registerFormHtml(rec, "PRS-0001", "person", [], "", [], [], [], "", history);
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('id="wt-ben-profile" aria-selected="true"');
+    expect(html).toContain('id="wt-ben-history" aria-selected="false"');
+    expect(html).toContain("History <span");
+    expect(html).toContain("(4)");
+    expect(html).toMatch(/id="wp-ben-history"[^>]*hidden/);
+    expect(html).toContain('id="rg-name"'); // the form is still drawn, only hidden, so what is typed is kept
+    expect(html.indexOf('id="wp-ben-history"')).toBeLessThan(html.indexOf('data-tl-ensure="beneficiary:PRS-0001"'));
+  });
+  it("shows the History tab as open when it was chosen, and the Profile as hidden", () => {
+    const html = registerFormHtml(rec, "PRS-0001", "person", [], "", [], [], [], "", { ...history, tab: "history" });
+    expect(html).toContain('id="wt-ben-history" aria-selected="true"');
+    expect(html).toMatch(/id="wp-ben-profile"[^>]*hidden/);
+  });
+  it("has no tabs for a new beneficiary", () => {
+    expect(registerFormHtml({}, "", "person", [])).not.toContain('role="tablist"');
+  });
+});
+

@@ -8,6 +8,7 @@
  * Who calls it: app/main.ts. Depends on: modules/07-beneficiaries/beneficiaries.ts and esc from pages.ts.
  */
 
+import { windowTabs, winPanel } from "../shared/window-tabs";
 import { switchHtml } from "../shared/switch";
 import { placeFieldHtml } from "../shared/place-picker";
 import { ELIGIBILITY_LABEL, KIND_LABEL, type Beneficiary, type BeneficiaryKind, type Eligibility } from "../../modules/07-beneficiaries/beneficiaries";
@@ -17,7 +18,7 @@ import { pickerHtml } from "./household-picker";
 export const SIMILAR_NOTICE = "Possible match"; // the start of the message the duplicate check gives for a possible match
 
 // What the window needs besides the record: the persons to tick for a household, and the partners a record can come from.
-export function registerFormHtml(rec: Partial<Beneficiary>, id: string, kind: BeneficiaryKind, persons: Beneficiary[], error = "", partners: { id: string; name: string }[] = [], households: Beneficiary[] = [], projects: { id: string; name: string }[] = [], standing = ""): string {
+export function registerFormHtml(rec: Partial<Beneficiary>, id: string, kind: BeneficiaryKind, persons: Beneficiary[], error = "", partners: { id: string; name: string }[] = [], households: Beneficiary[] = [], projects: { id: string; name: string }[] = [], standing = "", history?: { tab: string; count: number; card: string }): string {
   const person = kind === "person";
   const members = new Set(rec.memberIds ?? []);
   // --- Small pieces ---
@@ -56,12 +57,14 @@ export function registerFormHtml(rec: Partial<Beneficiary>, id: string, kind: Be
   // --- The window ---
   return `<div class="pf-overlay" role="dialog" aria-modal="true" aria-label="Beneficiary"><div class="pf-box">
     <header role="none" class="gw-head"><div><h2>${id ? esc(rec.name ?? "Beneficiary") : `New ${KIND_LABEL[kind].toLowerCase()}`}</h2>${sub}</div><button data-bn="cancel" aria-label="Close">Close</button></header>
-    <div class="pf-body gw rg-body"><div class="gw-cols rg-cols">
+    ${history ? windowTabs("ben", id, [{ id: "profile", label: "Profile" }, { id: "history", label: "History", count: history.count }], history.tab, "Sections of this beneficiary") : ""}
+    <div class="pf-body gw rg-body"${history ? ` ${winPanel("ben", "profile", history.tab)}` : ""}><div class="gw-cols rg-cols">
       ${person ? `<div class="rg-col">${identity}${family}</div><div class="rg-col">${admission}${where}</div>` : `<div class="rg-col">${householdIdentity}${membersCard}</div><div class="rg-col">${where}</div>`}
     </div>
     ${same}${danger}
     <p class="muted rg-foot">Contact details, health records, fingerprints and documents are not kept here. They stay in the CRM or with the partner, and come later through the partner portal.</p>
     </div>
+    ${history ? `<div class="pf-body gw rg-body" ${winPanel("ben", "history", history.tab)}>${history.card}</div>` : ""}
     <footer><span id="rg-error" class="pf-error" role="alert">${esc(error)}</span>${id ? '<button data-bn="remove">Remove</button>' : ""}<button data-bn="cancel">Cancel</button><button class="primary" data-bn="save">Save</button></footer>
   </div></div>`;
 }

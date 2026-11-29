@@ -6,15 +6,15 @@
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { state as State } from "../state";
-import type { ensureHistory as Ensure, forgetHistory as Forget } from "./timeline-load";
+import type { ensureHistory as Ensure, ensureVisible as Visible, forgetHistory as Forget } from "./timeline-load";
 import { newTimelineUi } from "./timeline-ui";
 
 // The loader reaches the page's code, which listens on the document when it loads: a stand-in document is given first.
-let state: typeof State, ensureHistory: typeof Ensure, forgetHistory: typeof Forget;
+let state: typeof State, ensureHistory: typeof Ensure, forgetHistory: typeof Forget, ensureVisible: typeof Visible;
 beforeAll(async () => {
   vi.stubGlobal("document", { addEventListener: () => undefined, getElementById: () => null, querySelectorAll: () => [], querySelector: () => null, body: { appendChild: () => undefined } });
   state = (await import("../state")).state;
-  ({ ensureHistory, forgetHistory } = await import("./timeline-load"));
+  ({ ensureHistory, forgetHistory, ensureVisible } = await import("./timeline-load"));
 });
 
 let asked: string[];
@@ -59,3 +59,21 @@ describe("asking for a history", () => {
     expect(state.timelineUi.changes["gift:sub:601"]).toBeUndefined();
   });
 });
+
+describe("a History on a tab (DECISIONS 354)", () => {
+  // A stand-in for a window: a History card that is inside a panel which is hidden or shown.
+  const root = (hidden: boolean) => ({ querySelector: () => ({ dataset: { tlEnsure: "gift:sub:601" }, closest: () => (hidden ? {} : null) }) }) as unknown as ParentNode;
+  it("is not asked for while its tab is not open", async () => {
+    vi.stubGlobal("fetch", answer([]));
+    ensureVisible(root(true));
+    await new Promise((r) => setTimeout(r, 5));
+    expect(asked).toEqual([]);
+  });
+  it("is asked for once, when its tab is shown", async () => {
+    vi.stubGlobal("fetch", answer([]));
+    ensureVisible(root(false)); ensureVisible(root(false));
+    await new Promise((r) => setTimeout(r, 5));
+    expect(asked).toHaveLength(1);
+  });
+});
+

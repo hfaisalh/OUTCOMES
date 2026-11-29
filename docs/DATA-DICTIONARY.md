@@ -338,7 +338,7 @@ Kept in the saved setup as `outbox: { records, settings }`. One message OUTCOMES
 **Settings** (`outbox.settings`): `baseUrl` (where the report page lives, https), `givingUrl` (where a donor can give again, https), `organisation` (the name signed in messages). **The file's columns** are fixed and listed in `modules/23-outbox/file.ts`.
 
 ## Timeline event (DECISIONS 353)
-Not stored: built each time from the records and the change log (`modules/24-timeline`). One event is one thing that happened to a gift, a beneficiary or an outcome.
+Not stored: built each time from the records and the change log (`modules/24-timeline`). One event is one thing that happened to a gift, a beneficiary or an outcome. Shown on a History tab of the gift and beneficiary windows (DECISIONS 354); the tab chosen is kept in memory only while the window is open (`state.winTabs`).
 
 | Field | Meaning |
 |---|---|

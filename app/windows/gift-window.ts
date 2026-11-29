@@ -13,6 +13,7 @@ import { state } from "../state";
 import { view } from "../session/view";
 import { draw } from "../draw/draw";
 import { ensureVisible } from "../timeline/timeline-load";
+import { forgetWindowTab } from "../shared/window-tabs-events";
 
 // A pop-up outside the redrawn page. It is drawn again from the new state after every change, and closes itself when the gift is no longer there.
 // Motion (DECISIONS 220): the window eases in when it OPENS and out when it closes, and is not replayed when it is redrawn after a change inside it.
@@ -22,6 +23,7 @@ export function renderGiftWindow(): void {
   let root = document.getElementById("gift-root");
   if (state.giftWin.key === "") {
     state.giftWin.log = false;
+    forgetWindowTab("gift"); // the next gift starts on its first tab (DECISIONS 354)
     if (!root || root.innerHTML === "" || giftClosing !== undefined) return;
     if (reducedMotion()) { root.innerHTML = ""; return; }
     root.classList.add("gw-out");

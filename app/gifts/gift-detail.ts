@@ -19,7 +19,8 @@ import { unitsVisual, paymentsTable } from "./gift-payments";
 import { carried, instalmentNote } from "./gift-data";
 import { INFINITY, giftIcon, SYMBOL } from "./gift-cells";
 import { giftAllocationKey, stageFor, stagePill, allocationContext } from "./gift-allocation";
-import { timelineCard } from "../timeline/timeline-card";
+import { historyCount, timelineCard } from "../timeline/timeline-card";
+import { windowTabs, winPanel, winTabOf, type WinTab } from "../shared/window-tabs";
 
 // The window for one gift: everything the list leaves out (DECISIONS 78). Returns "" when the gift is not in the data, so the caller closes the window.
 export function giftDetailHtml(v: View, giftKey: string, logOpen = false): string {
@@ -66,9 +67,16 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
   const markManual = g.manual === "" && firstReal && g.kind !== "excluded" ? `<button data-manual-set="${esc(firstReal.key)}" data-keys="${esc(realKeys)}" data-on="1" title="Take this gift out of automatic allocation. It shows the hand symbol and goes to the Manual tab, and a person allocates it. Press Back to automatic to undo.">Allocate manually</button>` : "";
   const partFix = g.partFixes.map((x) => `<div class="suggest-box"><b>The quantity looks wrong.</b> ${esc(x.reason)} unit${x.parts === 1 ? "" : "s"}.
       <div class="actions"><button class="primary" data-parts-set="${esc(x.key)}" data-n="${x.parts}">Yes, count it as ${x.parts} unit${x.parts === 1 ? "" : "s"}</button><button data-parts-set="${esc(x.key)}" data-n="${x.sent}">No, ${x.sent} is right</button></div></div>`).join("");
+  // Rule (DECISIONS 354): the gift has two tabs, Details and History. A gift with nothing to follow (an excluded payment) has only Details. The History is asked for from the server when its tab is first shown.
+  const histKey = giftAllocationKey(g);
+  const tabList: WinTab[] = [{ id: "details", label: "Details" }, ...(histKey !== "" ? [{ id: "history", label: "History", count: historyCount(v, "gift", histKey) }] : [])];
+  const tab = winTabOf(v.winTabs?.["gift"], giftKey, tabList);
+  const tabs = tabList.length > 1 ? windowTabs("gift", giftKey, tabList, tab, "Sections of this gift") : "";
+  const historyPanel = histKey !== "" ? `<div class="pf-body compact gw" ${winPanel("gift", "history", tab)}>${timelineCard(v, "gift", histKey)}</div>` : "";
   return `<div class="pf-overlay" data-gift-close="overlay"><div class="pf-box" role="dialog" aria-label="Gift details">
     <header role="none" class="gw-head"><div><h2>${esc(g.supporterName)} <span class="muted">${esc(g.supporterId)}</span></h2><div class="gw-sub">${giftIcon(v, g)} ${esc(g.itemName)}${g.parts > 1 ? ` <span class="muted">\u00D7${g.parts}</span>` : ""} <span class="muted">${esc(kindName)}</span></div></div><span class="gw-acts">${(() => { const pk = giftAllocationKey(g); if (pk === "" || g.kind === "excluded") return ""; const on = (v.priorityGifts ?? []).includes(pk); return switchHtml({ label: "Priority", on, attrs: `data-gift-priority="${esc(pk)}"`, hint: "On: this gift is assigned and allocated before the others" }); })()}<button data-gift-close="x" aria-label="Close">Close</button></span></header>
-    <div class="pf-body compact gw">${manualBox}${catchUp}${partFix}
+    ${tabs}
+    <div class="pf-body compact gw" ${winPanel("gift", "details", tab)}>${manualBox}${catchUp}${partFix}
       <div class="fgrid gw-hero">
         ${row("Value (reference)", money(g.payments.reduce((t, w) => t + (Number.isFinite(lineValue(w)) ? lineValue(w) : 0), 0), currencyOf(g)))}
         ${row("Paid", progress)}
@@ -104,6 +112,6 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
       </div></section>
       </div>
       <section><h3>Payments (${g.payments.length})</h3>${paymentsTable(g, v)}</section>
-      ${giftAllocationKey(g) !== "" ? timelineCard(v, "gift", giftAllocationKey(g)) : ""}
-    </div></div>${logWin}</div>`;
+    </div>
+    ${historyPanel}</div>${logWin}</div>`;
 }

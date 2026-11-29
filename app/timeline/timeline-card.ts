@@ -26,6 +26,12 @@ const item = (e: TimelineEvent): string => `<li class="hist-item"><span class="h
     <div class="hist-text">${esc(e.text)}${e.status ? ` <span class="pill ${e.tone === "ok" ? "ready" : e.tone === "bad" ? "review" : ""}">${esc(e.status)}</span>` : ""}</div>
     <div class="hist-meta"><time datetime="${esc(e.at)}">${esc(shortDate(e.at.slice(0, 10)))}</time>${e.who ? ` · ${esc(e.who)}` : ""} · ${esc(stageLabel(e.stage))}${e.source === "log" ? " · from the change log" : ""}${e.link ? ` <button type="button" class="linkish" data-tl-open="${esc(`${e.link.kind}:${e.link.id}`)}">${OPEN[e.link.kind]}</button>` : ""}</div></div></li>`;
 
+// How many events a history holds, for the number on the History tab (DECISIONS 354).
+export function historyCount(v: View, kind: ScopeKind, id: string): number {
+  const ts = timelineState(v, (v.timelineUi ?? newTimelineUi()).changes[scopeId(kind, id)]);
+  return (kind === "gift" ? timelineOfGift(ts, id) : kind === "beneficiary" ? timelineOfBeneficiary(ts, id) : timelineOfOutcome(ts, id)).events.length;
+}
+
 export function timelineCard(v: View, kind: ScopeKind, id: string): string {
   const ui = v.timelineUi ?? newTimelineUi();
   const changes = ui.changes[scopeId(kind, id)];

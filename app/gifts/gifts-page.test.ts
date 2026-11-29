@@ -583,3 +583,25 @@ describe("priority for the ticked gifts (DECISIONS 288)", () => {
     expect(giftKeysOfPayments(view({ workOrders: orders }), [])).toEqual([]);
   });
 });
+
+describe("the tabs of the gift window (DECISIONS 354)", () => {
+  const recurring = [sub(1), sub(2), sub(3)];
+  it("has Details and History as tabs, with the History hidden until it is chosen", () => {
+    const html = giftDetailHtml(view({ workOrders: recurring }), "S9");
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('id="wt-gift-details" aria-selected="true"');
+    expect(html).toContain('id="wt-gift-history" aria-selected="false"');
+    expect(html).toMatch(/id="wp-gift-details"(?![^>]*hidden)/);
+    expect(html).toMatch(/id="wp-gift-history"[^>]*hidden/);
+    expect(html).toContain('data-wcount="gift:history"'); // the number on the tab
+    expect(html).toContain('data-tl-ensure="gift:sub:S9"'); // the History is in the History panel
+    expect(html.indexOf('id="wp-gift-history"')).toBeLessThan(html.indexOf('data-tl-ensure="gift:sub:S9"'));
+  });
+  it("opens on the History when that was the tab chosen for this gift, and on Details for another gift", () => {
+    const html = giftDetailHtml(view({ workOrders: recurring, winTabs: { gift: { subject: "S9", tab: "history" } } }), "S9");
+    expect(html).toContain('id="wt-gift-history" aria-selected="true"');
+    expect(html).toMatch(/id="wp-gift-details"[^>]*hidden/);
+    const other = giftDetailHtml(view({ workOrders: recurring, winTabs: { gift: { subject: "ANOTHER", tab: "history" } } }), "S9");
+    expect(other).toContain('id="wt-gift-details" aria-selected="true"');
+  });
+});
