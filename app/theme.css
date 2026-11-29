@@ -1063,3 +1063,6 @@ details.pf-opt>summary{justify-content:flex-start}details.pf-opt>summary::after{
 .pf-box footer .danger{order:-1;margin-right:12px}
 .pf-grid,.pe-grid,.rg-col .pf-grid{align-items:start}.pf-field select,.pf-field input{width:100%}
 .rg-grid{align-items:start}.rg-grid label{align-content:start}
+/* The partner's home must never be wider than the screen: its cards may shrink, and a table inside one scrolls in its own frame (DECISIONS 367). */
+.phome-main,.phome-main>*,.phome-grid>*{min-width:0;max-width:100%}.phome-main .tablewrap{max-width:100%;overflow-x:auto}
+.phome-col,.phome-side,.pd-col{grid-template-columns:minmax(0,1fr)}
