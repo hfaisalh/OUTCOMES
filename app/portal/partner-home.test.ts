@@ -266,3 +266,40 @@ describe("adding and completing beneficiaries (DECISIONS 260)", () => {
     expect(partnerHomeHtml(slice(), "Sara", "dev", { ...QUIET, message: "Added Amina Khan (PRS-1). Enrolled in Orphan homes." })).toContain('role="status">Added Amina Khan (PRS-1). Enrolled in Orphan homes.');
   });
 });
+
+describe("the History tab of a partner (DECISIONS 354)", () => {
+  const events = [{ id: "e1", at: "2026-11-02T00:00:00.000Z", who: "the organisation", stage: "assignment" as const, text: "Assigned to Alpha <Trust> (batch 1)", status: "", tone: "info" as const, source: "record" as const }];
+  it("gives a gift's details Details and History tabs, with the History hidden until it is chosen", () => {
+    const html = partnerHomeHtml(slice(), "Sara", "dev", { ...QUIET, open: ["none"], details: ["sub:1"] });
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('aria-selected="true" aria-controls="wp-pgift-sub_1-details"');
+    expect(html).toMatch(/id="wp-pgift-sub_1-history"[^>]*hidden/);
+    expect(html).toContain('data-pt-history="gift:sub:1"');
+    expect(html.indexOf('id="wp-pgift-sub_1-details"')).toBeLessThan(html.indexOf('id="gd-sub:1"') + 1000);
+    expect(html).toContain("Reading the history..."); // nothing is read until its tab is shown
+  });
+  it("opens on the History when it was the tab chosen, and shows what was read, escaped and without a link", () => {
+    const ui: PartnerUi = { ...QUIET, open: ["none"], details: ["sub:1"], winTabs: { "pgift-sub_1": { subject: "sub:1", tab: "history" } }, history: { "gift:sub:1": { state: "ready", events } } };
+    const html = partnerHomeHtml(slice(), "Sara", "dev", ui);
+    expect(html).toContain('id="wt-pgift-sub_1-history" aria-selected="true"');
+    expect(html).toContain("Assigned to Alpha &lt;Trust&gt; (batch 1)");
+    expect(html).not.toContain("Assigned to Alpha <Trust>");
+    expect(html).not.toContain("data-tl-open"); // a partner's history opens no staff screen
+  });
+  it("says so when the history cannot be read or is empty", () => {
+    const err = partnerHomeHtml(slice(), "Sara", "dev", { ...QUIET, open: ["none"], details: ["sub:1"], history: { "gift:sub:1": { state: "error", events: [] } } });
+    expect(err).toContain("The history could not be read");
+    const none = partnerHomeHtml(slice(), "Sara", "dev", { ...QUIET, open: ["none"], details: ["sub:1"], history: { "gift:sub:1": { state: "ready", events: [] } } });
+    expect(none).toContain("Nothing has happened to this gift yet.");
+  });
+  it("gives the window of a beneficiary that exists Details and History, and a new one no tabs", () => {
+    const form = { id: "PRS-1", values: { name: "Amina Khan" }, error: "", similar: false };
+    const edit = partnerHomeHtml(slice(), "Sara", "dev", { ...QUIET, form });
+    expect(edit).toContain('role="tablist"');
+    expect(edit).toMatch(/<div class="pt-panel" role="tabpanel" id="wp-pben-PRS_1-details"[^>]*><form class="pf-body gw pe" id="pe-form"/); // the form sits in the Details panel and keeps every field
+    expect(edit).toMatch(/id="wp-pben-PRS_1-history"[^>]*hidden/);
+    expect(edit).toContain('data-pt-history="beneficiary:PRS-1"');
+    expect(partnerHomeHtml(slice(), "Sara", "dev", { ...QUIET, form: { ...form, id: "" } })).not.toContain('role="tablist"');
+  });
+});
+

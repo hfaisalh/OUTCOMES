@@ -22,7 +22,7 @@ const ICON: Record<Stage, string> = { register: "beneficiaries", gift: "work-ord
 const OPEN: Record<string, string> = { beneficiary: "Open beneficiary", outcome: "Open outcome history", partner: "Open partner", gift: "Open gift" };
 const NONE: Record<ScopeKind, string> = { gift: "Nothing has happened to this gift yet.", beneficiary: "Nothing has happened to this beneficiary yet.", outcome: "Nothing has happened to this outcome yet." };
 
-const item = (e: TimelineEvent): string => `<li class="hist-item"><span class="hist-ico" aria-hidden="true">${navIcon(ICON[e.stage])}</span><div class="hist-main">
+export const eventItem = (e: TimelineEvent): string => `<li class="hist-item"><span class="hist-ico" aria-hidden="true">${navIcon(ICON[e.stage])}</span><div class="hist-main">
     <div class="hist-text">${esc(e.text)}${e.status ? ` <span class="pill ${e.tone === "ok" ? "ready" : e.tone === "bad" ? "review" : ""}">${esc(e.status)}</span>` : ""}</div>
     <div class="hist-meta"><time datetime="${esc(e.at)}">${esc(shortDate(e.at.slice(0, 10)))}</time>${e.who ? ` · ${esc(e.who)}` : ""} · ${esc(stageLabel(e.stage))}${e.source === "log" ? " · from the change log" : ""}${e.link ? ` <button type="button" class="linkish" data-tl-open="${esc(`${e.link.kind}:${e.link.id}`)}">${OPEN[e.link.kind]}</button>` : ""}</div></div></li>`;
 
@@ -43,5 +43,5 @@ export function timelineCard(v: View, kind: ScopeKind, id: string): string {
   const shown = on === "" ? tl.events : tl.events.filter((e) => e.stage === on);
   const filter = held.length > 1 ? `<div class="hist-filter" role="group" aria-label="Show only one stage"><button type="button" data-tl-stage="" aria-pressed="${on === ""}">All (${tl.events.length})</button>${held.map((s) => `<button type="button" data-tl-stage="${s.id}" aria-pressed="${on === s.id}">${esc(s.label)} (${tl.events.filter((e) => e.stage === s.id).length})</button>`).join("")}</div>` : "";
   return `<section class="gw-card hist-card" aria-label="History" data-tl-ensure="${esc(scopeId(kind, id))}"><h3>History</h3><p class="muted hist-sub">What happened, newest first.</p>${filter}${notes.map((n) => `<p class="muted hist-note" role="status">${esc(n)}</p>`).join("")}
-    ${shown.length === 0 ? `<div class="empty">${NONE[kind]}</div>` : `<ol class="hist">${shown.map(item).join("")}</ol>`}</section>`;
+    ${shown.length === 0 ? `<div class="empty">${NONE[kind]}</div>` : `<ol class="hist">${shown.map(eventItem).join("")}</ol>`}</section>`;
 }

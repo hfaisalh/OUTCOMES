@@ -33,13 +33,16 @@ export function showTab(tab: HTMLElement): void {
 // Forget the choice when its window closes, so the next one starts on its first tab.
 export const forgetWindowTab = (win: string): void => { delete state.winTabs[win]; };
 
-document.addEventListener("click", (e) => {
+// Rule: the listeners are added only where there is a page, so the files that import this one can be tested without a browser.
+const page = (globalThis as { document?: Document }).document;
+
+page?.addEventListener("click", (e) => {
   const tab = (e.target as HTMLElement).closest?.("[data-wtab]") as HTMLElement | null;
   if (tab) showTab(tab);
 });
 
 // Rule: arrow keys, Home and End move between the tabs of a strip and open the one they land on.
-document.addEventListener("keydown", (e) => {
+page?.addEventListener("keydown", (e) => {
   const tab = (e.target as HTMLElement).closest?.("[role=tab][data-wtab]") as HTMLElement | null;
   if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
   const all = [...(tab.closest("[role=tablist]")?.querySelectorAll<HTMLElement>("[role=tab]") ?? [])];

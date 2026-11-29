@@ -10,6 +10,7 @@ import type { PartnerSlice } from "../../modules/13-partner-portal/scope";
 import { missingFor } from "../../modules/07-beneficiaries/waiting";
 import { csvWindowHtml } from "./partner-csv";
 import { entryFormHtml } from "./partner-entry-form";
+import { beneficiaryTabs } from "./partner-history-tab";
 import { esc, type PartnerUi } from "./partner-outcomes";
 
 export function beneficiariesCardHtml(slice: PartnerSlice, ui: PartnerUi): string {
@@ -31,5 +32,5 @@ export function beneficiariesCardHtml(slice: PartnerSlice, ui: PartnerUi): strin
   const canAdd = slice.giftProjects.length > 0;
   return `<section class="card" aria-label="Your beneficiaries"><div class="pe-head"><h2>Your beneficiaries</h2>${canAdd ? `<span class="pe-btns"><button data-action="pt-csv-open">Upload CSV</button><button class="primary" data-action="pt-add">Add beneficiary</button></span>` : ""}</div>
     ${canAdd ? "" : `<p class="muted">You can add beneficiaries once MWF gives you a project to deliver.</p>`}${notes}
-    ${ui.form ? entryFormHtml(ui.form, slice.giftProjects) : ""}${ui.csv ? csvWindowHtml(ui.csv, slice.giftProjects) : ""}${table}</section>`;
+    ${ui.form ? entryFormHtml(ui.form, slice.giftProjects, ui.form.id ? beneficiaryTabs(ui, ui.form.id) : undefined) : ""}${ui.csv ? csvWindowHtml(ui.csv, slice.giftProjects) : ""}${table}</section>`;
 }

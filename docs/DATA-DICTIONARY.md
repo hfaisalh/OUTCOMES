@@ -356,3 +356,5 @@ Not stored: built each time from the records and the change log (`modules/24-tim
 
 **History read:** `GET /api/outcomes?history=["key", ...]` (up to 60 keys, each up to 120 characters) gives the summaries of the logged changes of those keys, newest first, at most 300. Same permission as any read of the outcomes; a partner never gets it.
 
+**Partner History read:** `GET /api/outcomes?history=gift:<key>` or `beneficiary:<id>` on a partner's own sign-in gives `{ history: { kind, id, events } }`, the timeline events of one gift assigned to that partner or one beneficiary it gave, built from its own slice (`modules/24-timeline/partner.ts`). `who` is "the organisation" or empty, never a person. Anything else is a 404.
+

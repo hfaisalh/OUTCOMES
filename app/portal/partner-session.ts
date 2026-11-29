@@ -13,6 +13,8 @@ import { partnerAnswer, viewAs } from "../shared/api";
 import type { PartnerSlice } from "../../modules/13-partner-portal/scope";
 import { csvAction } from "./partner-csv-session";
 import { partnerUi } from "./partner-state";
+import { forgetPartnerHistory } from "./partner-history-load";
+import { tabWindow } from "./partner-history-tab";
 import { SIMILAR } from "../../modules/13-partner-portal/entry";
 
 // --- State of the screen: the open refusal form and the last message or error ---
@@ -38,6 +40,8 @@ async function send(request: Record<string, unknown>, apply: (s: PartnerSlice) =
 export async function handlePartnerAction(action: string, el: HTMLElement, current: PartnerSlice | null, apply: (s: PartnerSlice) => void, redraw: () => void): Promise<void> {
   partnerUi.message = "";
   partnerUi.lastOpened = "";
+  // Rule (DECISIONS 354): anything the partner changes makes what was read of a History out of date. Opening and closing a panel does not.
+  if (!["pt-inbox", "pt-toggle", "pt-details", "pt-add", "pt-edit", "pt-form-cancel", "pt-refuse-cancel"].includes(action)) forgetPartnerHistory();
   if (partnerUi.form) partnerUi.form = { ...partnerUi.form, fresh: false }; // the window eases in only when it opens
   if (partnerUi.csv) partnerUi.csv = { ...partnerUi.csv, fresh: false };
   const viaKeyboard = el.matches?.(":focus-visible") ?? false; // only a keyboard user gets the focus ring put back, so a mouse click leaves no outline behind
@@ -64,12 +68,14 @@ export async function handlePartnerAction(action: string, el: HTMLElement, curre
     const b = current?.beneficiaries.find((x) => x.id === el.dataset["id"]);
     if (b) partnerUi.form = { id: b.id, values: valuesOf(b), error: "", similar: false, fresh: true };
   } else if (action === "pt-form-cancel") {
+    if (partnerUi.form?.id) delete partnerUi.winTabs?.[tabWindow("ben", partnerUi.form.id)]; // a window that is closed forgets its tab
     partnerUi.form = null;
   } else if (action === "pt-form-save") {
     await saveForm(apply);
   } else if (action === "pt-details") {
     const key = el.dataset["key"] ?? "";
     partnerUi.details = partnerUi.details.includes(key) ? partnerUi.details.filter((k) => k !== key) : [...partnerUi.details, key];
+    if (!partnerUi.details.includes(key)) delete partnerUi.winTabs?.[tabWindow("gift", key)]; // a panel that is closed forgets its tab
   } else if (action === "pt-accept") await send(body(true, keysOf(el), ""), apply);
   else if (action === "pt-refuse") { partnerUi.refusing = keysOf(el); partnerUi.error = ""; }
   else if (action === "pt-refuse-cancel") { partnerUi.refusing = null; partnerUi.error = ""; }

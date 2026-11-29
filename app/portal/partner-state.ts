@@ -6,5 +6,6 @@
  */
 
 import type { PartnerUi } from "./partner-outcomes";
+import { state } from "../state";
 
-export const partnerUi: PartnerUi = { open: [], details: [], lastOpened: "", refusing: null, form: null, csv: null, message: "", error: "" };
+export const partnerUi: PartnerUi = { open: [], details: [], lastOpened: "", refusing: null, form: null, csv: null, history: {}, winTabs: state.winTabs, message: "", error: "" }; // winTabs is the same object the tab strips write to (DECISIONS 354), so a redraw keeps the tab a partner chose

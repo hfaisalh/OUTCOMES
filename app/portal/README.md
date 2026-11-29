@@ -18,6 +18,9 @@ Where things are in this folder. Each file's own header says what it does, who c
 | partner-dashboard.ts | the partner's dashboard at the top of its home screen (DECISIONS 327): what it has to answer and deliver, what is late or sent back, its quality, and its... |
 | partner-entry-form.ts | the pop-up window (a dialog) a partner uses to add a beneficiary or complete one it gave (DECISIONS 260): who they are, their family, and where they are and... |
 | partner-gift-details.ts | the "Gift details" panel under a gift in the partner's batch (DECISIONS 259): everything a partner may know to decide whether to accept it, in plain words... |
+| partner-history-card.ts | draws the History a partner sees on its own gift and its own beneficiary (DECISIONS 354): a list of what happened, newest first, in plain words, with the... |
+| partner-history-load.ts | asks the server for the History of one of a partner's own gifts or beneficiaries (DECISIONS 354) when its tab is first shown, keeps the answer, and draws... |
+| partner-history-tab.ts | puts a History tab beside the details a partner already sees (DECISIONS 354): on a gift's details panel (Details and History) and in the window of a... |
 | partner-home.ts | the partner's own screen (DECISIONS 249, 250, 251) |
 | partner-inbox.ts | the partner's inbox (DECISIONS 326): a bell in the top bar that shows how many messages are unread, and the panel of messages it opens |
 | partner-outcomes.ts | the journey strip of the partner's screen ("How outcomes work", DECISIONS 251) and the small pieces the batch list shares with it: the screen state type,... |

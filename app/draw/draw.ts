@@ -11,6 +11,7 @@ import { placePopover } from "../shared/list-events";
 import { flowChartOf } from "../setup/workflows-page";
 import { checkingHtml, signinHtml } from "../signin-page";
 import { partnerHomeHtml } from "../portal/partner-home";
+import { ensureVisibleHistories } from "../portal/partner-history-load";
 import { partnerUi } from "../portal/partner-session";
 import { mountAreasMap } from "../dashboard/areas-map";
 import { passwordHtml } from "../users/password-screen";
@@ -58,6 +59,7 @@ export function draw(): void {
   if (state.gate !== "app") {
     const html = state.gate === "checking" ? checkingHtml() : state.gate === "partner" && state.partnerSlice && state.me ? partnerHomeHtml(state.partnerSlice, state.me.name, buildLabel(), partnerUi, state.me.canReturn === true) : signinHtml(state.ownerNote, buildLabel());
     (document.getElementById("shell") as HTMLElement).innerHTML = html;
+    if (state.gate === "partner") ensureVisibleHistories(); // a History on an open tab is read once (DECISIONS 354)
     return;
   }
   const menu = visibleMenu(permissions(), featureOn);
