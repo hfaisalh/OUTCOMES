@@ -7,6 +7,7 @@
 
 import { assignOf } from "../../modules/02-project-rules/workflows";
 import type { View } from "../shared/pages";
+import { donorSteps, teamStep } from "./setup-steps-more";
 
 export interface GuideStep {
   id: string;
@@ -17,11 +18,13 @@ export interface GuideStep {
   open: string; // the label of the button that goes there
   done: boolean;
   found: string; // what is in the system now, in words
+  badge?: string; // a short count shown beside the title in the rail, such as 4 (Work today)
 }
 
 const n = (x: number, one: string, many: string): string => `${x} ${x === 1 ? one : many}`;
 
-export function guideSteps(v: View): GuideStep[] {
+// The first eight steps, from the gifts to the journey.
+function baseSteps(v: View): GuideStep[] {
   const fws = v.frameworks ?? [];
   const gps = v.giftProjects ?? [];
   const partners = v.projects ?? [];
@@ -37,7 +40,7 @@ export function guideSteps(v: View): GuideStep[] {
       todo: ["Connect the CRM, or open Upload files and add its exports.", "Check the Audit page: it shows what arrived and what was left out.", "Gifts that do not need feedback are left out on purpose."] },
     { id: "workflows", title: "Say what happens to each kind of gift", page: "workflows", open: "Open Workflows", done: fws.length > 0 && matched > 0, found: fws.length ? `${n(fws.length, "workflow", "workflows")}, ${n(matched, "gift", "gifts")} matched to one.` : "No workflow yet.",
       why: "A workflow is the road a gift travels after it is paid: how it is assigned, how long a partner has to answer, what the partner delivers, whether MWF reviews it, and how the donor hears back.",
-      todo: ["Choose Add the standard workflows, then match each benefit to one.", "Open a workflow to see its flow chart and set its days and decisions.", "For a sponsorship, set how often its report repeats and for how long."] },
+      todo: ["Choose Add the standard workflows, then match each benefit to one.", "Open a workflow to see its flow chart and set its days and decisions.", "For a sponsorship, set how often its report repeats and for how long.", "Choose which template its report, reminder and feedback use."] },
     { id: "benefits", title: "Describe each benefit", page: "benefits", open: "Open Benefits", done: typed > 0, found: typed ? `${n(typed, "benefit has", "benefits have")} a type chosen.` : "No type chosen yet.",
       why: "A benefit is the item a donor chose. Its type says who receives it, what a beneficiary's record holds, and who comes first, the beneficiary or the gift. You can also give a benefit its own days to fulfil.",
       todo: ["Check the type suggested for each item, and change it if it is wrong.", "Set the days to fulfil where a benefit differs from the usual 90.", "A benefit is Ready when it is connected end to end: a workflow, a type and a partner."] },
@@ -52,9 +55,16 @@ export function guideSteps(v: View): GuideStep[] {
       todo: ["Add beneficiaries one by one, or let partners add them, even from a CSV file.", "Complete each record: date of birth, guardian and ID.", "Check the places on the map, so each is in the right area."] },
     { id: "rules", title: "Set the rules", page: "rules", open: "Open Rules", done: auto > 0 || Object.keys(v.autoRules ?? {}).length > 0, found: auto ? `${n(auto, "workflow assigns", "workflows assign")} gifts by itself.` : "Nothing is automatic yet.",
       why: "The Rules page lists every rule OUTCOMES follows, in the order a gift travels, with the settings beside it. This is where you decide how much it does by itself: assigning, reminders, moving unanswered gifts, and the daily run.",
-      todo: ["Read the rules in order and change what does not suit you.", "Decide which workflows assign gifts automatically.", "Choose the reminders, and whether it runs by itself once a day."] },
+      todo: ["Read the rules in order and change what does not suit you.", "Decide which workflows assign gifts automatically.", "Choose the reminders, and whether it runs by itself once a day (the daily run is a feature you switch on under Organisation)."] },
     { id: "try", title: "Try the whole journey", page: "assignment", open: "Open Assignment", done: assigned > 0 && allocated > 0, found: assigned ? `${n(assigned, "gift is", "gifts are")} assigned, ${n(allocated, "is", "are")} allocated.` : "No gift assigned yet.",
       why: "Now a gift can travel. Assign it to a partner, the partner confirms, Allocate gives it a beneficiary or an outcome, and Progress follows the partner's work through review and the report.",
-      todo: ["On Assignment, run it, or confirm the suggestions.", "On Confirmation, answer for a partner to try it.", "On Allocate and Progress, follow a gift to Complete."] },
+      todo: ["On Assignment, run it, or confirm the suggestions.", "On Confirmation, answer for a partner to try it.", "On Allocate and Progress, follow a gift to Complete.", "Open the gift and its History tab to see everything that happened to it."] },
   ];
+}
+
+// Rule (DECISIONS 359): the team comes right after the gifts, and the steps about donors come before the journey is tried, so a donor hears back at the end of it.
+export function guideSteps(v: View): GuideStep[] {
+  const base = baseSteps(v);
+  const at = (id: string): number => base.findIndex((s) => s.id === id);
+  return [...base.slice(0, at("gifts") + 1), ...teamStep(v), ...base.slice(at("gifts") + 1, at("try")), ...donorSteps(v), ...base.slice(at("try"))];
 }

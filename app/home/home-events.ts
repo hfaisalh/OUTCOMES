@@ -12,7 +12,7 @@ import { state } from "../state";
 document.addEventListener("click", (e) => {
   const t = e.target as HTMLElement;
   const door = t.closest?.("[data-door]") as HTMLElement | null;
-  if (door) { const id = door.dataset.door ?? ""; state.home = { ...state.home, door: state.home.door === id ? "" : id }; shell.draw(); return; }
+  if (door) { const id = door.dataset.door ?? ""; state.home = { ...state.home, door: state.home.door === id ? "" : id, step: "" }; shell.draw(); return; }
   const step = t.closest?.("[data-guide]") as HTMLElement | null;
   if (step && !(step as HTMLButtonElement).disabled) { state.home = { ...state.home, step: step.dataset.guide ?? "" }; shell.draw(); }
 });

@@ -828,6 +828,7 @@ tr.clickrow{cursor:pointer}tr.clickrow:hover{background:color-mix(in srgb,var(--
 .sg-step h3{font-size:20px;margin:0 0 6px}.sg-why{font-size:14.5px;line-height:1.55;max-width:70ch;margin:0 0 12px}.sg-step h4{font-size:13px;margin:0 0 4px;color:var(--muted)}
 .sg-todo{margin:0 0 12px;padding-left:20px;display:grid;gap:4px;font-size:14px;line-height:1.5;max-width:70ch}.sg-found{padding:8px 12px;background:var(--bg,#f6f8fc);border-radius:10px;font-size:13.5px;max-width:70ch}
 .sg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sg-tab .sg-t{flex:1;min-width:0}.sg-badge{flex:none;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;text-align:center}.sg-lead{margin:0 0 12px;max-width:70ch}
 @media (prefers-reduced-motion:reduce){.dr,.sg-tab,.sg-step{transition:none;animation:none}}
 .sg-rail .sg-tab.on,.sg-rail .sg-tab.on .sg-t{color:var(--text)}
 .badge-test{background:#e34948!important;color:#fff!important;font-weight:700}

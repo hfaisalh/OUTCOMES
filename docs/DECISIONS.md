@@ -1334,3 +1334,13 @@ Step 3 of the plan in decision 350. **The page:** a donor opens the link in a me
 - Microsoft's answers are turned into sentences saying what to fix (expired secret, wrong ids, app not allowed as that mailbox, mailbox not found, slow down) and never repeat the secret or an address.
 - A client secret expires (24 months at most), and sending stops that day. SERVER-SETUP says to put a reminder in a calendar.
 - Not built: sign in with a person's Outlook account, certificates instead of a secret, reading bounces from the mailbox.
+
+## 359 (29/11/26): the Home page completed: Work today, See how it is going, and a refreshed Set up guide
+
+- All three doors of Home are real. They use one wizard (steps down the side, one step in full with why, what you do, how it stands now, a button to the page, Back and Next), drawn by one file, so they look and behave the same.
+- **Work today** lists what needs a person, in the order a gift travels: gifts that need a look, gifts to assign, partners late to answer, gifts to allocate, work to review, deliveries running late, releases to approve, and (where the outbox is on) messages to send. Each step has a count in the rail and is Clear when there is nothing to do. It opens on the first step with work. It counts only what a person must act on: a gift waiting for a partner is not a person's job until it is late. It moves nothing.
+- **See how it is going** is a guided read of five questions: how far gifts have travelled (the fulfilment score and the weakest stage), what is late, whether work passes review first time, whether beneficiaries are funded, and whether it is improving. Each explains the figure and opens the Dashboard. A figure with nothing to measure says so and is never shown as zero.
+- Both read the Dashboard's own counts (dashboardData), so the Dashboard and Home never disagree. They are shown only to a person who may see the Dashboard.
+- **Set up** is refreshed: Invite your team (after the gifts, where the Users page is on), and three steps about donors before the journey is tried: Write the donor reports (Templates), Say who messages come from (senders and rules) and Tell donors (Communications). They appear only where their feature is on, so a setup is not asked for something it cannot do. The wording of Workflows, Rules and Try the journey now mentions the template choice, the daily run, and the gift History.
+- Switching door starts the guide at its own first step, so a step from another guide is never shown.
+- Not built: partner Home (it keeps its own), remembering where a person was after a reload, a count of what changed since yesterday.
