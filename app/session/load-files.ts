@@ -32,7 +32,7 @@ export async function loadFiles(files: File[]): Promise<void> {
       parsed.push(toRecords(parseCsv(await f.text())).records);
     }
     await step("Matching items, plans and feedback flags...");
-    const r = adaptFiles(parsed);
+    const r = adaptFiles(parsed, (state.outbox as { settings?: { keepDonorEmail?: boolean } } | undefined)?.settings?.keepDonorEmail === true); // Rule (DECISIONS 355): an address leaves the file only when the organisation keeps donor email
     if (r.rows.length === 0) {
       state.loadNote = r.issues[0]?.message ?? "The files could not be read.";
       return;

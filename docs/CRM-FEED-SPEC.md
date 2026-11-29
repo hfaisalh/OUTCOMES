@@ -28,6 +28,7 @@ Paid lines only is not required: OUTCOMES filters by status itself. Send all lin
 | `currency` | Optional. The currency code of the amount, for example GBP. Shown beside values, never used in a rule | Decision 80 |
 | `project_name` | Optional. The project the donor chose on the line, as the CRM names it (for example "Aghosh"). Blank or "Where Needed Most" means a general gift that can go to any project. Matched to an OUTCOMES project by name or alias | Decision 66 |
 | `tribute` | Optional. The donor's tribute or dedication for the gift (for example "In loving memory of Hajra Begum"), up to 500 characters. For an outcome with a plaque it is what the plaque says, and the partner needs it to carry out the work order. Later it may also appear in donor reports as a prayer for the tribute | Decision 247 |
+| `supporter_email` | Optional. The donor's email address. Read only when the organisation switched on "Keep donor email"; otherwise ignored and never stored (see the privacy note below). Used to email a one-time code | Decision 355 |
 | `site` | Optional. Where the gift came from, as a country code (GB, US, NO, or a new site as the CRM names it), up to 12 characters, capitals. A label only: a gift from any site is itemised, assigned, confirmed and allocated in exactly the same way. Shown as a chip on the Gifts list and the gift window, and filterable. The MWF Export Centre adapter takes it from the Site column, else from the currency (GBP is GB, USD is US, NOK is NO) |
 | `plan_carried_over` | Optional. `1` when the recurring plan was carried over from a previous website, empty otherwise. A marker only, so a person can check the item and project the migration chose. The MWF Export Centre adapter reads the Recurring plans export's Legacy plan column, or, without that column, a gateway reference that starts with `archive:` |
 | `plan_prior_match`, `plan_prior_count`, `plan_prior_first`, `plan_prior_last`, `plan_prior_total`, `plan_prior_opening` | Optional. What a recurring plan already paid before it reached this system (for MWF: on the previous website), as a summary: `plan_prior_match` is `found` or `ambiguous` (empty when nothing was found), then how many payments, the first and last date (YYYY-MM-DD), their total in the plan's currency, and `1` when the count includes the order the plan started from. Never a guess: `ambiguous` means the history could belong to more than one plan, so nothing is counted |
@@ -51,7 +52,9 @@ The role is the CRM's own word and OUTCOMES does not interpret it. Order matters
 
 ## What the feed must not hold
 
-Email, phone, address, bank details, or any child (beneficiary) data. Contact details stay in the CRM (CLAUDE.md privacy rules). The CRM sends reports and messages to its own donors.
+Phone, address, bank details, or any child (beneficiary) data. Contact details stay in the CRM (CLAUDE.md privacy rules). The CRM sends reports and messages to its own donors.
+
+**The one exception, optional (DECISIONS 355):** an organisation that chooses "Keep donor email" in OUTCOMES may send a `supporter_email` column, so OUTCOMES can email a one-time code that opens a donor's report page. With that setting off (the default) the column is ignored: an address in a feed or a file is dropped at the pick-up and never stored. When on, one address is kept for each donor, only for gifts that need feedback, never shown in full on a screen, and forgotten all at once when the setting is switched off.
 
 ## Reading it
 

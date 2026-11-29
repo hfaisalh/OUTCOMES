@@ -8,7 +8,7 @@
  * Rule: it asks, it does not push: the donor can answer by replying, and the report is one click away.
  */
 
-import { button, p, page } from "./layout.js";
+import { button, p, page, password } from "./layout.js";
 import type { Starter } from "./types.js";
 
 export const feedbackRequest: Starter = {
@@ -20,5 +20,6 @@ export const feedbackRequest: Starter = {
     p("Your {{benefit}} with {{project}} has reached a good point. We would like to know how it went for you: how was your experience, and were you satisfied with our service?"),
     p("You can reply to this email with a few words. Your answer helps us do better."),
     button("See your report", "report_link"),
+    password(),
   ].join("")),
 };

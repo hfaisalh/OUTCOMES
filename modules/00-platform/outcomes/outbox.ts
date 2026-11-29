@@ -8,7 +8,8 @@
  * Rules:
  * - Rule: the change needs the permission to map frameworks, which outcomes-handler.ts already requires of every change. A partner never reaches it.
  * - Rule (DECISIONS 332): while the feature "Communications outbox" is off the server refuses every request here.
- * - Rule: the donor's email is never read or written here.
+ * - Rule (DECISIONS 355): the donor's email is read only to fill the email column of a download, and only when the organisation keeps donor email; switching that off forgets every kept address. A password is hashed here with the scheme the accounts use; the hash and the plain password never go back to the page.
+ * - Rule: revoking or reissuing a link is logged in the change log with a count and never a secret.
  * - Rule: a download writes one line in the change log (how many, which mode and format, who) and never the report links.
  */
 
@@ -19,6 +20,8 @@ import { reportFieldsOf } from "../../22-templates/report-fields.js";
 import type { GatherInput } from "../../23-outbox/facts.js";
 import { applyOutboxRequest } from "../../23-outbox/request.js";
 import { randomToken } from "../../23-outbox/token.js";
+import { newPassword } from "../../25-report-page/words.js";
+import { hashPassword } from "../logins.js";
 import type { WorkOrder } from "../../01c-crm-connector/work-orders.js";
 import type { HttpResponse } from "../http.js";
 import type { OutCtx } from "./context.js";
@@ -40,12 +43,17 @@ export async function outboxAction(c: OutCtx): Promise<HttpResponse> {
   const r = applyOutboxRequest({
     box: S.outbox, gather: gatherOf(c, await d.store.listWorkOrders(org)), library: S.templates.records, graceDays: S.graceDays, renewalDays: S.renewalDays, orgName: config.orgName ?? "",
     extras: reportFieldsOf(S.outcomeTypes, (config.kindFeatures ?? {}) as SavedFeatures), newToken: randomToken,
+    org, newPassword, hash: hashPassword, ...(S.outbox.settings.keepDonorEmail === true ? { emails: config.donorEmails ?? {} } : {}),
   }, b, a.claims.name, at);
   if (!r) return fail("That request is not understood.");
   if ("error" in r) return fail(r.error);
+  const keptBefore = S.outbox.settings.keepDonorEmail === true;
   S.outbox = r.box;
+  const forgetEmails = keptBefore && S.outbox.settings.keepDonorEmail !== true; // Rule: switching "Keep donor email" off forgets every kept address
   if (r.progress) S.progress = { records: r.progress };
   if (r.file) { try { await d.store.addChanges(org, [{ at, by: a.claims.name, action: "obx-export", section: "outbox", key: "", change: "added", record: { downloaded: r.exported, mode: b["mode"] === "ready" ? "ready" : "fields", format: b["format"] === "json" ? "json" : "csv" } }]); } catch (e) { console.error("change log not written", e); } }
-  await save({ ...config, outbox: S.outbox, progress: S.progress });
+  if (r.logged) { try { await d.store.addChanges(org, [{ at, by: a.claims.name, action: r.logged.action, section: "outbox", key: r.logged.key, change: "added", record: { links: r.logged.count } }]); } catch (e) { console.error("change log not written", e); } }
+  const { donorEmails: _kept, ...rest } = config;
+  await save({ ...(forgetEmails ? rest : config), outbox: S.outbox, progress: S.progress });
   return reply({ outboxNote: r.note, ...(r.file ? { outboxFile: r.file } : {}) });
 }

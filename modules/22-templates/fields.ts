@@ -9,9 +9,10 @@
  * - Rule (privacy): the catalogue never holds a donor's contact details, an ID number, a beneficiary's surname, a place or any sensitive child detail. A beneficiary detail the organisation switched on for the report is offered only if its name is safe, so a detail called "Full name", "Phone" or "Place" is never offered however it is switched.
  * - Rule: a template can only use a field or condition listed here. Anything else is refused with a plain message, so a report can never carry something the catalogue does not allow.
  * - Rule: the report link, the photo link and the giving link are made by OUTCOMES, never typed in, which is why they are the only fields that may sit in a link or image address.
+ * - Rule (DECISIONS 355): exactly one field is a secret, the report password. It is made for each message, goes only into the message and the file, and is never written to a log, the change log, a timeline or a history.
  */
 
-export interface FieldDef { id: string; label: string; what: string; sample: string }
+export interface FieldDef { id: string; label: string; what: string; sample: string; secret?: boolean }
 export interface ConditionDef { id: string; label: string; what: string; sample: boolean }
 export interface ReportField { id: string; label: string } // a beneficiary detail switched on "In the donor report"
 
@@ -34,6 +35,7 @@ export const FIELDS: FieldDef[] = [
   { id: "completed_on", label: "Completed on", what: "The day the work was completed, as DD/MM/YY", sample: "28/11/26" },
   { id: "renew_by", label: "Renew by", what: "The last day the beneficiary's place is kept for the supporter, as DD/MM/YY", sample: "27/01/27" },
   { id: "grace_days", label: "Grace days", what: "The days a supporter has to catch up on a missed payment", sample: "15" },
+  { id: "report_password", label: "Report password", what: "The password that opens the report page, made for each message. A secret: it is in the file until it is downloaded, then only its hash is kept", sample: "maple-river-stone-4827", secret: true },
   { id: "giving_link", label: "Giving link", what: "The link to the organisation's page where a donor can give again", sample: "https://giving.example.org/give" },
 ];
 
@@ -43,6 +45,7 @@ export const CONDITIONS: ConditionDef[] = [
   { id: "first_report", label: "First report", what: "This is the first report of the gift", sample: false },
   { id: "last_report", label: "Last report", what: "This is the last report: the gift has ended or its term is over", sample: false },
   { id: "has_photo", label: "Has a photo", what: "A photo is available and the organisation allows it", sample: false },
+  { id: "with_password", label: "Password in this message", what: "The report page is protected by a password given in this message", sample: false },
   { id: "shared_outcome", label: "Shared outcome", what: "The gift is shared with other supporters, such as a pump or a house", sample: false },
 ];
 

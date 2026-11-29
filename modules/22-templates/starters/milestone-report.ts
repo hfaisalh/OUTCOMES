@@ -8,7 +8,7 @@
  * Rule: the percent and the next due day come from the workflow's phases, so the donor always hears the same thing the partner is working to.
  */
 
-import { bar, button, facts, p, page, photo, when } from "./layout.js";
+import { bar, button, facts, p, page, photo, when, password } from "./layout.js";
 import type { Starter } from "./types.js";
 
 export const milestoneReport: Starter = {
@@ -24,5 +24,6 @@ export const milestoneReport: Starter = {
     when("shared_outcome", p("Your gift is shared with other supporters, and the work is reported to each of you.")),
     facts([["Your gift", "{{amount}}, since {{since}}"], ["Delivered by", "{{partner}}"]]),
     button("See the full report", "report_link"),
+    password(),
   ].join("")),
 };

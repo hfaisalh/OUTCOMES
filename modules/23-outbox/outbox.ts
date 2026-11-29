@@ -76,7 +76,8 @@ export function applyOutboxAction(box: Outbox, body: Record<string, unknown>, at
     return { value: { ...box, records: box.records.filter((i) => !drop.has(i.id)) }, changed: gone.length, message: `${gone.length} removed.` };
   }
   if (action === "obx-settings") {
-    const s: Settings = { baseUrl: web(text(body, "baseUrl")), givingUrl: web(text(body, "givingUrl")), organisation: text(body, "organisation").trim().slice(0, 120) };
+    const asked = text(body, "protection");
+    const s: Settings = { baseUrl: web(text(body, "baseUrl")), givingUrl: web(text(body, "givingUrl")), organisation: text(body, "organisation").trim().slice(0, 120), protection: asked === "password" || asked === "code" ? asked : box.settings.protection ?? "code", keepDonorEmail: typeof body["keepDonorEmail"] === "boolean" ? (body["keepDonorEmail"] as boolean) : box.settings.keepDonorEmail === true };
     for (const [label, u] of [["The report page address", s.baseUrl], ["The giving page address", s.givingUrl]] as const) if (u !== "" && !/^https:\/\/[^\s"'<>]+$/i.test(u)) return { error: `${label} must start with https:// and hold no spaces.` };
     return { value: { ...box, settings: s }, changed: 1, message: "Saved." };
   }

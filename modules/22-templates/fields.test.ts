@@ -15,8 +15,12 @@ describe("the catalogue", () => {
     expect(FIELDS.every((f) => f.label !== "" && f.what !== "")).toBe(true);
   });
 
-  it("offers the five conditions", () => {
-    expect(CONDITIONS.map((c) => c.id)).toEqual(["behind", "first_report", "last_report", "has_photo", "shared_outcome"]);
+  it("offers the six conditions", () => {
+    expect(CONDITIONS.map((c) => c.id)).toEqual(["behind", "first_report", "last_report", "has_photo", "with_password", "shared_outcome"]);
+  });
+
+  it("holds exactly one secret field, the report password (DECISIONS 355)", () => {
+    expect(FIELDS.filter((f) => f.secret).map((f) => f.id)).toEqual(["report_password"]);
   });
 
   it("never holds a donor's contact details, an ID number, a surname or a place (privacy rule)", () => {

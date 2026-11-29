@@ -144,7 +144,15 @@ describe("adaptExports", () => {
   it("joins the billing first and last name into a display name and sends no contact columns", () => {
     const row = byLine("9001");
     expect(row["supporter_name"]).toBe("Sample Supporter A");
-    expect(Object.keys(row).some((k) => /email|phone|address|card/i.test(k))).toBe(false);
+    expect(Object.keys(row).some((k) => /phone|address|card/i.test(k))).toBe(false);
+    expect(row["supporter_email"]).toBe(""); // the one optional contact column, empty unless the organisation keeps donor email (DECISIONS 355)
+  });
+
+  it("reads the billing email only when the organisation keeps donor email", () => {
+    const lines = [{ "Line ID": "1", "Item Code": "X1", "Order Reference": "R1", "Order Status": "Paid", "Donor ID": "D1", "Payment Date": "01/07/2026 10:00", "Email (Billing)": "sam@example.org" }];
+    const catalogue = [{ "Item SKU": "X1", "Feedback type": "Feedback report" }];
+    expect(adaptExports(lines, catalogue, [], [], [], false).rows[0]?.["supporter_email"]).toBe("");
+    expect(adaptExports(lines, catalogue, [], [], [], true).rows[0]?.["supporter_email"]).toBe("sam@example.org");
   });
 
   it("reports an item code missing from the catalogue once, and does not flag it", () => {

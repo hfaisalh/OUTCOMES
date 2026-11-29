@@ -7,7 +7,7 @@
  *
  * Rules:
  * - Rule: the columns are fixed and in this order: instruction_id, kind, send_date, donor_id, donor_name, email, gift_key, benefit, template_id, template_name, subject, report_link, from, reply_to, status, then one column for each other field of the catalogue (the benefit and the report link are not repeated, so no name appears twice), then one column for each condition as yes or no, named if_<condition>. Ready to send adds html and plain_text at the end.
- * - Rule (privacy): the email column is always there and always empty, so an organisation that will not share contacts matches the donor ID on its own side.
+ * - Rule (privacy): the email column is always there. It is empty unless the organisation keeps donor email and the caller filled it for the download (DECISIONS 355), so an organisation that will not share contacts matches the donor ID on its own side.
  * - Rule (safety): a cell that a spreadsheet could read as a formula (it starts with =, +, - or @, or a tab or carriage return) gets a leading apostrophe, so a donor's display name can never run as one.
  */
 
@@ -47,7 +47,7 @@ function finished(i: Instruction, library: Template[], extras: ReportField[]): {
 // --- The row as plain values ---
 function rowOf(i: Instruction, finishedMail?: { html: string; text: string }): Record<string, string> {
   const row: Record<string, string> = {
-    instruction_id: i.id, kind: i.kind, send_date: i.sendDate, donor_id: i.donorId, donor_name: i.donorName, email: "", gift_key: i.giftKey, benefit: i.benefit,
+    instruction_id: i.id, kind: i.kind, send_date: i.sendDate, donor_id: i.donorId, donor_name: i.donorName, email: i.email, gift_key: i.giftKey, benefit: i.benefit,
     template_id: i.templateId, template_name: i.templateName, subject: i.subject, report_link: i.reportLink, from: i.fromProfile, reply_to: i.replyToProfile, status: i.status,
   };
   for (const id of mergeColumns()) row[id] = i.mergeValues[id] ?? "";

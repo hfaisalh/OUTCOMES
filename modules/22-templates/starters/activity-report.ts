@@ -8,7 +8,7 @@
  * Rule: an activity is reported once it has happened, so it never says how far along it is.
  */
 
-import { button, facts, p, page, photo, when } from "./layout.js";
+import { button, facts, p, page, photo, when, password } from "./layout.js";
 import type { Starter } from "./types.js";
 
 export const activityReport: Starter = {
@@ -22,5 +22,6 @@ export const activityReport: Starter = {
     when("shared_outcome", p("Your gift was shared with other supporters, who together made this possible.")),
     facts([["Your gift", "{{amount}}, since {{since}}"], ["Project", "{{project}}"]]),
     button("See the full report", "report_link"),
+    password(),
   ].join("")),
 };

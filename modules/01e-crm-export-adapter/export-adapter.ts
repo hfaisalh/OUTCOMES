@@ -92,7 +92,7 @@ const isYes = (text: string) => ["yes", "y", "1", "true"].includes(norm(text));
  * - The export holds paid lines and has no deleted or replaced markers, so those stay empty. This is
  *   a known limit of the export (replaced orders cannot be detected).
  */
-export function adaptExports(lines: ExportRow[], catalogue: ExportRow[], plans: ExportRow[], prices: ExportRow[] = [], legacy: ExportRow[] = []): AdaptResult {
+export function adaptExports(lines: ExportRow[], catalogue: ExportRow[], plans: ExportRow[], prices: ExportRow[] = [], legacy: ExportRow[] = [], keepEmail = false): AdaptResult {
   const issues: AdaptIssue[] = [];
 
   for (const label of REQUIRED_LINE_COLUMNS)
@@ -276,7 +276,7 @@ export function adaptExports(lines: ExportRow[], catalogue: ExportRow[], plans: 
       superseded_by: "",
       paid_at: paidAt,
       supporter_id: pick(r, "Donor ID"),
-      supporter_name: [pick(r, "First Name (Billing)"), pick(r, "Last Name (Billing)")].filter((x) => x !== "").join(" "),
+      supporter_name: [pick(r, "First Name (Billing)"), pick(r, "Last Name (Billing)")].filter((x) => x !== "").join(" "), supporter_email: keepEmail ? pick(r, "Email (Billing)") : "", // Rule (DECISIONS 355): read only when the organisation keeps donor email
       group_name: "",
       channel: pick(r, "Source"),
       merchant: pick(r, "Merchant"),
@@ -367,19 +367,19 @@ export interface AdaptFilesResult extends AdaptResult {
  * What the screen calls: any mix of the exported files, in any order. A ready feed file is used as it
  * is. Otherwise Donation lines and Catalogue items are both needed, Recurring plans and Catalogue prices are optional (without prices, bundles count as 1 part and a note says so).
  */
-export function adaptFiles(files: ExportRow[][]): AdaptFilesResult {
+export function adaptFiles(files: ExportRow[][], keepEmail = false): AdaptFilesResult {
   const kinds = files.map(classifyExport);
   const pickFile = (k: ExportKind) => files[kinds.indexOf(k)] ?? [];
   const used = [...new Set(kinds.filter((k) => k !== "unknown"))];
   const none = { lines: 0, feedbackLines: 0, recurringLines: 0, recurringWithoutPlan: 0, recurringCountUnknown: 0 };
 
   if (kinds.includes("feed")) {
-    const rows = pickFile("feed");
+    const rows = pickFile("feed").map((r) => (keepEmail || r["supporter_email"] === undefined ? r : { ...r, supporter_email: "" })); // Rule (DECISIONS 355): dropped unless the organisation keeps donor email
     return { rows, issues: [], counts: { ...none, lines: rows.length, feedbackLines: rows.filter((r) => r["item_feedback"] === "2").length }, used };
   }
   const issues: AdaptIssue[] = [];
   if (!kinds.includes("lines")) issues.push({ code: "missing_column", message: "No Donation lines file was recognised. It needs the columns Line ID and Item Code." });
   if (!kinds.includes("catalogue")) issues.push({ code: "missing_column", message: "No Catalogue items file was recognised. It needs the columns Item SKU and Feedback type." });
   if (issues.length > 0) return { rows: [], issues, counts: none, used };
-  return { ...adaptExports(pickFile("lines"), pickFile("catalogue"), pickFile("plans"), pickFile("prices"), pickFile("legacy")), used };
+  return { ...adaptExports(pickFile("lines"), pickFile("catalogue"), pickFile("plans"), pickFile("prices"), pickFile("legacy"), keepEmail), used };
 }

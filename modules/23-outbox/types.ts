@@ -6,9 +6,11 @@
  * Data flow: static. The outbox is saved with the organisation's setup.
  *
  * Rules:
- * - Rule: an instruction never holds the donor's email or any contact detail. The email column exists in the file and is empty, so an organisation that will not share contacts matches the donor ID on its own side.
+ * - Rule: an instruction never holds the donor's email or any contact detail. The email column exists in the file and is empty unless the organisation chose to keep donor email (DECISIONS 355), when it is filled from the kept address at download. An organisation that will not share contacts matches the donor ID on its own side.
  * - Rule: the report link holds an unguessable token. The token is kept with the instruction because the link has to be written into the file; only staff who may change settings can read the outbox, and a partner never can.
  */
+
+import type { Protection, ReportAccess } from "../25-report-page/types.js";
 
 export type Kind = "report" | "reminder" | "released" | "renewal" | "feedback" | "continue";
 export type Status = "queued" | "exported" | "sent" | "failed";
@@ -31,7 +33,7 @@ export interface Instruction {
   sendDate: string; // YYYY-MM-DD: the day it is due
   donorId: string; // the CRM donor ID
   donorName: string; // the display name only
-  email: string; // always empty for now: the organisation's own system finds the address from the donor ID
+  email: string; // always empty here: the address is never kept on a message, only filled into a file at download when the organisation keeps donor email
   giftKey: string;
   benefit: string;
   templateId: string;
@@ -49,11 +51,12 @@ export interface Instruction {
   flags: Record<string, boolean>; // the conditions that were true when it was built, so a receiving tool can show or hide sections
   mergeValues: Record<string, string>; // the value of every field of the catalogue for this gift, as it was when built
   builtAt: string; // ISO time
+  access?: ReportAccess; // how the report page of this message is protected and who opened it (DECISIONS 355). Absent on a message made before the page existed
 }
 
 // What a template needs that is the organisation's own: where its report page lives, where a donor can give again, and the name to sign with.
-export interface Settings { baseUrl: string; givingUrl: string; organisation: string }
+export interface Settings { baseUrl: string; givingUrl: string; organisation: string; protection?: Protection; keepDonorEmail?: boolean }
 export interface Outbox { records: Instruction[]; settings: Settings }
 
 export const MAX_RECORDS = 5000;
-export const emptyOutbox = (): Outbox => ({ records: [], settings: { baseUrl: "", givingUrl: "", organisation: "" } });
+export const emptyOutbox = (): Outbox => ({ records: [], settings: { baseUrl: "", givingUrl: "", organisation: "", protection: "code", keepDonorEmail: false } });

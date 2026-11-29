@@ -8,7 +8,7 @@
  * Rule: a shared outcome says so, because the donor gave part of something and should know it was finished with others (DECISIONS 341).
  */
 
-import { button, facts, p, page, photo, when } from "./layout.js";
+import { button, facts, p, page, photo, when, password } from "./layout.js";
 import type { Starter } from "./types.js";
 
 export const deliveredReport: Starter = {
@@ -23,5 +23,6 @@ export const deliveredReport: Starter = {
     when("has_photo", photo()),
     facts([["Your gift", "{{amount}}, since {{since}}"], ["Reference", "{{outcome_ref}}"], ["Completed", "{{completed_on}}"]]),
     button("See the full report", "report_link"),
+    password(),
   ].join("")),
 };

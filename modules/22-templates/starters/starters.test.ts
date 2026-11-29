@@ -15,7 +15,7 @@ import { STARTERS, starterByKey } from "./index";
 const known = knownOf([]);
 const values = sampleValues();
 const ids = CONDITIONS.map((c) => c.id);
-// Every combination of the conditions: 2 to the power of 5.
+// Every combination of the conditions: 2 to the power of their number (6 now, so 64 combinations).
 const noCss = (html: string): string => html.replace(/<style[\s\S]*?<\/style>/gi, ""); // the CSS has curly brackets of its own
 const combos = Array.from({ length: 1 << ids.length }, (_, n) => Object.fromEntries(ids.map((id, i) => [id, (n & (1 << i)) !== 0])));
 

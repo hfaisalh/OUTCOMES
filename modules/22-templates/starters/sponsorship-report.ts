@@ -8,7 +8,7 @@
  * Rule: the payment reminder is a section shown only when payments are behind, so one template serves a sponsorship in good standing and one that is not (DECISIONS 339).
  */
 
-import { bar, BEHIND, button, facts, note, p, page, photo, when } from "./layout.js";
+import { bar, BEHIND, button, facts, note, p, page, photo, when, password } from "./layout.js";
 import type { Starter } from "./types.js";
 
 export const sponsorshipReport: Starter = {
@@ -26,5 +26,6 @@ export const sponsorshipReport: Starter = {
     when("behind", note(BEHIND)),
     when("last_report", p("This is the last update for this gift. Thank you for what you have made possible.")),
     button("See the full report", "report_link"),
+    password(),
   ].join("")),
 };

@@ -19,6 +19,7 @@ import { auditFeed, auditRecord } from "../01f-batch-audit/audit.js";
 import { planWorkOrders, type ReviewItem, type WorkOrder } from "../01c-crm-connector/work-orders.js";
 import { frameworkByItem } from "../02-project-rules/categories.js";
 import { markCustomAmounts } from "../04b-commitments/parts.js";
+import { collectEmails, mergeEmails } from "../25-report-page/donor-email.js";
 import { autoCreateProjects } from "../06-projects/projects.js";
 import { setupOf, type OrgConfig, type RunInfo, type Store } from "./store.js";
 
@@ -141,7 +142,9 @@ export async function runPickup(org: string, deps: PickupDeps): Promise<RunInfo>
     // Rule (DECISIONS 155): a gift that carries a project creates that project, the way an item appears with its first gift.
     const all = await store.listWorkOrders(org);
     const made = autoCreateProjects(config.giftProjects ?? [], all);
-    if (made.added.length > 0) await store.putConfig(org, { ...config, giftProjects: made.projects });
+    // Rule (DECISIONS 355): a donor's email is kept only when the organisation chose to keep it. With the setting off this line is never reached for the addresses, so an address in the feed is dropped and never stored.
+    const emails = (config.outbox as { settings?: { keepDonorEmail?: boolean } } | undefined)?.settings?.keepDonorEmail === true ? mergeEmails(config.donorEmails, collectEmails(rows, feed.lines)) : undefined;
+    if (made.added.length > 0 || emails?.changed) await store.putConfig(org, { ...config, ...(made.added.length > 0 ? { giftProjects: made.projects } : {}), ...(emails?.changed ? { donorEmails: emails.value } : {}) });
 
     // Report back: only work orders whose status the CRM has not heard yet.
     const due = all.filter((w) => REPORTABLE.includes(w.status) && run.reported[w.key] !== w.status);

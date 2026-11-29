@@ -19,6 +19,7 @@ import { renderTemplate } from "../22-templates/render.js";
 import type { Template } from "../22-templates/templates.js";
 import { knownOf } from "../22-templates/validate.js";
 import { gatherFacts, type GatherInput, type GiftFacts } from "./facts.js";
+import { emptyAccess, type Protection } from "../25-report-page/types.js";
 import { KINDS, type Instruction, type Kind, type Settings } from "./types.js";
 import { addDays, mergeFor } from "./values.js";
 
@@ -31,6 +32,9 @@ export interface BuildInput extends GatherInput {
   renewalDays: number;
   nowIso: string;
   newToken: () => string;
+  org?: string; // the organisation id, written into the report link so the page finds its organisation (DECISIONS 355). Absent: the older link with no organisation
+  newPassword?: () => string; // makes the password of a report. Absent: no password
+  protection?: Protection; // how the report page is protected; a password goes in the message only at "password"
   extras?: ReportField[]; // the beneficiary details switched on "In the donor report", so a template using them is not refused
   lookbackDays?: number;
 }
@@ -74,14 +78,15 @@ export function buildInstructions(a: BuildInput, existing: Instruction[]): { fre
       if (have.has(e.id)) continue;
       if (!e.template) { skipped.push({ kind: e.kind, giftKey: f.key, why: e.missing }); continue; }
       const token = a.newToken();
-      const reportLink = `${a.settings.baseUrl.replace(/\/+$/, "")}/r/${token}`;
-      const { values, flags } = mergeFor(f, { settings: a.settings, graceDays: a.graceDays, renewalDays: a.renewalDays, reportLink, kind: e.kind, round: e.round ?? 1, sendDate: e.sendDate });
+      const reportLink = `${a.settings.baseUrl.replace(/\/+$/, "")}/r/${a.org ? `${a.org}/` : ""}${token}`;
+      const password = a.newPassword?.() ?? "";
+      const { values, flags } = mergeFor(f, { settings: a.settings, graceDays: a.graceDays, renewalDays: a.renewalDays, reportLink, kind: e.kind, round: e.round ?? 1, sendDate: e.sendDate, password, withPassword: password !== "" && a.protection === "password" });
       have.add(e.id);
       fresh.push({
         id: e.id, kind: e.kind, sendDate: e.sendDate, donorId: f.donorId, donorName: f.donorName, email: "", giftKey: f.key, benefit: f.benefit,
         templateId: e.template.id, templateName: e.template.name, templateVersion: e.template.version, subject: renderTemplate(e.template.subject, known, { values, flags }, false).text,
         reportToken: token, reportLink, fromProfile: "", replyToProfile: "", status: "queued", statusAt: a.nowIso, statusNote: "", ...(e.round !== undefined ? { round: e.round } : {}),
-        flags, mergeValues: values, builtAt: a.nowIso,
+        flags, mergeValues: values, builtAt: a.nowIso, access: { ...emptyAccess(), passwordPlain: password },
       });
     }
   }

@@ -35,7 +35,7 @@ describe("the requests", () => {
   });
 
   it("saves the two addresses and refuses one that is not https", () => {
-    expect(act({ action: "obx-settings", baseUrl: "https://reports.example.org/", givingUrl: "", organisation: " Sample Foundation " }).value.settings).toEqual({ baseUrl: "https://reports.example.org/", givingUrl: "", organisation: "Sample Foundation" });
+    expect(act({ action: "obx-settings", baseUrl: "https://reports.example.org/", givingUrl: "", organisation: " Sample Foundation " }).value.settings).toEqual({ baseUrl: "https://reports.example.org/", givingUrl: "", organisation: "Sample Foundation", protection: "code", keepDonorEmail: false });
     expect(act({ action: "obx-settings", baseUrl: "http://reports.example.org", givingUrl: "", organisation: "" }).error).toContain("https://");
     expect(act({ action: "obx-settings", baseUrl: "", givingUrl: "javascript:alert(1)", organisation: "" }).error).toContain("giving page");
     expect(applyOutboxAction(box, { action: "tpl-save" }, NOW)).toBeNull();

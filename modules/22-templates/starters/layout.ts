@@ -48,5 +48,8 @@ export const photo = (): string => `<tr><td class="tp-pad" style="padding:8px 32
 // A section that is shown only when a condition is true.
 export const when = (cond: string, inner: string): string => `{{#if ${cond}}}${inner}{{/if}}`;
 
+// The line under a report button that gives the password of the report page, shown only when the organisation protects its reports with a password in the message (DECISIONS 355).
+export const password = (): string => when("with_password", p(`To open it, use this password: <b>{{report_password}}</b>`));
+
 // The words shown when payments are behind (DECISIONS 339): what happens if they do not go through.
 export const BEHIND = "We have not received your latest payment. If it does not go through, this sponsorship will be detached from you.";
