@@ -6,6 +6,7 @@
  * Who calls it: app/main.ts. Depends on: app/allocation/confirmation-rows.ts and app/allocation/confirmation-window.ts, and View and esc from app/shared/pages.ts. Pure: it takes a View and returns HTML.
  */
 
+import { introHtml } from "../shared/intro";
 import { shortDate } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
 import { rowsOf } from "./confirmation-rows";
@@ -26,7 +27,7 @@ export function confirmationPage(v: View): string {
   const shown = all.filter((b) => matches(b, filter));
   const line = (b: Batch): string => `<tr class="rowlink" data-cnfwin="${esc(b.id)}" tabindex="0"><td class="clip">${esc(b.partner)}</td><td>${batchLabel(b.batch)}</td><td class="num">${b.gifts.length}</td><td class="num">${esc(shortDate(b.assigned))}</td><td class="num">${b.due ? esc(shortDate(b.due)) : ""}</td><td><div class="cw-answers">${answerBar(b)}<span class="muted">${b.confirmed + b.rejected} of ${b.gifts.length} answered</span>${b.late ? ` <span class="pill unrouted">Late ${b.late}</span>` : ""}${b.rejected ? ` <span class="pill review">${b.rejected} rejected</span>` : ""}</div></td><td class="acts"><button type="button" data-cnfwin="${esc(b.id)}">Open</button></td></tr>`;
   return `<h1>Confirmation</h1>
-    <p class="sub">A partner has a number of days, set on the workflow, to confirm or reject the gifts assigned to it. Each line is one batch: open it to see the gifts in it and to answer for a partner that has told you, one gift at a time or the whole batch. A partner that already holds a parked outcome for the benefit is confirmed for automatically. A late answer is only advised: you decide whether to move the gift.</p>
+    ${introHtml(`A partner has a number of days, set on the workflow, to confirm or reject the gifts assigned to it. Each line is one batch: open it to see the gifts in it and to answer for a partner that has told you, one gift at a time or the whole batch. A partner that already holds a parked outcome for the benefit is confirmed for automatically. A late answer is only advised: you decide whether to move the gift.`)}
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     <div class="metrics">${tile("waiting", "Batches waiting")}${tile("late", "Late", count("late") ? " warn" : "")}${tile("confirmed", "Confirmed")}${tile("rejected", "With a rejection", count("rejected") ? " warn" : "")}</div>
     <div class="card"><h2>Batches <span class="muted">(${shown.length})</span></h2>

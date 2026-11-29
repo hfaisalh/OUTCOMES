@@ -7,6 +7,7 @@
  * Who calls it: app/main.ts. Depends on: modules/10-outcome-records, modules/07-beneficiaries (commitmentsFor, normName), outcomes.ts, itemRulesOf (the type of a benefit), gifts-page.ts (icons) and esc and View from pages.ts.
  */
 
+import { introHtml } from "../shared/intro";
 import { commitmentsFor, giftKeyOfAllocationKey } from "../../modules/07-beneficiaries/implementation";
 import { normName } from "../../modules/07-beneficiaries/beneficiaries";
 import { itemRulesOf } from "../../modules/07-beneficiaries/enrolments";
@@ -108,7 +109,7 @@ export function outcomeRecordsPage(v: View): string {
     <select data-orf="show" aria-label="Show"><option value="">All</option><option value="underfunded"${sel(f.show, "underfunded")}>Under-funded</option><option value="missed"${sel(f.show, "missed")}>Failed payments</option><option value="ended"${sel(f.show, "ended")}>Ended</option></select>
     <span class="searchbox">${SYM.search}<input type="search" data-orf="text" value="${esc(f.text)}" placeholder="Search outcome, benefit, donor, partner or project" aria-label="Search" /></span></div>`;
   return `<h1>Outcomes</h1>
-    <p class="sub">What gifts have created where the gift comes first (a pump, a camp) or there is no beneficiary (a mosque). Each is one outcome with its own reference. Gifts that together fund one outcome share it, and its donors are counted. Open a row for the gift. Stages after allocation (delivered, confirmed, reported) come later.</p>
+    ${introHtml(`What gifts have created where the gift comes first (a pump, a camp) or there is no beneficiary (a mosque). Each is one outcome with its own reference. Gifts that together fund one outcome share it, and its donors are counted. Open a row for the gift. Stages after allocation (delivered, confirmed, reported) come later.`)}
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     ${all.length === 0 ? "" : tiles}
     ${filters}

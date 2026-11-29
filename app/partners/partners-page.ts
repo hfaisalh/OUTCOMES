@@ -7,6 +7,7 @@
  * Who calls it: app/main.ts. Depends on: Module 6 (partners) and Module 5 (fill), and esc and View from pages.ts.
  */
 
+import { introHtml } from "../shared/intro";
 import { allocatable } from "../../modules/04b-commitments/commitments";
 import { perPeriodRule } from "../../modules/05-outcomes/outcomes";
 import { allocOptions, DUE_DILIGENCE, isActivePartner, PARTNER_STATUSES, rollupOf, SAMPLE_PARTNER_REFERENCE } from "../../modules/06-projects/projects";
@@ -24,9 +25,9 @@ export function partnersPage(v: View): string {
   const roll = rollupOf(nodes, outcomes, fws, v.outcomeAllocations ?? [], commitments, allocOptions(partners, v.graceDays, today, v.requireRef === true, v.giftProjects ?? []).policy);
 
   const head = `<h1>Partners</h1>
-    <p class="sub">A partner is whoever implements the job of a gift: an institute, a contractor, another charity or any type you add. Click a partner to open its profile and structure. The projects a partner delivers are set on the Projects page, and its beneficiaries are on the Beneficiaries page.</p>
+    ${introHtml(`A partner is whoever implements the job of a gift: an institute, a contractor, another charity or any type you add. Click a partner to open its profile and structure. The projects a partner delivers are set on the Projects page, and its beneficiaries are on the Beneficiaries page.`)}
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
-    <div class="actions"><button class="primary" data-pf="new">New partner</button>${partners.some((p) => p.reference === SAMPLE_PARTNER_REFERENCE) ? "" : `<button data-pf="sample" title="Adds an invented partner, active and approved, to try the system with. Nothing about it is real, and it can be removed.">Add a sample partner</button>`}</div>`;
+    <div class="actions"><button class="primary" data-pf="new">New partner</button>${v.testOrg === false || partners.some((p) => p.reference === SAMPLE_PARTNER_REFERENCE) ? "" : `<button data-pf="sample" title="Adds an invented partner, active and approved, to try the system with. Nothing about it is real, and it can be removed.">Add a sample partner</button>`}</div>`;
 
   const rows = partners.map((p) => {
     const r = roll.byProject.get(p.id) ?? { places: 0, used: 0, beneficiaries: 0 };

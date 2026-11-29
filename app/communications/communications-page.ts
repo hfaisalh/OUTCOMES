@@ -10,6 +10,7 @@
  * - Rule: a status is said in words as well as colour.
  */
 
+import { introHtml } from "../shared/intro";
 import { reportFieldsOf } from "../../modules/22-templates/report-fields";
 import type { SavedFeatures } from "../../modules/02-project-rules/kind-features";
 import { kindLabel, STATUSES, type Instruction, type Status } from "../../modules/23-outbox/types";
@@ -58,7 +59,7 @@ export function communicationsPage(v: View, ui: ObxUi): string {
     ? `<div class="tablewrap"><table><thead><tr><th><span class="sr-only">Choose</span></th><th class="num">Due</th><th>Kind</th><th>Donor</th><th>Benefit</th><th>Template</th><th>Status</th></tr></thead><tbody>${shown.map(line).join("")}</tbody></table></div>`
     : `<div class="empty">${box.records.length === 0 ? "No messages yet. Press Build today's instructions to make the ones that are due. If the Templates page has no templates, load the full set there first." : `No ${ui.filter} messages.`}</div>`;
   return `<h1>Communications</h1>
-    <p class="sub">The messages to send to donors: a progress report, a payment reminder, a notice when a place is released, an invitation to renew, a request for feedback. OUTCOMES makes the instructions and keeps track. Another system sends them.</p>
+    ${introHtml(`The messages to send to donors: a progress report, a payment reminder, a notice when a place is released, an invitation to renew, a request for feedback. OUTCOMES makes the instructions and keeps track. Another system sends them.`)}
     ${notes(ui)}
     <div class="metrics">${STATUSES.map((s) => tile(s.id, s.label)).join("")}</div>
     ${toolbarHtml(ui, count("queued"), box.host?.ready === true)}

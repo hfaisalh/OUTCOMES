@@ -10,6 +10,7 @@
  * - Rule: the preview shows only an invented gift. A real donor or child is never shown here.
  */
 
+import { introHtml } from "../shared/intro";
 import { CONDITIONS } from "../../modules/22-templates/fields";
 import { reportFieldsOf } from "../../modules/22-templates/report-fields";
 import type { SavedFeatures } from "../../modules/02-project-rules/kind-features";
@@ -38,7 +39,7 @@ export function templatesPage(v: View, ui: TemplatesUi): string {
     ? `<div class="tp-work">${editorHtml(ui, saved, extras)}<div class="card tp-preview"><div class="pf-head"><h2>Preview</h2><span class="muted">An invented gift, nothing is sent</span></div>${toolbarHtml(ui)}<div id="tp-out" aria-live="polite">${previewHtml(ui, extras)}</div></div></div>`
     : `<div class="card"><div class="empty">${list.length === 0 ? "Load the full set of templates, or make a new template, to begin." : "Choose a template on the left, or make a new one."}</div></div>`;
   return `<h1>Templates</h1>
-    <p class="sub">The emails a donor receives: a progress report, a note about payments and a request for feedback. Design the look in any email tool, paste its HTML here, and put a field such as the supporter's name where the words change. A template is made once and any workflow can use it. When it is sent, and to whom, is set elsewhere. Nothing is sent from this page.</p>
+    ${introHtml(`The emails a donor receives: a progress report, a note about payments and a request for feedback. Design the look in any email tool, paste its HTML here, and put a field such as the supporter's name where the words change. A template is made once and any workflow can use it. When it is sent, and to whom, is set elsewhere. Nothing is sent from this page.`)}
     ${ui.note ? `<div class="note" role="status">${esc(ui.note)}</div>` : ""}${ui.warnings.length > 0 ? `<div class="note" role="status">${ui.warnings.map((w) => esc(w)).join(" ")}</div>` : ""}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
     <div class="tp-layout">${listHtml(list, ui.sel, usedBy(list, v.frameworks ?? [], v.outcomeTypes ?? []))}${work}</div>`;
 }

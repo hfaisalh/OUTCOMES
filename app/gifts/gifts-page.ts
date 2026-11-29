@@ -67,7 +67,7 @@ export function giftListHtml(v: View): string {
     return popoverHtml({ title: openCol[1], items: list.map(([val, n]) => ({ label: val, count: n, attrs: `data-gfv="${openCol[0]}" value="${esc(val)}"`, checked: chosen.has(val) })), clearAttrs: `data-gfclear="${openCol[0]}"`, doneAttrs: `data-gfilt=""` });
   })();
   const colPick = v.giftColsOpen ? popoverHtml({ title: "Columns", items: GIFT_COLUMNS.map(([id, label]) => ({ label, attrs: `data-gcol="${id}"`, checked: !hidden.has(id) })), clearAttrs: `data-gcols="reset"`, clearLabel: "Usual columns", doneAttrs: `data-gcols="toggle"` }) : "";
-  if (base.length === 0) return `<div class="empty">No gifts in this list.</div>`;
+  if (base.length === 0) return `<div class="empty">No gifts here yet.<br><button type="button" class="primary" data-page="data-feed">Bring gifts in</button></div>`;
   // Rule (DECISIONS 214): the key of symbols sits in a disclosure, so the list starts higher. Every symbol also has its own tooltip.
   const key = `<p class="keyline muted" role="note" aria-label="Key to the symbols">${SYM.info} Key: ${SYMBOL.recurring} recurring &nbsp; ${SYMBOL.one} one payment &nbsp; ${SYMBOL.manual} allocate manually &nbsp; ${SYMBOL.waiting} waiting for allocation &nbsp; ${SYMBOL.ok} ready &nbsp; ${SYMBOL.look} needs a look &nbsp; ${SYMBOL.review} held for review &nbsp; ${SYMBOL.unrouted} unrouted &nbsp; ${SYMBOL.excluded} excluded. Click a row for its details.</p>`;
 

@@ -9,6 +9,7 @@
  * Rule: nothing is sent to a server. Files are read in this browser and the setup is kept in this browser (DECISIONS 22).
  */
 
+import { introHtml } from "../shared/intro";
 import { switchHtml } from "../shared/switch";
 import { getPreset, PRESETS } from "../../modules/01-data-mapping/presets";
 import { guideView, mappingView, resultsView, valuesView, esc, type Model } from "../../modules/01-data-mapping/ui/views";
@@ -81,7 +82,7 @@ export function mappingPageHtml(ms: MappingState): string {
   const save = loaded && ms.step === 4 ? `<button class="primary" data-mp="save">Save the setup</button>` : "";
   return `<div class="mp">
     <h1>Other sources</h1>
-    <p class="sub">For organisations with no CRM, and for testing. Load a file, match its columns to OUTCOMES' own fields, and check the result. Files are read in this browser and nothing is uploaded.</p>
+    ${introHtml(`For organisations with no CRM, and for testing. Load a file, match its columns to OUTCOMES' own fields, and check the result. Files are read in this browser and nothing is uploaded.`)}
     ${stepper(ms)}
     ${ms.note ? `<div class="note${ms.bad ? " warnnote" : ""}">${esc(ms.note)}</div>` : ""}
     ${loaded ? `<div class="mp-source"><b>${esc(m.setup.sourceName)}</b><span class="muted">${esc(getPreset(m.setup.presetId)?.name ?? "Generic file")} · ${m.rows.length} rows · ${m.headers.length} columns${ms.demo ? " · demo, nothing is saved" : ""}</span></div>` : ""}

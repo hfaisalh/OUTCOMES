@@ -8,6 +8,7 @@
  * Who calls it: app/main.ts. Depends on: modules/07-beneficiaries (beneficiaries, implementation), outcomes.ts (monthsAround, perPeriodRule), commitments.ts, clusters.ts and esc and View from pages.ts.
  */
 
+import { introHtml } from "../shared/intro";
 import { ageOf, ELIGIBILITY_LABEL, filterBeneficiaries, NO_FILTER, type BeneficiaryFilter } from "../../modules/07-beneficiaries/beneficiaries";
 import { commitmentsFor, implementationRows } from "../../modules/07-beneficiaries/implementation";
 import { monthsAround, perPeriodRule, type UnitStatus } from "../../modules/05-outcomes/outcomes";
@@ -152,7 +153,7 @@ export function registerPage(v: View): string {
     <select data-regf="eligibility" aria-label="Admission decision"><option value="">Any decision</option>${(["ready", "review", "declined"] as const).map((e) => `<option value="${e}"${sel(f.eligibility, e)}>${esc(ELIGIBILITY_LABEL[e])}</option>`).join("")}</select>
     <span class="searchbox">${SYM.search}<input type="search" data-regf="text" value="${esc(f.text)}" placeholder="Search name, ID, donor, partner, area or guardian" aria-label="Search" /></span></div>`;
   return `<h1>Beneficiaries</h1>
-    <p class="sub">Month by month, what is happening with each beneficiary: the gifts that fill each unit of the benefit, paid, expected or missed, and the gaps. Search by name, ID or donor. Open a row for the profile and the ID. Contact details stay in the CRM.</p>
+    ${introHtml(`Month by month, what is happening with each beneficiary: the gifts that fill each unit of the benefit, paid, expected or missed, and the gaps. Search by name, ID or donor. Open a row for the profile and the ID. Contact details stay in the CRM.`)}
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     <div class="actions"><button class="primary" data-bn="new" data-kind="person">New person</button><button data-bn="new" data-kind="household">New household</button></div>
     ${all.length === 0 ? "" : tiles}

@@ -1368,3 +1368,10 @@ Faisal found the pop-up windows misaligned and inconsistent. They had grown five
 - On a phone (640 and under) a window is a full-screen sheet, so nothing is cut off and the buttons stay in reach. A table inside a window scrolls sideways inside its own frame; the batch of answers becomes a card for each gift. Touch targets are 44px on a touch screen, and every control has a visible focus ring.
 - In Confirmation, a waiting gift shows Confirm and a quiet Reject..., which opens the reason box beside it, so a row is no longer three controls at once. The buttons and the request are the same as before.
 - The rules are one block at the end of app/theme.css (The window system), and the older widths were taken out.
+
+## 363 (29/11/26): a lighter start to each page, sample tools only in a test organisation, clearer empty states
+
+Faisal wants new team members not to be overwhelmed.
+- **A plain sentence first.** Under a page title, a long explanation (over 170 characters) is split: the first sentence shows, and the rest is under "How this works", closed by default and reachable by keyboard. Sixteen pages use it (Projects, Partners, Beneficiaries, Outcomes, Assignment, Confirmation, Allocate, Progress, Rules, Templates, Communications, Users, Mapping and others). No words were removed (app/shared/intro.ts).
+- **Sample tools only where they belong.** The Sample setup and Sample scenario cards (Organisation page) and the Add sample partner button (Partners) are now shown only in a test organisation or the demo, so a team member in the real organisation cannot add invented data to it. The server already refused it there; now the button is not offered.
+- **Empty states point to the next step.** Needs attention says it is all clear; an empty Gifts list has a Bring gifts in button; Assignment with no partner has an Add a partner button.

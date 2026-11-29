@@ -6,6 +6,7 @@
  * Who calls it: app/main.ts. Depends on: Module 6 (projects), and esc and View from pages.ts.
  */
 
+import { introHtml } from "../shared/intro";
 import { crmNamesOf, noProjectCount } from "../../modules/06-projects/projects";
 import { projectStats, type ProjectStats } from "../../modules/07-beneficiaries/project-stats";
 import { emptyEnrolments } from "../../modules/07-beneficiaries/enrolments";
@@ -30,7 +31,7 @@ export function projectsPage(v: View): string {
   const filter = v.pjFilter ?? "all";
 
   const head = `<h1>Projects</h1>
-    <p class="sub">A project is what a donor chooses on the website, such as Aghosh. A gift carries the project's name from the CRM. Each project keeps the CRM's own name as its fixed Original Name, and has a Display Name to show here. Open a project to say which benefits it offers, which partners (vendors) deliver it, in order, and to set up its clusters. A gift for a project can go to any of its partners and is spread across them. A gift with no project is not a general fund: it is for its own item, and goes to any partner that delivers that item.</p>
+    ${introHtml(`A project is what a donor chooses on the website, such as Aghosh. A gift carries the project's name from the CRM. Each project keeps the CRM's own name as its fixed Original Name, and has a Display Name to show here. Open a project to say which benefits it offers, which partners (vendors) deliver it, in order, and to set up its clusters. A gift for a project can go to any of its partners and is spread across them. A gift with no project is not a general fund: it is for its own item, and goes to any partner that delivers that item.`)}
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     <div class="actions"><button class="primary" data-pj="new">New project</button></div>`;
 

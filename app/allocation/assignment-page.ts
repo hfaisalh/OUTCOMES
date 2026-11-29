@@ -7,6 +7,7 @@
  * A recurring gift is one row, however many payments it has (DECISIONS 172). Who calls it: app/main.ts. Depends on: modules/08-assignment/assignment.ts, projects.ts (the types) and esc and View from pages.ts.
  */
 
+import { introHtml } from "../shared/intro";
 import { prioritySet } from "../../modules/08-assignment/priority-gifts";
 import { siteBadge } from "../shared/site-chip";
 import { assignables, contextFrom, emptyAssignments, loads, projectOfOrder, suggestAssignments, toAssign, type Suggestion } from "../../modules/08-assignment/assignment";
@@ -96,13 +97,13 @@ export function assignmentPage(v: View): string {
   const tabList: PageTab[] = [{ id: "gifts", label: "Gifts", count: shown.length }, { id: "capacity", label: "Capacity with each partner", count: rooms.length }, ...(batchRows.length ? [{ id: "batches", label: "Batches", count: batchRows.length }] : [])];
   const tab = pageTab(v.pageTab, "assignment", tabList);
   return `<h1>Assignment</h1>
-    <p class="sub">Each released gift is handed to a partner. A gift for a project goes to that project's partners in its order, and the first that is active, in date, delivers the item and has room takes it. A gift with no project goes to any partner that delivers its item. A workflow set to automatic assigns at once, one set to suggest waits for a person.</p>
+    ${introHtml(`Each released gift is handed to a partner. A gift for a project goes to that project's partners in its order, and the first that is active, in date, delivers the item and has room takes it. A gift with no project goes to any partner that delivers its item. A workflow set to automatic assigns at once, one set to suggest waits for a person.`)}
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     <div class="metrics">${metric(toAssign(ctx, existing).length, "Need a partner")}${tile("ready", toGo + suggested, "Have a partner ready")}${tile("assigned", existing.records.length, "Assigned")}${tile("waiting", waiting, "Wait, no partner with room", waiting ? "warn" : "")}</div>
     ${why.length ? `<p class="muted"><b>Why gifts wait:</b> ${why.map((x) => `${x.n} ${esc(x.label)}`).join(" · ")}.</p>` : ""}
     <div class="actions"><button class="primary" data-asg="run">Assign automatically</button><button data-asg="confirm"${suggested + toGo ? "" : " disabled"}>Confirm all suggestions</button><button data-asg="reset"${existing.records.length ? "" : " disabled"}>Reset assignments</button></div>
     ${tabsHtml("assignment", tabList, tab)}
-    <div ${panelAttrs("assignment", "capacity", tab)}><div class="card"><h2>Capacity with each partner</h2>${rooms.length ? `<table><thead><tr><th>Partner</th><th>Benefit</th><th class="num">Registered</th><th class="num">Allowed</th><th class="num">Assigned</th><th class="num">Remaining</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${roomRows}</tbody></table>` : '<div class="empty">No partner delivers a benefit yet. Add partners on the Partners page.</div>'}</div></div>
+    <div ${panelAttrs("assignment", "capacity", tab)}><div class="card"><h2>Capacity with each partner</h2>${rooms.length ? `<table><thead><tr><th>Partner</th><th>Benefit</th><th class="num">Registered</th><th class="num">Allowed</th><th class="num">Assigned</th><th class="num">Remaining</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${roomRows}</tbody></table>` : '<div class="empty">No partner delivers a benefit yet.<br><button type="button" class="primary" data-page="partners">Add a partner</button></div>'}</div></div>
     <div ${panelAttrs("assignment", "batches", tab)}>${batchCard}</div>
     <div ${panelAttrs("assignment", "gifts", tab)}><div class="card"><h2>Gifts <span class="muted">(${shown.length})</span></h2>${filters}
       ${rows ? `<div class="tablewrap"><table><thead><tr><th>Gift</th><th>Project</th><th class="num">Units</th><th>Partner</th><th class="num">Batch</th><th>Why</th></tr></thead><tbody>${rows}</tbody></table></div>${shown.length > MAX_ROWS ? `<p class="muted">The first ${MAX_ROWS} are shown.</p>` : ""}` : '<div class="empty">No gifts here. Gifts appear when they are released and have a workflow.</div>'}</div></div>`;

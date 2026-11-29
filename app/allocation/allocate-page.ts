@@ -8,6 +8,7 @@
  * Who calls it: app/main.ts. Depends on: modules/09-allocation/allocation.ts, 08-assignment, 07-beneficiaries (enrolments) and esc and View from pages.ts.
  */
 
+import { introHtml } from "../shared/intro";
 import { normaliseSteps } from "../../modules/09-allocation/order";
 import { prioritySet } from "../../modules/08-assignment/priority-gifts";
 import { siteBadge } from "../shared/site-chip";
@@ -112,7 +113,7 @@ export function allocatePage(v: View): string {
   const tabList: PageTab[] = [{ id: "gifts", label: "Gifts", count: shown.length }, { id: "fund", label: "Beneficiaries to fund", count: fillList.length }, { id: "release", label: "Release approvals", count: releaseCount(v) }];
   const tab = pageTab(v.pageTab, "allocate", tabList);
   return `<h1>Allocate</h1>
-    <p class="sub">An assigned gift is allocated. Where the beneficiary comes first (sponsorship), it supports a beneficiary who still needs funding: an approved beneficiary enrolled in a cluster of its project for its benefit, the one least funded first. Where the gift comes first (a pump, a camp), it creates an outcome and its recipients are enrolled after. A gift with no beneficiary to fund waits, and says why.</p>
+    ${introHtml(`An assigned gift is allocated. Where the beneficiary comes first (sponsorship), it supports a beneficiary who still needs funding: an approved beneficiary enrolled in a cluster of its project for its benefit, the one least funded first. Where the gift comes first (a pump, a camp), it creates an outcome and its recipients are enrolled after. A gift with no beneficiary to fund waits, and says why.`)}
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     <div class="metrics">${metric(assignments.length, "Assigned gifts")}${tile("allocated", allocatedCount, "Allocated to a beneficiary")}${metric(outcomeCount, "Outcomes created")}${tile("waiting", waiting, "Waiting, no beneficiary to fund", waiting ? "warn" : "")}</div>
     ${why.length ? `<p class="muted"><b>Why gifts wait:</b> ${why.map((x) => `${x.n} ${esc(x.label)}`).join(" · ")}.</p>` : ""}

@@ -7,6 +7,7 @@
  * UX: every control has a visible label; an account switched off is said in words; the one that is you has no buttons, since you cannot switch yourself off.
  */
 
+import { introHtml } from "../shared/intro";
 import { ROLES } from "../../modules/00-platform/roles";
 import { shortDateTime } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
@@ -39,7 +40,7 @@ export function usersPage(v: View, ui: UsersUi, me: string): string {
       <label class="wf-field"><span>Temporary password (12 or more characters)</span><input id="us-pass" type="password" autocomplete="new-password" required></label>
     </div><div class="actions"><button class="primary" type="button" data-user="add">Add the person</button><button type="button" data-user="add-cancel">Cancel</button></div></form>` : "";
   return `<h1>Users</h1>
-    <p class="sub">The people who can sign in to this organisation, and what each may do. A person from the CRM is also kept inside the limits of their CRM role. Everyone chooses their own password at their first sign-in.</p>
+    ${introHtml(`The people who can sign in to this organisation, and what each may do. A person from the CRM is also kept inside the limits of their CRM role. Everyone chooses their own password at their first sign-in.`)}
     ${ui.message ? `<div class="note" role="status">${esc(ui.message)}</div>` : ""}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
     <div class="card"><div class="pf-head"><h2>People <span class="muted">(${people.length})</span></h2><button class="primary" type="button" data-user="add-open">Add a person</button></div>
       ${people.length === 0 ? '<div class="empty">No one has an account here yet.</div>' : `<div class="tablewrap"><table class="us-table"><thead><tr><th>Person</th><th>Role</th><th>Status</th><th>Last sign-in</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`}

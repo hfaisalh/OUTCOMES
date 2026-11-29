@@ -8,7 +8,7 @@
  * Depends on: the connector types, menu.ts and demo-data.ts (categories list).
  */
 
-import type { Step } from "../../modules/09-allocation/order";
+import type { Step } from "../../modules/09-allocation/order"; import { introHtml } from "./intro";
 import type { PartnerCost } from "../../modules/15-partner-costs/costs";
 import type { Place } from "../../modules/14-locations/locations";
 import { accountsCard } from "../accounts-card";
@@ -120,7 +120,7 @@ export interface View {
   itemFrameworkSuggestions?: Record<string, string>; // suggested item frameworks, for a person to accept
   suggestions: Record<string, string>; // item id to suggested category id, for items not yet sorted
   live: boolean; // true when signed in from the CRM, false for the demo
-  canPickup: boolean; canDashboard?: boolean; // the person may run a pick-up now; may see the Dashboard, so the Home doors that read its figures are shown (DECISIONS 359, absent: shown)
+  canPickup: boolean; testOrg?: boolean; canDashboard?: boolean; // the person may run a pick-up now; may see the Dashboard, so the Home doors that read its figures are shown (DECISIONS 359, absent: shown)
   run: RunInfo | null; // what the last pick-up did (live only)
   selectedItem: string; // item picked by tapping, waiting to be tapped onto a category ("" when none)
   pendingFiles?: string[]; // names of the export files chosen but not loaded yet (demo only)
@@ -307,7 +307,7 @@ export function categoriesPage(v: View): string {
   };
   return `
     <h1>Categories</h1>
-    <p class="sub">The CRM says which items need feedback. Drag each item into its category (or tap an item, then tap a category). A category is only a label for reporting. What happens to a gift is decided by its item's workflow, set on the Workflows page. Categories and frameworks are kept in OUTCOMES, not in the CRM.</p>
+    ${introHtml(`The CRM says which items need feedback. Drag each item into its category (or tap an item, then tap a category). A category is only a label for reporting. What happens to a gift is decided by its item's workflow, set on the Workflows page. Categories and frameworks are kept in OUTCOMES, not in the CRM.`)}
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     <div class="actions"><button class="primary" data-action="accept-suggestions"${nSuggest ? "" : " disabled"}>Accept ${nSuggest} suggestion${nSuggest === 1 ? "" : "s"}</button>
       <input id="newcat" placeholder="New category name" /><button data-action="add-category">Add category</button></div>
@@ -340,7 +340,7 @@ function featuresCard(v: View): string {
 
 // The sample scenario card (DECISIONS 329): the records of a working organisation, dated back from today, on top of the sample world and the sample setup. Only on a live organisation, since it works on the saved gifts.
 function scenarioCard(v: View): string {
-  if (!v.live) return "";
+  if (!v.live || v.testOrg === false) return "";
   const ready = hasSample({ giftProjects: v.giftProjects ?? [], register: v.beneficiaries ?? { records: [], counters: {} } });
   return `<div class="card"><h2>Sample scenario</h2>
     <p class="muted">Makes the records of a working organisation from the sample world's gifts, dated back from today, so every part can be tried: gifts assigned long ago and just now, answers on time, late, refused and missing, allocations, partner steps on time and late, work waiting for review and sent back, a repeating report, messages in a partner's inbox and a Priority gift. It touches only the sample gifts (donors named Sample Supporter): your real gifts, records, workflows, benefit connections and settings are left exactly as they are, and Remove clears only the scenario's own records.</p>
@@ -350,7 +350,7 @@ function scenarioCard(v: View): string {
 }
 
 // The sample setup card (DECISIONS 168): one button loads invented partners, projects, clusters, beneficiaries and enrolments so the whole chain can be tried, and one removes exactly those.
-function sampleCard(v: View): string {
+function sampleCard(v: View): string { if (v.testOrg === false) return ""; // sample data belongs in a test organisation only (DECISIONS 363)
   const loaded = hasSample({ giftProjects: v.giftProjects ?? [], register: v.beneficiaries ?? { records: [], counters: {} } });
   return `<div class="card"><h2>Sample setup</h2>
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
@@ -407,7 +407,7 @@ export function attentionPage(v: View): string {
     <p class="sub">Everything that needs a person, in one list. Nothing here is changed automatically. An item waiting for a category clears itself when you choose one.</p>
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     <div class="metrics">${metric(open.length, "Open", open.length ? "warn" : "ok")}${metric(open.filter((i) => i.kind === "unrouted").length, "Items to sort")}${metric(done.length, "Reviewed")}</div>
-    <div class="card"><h2>Open</h2>${open.length === 0 ? `<div class="empty">Nothing needs attention.</div>` : `<table><tbody>${open.map(card).join("")}</tbody></table>`}</div>
+    <div class="card"><h2>Open</h2>${open.length === 0 ? `<div class="empty">All clear. Nothing needs a person right now. Anything that does will appear here.</div>` : `<table><tbody>${open.map(card).join("")}</tbody></table>`}</div>
     ${done.length ? `<div class="card"><h2>Reviewed</h2><table><tbody>${done.map(card).join("")}</tbody></table></div>` : ""}`;
 }
 

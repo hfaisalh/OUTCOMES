@@ -5,6 +5,7 @@
  * Who calls it: app/main.ts. Also exports standingsOf, the one place the pages read where each gift stands. Depends on: modules/12-progress (the rules), modules/08-assignment, and View and esc from app/shared/pages.ts. Pure: it takes a View and returns HTML.
  */
 
+import { introHtml } from "../shared/intro";
 import { sharedFor } from "../../modules/09-allocation/shared-work";
 import { prioritySet } from "../../modules/08-assignment/priority-gifts";
 import { siteBadge } from "../shared/site-chip";
@@ -79,7 +80,7 @@ export function progressPage(v: View): string {
     return `<tr data-prgwin="${esc(s.key)}" tabindex="0" class="clickrow"><td class="clip" title="${esc(u ? `${u.w.supporterName} · ${u.w.itemName}` : s.key)}">${u ? siteBadge(u.w.site, u.w.currency) : ""}${esc(u ? `${u.w.supporterName} · ${u.w.itemName}` : s.key)}</td><td class="clip">${esc(partners.find((p) => p.id === s.partnerId)?.name ?? s.partnerId)}</td><td class="num">${s.batch ?? ""}</td><td>${s.complete ? `<span class="pill ready">${SYM.completed} ${esc(stageName(s))}</span>` : `<span class="pill">${esc(stageName(s))}</span>`}</td><td>${next}${back}</td><td class="num">${esc(shortDate(s.next?.due ?? ""))}</td><td class="acts">${acts}</td></tr>`;
   }).join("");
   return `<h1>Progress</h1>
-    <p class="sub">After a gift is allocated, the partner works through the phases of its workflow. Then it is reviewed, reported, completed and, where the workflow asks, the donor gives feedback. A person takes each step here for now. A phase past its due day is flagged, never moved by itself. A batch closes, on the Assignment page, once every gift in it is complete.</p>
+    ${introHtml(`After a gift is allocated, the partner works through the phases of its workflow. Then it is reviewed, reported, completed and, where the workflow asks, the donor gives feedback. A person takes each step here for now. A phase past its due day is flagged, never moved by itself. A batch closes, on the Assignment page, once every gift in it is complete.`)}
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     ${collectingNote(v)}
     <div class="metrics">${tile("partner", "With the partner")}${tile("late", "Late", count("late") ? " warn" : "")}${tile("review", "In review and report")}${tile("complete", "Complete")}</div>

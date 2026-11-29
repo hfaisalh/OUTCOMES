@@ -7,6 +7,7 @@
  * UX: one table of the organisations, a test organisation marked in words as well as colour, every feature switch with its name beside it, and one panel at a time for details or for making an organisation.
  */
 
+import { introHtml } from "../shared/intro";
 import { FEATURES } from "../../modules/20-platform/features";
 import type { PlatformLogEntry, PlatformOrg } from "../shared/api";
 import { shortDateTime } from "../shared/dates";
@@ -55,7 +56,7 @@ export function platformPage(ui: PlatformUi): string {
   const open = ui.detail ? ui.orgs.find((o) => o.id === ui.detail?.id) : undefined;
   const log = ui.log.length === 0 ? '<div class="empty">No platform activity yet.</div>' : `<ul class="pf-log">${ui.log.map((e) => `<li><span class="muted">${esc(shortDateTime(e.at))}</span> <b>${esc(e.by)}</b> ${esc(e.note)}</li>`).join("")}</ul>`;
   return `<h1>Platform settings</h1>
-    <p class="sub">The organisations on OUTCOMES. This is outside any organisation, so it shows no gifts, beneficiaries or donors, only counts, health and settings. Open an organisation to work in it.</p>
+    ${introHtml(`The organisations on OUTCOMES. This is outside any organisation, so it shows no gifts, beneficiaries or donors, only counts, health and settings. Open an organisation to work in it.`)}
     ${ui.message ? `<div class="note" role="status">${esc(ui.message)}</div>` : ""}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
     <div class="card"><div class="pf-head"><h2>Organisations <span class="muted">(${ui.orgs.length})</span></h2><button class="primary" type="button" data-pf="new">Make an organisation</button></div>
       ${!ui.loaded ? '<div class="empty">Loading the organisations.</div>' : ui.orgs.length === 0 ? '<div class="empty">No organisation yet.</div>' : `<div class="tablewrap"><table class="pf-table"><thead><tr><th>Organisation</th><th>Kind</th><th class="num">Gifts</th><th class="num">People</th><th class="num">Partners</th><th>Last CRM pick-up</th><th>Last automatic run</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${ui.orgs.map((o) => row(o, o.id === ui.detail?.id)).join("")}</tbody></table></div>`}</div>

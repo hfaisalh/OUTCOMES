@@ -7,6 +7,7 @@
  * UX: an at-a-glance strip first, then a list of the groups on the left (it stays in view on a wide screen) and the groups on the right, each as a numbered step with its rules in one reading column and its settings in a tinted panel beside them (below them on a phone); each rule names the decision it comes from, so a developer can find it.
  */
 
+import { introHtml } from "../shared/intro";
 import { normaliseSteps } from "../../modules/09-allocation/order";
 import { automationRules, type RuleSection } from "../../modules/16-rules/rules";
 import { confirmDaysOf, flagOf, assignOf, reportLoopOf, unitModeOf } from "../../modules/02-project-rules/workflows";
@@ -53,7 +54,7 @@ export function rulesPage(v: View): string {
   };
   const nav = `<nav class="ru-nav" aria-label="Groups of rules"><ol>${sections.map((s, i) => `<li><a href="#ru-${s.id}"><span class="ru-num sm" aria-hidden="true">${i + 1}</span>${esc(s.title)}</a></li>`).join("")}<li><a href="#ru-notyet"><span class="ru-num sm off" aria-hidden="true">!</span>Not automatic yet</a></li></ol></nav>`;
   return `<h1>Rules</h1>
-    <p class="sub">The rules OUTCOMES follows, from a gift's payment to its report, in the order a gift travels. Each line says where it comes from. What can be changed has its control beside it; the rest is how the system is built, and changing it is a job for the developers.</p>
+    ${introHtml(`The rules OUTCOMES follows, from a gift's payment to its report, in the order a gift travels. Each line says where it comes from. What can be changed has its control beside it; the rest is how the system is built, and changing it is a job for the developers.`)}
     ${v.message ? `<div class="note" role="status">${esc(v.message)}</div>` : ""}
     ${glance(v)}
     <div class="ru-layout">${nav}<div class="ru-stack">${sections.map((s, i) => section(s, i + 1, side[s.id])).join("")}
