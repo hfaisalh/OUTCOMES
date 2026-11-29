@@ -6,7 +6,7 @@
  * Depends on: app/state.ts, app/session/ and app/windows/.
  */
 
-import { enhanceTables } from "../shared/table-tools";
+import { enhanceTables } from "../shared/table-tools"; import { toastFor } from "../shared/toast";
 import { placePopover } from "../shared/list-events";
 import { flowChartOf } from "../setup/workflows-page";
 import { checkingHtml, signinHtml } from "../signin-page";
@@ -89,4 +89,5 @@ export function draw(): void {
   renderCnfWindow();
   renderPrgWindow();
   fitFlow();
+  toastFor(state.message); // a short message at the bottom, so it is seen wherever the person is on the page (DECISIONS 364)
 }
