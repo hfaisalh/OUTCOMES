@@ -1,0 +1,60 @@
+/**
+ * communications-page.ts
+ *
+ * What it does: draws the Communications page (DECISIONS 352): the messages OUTCOMES asks a mailing system to send to donors, with how many are queued, exported, sent or failed, the toolbar, the list, the open message with its preview, and the addresses the report links are made from. OUTCOMES sends nothing itself yet, and the page says so.
+ * Who calls it: app/draw/page-body.ts. Depends on: communications-toolbar.ts, communications-detail.ts, communications-ui.ts, and View and esc from app/shared/pages.ts. Pure: it takes a View and returns HTML.
+ * Data flow: the outbox, the templates and the screen state in; HTML out. Clicks are handled by communications-events.ts.
+ *
+ * Rules:
+ * - Rule: a refusal or a note is said in words under the title. What a download could not finish, what could not be made and why, and the IDs a results file did not match are listed, so nothing goes quiet.
+ * - Rule: a status is said in words as well as colour.
+ */
+
+import { reportFieldsOf } from "../../modules/22-templates/report-fields";
+import type { SavedFeatures } from "../../modules/02-project-rules/kind-features";
+import { kindLabel, STATUSES, type Instruction, type Status } from "../../modules/23-outbox/types";
+import { shortDate } from "../shared/dates";
+import { esc, type View } from "../shared/pages";
+import { detailHtml, STATUS_PILL, STATUS_WORD } from "./communications-detail";
+import { toolbarHtml } from "./communications-toolbar";
+import type { ObxUi } from "./communications-ui";
+
+const notes = (ui: ObxUi): string => [
+  ui.error ? `<div class="note obx-err" role="alert"><b>Not done:</b> ${esc(ui.error)}</div>` : "",
+  ui.note ? `<div class="note" role="status">${esc(ui.note)}</div>` : "",
+  ui.skipped.length > 0 ? `<div class="note"><b>Could not make ${ui.skipped.length}:</b> <ul>${ui.skipped.slice(0, 8).map((s) => `<li>${esc(kindLabel(s.kind as Instruction["kind"]))} for ${esc(s.giftKey)}: ${esc(s.why)}</li>`).join("")}</ul></div>` : "",
+  ui.unknown.length > 0 ? `<div class="note"><b>${ui.unknown.length} ID${ui.unknown.length === 1 ? "" : "s"} in the file ${ui.unknown.length === 1 ? "is" : "are"} not in the outbox</b> and ${ui.unknown.length === 1 ? "was" : "were"} left out: ${esc(ui.unknown.slice(0, 5).join(", "))}${ui.unknown.length > 5 ? ", and more" : ""}.</div>` : "",
+  ui.problems.length > 0 ? `<div class="note"><b>The file is made, with this to look at:</b> <ul>${ui.problems.slice(0, 6).map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>` : "",
+].join("");
+
+function settingsCard(s: { baseUrl: string; givingUrl: string; organisation: string }): string {
+  return `<div class="card obx-set"><h2>Where the links point</h2>
+    <p class="muted">The report link in each message is made from the report page address. Both addresses must start with https://. The hosted report page itself comes in a later step.</p>
+    <div class="obx-fields">
+      <label>Report page address<input data-obx-set="baseUrl" type="url" value="${esc(s.baseUrl)}" placeholder="https://reports.example.org" autocomplete="off"></label>
+      <label>Giving page address<input data-obx-set="givingUrl" type="url" value="${esc(s.givingUrl)}" placeholder="https://giving.example.org/give" autocomplete="off"></label>
+      <label>Name to sign messages with<input data-obx-set="organisation" type="text" value="${esc(s.organisation)}" placeholder="The name of the organisation" autocomplete="off"></label>
+    </div><button type="button" data-obx="save-settings">Save addresses</button></div>`;
+}
+
+export function communicationsPage(v: View, ui: ObxUi): string {
+  const box = v.outbox ?? { records: [], settings: { baseUrl: "", givingUrl: "", organisation: "" } };
+  const all = [...box.records].sort((a, b) => b.sendDate.localeCompare(a.sendDate) || a.id.localeCompare(b.id));
+  const count = (s: Status): number => box.records.filter((i) => i.status === s).length;
+  const shown = all.filter((i) => ui.filter === "all" || i.status === ui.filter);
+  const tile = (s: Status, label: string): string => `<button type="button" class="metric tile${s === "failed" && count(s) > 0 ? " warn" : ""}" data-obx="tile" data-s="${s}" aria-pressed="${ui.filter === s ? "true" : "false"}"><b>${count(s)}</b><span>${label}</span></button>`;
+  const open = all.find((i) => i.id === ui.open);
+  const extras = reportFieldsOf(v.outcomeTypes ?? [], (v.kindFeatures ?? {}) as SavedFeatures);
+  const line = (i: Instruction): string => `<tr class="rowlink${i.id === ui.open ? " sel" : ""}" data-obx="open" data-id="${esc(i.id)}" tabindex="0" aria-label="Open ${esc(kindLabel(i.kind))} for ${esc(i.donorName)}"><td><input type="checkbox" data-obx-pick="${esc(i.id)}"${ui.picked.includes(i.id) ? " checked" : ""} aria-label="Choose ${esc(kindLabel(i.kind))} for ${esc(i.donorName)}"></td><td class="num">${esc(shortDate(i.sendDate))}</td><td>${esc(kindLabel(i.kind))}</td><td class="clip">${esc(i.donorName)}</td><td class="clip">${esc(i.benefit)}</td><td class="clip">${esc(i.templateName)}</td><td><span class="pill ${STATUS_PILL[i.status]}">${STATUS_WORD[i.status]}</span></td></tr>`;
+  const list = shown.length > 0
+    ? `<div class="tablewrap"><table><thead><tr><th><span class="sr-only">Choose</span></th><th class="num">Due</th><th>Kind</th><th>Donor</th><th>Benefit</th><th>Template</th><th>Status</th></tr></thead><tbody>${shown.map(line).join("")}</tbody></table></div>`
+    : `<div class="empty">${box.records.length === 0 ? "No messages yet. Press Build today's instructions to make the ones that are due. If the Templates page has no templates, load the full set there first." : `No ${ui.filter} messages.`}</div>`;
+  return `<h1>Communications</h1>
+    <p class="sub">The messages to send to donors: a progress report, a payment reminder, a notice when a place is released, an invitation to renew, a request for feedback. OUTCOMES makes the instructions and keeps track. Another system sends them.</p>
+    ${notes(ui)}
+    <div class="metrics">${STATUSES.map((s) => tile(s.id, s.label)).join("")}</div>
+    ${toolbarHtml(ui, count("queued"))}
+    <div class="card"><h2>Messages <span class="muted">(${shown.length}${ui.filter === "all" ? "" : ` ${ui.filter}`})</span>${ui.filter === "all" ? "" : ` <button type="button" data-obx="tile" data-s="all">Show all</button>`}</h2>${list}</div>
+    ${open ? detailHtml(open, v.templates?.records ?? [], extras, ui) : ""}
+    ${settingsCard(box.settings)}`;
+}

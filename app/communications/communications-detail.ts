@@ -1,0 +1,49 @@
+/**
+ * communications-detail.ts
+ *
+ * What it does: the panel under the list for the message that is open (DECISIONS 352): who it is for, when it is due, which template and version, the subject, what a person or a results file said about it, the email as the donor would see it (in the same sandboxed frame as the Templates page), and the buttons for that one message.
+ * Who calls it: communications-page.ts. Depends on: the template rules (merge, check) in modules/22-templates and the preview frame height (app/templates/templates-frame.ts). Pure: the message in, HTML out.
+ * Data flow: the open message, the library and the width in; one block of HTML out.
+ *
+ * Rules:
+ * - Rule: the frame has sandbox with nothing allowed, so nothing in an email can run a script, submit a form or open a window, whatever was pasted. What is shown is the cleaned template merged with the values kept when the message was built.
+ * - Rule: a message whose template was removed says so in words. It is never shown empty without a reason.
+ * - Rule: Remove is offered only for a queued message. One that was downloaded, sent or failed stays as a record.
+ */
+
+import type { ReportField } from "../../modules/22-templates/fields";
+import { escapeHtml, renderTemplate } from "../../modules/22-templates/render";
+import type { Template } from "../../modules/22-templates/templates";
+import { knownOf } from "../../modules/22-templates/validate";
+import { kindLabel, type Instruction } from "../../modules/23-outbox/types";
+import { shortDate, shortDateTime } from "../shared/dates";
+import { frameHeight } from "../templates/templates-frame";
+import type { ObxUi } from "./communications-ui";
+
+export const STATUS_PILL: Record<string, string> = { queued: "blue", exported: "unrouted", sent: "ready", failed: "review" };
+export const STATUS_WORD: Record<string, string> = { queued: "Queued", exported: "Exported", sent: "Sent", failed: "Failed" };
+
+function frame(i: Instruction, library: Template[], extras: ReportField[], width: ObxUi["width"]): string {
+  const t = library.find((x) => x.id === i.templateId);
+  if (!t) return `<div class="empty">Its template, ${escapeHtml(i.templateName)}, is not in your templates any more, so there is no email to show. Load the full set on the Templates page.</div>`;
+  const body = renderTemplate(t.html, knownOf(extras), { values: i.mergeValues, flags: i.flags }).text;
+  const doc = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#f2f4f8">${body}`;
+  return `<div class="tp-frame-wrap" tabindex="0" role="region" aria-label="Email as the donor would see it"><iframe class="tp-frame ${width}" style="height:${frameHeight(body, width)}px" title="The email for ${escapeHtml(i.donorName)}" sandbox="" srcdoc="${escapeHtml(doc)}"></iframe></div>`;
+}
+
+export function detailHtml(i: Instruction, library: Template[], extras: ReportField[], ui: ObxUi): string {
+  const pressed = (on: boolean): string => ` aria-pressed="${on ? "true" : "false"}"${on ? ' class="on"' : ""}`;
+  const row = (k: string, v: string): string => `<div><dt>${k}</dt><dd>${v === "" ? '<span class="muted">none</span>' : escapeHtml(v)}</dd></div>`;
+  return `<div class="card obx-detail" id="obx-detail" aria-live="polite">
+    <div class="pf-head"><h2>${escapeHtml(kindLabel(i.kind))} for ${escapeHtml(i.donorName)}</h2><span class="pill ${STATUS_PILL[i.status]}">${STATUS_WORD[i.status]}</span></div>
+    <dl class="obx-facts">${row("Due", shortDate(i.sendDate))}${row("Donor ID", i.donorId)}${row("Gift", `${i.giftKey} (${i.benefit})`)}${row("Template", `${i.templateName}, version ${i.templateVersion}`)}${row("Subject", i.subject)}${row("Last change", shortDateTime(i.statusAt))}${row("Said about it", i.statusNote)}</dl>
+    <div class="tp-bar" role="group" aria-label="Preview and this message">
+      <span class="tp-seg" role="group" aria-label="Width"><button type="button" data-obx="width" data-w="desktop"${pressed(ui.width === "desktop")}>Desktop</button><button type="button" data-obx="width" data-w="mobile"${pressed(ui.width === "mobile")}>Mobile</button></span>
+      <button type="button" data-obx="mark-one" data-status="sent" data-id="${escapeHtml(i.id)}"${i.status === "sent" ? " disabled" : ""}>Mark as sent</button>
+      <button type="button" data-obx="mark-one" data-status="failed" data-id="${escapeHtml(i.id)}"${i.status === "sent" || i.status === "failed" ? " disabled" : ""}>Mark as failed</button>
+      ${i.status === "queued" ? `<button type="button" data-obx="remove-one" data-id="${escapeHtml(i.id)}">Remove</button>` : ""}
+      <button type="button" data-obx="close">Close</button>
+    </div>
+    ${frame(i, library, extras, ui.width)}
+  </div>`;
+}

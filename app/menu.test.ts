@@ -19,16 +19,16 @@ describe("visibleMenu", () => {
   });
 
   it("lands on the first allowed item", () => {
-    expect(landingPage([P.access, P.settings, P.mapFrameworks])).toBe("data-feed");
+    expect(landingPage([P.access, P.settings, P.mapFrameworks], (id) => id !== "outbox")).toBe("data-feed"); // with the Communications outbox off, as it is until an organisation switches it on
   });
 
   it("shows everything to a role with every permission", () => {
-    expect(visibleMenu(Object.values(P))).toHaveLength(23);
+    expect(visibleMenu(Object.values(P))).toHaveLength(24);
   });
 
   it("keeps the registers and the journey in the side menu (Gifts, Projects, Partners, Beneficiaries, Outcomes, Allocation) and puts setup behind one Settings entry", () => {
     const all = menuEntries(Object.values(P));
-    expect(all.filter((e) => e.section === "Work").map((e) => e.id)).toEqual(["home", "work-orders", "projects", "partners", "beneficiaries", "outcome-records", "allocation", "dashboard"]);
+    expect(all.filter((e) => e.section === "Work").map((e) => e.id)).toEqual(["home", "work-orders", "projects", "partners", "beneficiaries", "outcome-records", "communications", "allocation", "dashboard"]);
     expect(all.find((e) => e.id === "allocation")?.pages.map((p) => p.id)).toEqual(["assignment", "confirmation", "allocate", "progress", "outcome-list"]);
     // Getting data in has its own area (DECISIONS 92), and setup is behind the gear.
     expect(all.filter((e) => e.section === "Data").map((e) => e.id)).toEqual(["data"]);
@@ -45,10 +45,17 @@ describe("visibleMenu", () => {
     expect(tabs([P.access, P.viewWorkOrders, P.settings], true)).not.toContain("templates");
   });
 
+  it("shows Communications only when the feature is on, and only to a person who may map frameworks (DECISIONS 352)", () => {
+    const has = (perms: string[], on: boolean) => menuEntries(perms, (id) => on || id !== "outbox").some((e) => e.id === "communications");
+    expect(has(Object.values(P), true)).toBe(true);
+    expect(has(Object.values(P), false)).toBe(false);
+    expect(has([P.access, P.viewWorkOrders, P.settings], true)).toBe(false);
+  });
+
   it("shows only the Settings tabs a role may use, and no Settings at all without any of them", () => {
     expect(menuEntries([P.access, P.viewWorkOrders]).find((e) => e.id === "setup")?.pages.map((p) => p.id)).toEqual(["attention"]);
     expect(menuEntries([P.access, P.viewWorkOrders]).find((e) => e.id === "data")?.pages.map((p) => p.id)).toEqual(["audit"]);
-    expect(menuEntries([P.access, P.mapFrameworks]).map((e) => e.id)).toEqual(["setup"]);
+    expect(menuEntries([P.access, P.mapFrameworks], (id) => id !== "outbox").map((e) => e.id)).toEqual(["setup"]);
     expect(menuEntries([P.access, P.dashboards]).map((e) => e.id)).toEqual(["dashboard"]);
   });
 });

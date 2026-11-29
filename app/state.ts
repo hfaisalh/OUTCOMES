@@ -36,6 +36,8 @@ import type { PartnerSlice } from "../modules/13-partner-portal/scope";
 import { demoCategories, demoFeedRows, starterFrameworks } from "./demo-data";
 import { isPageId, type PageId } from "./menu";
 import { noTemplatesUi } from "./templates/templates-ui";
+import { newObxUi } from "./communications/communications-ui";
+import { emptyOutbox } from "../modules/23-outbox/types";
 import { type Filter, type View } from "./shared/pages";
 
 // The Gifts columns a person has hidden are remembered in this browser only (DECISIONS 215). Storage can be blocked or empty, so every read and write is guarded and the usual columns are the fallback.
@@ -132,7 +134,7 @@ export const state = {
   kindSel: "", // the kind the Benefits page shows (DECISIONS 146)
   kindFeatures: {} as Record<string, unknown>, // the features of the kinds a person changed (DECISIONS 146)
   home: { door: "", step: "" } as { door: string; step: string }, // the door and the setup step open on the Home page (DECISIONS 328)
-  features: { templates: true } as Record<string, boolean>, // which features are on for this organisation (DECISIONS 332), from the server. The demo shows the Templates page (nothing is saved); a signed-in organisation gets the server's answer, where it is off until switched on
+  features: { templates: true, outbox: true } as Record<string, boolean>, // which features are on for this organisation (DECISIONS 332), from the server. The demo shows the Templates page (nothing is saved); a signed-in organisation gets the server's answer, where it is off until switched on
   autoRules: {} as Partial<import("../modules/18-automation/rules").AutoRules>, // the automatic work's settings (DECISIONS 326)
   autoLast: undefined as { at: string; by: string; text: string } | undefined, // the last run
   partnerMessages: [] as import("../modules/18-automation/messages").PartnerMessage[], // the partners' inboxes (demo)
@@ -145,6 +147,7 @@ export const state = {
   partnerFields: [] as string[], // and its own extra partner fields
   requireRef: false, // place gifts only on beneficiaries that have an ID (DECISIONS 75)
   behind: {} as Record<string, number>, releases: [] as { key: string; days: number }[], releaseHolds: [] as { key: string; until: string; by: string; at: string }[], releaseLog: [] as { commitmentKey: string; outcomeId: string; by: string; at: string; daysOverdue: number }[], // missed payments (DECISIONS 339)
+  outbox: emptyOutbox(), obxUi: newObxUi(), // the communications outbox and what the Communications page is showing (DECISIONS 352)
   templates: { records: [], counter: 0 } as import("../modules/22-templates/templates").Templates, tplUi: noTemplatesUi(), // the report templates and what the Templates page is showing (DECISIONS 350)
   agreements: { records: [], counter: 0 } as import("../modules/19-agreements/agreements").Agreements, agrEdit: "", agrBase: "", agrDraft: undefined as import("./partners/agreements-tab").AgreementDraft | undefined, agrError: "", // the agreements library (DECISIONS 343)
   renewalDays: 60,

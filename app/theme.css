@@ -961,3 +961,15 @@ ul.ag-diff li.chg{border-left-color:var(--brand,#2f4393)}ul.ag-diff li.add{borde
 .wf-tpl select{width:100%;max-width:440px}
 .wf-tpl p{margin:6px 0 0}
 .tp-used{font-size:12px;line-height:1.35}
+
+/* --- Communications page (DECISIONS 352): the messages OUTCOMES asks a mailing system to send. One card of buttons in three groups, the list, the open message and the page addresses. --- */
+.obx-bar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end}
+.obx-group{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.obx-group label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
+.obx-help{flex:1 1 100%;margin:0;font-size:12.5px}
+.obx-err{background:var(--bad-bg);color:var(--bad)}
+.obx-detail .obx-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px;margin:0 0 12px}
+.obx-detail .obx-facts div{min-width:0}.obx-detail dt{font-size:11.5px;color:var(--muted)}.obx-detail dd{margin:0;overflow-wrap:anywhere}
+.obx-set .obx-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 12px}
+.obx-set label{display:grid;gap:3px;font-size:12px;color:var(--muted)}.obx-set input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
+tr.rowlink.sel td{background:var(--accent-bg)}

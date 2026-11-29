@@ -135,6 +135,9 @@ export interface OutcomesReply {
   agreementId?: string;
   templates?: import("../../modules/22-templates/templates").Templates;
   templateNote?: import("../templates/templates-reply").TemplateNote;
+  outbox?: import("../../modules/23-outbox/types").Outbox;
+  outboxNote?: import("../../modules/23-outbox/request").Note;
+  outboxFile?: import("../../modules/23-outbox/file").Exported;
   requireRef?: boolean;
   partnerTypes?: string[];
   partnerFields?: string[];
