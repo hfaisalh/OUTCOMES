@@ -15,6 +15,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | confirmation.ts | Confirmation (cnf-*): a person answers for the partner |
 | context.ts | everything an outcomes action is given: the request, who is signed in, the saved configuration, the shared state (S) and the helpers every action uses... |
 | items.ts | The settings of one item: its icon, kind of benefit, units per beneficiary, timeline, and the features of a kind of benefit |
+| outbox.ts | the server side of the communications outbox (obx-*): build the instructions that are due, download them as a file, mark some sent or failed, apply a... |
 | progress.ts | Progress after allocation (prg-*) |
 | projects.ts | Projects (DECISIONS 65): the structure each project defines, and the beneficiaries in it |
 | records.ts | Outcomes and the commitments allocated to them (the older outcomes list): add, active, remove, auto, move, allocate-in-*, legacy, approve-release and release |

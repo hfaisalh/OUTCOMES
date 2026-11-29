@@ -83,8 +83,11 @@ function linesOf(key: string, workOrders: WorkOrder[]): WorkOrder[] {
 }
 
 // --- Gather ---
+// The workflow of a gift, from its first payment. "" when it has none.
+export const frameworkIdOf = (key: string, workOrders: WorkOrder[]): string => linesOf(key, workOrders)[0]?.frameworkId ?? "";
+
 export function gatherFacts(a: GatherInput): GiftFacts[] {
-  const frameworkOf = (key: string): string => linesOf(key, a.workOrders)[0]?.frameworkId ?? "";
+  const frameworkOf = (key: string): string => frameworkIdOf(key, a.workOrders);
   const shared = sharedFor({ allocations: a.allocations, frameworks: a.frameworks, frameworkOf, ...(a.itemUnits ? { itemUnits: a.itemUnits } : {}) });
   const stands = new Map(standings({ shared, assignments: a.assignments, allocations: a.allocations, frameworkOf, frameworks: a.frameworks, sizeOf: a.batchSize, today: a.today }, a.progress).map((s) => [s.key, s]));
   const out: GiftFacts[] = [];

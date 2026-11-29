@@ -8,6 +8,7 @@
  * Rule: every step is sent with the same session (or the system's, for the scheduled job), so every change is logged and permission-checked as usual.
  */
 
+import { featureOn } from "../../20-platform/features.js";
 import { autoRulesOf } from "../../18-automation/rules.js";
 import { handleOutcomes } from "../outcomes-handler.js";
 import type { HttpRequest, HttpResponse, Deps } from "../http.js";
@@ -24,6 +25,8 @@ export async function runAutomation(req: HttpRequest, d: Deps, org: string, who:
   if (rules.remind || anyMove) note("Reminders and moves", await post({ action: "auto-sweep" }));
   if (rules.assign) note("Assign", await post({ action: "asg-run" }));
   if (rules.allocate) note("Allocate", await post({ action: "alc-run" }));
+  // Rule (DECISIONS 352): with the feature on, the run also makes the messages that are due. It builds them only; nothing is sent.
+  if (featureOn(config.features, "outbox")) { const r = await post({ action: "obx-build" }); did.push(r.status === 200 ? `Communications: ${(r.body as { outboxNote?: { message?: string } }).outboxNote?.message ?? "done"}` : "Communications: could not be built"); }
   if (did.length === 0) did.push("Nothing to do: reminders, Assign and Allocate are all off.");
   const text = `${did.join(". ")}.`;
   await post({ action: "auto-note", text });

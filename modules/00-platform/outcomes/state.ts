@@ -18,6 +18,7 @@ import { emptyRegister } from "../../07-beneficiaries/beneficiaries.js";
 import { emptyAllocations } from "../../09-allocation/allocation.js";
 import { carryOver, type Agreements } from "../../19-agreements/agreements.js";
 import { emptyTemplates, type Templates } from "../../22-templates/templates.js";
+import { emptyOutbox, type Outbox } from "../../23-outbox/types.js";
 import { pendingReleases } from "../../09-allocation/missed-payment.js";
 import { emptyAssignments } from "../../08-assignment/assignment.js";
 import { emptyConfirmations } from "../../11-confirmation/confirmation.js";
@@ -41,6 +42,7 @@ export function newState(config: OrgConfig, migrated: { partners: NonNullable<Or
       // Rule (DECISIONS 343): the agreements library. A partner with rates on its profile and no agreements yet gets one carried over, so nothing in use stops.
       agreements: ((config.agreements as Agreements | undefined) ?? carryOver(migrated.partners, "Carried over", nowIso)) as Agreements,
       templates: ((config.templates as Templates | undefined) ?? emptyTemplates()) as Templates, // the report and feedback templates (DECISIONS 350)
+      outbox: ((config.outbox as Outbox | undefined) ?? emptyOutbox()) as Outbox, // the communications outbox (DECISIONS 352)
       renewalDays: config.renewalDays ?? 60,
       releaseLog: config.releaseLog ?? [],
       requireRef: config.requireRef === true,
@@ -61,8 +63,9 @@ export function newState(config: OrgConfig, migrated: { partners: NonNullable<Or
 export type State = ReturnType<typeof newState>;
 
 // --- The answer: the whole picture ---
-export function replier(S: State, config: OrgConfig, behind: Record<string, number>, todayStr: string): (over?: Record<string, unknown>) => HttpResponse {
-  return (over: Record<string, unknown> = {}) => json(200, { agreements: S.agreements, templates: S.templates, behind, releases: pendingReleases(S.allocations.records, behind, S.graceDays, S.releaseHolds, todayStr), releaseHolds: S.releaseHolds.filter((h) => h.until > todayStr), releaseLog: (config.releaseLog ?? []).slice(-50), outcomes: S.outcomes, outcomeAllocations: S.outcomeAllocations, projects: S.projects, giftProjects: S.giftProjects, nodes: S.nodes, graceDays: S.graceDays, renewalDays: S.renewalDays, requireRef: S.requireRef, partnerTypes: S.partnerTypes, partnerFields: S.partnerFields, outcomeTypes: S.outcomeTypes, idCounters: S.idCounters, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, confirmations: S.confirmations, progress: S.progress, allocations: S.allocations, locations: config.locations ?? [], priorityGifts: config.priorityGifts ?? [], allocationSteps: normaliseSteps(config.allocationSteps), partnerCosts: config.partnerCosts?.records ?? [], itemIcons: config.itemIcons ?? {}, itemKinds: config.itemKinds ?? {}, itemUnits: config.itemUnits ?? {}, itemTimelines: config.itemTimelines ?? {}, features: resolvedFeatures(config.features), autoRules: config.autoRules ?? {}, ...(config.autoLast ? { autoLast: config.autoLast } : {}), kindFeatures: config.kindFeatures ?? {}, ...over });
+export function replier(S: State, config: OrgConfig, behind: Record<string, number>, todayStr: string, seeOutbox = false): (over?: Record<string, unknown>) => HttpResponse {
+  // Rule (DECISIONS 352): the outbox holds report links, so only staff who may change settings are given it, and only while its feature is on.
+  return (over: Record<string, unknown> = {}) => json(200, { agreements: S.agreements, templates: S.templates, ...(seeOutbox ? { outbox: S.outbox } : {}), behind, releases: pendingReleases(S.allocations.records, behind, S.graceDays, S.releaseHolds, todayStr), releaseHolds: S.releaseHolds.filter((h) => h.until > todayStr), releaseLog: (config.releaseLog ?? []).slice(-50), outcomes: S.outcomes, outcomeAllocations: S.outcomeAllocations, projects: S.projects, giftProjects: S.giftProjects, nodes: S.nodes, graceDays: S.graceDays, renewalDays: S.renewalDays, requireRef: S.requireRef, partnerTypes: S.partnerTypes, partnerFields: S.partnerFields, outcomeTypes: S.outcomeTypes, idCounters: S.idCounters, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, confirmations: S.confirmations, progress: S.progress, allocations: S.allocations, locations: config.locations ?? [], priorityGifts: config.priorityGifts ?? [], allocationSteps: normaliseSteps(config.allocationSteps), partnerCosts: config.partnerCosts?.records ?? [], itemIcons: config.itemIcons ?? {}, itemKinds: config.itemKinds ?? {}, itemUnits: config.itemUnits ?? {}, itemTimelines: config.itemTimelines ?? {}, features: resolvedFeatures(config.features), autoRules: config.autoRules ?? {}, ...(config.autoLast ? { autoLast: config.autoLast } : {}), kindFeatures: config.kindFeatures ?? {}, ...over });
 }
 
 // --- IDs for older records ---
