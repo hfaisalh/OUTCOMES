@@ -32,6 +32,8 @@
 | fixture.ts | an invented organisation for the outbox tests (DECISIONS 352): two gifts, a sponsorship that is monthly and a water pump paid once, with their donors,... |
 | outbox.ts | the instructions an organisation has (DECISIONS 352) and the requests that change them: add what was built (never twice), mark some as sent or failed,... |
 | progress-link.ts | decides which gifts' Report step should be recorded in Progress once a progress report is marked sent (DECISIONS 352), so nobody types it twice |
+| record-reports.ts | takes the Report step out for the gifts whose progress report was just marked sent (DECISIONS 352), through the existing Progress request, so Progress keeps... |
+| request.ts | applies one request of the Communications page to the outbox (DECISIONS 352): build what is due, download a file, mark messages sent or failed, apply a... |
 | results.ts | reads the results file an organisation brings back from its mailing tool (DECISIONS 352): a CSV with instruction_id, status (sent or failed), and optionally... |
 | token.ts | makes the unguessable token that goes into a report link (DECISIONS 352): 24 random bytes written as 32 characters of URL-safe text, so a link cannot be... |
 | types.ts | the shapes of the communications outbox (DECISIONS 352): one instruction is one message OUTCOMES asks a mailing system to send to a donor |
