@@ -20,6 +20,7 @@ import { writeContext } from "./outcomes/context.js";
 import { newState, replier, settleIds } from "./outcomes/state.js";
 import { actionFor } from "./outcomes/table.js";
 import { MAX_OUTCOMES } from "./outcomes/records.js";
+import { historyRead } from "./outcomes/history.js";
 
 export { runAutomation } from "./outcomes/run-automation.js";
 export { MAX_OUTCOMES };
@@ -37,6 +38,8 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   const a = need(req, d, write ? P.mapFrameworks : P.viewWorkOrders);
   if ("response" in a) return a.response;
   const org = a.claims.org;
+  // Rule (DECISIONS 353): the logged changes of a few keys, for the timeline of a gift, a beneficiary or an outcome. Only the keys asked for, cut down to a few facts each.
+  if (!write && req.query["history"] !== undefined) return historyRead(d, org, req.query["history"]);
   const config = (await d.store.getConfig(org)) ?? defaultConfig();
   // A setup from before projects existed has CRM names on its partners. They become projects, once (DECISIONS 76).
   const migrated = migrateGiftProjects(config.projects ?? [], config.giftProjects ?? []);

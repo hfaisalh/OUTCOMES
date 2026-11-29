@@ -14,6 +14,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | beneficiaries.ts | The Beneficiary register and enrolments: ben-*, enr-*, erasing one beneficiary and giving a typed area a checked place |
 | confirmation.ts | Confirmation (cnf-*): a person answers for the partner |
 | context.ts | everything an outcomes action is given: the request, who is signed in, the saved configuration, the shared state (S) and the helpers every action uses... |
+| history.ts | the server's read of the change log for the timeline (DECISIONS 353): GET /api/outcomes?history=["key", ...] |
 | items.ts | The settings of one item: its icon, kind of benefit, units per beneficiary, timeline, and the features of a kind of benefit |
 | outbox.ts | the server side of the communications outbox (obx-*): build the instructions that are due, download them as a file, mark some sent or failed, apply a... |
 | progress.ts | Progress after allocation (prg-*) |
