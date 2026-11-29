@@ -12,10 +12,10 @@ import { sendPlanned, type Planned } from "./plan";
 import type { MailMessage, Mailer } from "./types";
 
 describe("the settings", () => {
-  const ok = { enabled: true, host: "smtp.example.org", port: 465, secure: true, username: "mailer", secretName: "EMAIL_PASSWORD" };
+  const ok = { enabled: true, provider: "smtp", host: "smtp.example.org", port: 465, secure: true, username: "mailer", secretName: "EMAIL_PASSWORD" };
   it("accepts a good set and keeps what the request does not mention", () => {
-    expect(cleanEmailSettings(ok)).toEqual({ value: ok });
-    expect(cleanEmailSettings({ enabled: false }, ok)).toEqual({ value: { ...ok, enabled: false } });
+    expect(cleanEmailSettings(ok)).toMatchObject({ value: ok });
+    expect(cleanEmailSettings({ enabled: false }, ok as never)).toMatchObject({ value: { ...ok, enabled: false } });
   });
   it("refuses a bad port, a web address, another secret's name and sending on with nothing filled in", () => {
     for (const bad of [{ ...ok, port: 0 }, { ...ok, host: "https://x.org" }, { ...ok, secretName: "SESSION_SECRET" }, { ...ok, host: "" }, { ...ok, username: "" }]) expect(cleanEmailSettings(bad)).toHaveProperty("error");

@@ -1324,3 +1324,13 @@ Step 3 of the plan in decision 350. **The page:** a donor opens the link in a me
 - Emailed codes for the report page now work: the code is sent through the same mail server from the report sender (or the first Confirmed sender). With no working server or no Confirmed sender, the page still says codes are not available and falls back to the password.
 - The change log gets one line per send with counts only. No address, password or message text.
 - Not built: sending by itself each day (manual only for now), checking that an address is allowed to send (the organisation ticks Confirmed), bounce and open tracking, a queue that retries, other providers' APIs.
+
+## 358 (29/11/26): Microsoft 365 through Graph, app-only, as the way to send (report mail, step 5)
+
+- MWF uses Microsoft 365, so the recommended way to send is Microsoft Graph with an Azure app (client credentials), not a mailbox password. SMTP stays as a second choice. The setting has a provider: "graph" for a new organisation, and a setup saved before the choice is read as SMTP.
+- OUTCOMES holds the tenant ID and client ID (not secrets, saved in the setup). The client secret is a host setting whose name starts with EMAIL_, as for SMTP (DECISIONS 357): never saved, shown or logged.
+- A message is sent as the mailbox in its From address (`/users/<address>/sendMail`), so a Confirmed sender must be a real mailbox, and Azure decides which mailboxes the app may use. The setup steps say to restrict the app to the reports mailbox with an Exchange application access policy (or RBAC for Applications), because Mail.Send alone lets the app send as anyone. OUTCOMES cannot check that restriction.
+- Graph sends one body, so the HTML is sent and the plain-text part is dropped. The token is kept in memory until shortly before it ends and is asked for again after a 401.
+- Microsoft's answers are turned into sentences saying what to fix (expired secret, wrong ids, app not allowed as that mailbox, mailbox not found, slow down) and never repeat the secret or an address.
+- A client secret expires (24 months at most), and sending stops that day. SERVER-SETUP says to put a reminder in a calendar.
+- Not built: sign in with a person's Outlook account, certificates instead of a secret, reading bounces from the mailbox.

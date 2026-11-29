@@ -25,15 +25,28 @@ The server parts run as Vercel functions in `api/` (the logic is in `modules/00-
 ## Connect an organisation's CRM
 An organisation's setup holds `crm: { kind: "api", baseUrl, tokenEnv }`. Set the variable named by `tokenEnv` to the read token, and give the CRM developers `docs/CRM-FEED-SPEC.md`. The scheduled job runs daily at 03:00 UTC (the free Vercel plan allows once a day). "Run pickup now" on the Work orders page runs one at any time.
 
-## Send email from OUTCOMES (DECISIONS 357)
-1. In OUTCOMES, open Settings > Communications. Under Email sending, enter the mail server (SMTP) host, the port (587, or 465 with Secure connection), the user name, and the name of the password setting (EMAIL_PASSWORD, or any name starting with EMAIL_).
-2. Add the password on the host under that name: `vercel env add EMAIL_PASSWORD production`, then redeploy. Never type the password into OUTCOMES or send it in chat.
-3. Register a sender under Who messages come from and tick Confirmed once your provider allows that address to send (set up SPF, DKIM and DMARC for its domain with the provider first, or mail lands in spam).
-4. Switch sending on, press Send a test email, then use Send by email on the Communications page. Sending is manual, 15 messages at a time.
+## Send email from OUTCOMES (DECISIONS 357, 358)
+### Microsoft 365 through Graph (recommended for MWF)
+OUTCOMES signs in as an Azure app and sends as one mailbox. Nothing about a person's password is involved.
+1. **Make the mailbox.** In the Microsoft 365 admin center, make a shared mailbox such as reports@yourdomain (a shared mailbox needs no licence). This is the address donors see.
+2. **Register the app.** In the Microsoft Entra admin center: App registrations, New registration, one organisation only. Copy the Application (client) ID and the Directory (tenant) ID.
+3. **Make a secret.** In the app: Certificates and secrets, New client secret. Copy the Value at once (it is shown once). Note when it expires (24 months at most) and put a reminder in a calendar, because sending stops the day it expires.
+4. **Allow sending.** In the app: API permissions, Add a permission, Microsoft Graph, Application permissions, Mail.Send, then Grant admin consent.
+5. **Restrict it to the one mailbox. Do not skip this.** Without it the app could send as anyone in the organisation. In Exchange Online PowerShell: make a mail-enabled security group holding only the reports mailbox, then `New-ApplicationAccessPolicy -AppId <client id> -PolicyScopeGroupId <group address> -AccessRight RestrictAccess -Description "OUTCOMES"`, then check with `Test-ApplicationAccessPolicy -AppId <client id> -Identity reports@yourdomain` (it should say Granted) and with another mailbox (Denied). Microsoft's newer RBAC for Applications in Exchange Online does the same job, and you may use it instead. A change can take up to an hour to apply.
+6. **Put the secret on the host.** `vercel env add EMAIL_PASSWORD production` (or any name starting with EMAIL_), paste the secret, then redeploy. Never type it into OUTCOMES or send it in chat.
+7. **In OUTCOMES**, Settings, Communications: choose Microsoft 365, enter the tenant ID and client ID and the name of the secret setting, switch Sending on, Save. The card should say Ready.
+8. **Register the sender.** Under Who messages come from, add a sender whose address is exactly the mailbox, and tick Confirmed.
+9. Press Send a test email, then use Send by email on the Communications page (15 at a time).
+
+### A mail server (SMTP)
+Choose A mail server (SMTP) and enter the host, port (587, or 465 with Secure connection), user name and the name of the password setting. Add the password on the host as in step 6. Microsoft 365 is phasing out password sign-in for SMTP, so prefer Graph there.
+
+### For both
+Ask your provider to set up SPF, DKIM and DMARC for the sender's domain, or mail lands in spam. Sending is manual, 15 messages at a time.
 
 ## Rules the server keeps
 - The organisation always comes from the signed session, never from the request.
 - Each endpoint checks the permission. A launch token works once.
 - With no secrets set the server answers 503 instead of accepting anyone.
 - The CRM token is never stored in the database or sent to the page.
-- The mail server password is never stored in the database or sent to the page: only the name of the host setting that holds it is saved, and it must start with EMAIL_.
+- The mail server password or Azure secret is never stored in the database or sent to the page: only the name of the host setting that holds it is saved, and it must start with EMAIL_.

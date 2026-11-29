@@ -1,8 +1,8 @@
 /**
  * mailer.ts
  *
- * What it does: the server's link to an organisation's mail server (DECISIONS 357): makes a Mailer from the saved settings and the password held on the host, and gives the report page its code sender.
- * Who calls it: api/_server.ts (Deps.mailer), the outbox send actions (outcomes/outbox-send.ts), the report page handler and the replier. Depends on: nodemailer, the email settings (modules/27-email) and http.ts.
+ * What it does: the server's link to an organisation's mail (DECISIONS 357, 358): Microsoft 365 through Graph, or an SMTP server: makes a Mailer from the saved settings and the password held on the host, and gives the report page its code sender.
+ * Who calls it: api/_server.ts (Deps.mailer), the outbox send actions (outcomes/outbox-send.ts), the report page handler and the replier. Depends on: nodemailer, the Graph mailer (modules/27-email/graph.ts), the email settings (modules/27-email) and http.ts.
  * Data flow: the organisation's saved settings and the host's environment in; a Mailer (or null) out. A message goes straight to the mail server and nothing about it is kept here.
  *
  * Rules:
@@ -13,17 +13,21 @@
 
 import nodemailer from "nodemailer";
 import { makeCodeSender } from "../27-email/code-mail.js";
-import type { Mailer } from "../27-email/types.js";
+import { graphMailer } from "../27-email/graph.js";
+import { providerOf, type EmailSettings, type Mailer } from "../27-email/types.js";
 import type { CodeSender } from "../25-report-page/sender.js";
 import type { Outbox } from "../23-outbox/types.js";
 import type { Deps } from "./http.js";
 import type { OrgConfig } from "./store.js";
 
 export function smtpMailerFor(config: OrgConfig, env: Record<string, string | undefined>): Mailer | null {
-  const e = config.email;
-  if (!e || !e.enabled || e.host === "" || e.username === "" || !/^EMAIL_[A-Z0-9_]{1,40}$/.test(e.secretName)) return null;
+  const e: EmailSettings | undefined = config.email;
+  if (!e || !e.enabled || !/^EMAIL_[A-Z0-9_]{1,40}$/.test(e.secretName)) return null;
   const pass = env[e.secretName];
   if (!pass) return null;
+  // Rule (DECISIONS 358): Microsoft 365 through Graph, app-only, when that is chosen. The secret is the client secret of the Azure app.
+  if (providerOf(e) === "graph") return e.tenantId && e.clientId ? graphMailer({ tenantId: e.tenantId, clientId: e.clientId }, pass) : null;
+  if (e.host === "" || e.username === "") return null;
   const transport = nodemailer.createTransport({ host: e.host, port: e.port, secure: e.secure, requireTLS: !e.secure, auth: { user: e.username, pass }, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 12000 });
   return {
     async send(m) {

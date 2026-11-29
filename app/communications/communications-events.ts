@@ -13,6 +13,7 @@
  */
 
 import { parseResults } from "../../modules/23-outbox/results";
+import { emptyEmailSettings, type EmailSettings } from "../../modules/27-email/types";
 import { shell } from "../shell";
 import { state } from "../state";
 
@@ -27,6 +28,12 @@ async function run(body: Record<string, unknown>): Promise<void> {
 }
 
 const eml = (name: string): HTMLInputElement | null => document.querySelector<HTMLInputElement>(`[data-obx-eml="${name}"]`);
+// The mail settings as typed. Only the fields on the card for the chosen provider exist, so the other provider's fields keep what was saved.
+const emailForm = (): Record<string, unknown> => ({
+  provider: eml("provider")?.value === "smtp" ? "smtp" : "graph", enabled: eml("enabled")?.checked === true, secretName: eml("secretName")?.value.trim() ?? "",
+  ...(eml("tenantId") ? { tenantId: eml("tenantId")?.value.trim() ?? "", clientId: eml("clientId")?.value.trim() ?? "" } : {}),
+  ...(eml("host") ? { host: eml("host")?.value.trim() ?? "", port: Number(eml("port")?.value ?? 587), username: eml("username")?.value.trim() ?? "", secure: eml("secure")?.checked === true } : {}),
+});
 const checked = (name: string): boolean => document.querySelector<HTMLInputElement>(`[data-obx-set="${name}"]`)?.checked === true;
 const input = (name: string): string => (document.querySelector<HTMLInputElement>(`[data-obx-set="${name}"]`)?.value ?? "").trim();
 
@@ -51,7 +58,11 @@ document.addEventListener("click", (e) => {
   else if (what === "revoke-donor") void run({ action: "obx-revoke", donorId: d["donor"] });
   else if (what === "remove-one") void run({ action: "obx-remove", ids: [d["id"]] });
   else if (what === "upload") document.getElementById("obx-file")?.click();
-  else if (what === "save-email") void run({ action: "obx-email-save", host: eml("host")?.value.trim() ?? "", port: Number(eml("port")?.value ?? 587), username: eml("username")?.value.trim() ?? "", secretName: eml("secretName")?.value.trim() ?? "", secure: eml("secure")?.checked === true, enabled: eml("enabled")?.checked === true });
+  else if (what === "save-email") { // what was typed is kept on screen until the save is accepted, so a refusal loses nothing
+    const f = emailForm();
+    ui().emailDraft = { ...(state.outbox.host?.email ?? emptyEmailSettings()), ...f } as EmailSettings;
+    void run({ action: "obx-email-save", ...f }).then(() => { if (ui().error === "") { delete ui().emailDraft; shell.draw(); } });
+  }
   else if (what === "test-email") void run({ action: "obx-email-test", to: eml("testTo")?.value.trim() ?? "" });
   else if (what === "send") { ui().confirm = ""; void run({ action: "obx-send", confirm: true, ...(ui().picked.length > 0 ? { ids: ui().picked } : {}) }); }
   else if (what === "save-settings") void run({ action: "obx-settings", baseUrl: input("baseUrl"), givingUrl: input("givingUrl"), organisation: input("organisation"), protection: input("protection"), keepDonorEmail: checked("keep") });
@@ -68,6 +79,11 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("change", (e) => {
   const t = e.target as HTMLInputElement | HTMLSelectElement | null;
   if (!t) return;
+  if (t.dataset?.["obxEml"] === "provider") { // switching the provider redraws the card, keeping what was typed
+    const was = state.outbox.host?.email ?? emptyEmailSettings();
+    ui().emailDraft = { ...was, ...ui().emailDraft, ...(emailForm() as object), provider: t.value === "smtp" ? "smtp" : "graph" } as EmailSettings;
+    shell.draw(); return;
+  }
   const pick = t.dataset?.["obxPick"];
   if (pick !== undefined) {
     ui().picked = (t as HTMLInputElement).checked ? [...new Set([...ui().picked, pick])] : ui().picked.filter((x) => x !== pick);

@@ -65,6 +65,6 @@ export function communicationsPage(v: View, ui: ObxUi): string {
     <div class="card"><h2>Messages <span class="muted">(${shown.length}${ui.filter === "all" ? "" : ` ${ui.filter}`})</span>${ui.filter === "all" ? "" : ` <button type="button" data-obx="tile" data-s="all">Show all</button>`}</h2>${list}</div>
     ${open ? detailHtml(open, v.templates?.records ?? [], extras, ui) : ""}
     ${sendersCard(box, ui.senders)}
-    ${emailCard(box.host)}
+    ${emailCard(box.host, ui.emailDraft)}
     ${settingsCard(box.settings, box.host?.codesByEmail === true)}`;
 }

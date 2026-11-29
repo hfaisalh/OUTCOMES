@@ -31,7 +31,7 @@ async function ready(over: { confirmed?: boolean } = {}): Promise<void> {
   await post({ action: "feature-set", id: "outbox", on: true });
   await body({ ...senders, senders: [{ ...senders.senders[0], confirmed: over.confirmed !== false }] });
   await body({ action: "obx-settings", baseUrl: "https://reports.example.org", givingUrl: "", organisation: "Sample Foundation", protection: "password", keepDonorEmail: true });
-  await body({ action: "obx-email-save", enabled: true, host: "smtp.example.org", port: 587, username: "mailer", secretName: "EMAIL_PASSWORD" });
+  await body({ action: "obx-email-save", provider: "smtp", enabled: true, host: "smtp.example.org", port: 587, username: "mailer", secretName: "EMAIL_PASSWORD" });
   await body({ action: "obx-build" });
 }
 
@@ -52,16 +52,21 @@ beforeEach(async () => {
 describe("the mail server settings", () => {
   beforeEach(async () => { await post({ action: "feature-set", id: "outbox", on: true }); });
   it("saves a host and the name of the password setting, never a password, and the log holds no host or user", async () => {
-    const r = await body({ action: "obx-email-save", enabled: true, host: "smtp.example.org", port: 587, username: "mailer", secretName: "EMAIL_PASSWORD", password: "hunter2" });
+    const r = await body({ action: "obx-email-save", provider: "smtp", enabled: true, host: "smtp.example.org", port: 587, username: "mailer", secretName: "EMAIL_PASSWORD", password: "hunter2" });
     expect(r.outboxNote?.message).toContain("Sending is switched on");
     expect(r.outbox?.host).toMatchObject({ ready: true }); // the answer already shows it, with no second load
     const saved = JSON.stringify(await d.store.getConfig("demo"));
     expect(saved).not.toContain("hunter2");
     expect(JSON.stringify(await d.store.listChanges("demo", 50))).not.toContain("smtp.example.org");
   });
+  it("saves the Microsoft 365 choice with only IDs and a secret name, and the log holds no ID", async () => {
+    const r = await body({ action: "obx-email-save", provider: "graph", enabled: true, tenantId: "11111111-2222-3333-4444-555555555555", clientId: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", secretName: "EMAIL_GRAPH_SECRET" });
+    expect(r.outbox?.host).toMatchObject({ email: { provider: "graph", tenantId: "11111111-2222-3333-4444-555555555555" } });
+    expect(JSON.stringify(await d.store.listChanges("demo", 50))).not.toContain("aaaaaaaa");
+  });
   it("refuses a setting name that could reach another secret, and a host that is a web address", async () => {
-    expect((await post({ action: "obx-email-save", enabled: false, host: "", port: 587, username: "", secretName: "DATABASE_URL" })).status).toBe(400);
-    expect((await post({ action: "obx-email-save", enabled: false, host: "https://smtp.example.org/x", port: 587, username: "", secretName: "EMAIL_PASSWORD" })).status).toBe(400);
+    expect((await post({ action: "obx-email-save", provider: "smtp", enabled: false, host: "", port: 587, username: "", secretName: "DATABASE_URL" })).status).toBe(400);
+    expect((await post({ action: "obx-email-save", provider: "smtp", enabled: false, host: "https://smtp.example.org/x", port: 587, username: "", secretName: "EMAIL_PASSWORD" })).status).toBe(400);
   });
 });
 

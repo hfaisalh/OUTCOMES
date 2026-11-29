@@ -12,6 +12,7 @@
 
 import type { Format, Mode } from "../../modules/23-outbox/file";
 import type { Instruction, Status } from "../../modules/23-outbox/types";
+import type { EmailSettings } from "../../modules/27-email/types";
 import type { Senders } from "../../modules/26-senders/types";
 
 export interface ObxUi {
@@ -25,6 +26,7 @@ export interface ObxUi {
   skipped: { kind: string; giftKey: string; why: string }[]; // what could not be made, and why
   unknown: string[]; // IDs in a results file that are not in the outbox
   problems: string[]; // what a download could not finish, such as a message whose template is gone
+  emailDraft?: EmailSettings; // the mail settings as typed when the provider was switched, so nothing typed is lost before Save
   senders?: Senders; // the list of senders and rules being edited on the page, not saved until Save is pressed (DECISIONS 356). Absent: the saved list is shown
 }
 

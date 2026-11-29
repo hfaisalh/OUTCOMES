@@ -11,25 +11,31 @@
  */
 
 import type { Outbox } from "../../modules/23-outbox/types";
-import { emptyEmailSettings } from "../../modules/27-email/types";
+import { emptyEmailSettings, providerOf, type EmailSettings } from "../../modules/27-email/types";
 import { esc } from "../shared/pages";
 
-export function emailCard(host: Outbox["host"]): string {
-  const e = host?.email ?? emptyEmailSettings();
+export function emailCard(host: Outbox["host"], draft?: EmailSettings): string {
+  const e = draft ?? host?.email ?? emptyEmailSettings();
+  const graph = providerOf(e) === "graph";
   const status = host?.ready ? `<p class="note" role="status">Ready: messages can be sent by email.</p>`
-    : `<p class="note obx-err" role="status">Not ready. ${[!e.enabled ? "Sending is switched off." : "", e.host === "" || e.username === "" ? "The server or user name is empty." : "", e.enabled && host?.secretFound !== true ? `The host has no ${esc(e.secretName)} setting yet.` : ""].filter(Boolean).join(" ")}</p>`;
+    : `<p class="note obx-err" role="status">Not ready. ${[!e.enabled ? "Sending is switched off." : "", graph ? (e.tenantId === "" || e.clientId === "" ? "The tenant ID or client ID is empty." : "") : (e.host === "" || e.username === "" ? "The server or user name is empty." : ""), e.enabled && host?.secretFound !== true ? `The host has no ${esc(e.secretName)} setting yet.` : ""].filter(Boolean).join(" ")}</p>`;
   return `<div class="card obx-set" id="obx-email"><h2>Email sending</h2>
-    <p class="muted">Messages are sent through your own mail server (SMTP), such as the one from your email provider. The password is never typed here: whoever runs the OUTCOMES server adds it to the host as a setting named below, and OUTCOMES reads it from there.</p>
+    <p class="muted">Messages are sent from OUTCOMES through your own mail. No password is ever typed here: whoever runs the OUTCOMES server adds the secret to the host as a setting named below, and OUTCOMES reads it from there.</p>
     <div class="obx-fields">
-      <label>Mail server<input data-obx-eml="host" type="text" value="${esc(e.host)}" placeholder="smtp.example.com" autocomplete="off"></label>
+      <label>How to send<select data-obx-eml="provider"><option value="graph"${graph ? " selected" : ""}>Microsoft 365 (Outlook), through Microsoft Graph</option><option value="smtp"${graph ? "" : " selected"}>A mail server (SMTP)</option></select></label>
+      ${graph
+    ? `<label>Tenant ID (Directory ID from Azure)<input data-obx-eml="tenantId" type="text" value="${esc(e.tenantId ?? "")}" placeholder="00000000-0000-0000-0000-000000000000" autocomplete="off"></label>
+      <label>Client ID (Application ID from Azure)<input data-obx-eml="clientId" type="text" value="${esc(e.clientId ?? "")}" placeholder="00000000-0000-0000-0000-000000000000" autocomplete="off"></label>
+      <label>Client secret setting on the host<input data-obx-eml="secretName" type="text" value="${esc(e.secretName)}" autocomplete="off"></label>`
+    : `<label>Mail server<input data-obx-eml="host" type="text" value="${esc(e.host)}" placeholder="smtp.example.com" autocomplete="off"></label>
       <label>Port<input data-obx-eml="port" type="number" min="1" max="65535" value="${e.port}"></label>
       <label>User name<input data-obx-eml="username" type="text" value="${esc(e.username)}" autocomplete="off"></label>
       <label>Password setting on the host<input data-obx-eml="secretName" type="text" value="${esc(e.secretName)}" autocomplete="off"></label>
-      <label class="obx-check"><input data-obx-eml="secure" type="checkbox"${e.secure ? " checked" : ""}> Secure connection from the start (port 465). Leave off for port 587.</label>
+      <label class="obx-check"><input data-obx-eml="secure" type="checkbox"${e.secure ? " checked" : ""}> Secure connection from the start (port 465). Leave off for port 587.</label>`}
       <label class="obx-check"><input data-obx-eml="enabled" type="checkbox"${e.enabled ? " checked" : ""}> Sending is switched on</label>
     </div>${status}
-    <p><button type="button" data-obx="save-email">Save mail server</button></p>
+    <p><button type="button" data-obx="save-email">Save</button></p>
     <div class="obx-fields"><label>Send a test email to<input data-obx-eml="testTo" type="email" placeholder="you@example.org" autocomplete="off"></label></div>
     <p><button type="button" data-obx="test-email"${host?.ready ? "" : " disabled"}>Send a test email</button></p>
-    <p class="muted">The test comes from your first Confirmed sender. Codes for the report page are sent the same way, which makes "A code emailed to the donor" work.</p></div>`;
+    ${graph ? `<p class="muted">Microsoft 365: each message is sent as the mailbox in its From address, so a sender here must be a real mailbox (a shared mailbox is fine). In Azure, restrict the app to that mailbox, or it could send as anyone in your organisation. The steps are in docs/SERVER-SETUP.md.</p>` : ""}<p class="muted">The test comes from your first Confirmed sender. Codes for the report page are sent the same way, which makes "A code emailed to the donor" work.</p></div>`;
 }
