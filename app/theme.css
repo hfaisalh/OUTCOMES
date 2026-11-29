@@ -1058,3 +1058,8 @@ details.pf-opt{border:1px solid var(--line);border-radius:8px;margin-top:8px;bac
 details.pf-opt>summary::after{content:"\25B8";color:var(--muted);font-size:12px;transition:transform .15s var(--ease-out);order:3}details.pf-opt[open]>summary::after{transform:rotate(90deg)}details.pf-opt>summary:hover{background:var(--accent-bg)}details.pf-opt>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}details.pf-opt[open]>summary{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}details.pf-opt>:not(summary){margin-left:12px;margin-right:12px}details.pf-opt>:last-child{margin-bottom:10px}
 @media (prefers-reduced-motion:reduce){details.pf-opt>summary::after{transition:none}}
 details.pf-opt>summary{justify-content:flex-start}details.pf-opt>summary::after{margin-left:auto}details.pf-opt>p.muted{margin-left:12px!important;margin-right:12px!important}
+
+/* In a window's footer, Remove sits on the left, apart from Cancel and Save, in the warning colour (DECISIONS 367). Fields in a row line up at the top, whatever help text sits under one of them. */
+.pf-box footer .danger{order:-1;margin-right:12px}
+.pf-grid,.pe-grid,.rg-col .pf-grid{align-items:start}.pf-field select,.pf-field input{width:100%}
+.rg-grid{align-items:start}.rg-grid label{align-content:start}

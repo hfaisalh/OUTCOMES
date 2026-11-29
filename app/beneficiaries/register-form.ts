@@ -65,6 +65,6 @@ export function registerFormHtml(rec: Partial<Beneficiary>, id: string, kind: Be
     <p class="muted rg-foot">Contact details, health records, fingerprints and documents are not kept here. They stay in the CRM or with the partner, and come later through the partner portal.</p>
     </div>
     ${history ? `<div class="pf-body gw rg-body" ${winPanel("ben", "history", history.tab)}>${history.card}</div>` : ""}
-    <footer><span id="rg-error" class="pf-error" role="alert">${esc(error)}</span>${id ? '<button data-bn="remove">Remove</button>' : ""}<button data-bn="cancel">Cancel</button><button class="primary" data-bn="save">Save</button></footer>
+    <footer><span id="rg-error" class="pf-error" role="alert">${esc(error)}</span>${id ? '<button class="danger" data-bn="remove" title="Remove this beneficiary">Remove</button>' : ""}<button data-bn="cancel">Cancel</button><button class="primary" data-bn="save">Save</button></footer>
   </div></div>`;
 }

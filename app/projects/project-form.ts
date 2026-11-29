@@ -46,7 +46,7 @@ export function projectFormHtml(g: Partial<GiftProject>, id: string, ctx: Projec
       <section><h3>Shared outcomes</h3>${switchHtml({ label: "Gifts share an outcome", id: "pr-share", on: g.noShare !== true })}<p class="muted">When on, gifts for a benefit that costs more than one gift (a house, a well) join one outcome until it is funded, and the outcome lists every donor. Turn it off and each gift makes its own outcome.</p></section>
       <section><label class="pf-field wide"><span>Notes</span><textarea id="pr-notes" rows="2">${esc(g.notes ?? "")}</textarea></label></section>
     </div>`}
-    ${id && tab === "clusters" ? '<footer><button data-pj="cancel">Close</button></footer>' : `    <footer><span id="pr-error" class="pf-error" role="alert">${esc(error)}</span>${id ? '<button data-pj="remove" title="Remove this project. Gifts that carried its CRM project name then have no project">Remove project</button>' : ""}<button data-pj="cancel">Cancel</button><button class="primary" data-pj="save">Save project</button></footer>`}
+    ${id && tab === "clusters" ? '<footer><button data-pj="cancel">Close</button></footer>' : `    <footer><span id="pr-error" class="pf-error" role="alert">${esc(error)}</span>${id ? '<button class="danger" data-pj="remove" title="Remove this project. Gifts that carried its CRM project name then have no project">Remove project</button>' : ""}<button data-pj="cancel">Cancel</button><button class="primary" data-pj="save">Save project</button></footer>`}
   </div></div>`;
 }
 
