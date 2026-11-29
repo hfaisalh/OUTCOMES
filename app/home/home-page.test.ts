@@ -57,4 +57,15 @@ describe("the setup guide", () => {
     expect(html).toContain('<span class="sr-only">Done</span>');
     expect(html).toContain("8 of 8 steps done");
   });
+  it("tells staff how many messages wait to be sent, with a button to the Communications tab, and says nothing otherwise (DECISIONS 353)", () => {
+    const queued = (id: string, status: string, sendDate: string) => ({ id, status, sendDate });
+    const box = (records: unknown[]) => ({ outbox: { records, settings: { baseUrl: "", givingUrl: "", organisation: "" } } as never, today: "2026-11-29" });
+    const html = homePage(empty(box([queued("a", "queued", "2026-11-29"), queued("b", "queued", "2026-11-20"), queued("c", "sent", "2026-11-01")])), noHomeUi());
+    expect(html).toContain("2 messages are waiting to be sent to donors.");
+    expect(html).toContain('data-page="communications"');
+    expect(homePage(empty(box([queued("a", "queued", "2026-11-29")])), noHomeUi())).toContain("1 message is waiting");
+    expect(homePage(empty(box([queued("c", "sent", "2026-11-01")])), noHomeUi())).not.toContain("waiting to be sent");
+    expect(homePage(empty({ ...box([queued("a", "queued", "2026-11-29")]), features: { outbox: false } }), noHomeUi())).not.toContain("waiting to be sent");
+    expect(homePage(empty(), noHomeUi())).not.toContain("waiting to be sent");
+  });
 });

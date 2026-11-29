@@ -38,4 +38,5 @@
 | token.ts | makes the unguessable token that goes into a report link (DECISIONS 352): 24 random bytes written as 32 characters of URL-safe text, so a link cannot be... |
 | types.ts | the shapes of the communications outbox (DECISIONS 352): one instruction is one message OUTCOMES asks a mailing system to send to a donor |
 | values.ts | works out the words of one message (DECISIONS 352): the value of every field of the template catalogue for one gift, and which conditions are true (payments... |
+| waiting.ts | how many messages in the outbox are waiting for a person to send them (DECISIONS 353): queued, and due today or earlier |
 <!-- files:end -->

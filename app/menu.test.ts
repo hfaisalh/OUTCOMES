@@ -28,14 +28,14 @@ describe("visibleMenu", () => {
 
   it("keeps the registers and the journey in the side menu (Gifts, Projects, Partners, Beneficiaries, Outcomes, Allocation) and puts setup behind one Settings entry", () => {
     const all = menuEntries(Object.values(P));
-    expect(all.filter((e) => e.section === "Work").map((e) => e.id)).toEqual(["home", "work-orders", "projects", "partners", "beneficiaries", "outcome-records", "communications", "allocation", "dashboard"]);
+    expect(all.filter((e) => e.section === "Work").map((e) => e.id)).toEqual(["home", "work-orders", "projects", "partners", "beneficiaries", "outcome-records", "allocation", "dashboard"]);
     expect(all.find((e) => e.id === "allocation")?.pages.map((p) => p.id)).toEqual(["assignment", "confirmation", "allocate", "progress", "outcome-list"]);
     // Getting data in has its own area (DECISIONS 92), and setup is behind the gear.
     expect(all.filter((e) => e.section === "Data").map((e) => e.id)).toEqual(["data"]);
     expect(all.find((e) => e.id === "data")?.pages.map((p) => p.id)).toEqual(["data-feed", "data-files", "audit", "sources"]);
     const setup = all.filter((e) => e.section === "Set up");
     expect(setup.map((e) => e.id)).toEqual(["setup"]);
-    expect(setup[0]?.pages.map((p) => p.id)).toEqual(["attention", "workflows", "rules", "benefits", "templates", "users", "settings"]);
+    expect(setup[0]?.pages.map((p) => p.id)).toEqual(["attention", "workflows", "rules", "benefits", "templates", "communications", "users", "settings"]);
   });
 
   it("shows the Templates tab only when the feature is on, and only to a person who may map frameworks (DECISIONS 350)", () => {
@@ -45,8 +45,8 @@ describe("visibleMenu", () => {
     expect(tabs([P.access, P.viewWorkOrders, P.settings], true)).not.toContain("templates");
   });
 
-  it("shows Communications only when the feature is on, and only to a person who may map frameworks (DECISIONS 352)", () => {
-    const has = (perms: string[], on: boolean) => menuEntries(perms, (id) => on || id !== "outbox").some((e) => e.id === "communications");
+  it("shows the Communications tab in Settings only when the feature is on, and only to a person who may map frameworks (DECISIONS 352, 353)", () => {
+    const has = (perms: string[], on: boolean) => (menuEntries(perms, (id) => on || id !== "outbox").find((e) => e.id === "setup")?.pages.map((p) => p.id) ?? []).includes("communications");
     expect(has(Object.values(P), true)).toBe(true);
     expect(has(Object.values(P), false)).toBe(false);
     expect(has([P.access, P.viewWorkOrders, P.settings], true)).toBe(false);

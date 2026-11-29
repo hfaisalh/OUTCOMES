@@ -20,6 +20,8 @@ import { setCovers, setLooked, setParts, setPeriods } from "../04b-commitments/c
 import { setManual } from "../04b-commitments/parts.js";
 import { excludeWorkOrder, restoreWorkOrder, type WorkOrder } from "../01c-crm-connector/work-orders.js";
 import { applyDecision, buildAttention } from "../04-triage/triage.js";
+import { waitingCount } from "../23-outbox/waiting.js";
+import type { Outbox } from "../23-outbox/types.js";
 import { unpackFeed } from "../01e-crm-export-adapter/compact.js";
 import { backfillFrameworks, deriveParts, reapplyFrameworks, rerouteUnrouted, runPickup } from "./pickup.js";
 import { defaultConfig, setupOf, type OrgConfig } from "./store.js";
@@ -232,12 +234,16 @@ export async function handleTriage(req: HttpRequest, d: Deps): Promise<HttpRespo
     if (typeof b?.id !== "string" || b.id === "" || b.id.length > 200 || (b.action !== "review" && b.action !== "reopen")) return json(400, { error: "That decision is not understood." });
     // Rule: an item waiting for a category is fixed by sorting it, never by marking it reviewed.
     if (b.id.startsWith("unrouted:")) return json(400, { error: "Put the item in a category to clear this one." });
+    if (b.id === "messages_waiting") return json(400, { error: "Send the messages, or download them, to clear this one." });
     const marks = applyDecision(await d.store.getTriage(org), b.id, b.action, new Date(d.nowMs()).toISOString(), typeof b.note === "string" ? b.note : "");
     await d.store.putTriage(org, marks);
   }
   const [workOrders, review, audits, run, marks] = await Promise.all([d.store.listWorkOrders(org), d.store.getReview(org), d.store.listAudits(org), d.store.getRun(org), d.store.getTriage(org)]);
   const notes = [...(audits[0]?.notes ?? []), ...(run?.issues ?? [])];
-  return json(200, { items: buildAttention({ workOrders, review, notes, marks }) });
+  // Rule (DECISIONS 353): the count of waiting messages is only given to a person who may change settings, and only while the outbox is on, as the outbox itself is.
+  const config = a.claims.perms.includes(P.mapFrameworks) ? await d.store.getConfig(org) : null;
+  const waiting = config && featureOn(config.features, "outbox") ? waitingCount(config.outbox as Outbox | undefined, new Date(d.nowMs()).toISOString().slice(0, 10)) : 0;
+  return json(200, { items: buildAttention({ workOrders, review, notes, marks, waiting }) });
 }
 
 // POST /api/work-orders  { key | keys, action: "exclude" | "restore" | "covers", reason, covers }  ("parts" sets the parts of a payment, "covers" says how many instalments a payment covers, DECISIONS 84)  A person takes work orders out of the active list, or puts them back, one or many at once.

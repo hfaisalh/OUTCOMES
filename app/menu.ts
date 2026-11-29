@@ -63,7 +63,6 @@ export const MENU: MenuItem[] = [
   { id: "partners", label: "Partners", icon: "▤", permission: PERMISSIONS.viewWorkOrders, section: "Work" },
   { id: "beneficiaries", label: "Beneficiaries", icon: "☺", permission: PERMISSIONS.viewWorkOrders, section: "Work" },
   { id: "outcome-records", label: "Outcomes", icon: "◎", permission: PERMISSIONS.viewWorkOrders, section: "Work" },
-  { id: "communications", label: "Communications", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Work", feature: "outbox" },
   { id: "assignment", label: "Assignment", icon: "⇉", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation" },
   { id: "confirmation", label: "Confirmation", icon: "✓", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation" },
   { id: "allocate", label: "Allocate", icon: "⇄", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation" },
@@ -81,6 +80,8 @@ export const MENU: MenuItem[] = [
   { id: "rules", label: "Rules", icon: "☰", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup" },
   { id: "benefits", label: "Benefits", icon: "◉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup" },
   { id: "templates", label: "Templates", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", feature: "templates" },
+  // Rule (DECISIONS 353): Communications is setup and a daily check, so it sits behind the Settings gear next to Templates. A count of what is waiting shows on Needs attention and Home.
+  { id: "communications", label: "Communications", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", feature: "outbox" },
   { id: "users", label: "Users", icon: "☺", permission: PERMISSIONS.settings, section: "Set up", module: "setup", feature: "users" },
   { id: "settings", label: "Organisation", icon: "⚙", permission: PERMISSIONS.settings, section: "Set up", module: "setup" },
 ];

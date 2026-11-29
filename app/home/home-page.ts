@@ -8,6 +8,7 @@
  */
 
 import { esc, type View } from "../shared/pages";
+import { waitingNoteHtml } from "../communications/communications-waiting";
 import { setupGuideHtml } from "./setup-guide";
 import { guideSteps } from "./setup-steps";
 
@@ -34,6 +35,7 @@ export function homePage(v: View, ui: HomeUi): string {
   return `<h1>Home</h1>
     <p class="sub">Choose where you want to start. Each door takes you through what you came to do, one step at a time.</p>
     ${v.message ? `<div class="note" role="status">${esc(v.message)}</div>` : ""}
+    ${waitingNoteHtml(v)}
     <div class="doors">
       ${door("setup", "Set up", "Get OUTCOMES ready: gifts, workflows, partners, projects and beneficiaries.", setupOpen ? "Close" : complete ? "Review the setup" : "Open the guide", { on: true, open: setupOpen, badge: complete ? "Done" : "Start here", progress: `${done} of ${steps.length} steps done` })}
       ${door("today", "Work today", "See what needs a person today: late answers, work to review, gifts to assign.", "Coming next", { on: false, open: false, badge: "Coming next" })}

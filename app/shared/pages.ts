@@ -397,7 +397,7 @@ export function attentionPage(v: View): string {
   };
   const card = (i: AttentionItem) => `<tr><td><b>${esc(i.title)}</b><div class="muted">${esc(i.detail)}</div>${i.note ? `<div class="muted">Note: ${esc(i.note)}</div>` : ""}${detail(i)}</td>
     <td style="text-align:right;white-space:nowrap;vertical-align:top">${
-      i.kind === "unrouted" && i.itemId !== undefined ? workflowPicker(v, i.itemId)
+      i.page !== undefined ? `<button class="primary" data-page="${esc(i.page)}">Open Communications</button>` : i.kind === "unrouted" && i.itemId !== undefined ? workflowPicker(v, i.itemId)
       : !v.live ? ""
       : i.status === "open" ? `<button data-attn="${esc(i.id)}" data-attn-action="review">Mark reviewed</button>`
       : `<button data-attn="${esc(i.id)}" data-attn-action="reopen">Reopen</button>`

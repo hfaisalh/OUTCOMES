@@ -15,7 +15,7 @@
 
 import type { ReviewItem, WorkOrder } from "../01c-crm-connector/work-orders.js";
 
-export type AttentionKind = "unrouted" | "import" | "changed" | "no_longer_needs_feedback" | "missing_from_feed";
+export type AttentionKind = "unrouted" | "import" | "changed" | "no_longer_needs_feedback" | "missing_from_feed" | "messages_waiting";
 
 // One work order shown under an entry, so a person can see exactly which lines it is about (DECISIONS 48). No contact details.
 export interface AttentionLine {
@@ -44,6 +44,7 @@ export interface AttentionItem {
   count?: number; // how many work orders it affects
   lines?: AttentionLine[]; // the work orders it is about, up to MAX_LINES
   workOrderKey?: string; // when the entry is about one work order: its key, for Show and Exclude
+  page?: string; // when the work is done on another page: the page to open (the Communications tab for waiting messages)
   was?: string; // for a change: what was saved
   now?: string; // for a change: what the CRM says now
   status: "open" | "reviewed";
@@ -62,6 +63,7 @@ export interface TriageInput {
   review: ReviewItem[]; // changes held for a person (Module 1c)
   notes: string[]; // problems found while reading or converting the last import
   marks: Record<string, TriageMark>;
+  waiting?: number; // messages in the outbox that are due and queued (DECISIONS 353), only given when the outbox is on and the person may change settings
 }
 
 const lineOf = (w: WorkOrder): AttentionLine => ({
@@ -113,6 +115,12 @@ export function buildAttention(input: TriageInput): AttentionItem[] {
     const m = mark(id);
     const w = byKey.get(r.key);
     out.push({ id, kind: r.reason, title: `${REVIEW_TITLE[r.reason]}: ${r.key}`, detail: `${w ? `${w.itemName}, ${w.supporterName}. ` : ""}${r.message}`, status: m ? "reviewed" : "open", workOrderKey: r.key, ...(w ? { lines: [lineOf(w)] } : {}), ...(r.was ? { was: r.was } : {}), ...(r.now ? { now: r.now } : {}), ...(m ? { reviewedAt: m.at, note: m.note } : {}) });
+  }
+
+  // Section: messages waiting to be sent (DECISIONS 353). It clears itself when they are sent or downloaded, never by marking it reviewed.
+  if ((input.waiting ?? 0) > 0) {
+    const n = input.waiting as number;
+    out.push({ id: "messages_waiting", kind: "messages_waiting", title: `${n} message${n === 1 ? "" : "s"} waiting to be sent`, detail: "Build today's list, download the file and load it into the mailing system, then mark them sent.", count: n, page: "communications", status: "open" });
   }
 
   // Open first, then reviewed. Within each, in the order built.

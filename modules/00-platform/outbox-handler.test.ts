@@ -7,7 +7,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { PERMISSIONS as P } from "../../app/menu";
 import { FRAMEWORKS, FULL_LIBRARY, READY_FOR_REPORT, TYPES, WORK_ORDERS, world } from "../23-outbox/fixture";
-import { handleDemoLogin, handleLaunch, handleOutcomes, type Deps, type HttpRequest } from "./handlers";
+import { handleDemoLogin, handleLaunch, handleOutcomes, handleTriage, type Deps, type HttpRequest } from "./handlers";
 import { signToken } from "./launch-token";
 import { defaultConfig, memoryStore } from "./store";
 
@@ -142,5 +142,33 @@ describe("what a partner can reach", () => {
     const r = await handleOutcomes(as(partner), d);
     expect(JSON.stringify(r.body)).not.toContain("reportToken");
     expect((await post(partner, { action: "obx-build" })).status).toBeGreaterThanOrEqual(400);
+  });
+});
+
+describe("messages waiting on Needs attention (DECISIONS 353)", () => {
+  const items = async (cookie: string) => ((await handleTriage(as(cookie), d)).body as { items: { id: string; kind: string; count?: number; page?: string }[] }).items;
+
+  it("lists the queued messages that are due as one entry that opens Communications, only while the outbox is on and only to a person who may change the setup", async () => {
+    expect((await items(staff)).some((i) => i.id === "messages_waiting")).toBe(false); // the outbox is off
+    await on();
+    expect((await items(staff)).some((i) => i.id === "messages_waiting")).toBe(false); // nothing built yet
+    await build();
+    const queued = (await read()).outbox?.records.filter((i) => i.status === "queued").length ?? 0;
+    expect(queued).toBeGreaterThan(0);
+    const waiting = (await items(staff)).find((i) => i.id === "messages_waiting");
+    expect(waiting).toMatchObject({ kind: "messages_waiting", page: "communications" });
+    expect(waiting?.count).toBeLessThanOrEqual(queued);
+    const worker = await login("Wes Worker", [P.access, P.viewWorkOrders]);
+    expect((await items(worker)).some((i) => i.id === "messages_waiting")).toBe(false);
+  });
+
+  it("cannot be marked reviewed: it clears when the messages are sent or downloaded", async () => {
+    await on();
+    await build();
+    const r = await handleTriage(as(staff, { method: "POST", body: { id: "messages_waiting", action: "review" } }), d);
+    expect(r.status).toBe(400);
+    const ids = (await read()).outbox?.records.filter((i) => i.status === "queued").map((i) => i.id) ?? [];
+    await post(staff, { action: "obx-mark", ids, status: "sent" });
+    expect((await items(staff)).some((i) => i.id === "messages_waiting")).toBe(false);
   });
 });

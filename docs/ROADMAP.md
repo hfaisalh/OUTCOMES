@@ -59,7 +59,7 @@ After these: donor feedback (module 7 below), then partner data capture.
 
 | Module | What it does |
 |---|---|
-| **Donor feedback** | The templates, the report to the donor and the way back to the CRM. Agreed 29/11/26 (DECISIONS 350): templates are pasted HTML with a field catalogue, a CRM outbox, a hosted report page with an emailed code. Order: 1 templates and preview (**built 29/11/26, behind the switch Report templates**), 2 outbox record and file download (**rules and server built 29/11/26, DECISIONS 352, the Communications page built 29/11/26, behind the switch Communications outbox**), 3 hosted report page, 4 registered senders and sending rules, 5 sending from OUTCOMES. |
+| **Donor feedback** | The templates, the report to the donor and the way back to the CRM. Agreed 29/11/26 (DECISIONS 350): templates are pasted HTML with a field catalogue, a CRM outbox, a hosted report page with an emailed code. Order: 1 templates and preview (**built 29/11/26, behind the switch Report templates**), 2 outbox record and file download (**rules and server built 29/11/26, DECISIONS 352, the Communications page built 29/11/26, behind the switch Communications outbox, now a Settings tab with a waiting count on Needs attention and Home, DECISIONS 353**), 3 hosted report page, 4 registered senders and sending rules, 5 sending from OUTCOMES. |
 | **Partner data capture** | Beneficiaries by CSV or one by one, mobile entry, approvals. |
 | **CRM layer** | An OUTCOMES role for people arriving from the CRM button; they get the smaller of the two. Only matters once that button is live. |
 | **Two-step sign-in** | For administrators and platform administrators. |

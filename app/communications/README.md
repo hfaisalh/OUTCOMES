@@ -17,4 +17,5 @@ Each file's own header says what it does, who calls it and what it depends on.
 | communications-reply.ts | puts the answer to one outbox request into the screen state (DECISIONS 352): the new outbox, the note to show, what could not be made, the IDs a results... |
 | communications-toolbar.ts | the buttons above the list of messages (DECISIONS 352): build what is due, download as a file (Fields only or Ready to send, CSV or JSON), mark the chosen... |
 | communications-ui.ts | what the Communications page keeps on screen while a person works (DECISIONS 352): which messages are chosen, which one is open, the status being looked at,... |
+| communications-waiting.ts | the line on Home that tells a person how many messages are waiting to be sent (DECISIONS 353), with a button to the Communications tab in Settings |
 <!-- files:end -->

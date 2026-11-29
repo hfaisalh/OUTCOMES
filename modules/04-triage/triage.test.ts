@@ -67,4 +67,14 @@ describe("the lines behind each entry (DECISIONS 48)", () => {
     const e = buildAttention({ workOrders: [w("7", { status: "ready", instalmentNumber: "2", instalmentCount: "12" })], review: [{ key: "7", reason: "changed", message: "m", was: "amount 100", now: "amount 90" }], notes: [], marks: {} })[0]!;
     expect([e.workOrderKey, e.was, e.now, e.lines?.[0]?.instalment]).toEqual(["7", "amount 100", "amount 90", "2 of 12"]);
   });
+
+  it("lists messages waiting to be sent as one entry that opens the Communications tab, and says nothing when none wait (DECISIONS 353)", () => {
+    const some = buildAttention({ workOrders: [], review: [], notes: [], marks: {}, waiting: 3 });
+    expect(some).toHaveLength(1);
+    expect(some[0]).toMatchObject({ id: "messages_waiting", kind: "messages_waiting", count: 3, page: "communications", status: "open" });
+    expect(some[0]?.title).toBe("3 messages waiting to be sent");
+    expect(buildAttention({ workOrders: [], review: [], notes: [], marks: {}, waiting: 1 })[0]?.title).toBe("1 message waiting to be sent");
+    expect(buildAttention({ workOrders: [], review: [], notes: [], marks: {}, waiting: 0 })).toEqual([]);
+    expect(buildAttention({ workOrders: [], review: [], notes: [], marks: {} })).toEqual([]);
+  });
 });
