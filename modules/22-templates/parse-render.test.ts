@@ -71,4 +71,12 @@ describe("merging a gift in", () => {
   it("keeps a subject on one line and does not escape it as HTML", () => {
     expect(renderTemplate("Hi {{supporter}}", known, gift({}, { supporter: "A & B\r\nBcc: x@example.org" }), false).text).toBe("Hi A & B Bcc: x@example.org");
   });
+
+  it("leaves the CSS of a style block alone: its curly brackets are not fields and are never refused", () => {
+    const css = "<style>@media (max-width:600px){.a{color:red}}</style><p>{{supporter}}</p>";
+    const r = renderTemplate(css, known, gift());
+    expect(r.problems).toEqual([]);
+    expect(r.text).toBe("<style>@media (max-width:600px){.a{color:red}}</style><p>Sample Supporter A</p>");
+    expect(renderTemplate("<style>a{b:c}</style>{{nope}}", known, gift()).problems.map((p) => p.kind)).toEqual(["unknown-field"]);
+  });
 });

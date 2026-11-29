@@ -8,7 +8,7 @@
  * Rules:
  * - Rule (privacy): the catalogue never holds a donor's contact details, an ID number, a beneficiary's surname, a place or any sensitive child detail. A beneficiary detail the organisation switched on for the report is offered only if its name is safe, so a detail called "Full name", "Phone" or "Place" is never offered however it is switched.
  * - Rule: a template can only use a field or condition listed here. Anything else is refused with a plain message, so a report can never carry something the catalogue does not allow.
- * - Rule: the report link and the photo link are made by OUTCOMES, never typed in, which is why they are the only fields that may sit in a link or image address.
+ * - Rule: the report link, the photo link and the giving link are made by OUTCOMES, never typed in, which is why they are the only fields that may sit in a link or image address.
  */
 
 export interface FieldDef { id: string; label: string; what: string; sample: string }
@@ -30,6 +30,11 @@ export const FIELDS: FieldDef[] = [
   { id: "beneficiary_first_name", label: "Beneficiary first name", what: "The first name only, never a surname", sample: "Sample" },
   { id: "beneficiary_photo", label: "Beneficiary photo", what: "A link to the photo. Filled only if the organisation turns photos on", sample: "" },
   { id: "report_link", label: "Report link", what: "The link that opens the full report", sample: "https://reports.example.org/r/sample" },
+  { id: "outcome_ref", label: "Outcome reference", what: "The reference of what the gift paid for, such as PMP-0007. A reference, never a place", sample: "PMP-0007" },
+  { id: "completed_on", label: "Completed on", what: "The day the work was completed, as DD/MM/YY", sample: "28/11/26" },
+  { id: "renew_by", label: "Renew by", what: "The last day the beneficiary's place is kept for the supporter, as DD/MM/YY", sample: "27/01/27" },
+  { id: "grace_days", label: "Grace days", what: "The days a supporter has to catch up on a missed payment", sample: "15" },
+  { id: "giving_link", label: "Giving link", what: "The link to the organisation's page where a donor can give again", sample: "https://giving.example.org/give" },
 ];
 
 // --- The conditions ---

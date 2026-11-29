@@ -41,10 +41,12 @@ describe("the demo", () => {
 
   it("adds the starters, then removes one and closes the form", () => {
     demoChange({ action: "tpl-starters" });
-    expect(state.templates.records.map((t) => t.name)).toEqual(["Progress report", "Payment reminder note", "Feedback request"]);
+    expect(state.templates.records).toHaveLength(9);
+    expect(state.templates.records[0]?.name).toBe("Sponsorship progress report");
     state.tplUi.sel = "TPL-0002";
     demoChange({ action: "tpl-remove", id: "TPL-0002" });
-    expect(state.templates.records.map((t) => t.id)).toEqual(["TPL-0001", "TPL-0003"]);
+    expect(state.templates.records.map((t) => t.id)).not.toContain("TPL-0002");
+    expect(state.templates.records).toHaveLength(8);
     expect(state.tplUi.sel).toBe("");
   });
 
@@ -56,12 +58,12 @@ describe("the demo", () => {
 
   it("resets a starter and refuses to reset one that was not", () => {
     demoChange({ action: "tpl-starters" });
-    demoChange({ action: "tpl-save", id: "TPL-0001", name: "Progress report", kind: "report", subject: "Mine", html: "<p>{{report_link}}</p>" });
+    demoChange({ action: "tpl-save", id: "TPL-0001", name: "Sponsorship progress report", kind: "report", subject: "Mine", html: "<p>{{report_link}}</p>" });
     demoChange({ action: "tpl-reset", id: "TPL-0001" });
-    expect(state.tplUi.subject).toBe("An update on your {{benefit}}");
+    expect(state.tplUi.subject).toBe("Your {{benefit}} update from {{organisation}}");
     demoChange({ ...GOOD });
     setLastError("");
-    demoChange({ action: "tpl-reset", id: "TPL-0004" });
+    demoChange({ action: "tpl-reset", id: "TPL-0010" });
     expect(lastError()).toContain("starter");
   });
 });

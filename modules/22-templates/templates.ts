@@ -1,7 +1,7 @@
 /**
  * templates.ts
  *
- * What it does: the templates an organisation has (DECISIONS 350) and the requests that change them: save (add or change), remove, add the starter templates, and reset one to its starter. Each template has a name, what it is for, a subject, the HTML and a version number that goes up on every change.
+ * What it does: the templates an organisation has (DECISIONS 350) and the requests that change them: save (add or change), remove, load the full set of starters, and reset one to its starter. Each template has a name, what it is for, a subject, the HTML and a version number that goes up on every change.
  * Who calls it: the server (modules/00-platform/outcomes/templates.ts), the demo (app/templates/templates-demo.ts) and the tests. Depends on: validate.ts, starters.ts and fields.ts. Pure: no database, so it can be ported (CLAUDE.md rule 4).
  * Data flow: the saved Templates and a request in; the new Templates (or an error in plain words) out.
  *
@@ -13,7 +13,7 @@
  */
 
 import type { ReportField } from "./fields.js";
-import { STARTERS, starterByKey } from "./starters.js";
+import { STARTERS, starterByKey } from "./starters/index.js";
 import { validateTemplate, type Kind } from "./validate.js";
 
 export interface Template { id: string; name: string; kind: Kind; subject: string; html: string; version: number; updatedAt: string; updatedBy: string; starter?: string }

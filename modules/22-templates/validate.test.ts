@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { sampleFlags, sampleValues } from "./fields";
 import { toPlainText } from "./plain-text";
 import { renderTemplate } from "./render";
-import { STARTERS } from "./starters";
+import { STARTERS } from "./starters/index";
 import { knownOf, MAX_HTML_BYTES, validateTemplate } from "./validate";
 
 const ok = { name: "Mine", kind: "report", subject: "Update for {{supporter}}", html: '<p>Hi {{supporter}}</p><a href="{{report_link}}">Open</a>' };
@@ -79,7 +79,7 @@ describe("the starter templates", () => {
     for (const s of STARTERS) {
       const out = renderTemplate(s.html, known, { values: sampleValues(), flags: sampleFlags() });
       expect(out.problems, s.name).toEqual([]);
-      expect(out.text, s.name).not.toMatch(/\{\{|\}\}/);
+      expect(out.text.replace(/<style[\s\S]*?<\/style>/gi, ""), s.name).not.toMatch(/\{\{|\}\}/);
       expect(out.text).toContain("Sample Foundation");
     }
   });

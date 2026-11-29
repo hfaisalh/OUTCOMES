@@ -2,7 +2,7 @@
  * templates-list.ts
  *
  * What it does: the list of the organisation's templates on the Templates page (DECISIONS 350), with the buttons to make a new one and to add the starter templates that are not there yet.
- * Who calls it: templates-page.ts. Depends on: the starters (modules/22-templates/starters.ts) and the shared helpers. Pure: the saved templates in, HTML out.
+ * Who calls it: templates-page.ts. Depends on: the starters (modules/22-templates/starters/index.ts) and the shared helpers. Pure: the saved templates in, HTML out.
  * Data flow: the saved list comes from the server's answer (or the demo's state); a click on a row is handled by templates-events.ts.
  *
  * Rule: a template that is open is marked in words ("open") as well as by its look.

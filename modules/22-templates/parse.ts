@@ -9,6 +9,7 @@
  * - Rule: a field or condition not in the catalogue is a problem, so a mistyped field is never sent as it is.
  * - Rule: every section must be closed by the matching close, and nothing may be closed that was not opened.
  * - Rule: a pair of braces that is not a field or a section is a problem, never quietly left in the text.
+ * - Rule: the style block of an email is CSS, whose curly brackets are not fields. It is kept as it is and never read, so HTML pasted from an email tool, which is full of CSS, is not refused for it.
  */
 
 export type Node = { t: "text"; s: string } | { t: "field"; name: string } | { t: "section"; negate: boolean; cond: string; kids: Node[] };
@@ -31,10 +32,11 @@ export function parseTemplate(src: string, known: Known): { nodes: Node[]; probl
     here().push({ t: "text", s });
   };
   let at = 0;
-  for (const m of src.matchAll(/\{\{([^{}]*)\}\}/g)) {
+  for (const m of src.matchAll(/<style\b[\s\S]*?<\/style\s*>|\{\{([^{}]*)\}\}/gi)) {
     text(src.slice(at, m.index));
     at = (m.index ?? 0) + m[0].length;
-    const inner = (m[1] ?? "").trim();
+    if (m[1] === undefined) { here().push({ t: "text", s: m[0] }); continue; } // a style block: CSS, not fields
+    const inner = m[1].trim();
     const open = OPEN.exec(inner), close = CLOSE.exec(inner);
     if (open) {
       const cond = open[2] as string;

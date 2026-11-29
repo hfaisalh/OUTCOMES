@@ -7,7 +7,7 @@
  *
  * Rules:
  * - Rule: only a known list of tags and attributes is kept. Everything else is removed, so a tag nobody thought of is removed too. Scripts, frames, objects, embeds, svg and the like are removed with everything inside them.
- * - Rule: a link may only go to http, https or mailto, and an image only to https. The one exception is the link and photo fields written by OUTCOMES itself ({{report_link}} and {{beneficiary_photo}}), which have no value yet when the template is written. No other field may start an address, because a donor's name could be made to read as a script.
+ * - Rule: a link may only go to http, https or mailto, and an image only to https. The one exception is the link and photo fields written by OUTCOMES itself ({{report_link}}, {{beneficiary_photo}} and {{giving_link}}), which have no value yet when the template is written. No other field may start an address, because a donor's name could be made to read as a script.
  * - Rule: a style that could run code or load something from another kind of address is removed. Comments are removed.
  * - Rule: a pair of angle brackets that is not a tag is turned into text, so a broken tag can never be completed by what follows it.
  */
@@ -17,7 +17,7 @@ export interface Cleaned { html: string; removed: string[] }
 const ALLOWED_TAGS = new Set(["html", "head", "body", "title", "style", "meta", "table", "thead", "tbody", "tfoot", "tr", "td", "th", "caption", "colgroup", "col", "div", "span", "p", "br", "hr", "a", "img", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "strong", "b", "em", "i", "u", "s", "small", "sup", "sub", "blockquote", "center", "font", "pre", "code", "section", "article", "header", "footer", "main", "span"]);
 const DROP_WITH_CONTENT = new Set(["script", "iframe", "object", "embed", "applet", "noscript", "svg", "math", "template", "frameset", "frame"]);
 const ALLOWED_ATTRS = new Set(["style", "class", "id", "align", "valign", "width", "height", "bgcolor", "border", "cellpadding", "cellspacing", "colspan", "rowspan", "dir", "lang", "title", "role", "alt", "href", "src", "target", "rel", "color", "face", "size", "bordercolor", "nowrap", "scope", "abbr", "charset", "name", "content", "http-equiv"]);
-const OWN_LINKS = /^\{\{\s*(report_link|beneficiary_photo)\s*\}\}/;
+const OWN_LINKS = /^\{\{\s*(report_link|beneficiary_photo|giving_link)\s*\}\}/;
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", colon: ":", tab: "\t", newline: "\n", nbsp: " " };
 // What a browser would read an attribute as, so "jav&#x61;script:" is seen as javascript:.

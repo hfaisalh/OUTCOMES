@@ -5,6 +5,7 @@
  * Who calls it: vitest. Depends on: templates.ts. Invented data only.
  */
 import { describe, expect, it } from "vitest";
+import { STARTERS } from "./starters/index";
 import { applyTemplateAction, emptyTemplates, MAX_TEMPLATES, type Templates } from "./templates";
 
 const AT = "2026-11-29T10:00:00.000Z", WHO = "Sample Admin";
@@ -66,22 +67,34 @@ describe("removing, adding the starters and resetting", () => {
     expect(run(made().value, { action: "tpl-remove", id: "TPL-0009" }).error).toContain("not there");
   });
 
-  it("adds the three starters once, and leaves them alone the second time", () => {
+  it("adds the nine starters once, and leaves them alone the second time", () => {
     const r = run(emptyTemplates(), { action: "tpl-starters" });
-    expect(r.value.records.map((t) => [t.name, t.kind, t.starter])).toEqual([["Progress report", "report", "report"], ["Payment reminder note", "reminder", "reminder"], ["Feedback request", "feedback", "feedback"]]);
+    expect(r.value.records.map((t) => [t.name, t.kind, t.starter])).toEqual(STARTERS.map((s) => [s.name, s.kind, s.key]));
+    expect(r.value.records).toHaveLength(9);
     expect(run(r.value, { action: "tpl-starters" }).message).toBe("The starter templates are already there.");
   });
 
   it("does not clash with a name the organisation already uses", () => {
-    const r = run(run(emptyTemplates(), { ...body, name: "Progress report" }).value, { action: "tpl-starters" });
-    expect(r.value.records.map((t) => t.name)).toContain("Progress report (starter)");
+    const r = run(run(emptyTemplates(), { ...body, name: "Sponsorship progress report" }).value, { action: "tpl-starters" });
+    expect(r.value.records.map((t) => t.name)).toContain("Sponsorship progress report (starter)");
+    expect(r.value.records).toHaveLength(10);
+  });
+
+  it("adds only the starters that are missing, and never touches one that was edited", () => {
+    const first = run(emptyTemplates(), { action: "tpl-starters" }).value;
+    const edited = run(first, { action: "tpl-save", id: "TPL-0001", name: "My sponsorship report", kind: "report", subject: "Mine", html: "<p>Mine {{report_link}}</p>" }).value;
+    const gone = run(edited, { action: "tpl-remove", id: "TPL-0002" }).value;
+    const again = run(gone, { action: "tpl-starters" });
+    expect(again.message).toBe("Added Delivered once report.");
+    expect(again.value.records).toHaveLength(9);
+    expect(again.value.records.find((t) => t.id === "TPL-0001")).toMatchObject({ name: "My sponsorship report", subject: "Mine", version: 2 });
   });
 
   it("resets a template made from a starter, and refuses one that was not", () => {
     const s = run(emptyTemplates(), { action: "tpl-starters" }).value;
-    const edited = run(s, { action: "tpl-save", id: "TPL-0001", name: "Progress report", kind: "report", subject: "Mine", html: "<p>Mine {{report_link}}</p>" }).value;
+    const edited = run(s, { action: "tpl-save", id: "TPL-0001", name: "Sponsorship progress report", kind: "report", subject: "Mine", html: "<p>Mine {{report_link}}</p>" }).value;
     const back = run(edited, { action: "tpl-reset", id: "TPL-0001" });
-    expect(back.value.records[0]).toMatchObject({ subject: "An update on your {{benefit}}", version: 3 });
+    expect(back.value.records[0]).toMatchObject({ subject: "Your {{benefit}} update from {{organisation}}", version: 3 });
     expect(run(made().value, { action: "tpl-reset", id: "TPL-0001" }).error).toContain("starter");
   });
 

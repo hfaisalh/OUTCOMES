@@ -1,11 +1,11 @@
 # 22 Templates
 
-**Purpose:** the templates for the emails a donor receives: the progress report, the payment reminder note and the feedback request (DECISIONS 350). A template is made once for the organisation and any workflow can use it later.
+**Purpose:** the templates for the emails a donor receives (DECISIONS 350, 351): four reports, three notes about payments and renewal, and two for the end. A library of nine starters is ready to load, and each workflow finds its own template by itself. A template is made once for the organisation and any workflow can use it later.
 
 **What a template is:** an HTML email (one column about 600 pixels wide, a table layout, inline styles) with a subject, and a plain-text version made from it. The look is designed in any email tool (Mailchimp or another) and the HTML is pasted in. OUTCOMES does not have a drag-and-drop email editor.
 
 **What OUTCOMES adds:**
-- **Fields**, written `{{supporter}}`: the supporter, benefit, amount, project, partner, progress, report link, the beneficiary's first name and the details switched on "In the donor report".
+- **Fields**, written `{{supporter}}`: the supporter, benefit, amount, project, partner, progress, report link, giving link, the outcome reference, completed on, renew by, grace days, the beneficiary's first name and the details switched on "In the donor report".
 - **Conditions**, written `{{#if behind}} ... {{/if}}` or `{{#unless behind}} ... {{/unless}}`: payments are behind, first report, last report, has a photo, shared outcome. There is no other logic.
 - **Checks and a preview**: a template that uses an unknown field or leaves a section open is refused in plain words, pasted HTML is cleaned, and the preview merges an invented sample gift in.
 
@@ -35,7 +35,6 @@
 | render.ts | merges one gift into a template (DECISIONS 350): each {{field}} becomes its value, and each section is kept or dropped by its condition |
 | report-fields.ts | finds the beneficiary details an organisation has switched on "In the donor report", from its outcome types and its kinds of benefit, so a template may... |
 | sanitise.ts | cleans the HTML a person pastes into a template (DECISIONS 350), so it is safe to preview and to email |
-| starters.ts | the three starter templates (DECISIONS 350): a progress report, a payment reminder note and a feedback request |
 | templates.ts | the templates an organisation has (DECISIONS 350) and the requests that change them: save (add or change), remove, add the starter templates, and reset one... |
 | validate.ts | checks a template before it is saved (DECISIONS 350) and gives back the clean HTML to keep |
 <!-- files:end -->
