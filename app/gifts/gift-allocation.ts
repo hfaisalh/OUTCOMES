@@ -76,6 +76,6 @@ export function allocationContext(v: View) {
     if (g.planStatus === "paused") return waits(g, "Plan paused, parked until payments resume");
     if (g.planStatus === "cancelled") return { state: "none", who: "", partner: "", parts: null, why: "Plan cancelled, parked. Exclude it manually if it is not coming back" };
     if (g.planStatus === "completed") return { state: "none", who: "", partner: "", parts: null, why: "Plan completed. It funds no beneficiary" };
-    return waits(g, g.frameworkId === "" ? "It needs a workflow first" : "Not allocated yet. Allocation for this kind of gift is built later");
+    return waits(g, g.frameworkId === "" ? "It needs a workflow first" : "Not assigned to a partner yet. Assignment hands it to one, then Allocate gives it a beneficiary or an outcome");
   };
 }
