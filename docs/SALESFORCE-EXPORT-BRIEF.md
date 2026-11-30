@@ -10,7 +10,7 @@ We are moving ongoing sponsorships and feedback work into OUTCOMES, our fulfilme
 | Website order ID | On donation records, the website id: it is the CRM order id |
 | Website subscription ID | On commitments, the CRM subscription id field |
 
-## Still to send
+## Exported 30/11/2026 (kept for the record: what a repeat export needs)
 
 1. **Gift lines** (File 2) with the **website id** and Gift Transaction ID added.
 2. **Commitments** (File 3): every recurring gift, with CRM subscription id, Legacy Donor ID, status, next due date, outcome activity and benefit.
