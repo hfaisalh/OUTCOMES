@@ -9,12 +9,13 @@ Please build a read API on the CRM for OUTCOMES, our fulfilment and donor-feedba
 | A | The **feed**: one row per transaction line, in the exact shape OUTCOMES already reads | First |
 | B | **Report-back**: a small endpoint where OUTCOMES records delivery status | First |
 | C | A **general read API** over the other CRM records, so later fields need no new endpoint | Second |
+| D | **Sending donor messages**: OUTCOMES says what to send, the CRM sends it with its own mail setup | Third. Please plan it now |
 
 ## Rules for all of it
 
 1. HTTPS only. Base address like `https://<crm host>/api/outcomes`, version it if you wish (`/api/outcomes/v1`).
 2. `Authorization: Bearer <token>`. A long random token, never in the address. Reply 401 or 403 without it.
-3. Two tokens: one that can only read (A and C), one that can only record report-backs (B). Both can be revoked and replaced.
+3. Separate tokens: one that can only read (A and C), one that can only record report-backs (B), and one that can only ask for messages to be sent (D). Each can be revoked and replaced.
 4. The read side uses a database user with **SELECT only**, on views made for this API, not on the base tables.
 5. Every field returned is **named in the view**. No `SELECT *`, so a new CRM column is never exposed by accident. Adding a field later means adding it to a view, nothing else.
 6. Rate limit the API, and log who called what and when (not the data itself).
@@ -85,6 +86,45 @@ Please include these resources, each with every business field **except those un
 
 Every row has a stable `id` and, where possible, `updated_at`. Joins are by ID.
 
+## D. Sending donor messages
+
+The CRM keeps the email addresses, sender domain, delivery settings and unsubscribe choices. OUTCOMES never receives a mail password or a donor's address for this. OUTCOMES writes the message, the CRM delivers it.
+
+`POST <base>/messages` with the third token:
+
+```json
+{ "messages": [ { "instructionId": "report-1001-1", "kind": "report", "donorId": "D1", "subject": "Your progress report", "html": "<p>...</p>", "text": "...", "sendDate": "2026-01-15", "urgent": false } ] }
+```
+
+Answer for each one:
+
+```json
+{ "results": [ { "instructionId": "report-1001-1", "status": "accepted", "reason": "" } ] }
+```
+
+| Field | Meaning |
+|---|---|
+| `instructionId` | Unique. **The same ID sent again must never email the donor twice**: answer with what happened the first time |
+| `kind` | `report`, `reminder`, `released`, `renewal`, `feedback`, `continue` or `code` |
+| `donorId` | The CRM donor ID. The CRM finds the address |
+| `subject`, `html`, `text` | The finished message. Add your own header, footer and unsubscribe link around it |
+| `sendDate` | Do not send before this day |
+| `urgent` | `true` for a one-time code (`code`): send at once, within a few seconds, never in a batch |
+| `status` | `accepted`, `sent`, `refused` (with a plain `reason`, for example unsubscribed or no address) or `failed` |
+
+Then `GET <base>/messages/results?since=<ISO time>` returns the same shape for messages whose status changed, so OUTCOMES can show what was sent.
+
+Rules for D:
+
+- It sends **only to the address the CRM holds for that donor ID**. No address is accepted in the request.
+- A reason never contains an email address.
+- Limit how many messages one call (suggest 100) and one day may send, and tell us the limits.
+- Messages may hold a private link to a donor's report, and sometimes its password. Do not log the body, and keep it no longer than needed to deliver it.
+- The sandbox must **never send to a real address**. Record the message instead.
+- Messages to MWF staff or partners (invitations, password resets) are not part of this.
+
+Tell us: can the CRM send a single message when another system asks, which service delivers it, and how a bounce or an unsubscribe is recorded.
+
 ## What to send us
 
 1. The base addresses of the sandbox and of live.
@@ -101,3 +141,5 @@ Every row has a stable `id` and, where possible, `updated_at`. Joins are by ID.
 - Reading every page with `since` empty gives the same number of lines as the CRM holds.
 - Change one line in the sandbox: it appears in the next `since` read.
 - Pause or cancel a plan: its lines appear with the new `plan_status`.
+- Post the same message twice: the donor (in the sandbox, the record) gets it once.
+- Post a message with an email address in it as a field: it is not used.

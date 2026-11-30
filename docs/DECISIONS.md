@@ -1449,3 +1449,8 @@ Faisal: a care home may have a pump installed by one partner, Hifz tuition from 
 377. (30/11/26) Making an organisation shows the invitation for its first administrator.
 - Faisal expected the ready invitation of decision 370 after making a sandbox. It was only on the Users page. Platform settings now shows the same card (the sign-in address and email, never the password).
 
+378. (30/11/26) For a CRM organisation, the CRM sends the donor messages.
+- Faisal chose this over giving OUTCOMES the CRM's mail settings. OUTCOMES stays standalone and white label: each organisation will choose its own way out (through its CRM, through OUTCOMES' mail settings, or a downloaded file). Only the last two are built.
+- `docs/CRM-API-BRIEF.md` part D asks the CRM developer for the sending endpoint: by donor ID only, never twice for one instruction, one-time codes at once, no mail password shared.
+- Team emails (invitations, password resets) stay out of it. Email setup is left alone until QA is done.
+
