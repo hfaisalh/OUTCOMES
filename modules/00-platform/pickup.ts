@@ -22,6 +22,7 @@ import { markCustomAmounts } from "../04b-commitments/parts.js";
 import { collectEmails, mergeEmails } from "../25-report-page/donor-email.js";
 import { autoCreateProjects } from "../06-projects/projects.js";
 import { keepJoined } from "../04b-commitments/continuation.js";
+import { fillChosen, keepChosen } from "../04b-commitments/chosen-benefit.js";
 import { setupOf, type OrgConfig, type RunInfo, type Store } from "./store.js";
 
 export interface PickupDeps {
@@ -128,11 +129,14 @@ export async function runPickup(org: string, deps: PickupDeps): Promise<RunInfo>
     }
     const complete = deps.complete ?? since === undefined;
     // Batch audit (DECISIONS 21, 43): compare this import with what is saved and keep the report. It changes nothing.
-    feed.lines = keepJoined(feed.lines, existing); // Rule (DECISIONS 383): a plan a person joined to an earlier one stays joined
+    feed.lines = keepChosen(keepJoined(feed.lines, existing), existing); // Rule (DECISIONS 383): a plan a person joined to an earlier one stays joined
     const audit = auditFeed(feed.lines, existing, { complete });
     await store.addAudit(org, auditRecord(deps.newId?.() ?? nowIso, nowIso, deps.source ?? (since === undefined ? "Full read of the CRM" : "Pick-up since the last one"), feed.lines.length, complete, audit, deps.notes));
     const plan = planWorkOrders(feed.lines, existing, { categoryByItem: config.itemMap, frameworkByItem: frameworkByItem(setupOf(config)), usesFrameworks: config.usesFrameworks, feedIsComplete: complete, coverage: audit.coverage });
     await store.saveWorkOrders(org, [...plan.created, ...plan.updated, ...plan.rerouted]);
+    // Rule (DECISIONS 384): a new payment of a plan with a benefit chosen by hand takes the same one.
+    const chosen = fillChosen(await store.listWorkOrders(org));
+    if (chosen.length > 0) await store.saveWorkOrders(org, chosen);
     // Parts from the price of one part, for new work orders (DECISIONS 113).
     const parted = deriveParts(await store.listWorkOrders(org), config);
     if (parted.length > 0) await store.saveWorkOrders(org, parted);

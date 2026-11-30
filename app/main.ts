@@ -43,6 +43,7 @@ import "./setup/workflow-events";
 import "./dashboard/scatter-open";
 import "./home/home-events";
 import "./timeline/timeline-events";
+import { installGiftBenefitEvents } from "./events/gift-benefit-events";
 import "./portal/partner-history-load";
 
 // --- Set-up that needs the shell's calls ---
@@ -70,6 +71,7 @@ installClusterEvents();
 installAssignEvents();
 installHistoryWindow();
 installAllocateEvents();
+installGiftBenefitEvents();
 installAgreementEvents();
 installReleaseEvents();
 installSampleEvents();

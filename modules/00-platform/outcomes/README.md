@@ -15,6 +15,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | confirmation.ts | Confirmation (cnf-*): a person answers for the partner |
 | context.ts | everything an outcomes action is given: the request, who is signed in, the saved configuration, the shared state (S) and the helpers every action uses... |
 | continuation.ts | a person's answer to "is this the same sponsorship?" (DECISIONS 383): plan-continuation |
+| gift-benefit.ts | gives one gift a benefit by hand, or takes it back (DECISIONS 384): gift-benefit |
 | history.ts | the server's read of the change log for the timeline (DECISIONS 353): GET /api/outcomes?history=["key", ...] |
 | items.ts | The settings of one item: its icon, kind of benefit, units per beneficiary, timeline, and the features of a kind of benefit |
 | outbox-send.ts | the server side of sending email from OUTCOMES (DECISIONS 357): save the mail server settings, send a test email, and send the queued messages... |

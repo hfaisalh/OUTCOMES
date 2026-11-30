@@ -20,6 +20,7 @@ import { carried, instalmentNote } from "./gift-data";
 import { INFINITY, giftIcon, SYMBOL } from "./gift-cells";
 import { giftAllocationKey, stageFor, stagePill, allocationContext } from "./gift-allocation";
 import { historyCount, timelineCard } from "../timeline/timeline-card";
+import { giftBenefitHtml } from "./gift-benefit";
 import { windowTabs, winPanel, winTabOf, type WinTab } from "../shared/window-tabs";
 
 // The window for one gift: everything the list leaves out (DECISIONS 78). Returns "" when the gift is not in the data, so the caller closes the window.
@@ -78,7 +79,7 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
   return `<div class="pf-overlay" data-gift-close="overlay"><div class="pf-box" role="dialog" aria-label="Gift details">
     <header role="none" class="gw-head"><div><h2>${esc(g.supporterName)} <span class="muted">${esc(g.supporterId)}</span></h2><div class="gw-sub">${giftIcon(v, g)} ${esc(g.itemName)}${g.parts > 1 ? ` <span class="muted">\u00D7${g.parts}</span>` : ""} <span class="muted">${esc(kindName)}</span></div></div><span class="gw-acts">${(() => { const pk = giftAllocationKey(g); if (pk === "" || g.kind === "excluded") return ""; const on = (v.priorityGifts ?? []).includes(pk); return switchHtml({ label: "Priority", on, attrs: `data-gift-priority="${esc(pk)}"`, hint: "On: this gift is assigned and allocated before the others" }); })()}<button data-gift-close="x" aria-label="Close">Close</button></span></header>
     ${tabs}
-    <div class="pf-body compact gw" ${winPanel("gift", "details", tab)}>${manualBox}${catchUp}${partFix}
+    <div class="pf-body compact gw" ${winPanel("gift", "details", tab)}>${giftBenefitHtml(v.workOrders, firstReal?.key ?? "")}${manualBox}${catchUp}${partFix}
       <div class="fgrid gw-hero">
         ${row("Value (reference)", money(g.payments.reduce((t, w) => t + (Number.isFinite(lineValue(w)) ? lineValue(w) : 0), 0), currencyOf(g)))}
         ${row("Paid", progress)}

@@ -90,3 +90,40 @@ describe("a sponsorship after the donor's plan ID changes", () => {
     expect(now[0]!.startsWith("sub:33")).toBe(true);
   });
 });
+
+describe("a benefit chosen for one gift (DECISIONS 384)", () => {
+  const needed = (line: string, over: Record<string, string> = {}) => row(line, { item_id: "MOST", item_name: "Where Needed Most", supporter_id: "D9", ...over });
+  const pump = row("90", { item_id: "CUS", item_name: "Small Pump", supporter_id: "D2" });
+  const orders = async (w: Awaited<ReturnType<typeof world>>) => new Map((await w.d.store.listWorkOrders("demo")).map((o) => [o.key, o]));
+
+  it("applies to that gift alone, flows to an outcome, and can be taken back until then", async () => {
+    const w = await world();
+    await w.pickup("2026-11-30", pump, needed("1"), needed("2", { supporter_id: "D8" }));
+    expect((await orders(w)).get("1")).toMatchObject({ status: "unrouted" });
+    expect((await w.post({ action: "gift-benefit", key: "1", itemId: "CUS", units: 1 })).status).toBe(200);
+    const after = await orders(w);
+    expect(after.get("1")).toMatchObject({ status: "ready", itemId: "CUS", itemName: "Small Pump", partsFixed: 1, crmItem: { id: "MOST", name: "Where Needed Most" } });
+    expect(after.get("2")).toMatchObject({ status: "unrouted", itemId: "MOST" });
+    expect((await w.post({ action: "gift-benefit", key: "1", clear: true })).status).toBe(200);
+    expect((await orders(w)).get("1")).toMatchObject({ status: "unrouted", itemId: "MOST" });
+    await w.post({ action: "gift-benefit", key: "1", itemId: "CUS", units: 1 });
+    expect((await w.post({ action: "asg-set", key: "1", partnerId: "p1" })).status).toBe(200);
+    await w.post({ action: "alc-run" });
+    expect((await w.config()).allocations!.records.map((p) => p.key)).toContain("1");
+    expect((await w.post({ action: "gift-benefit", key: "1", clear: true })).status).toBe(400);
+  });
+  it("covers a whole recurring plan, including payments that arrive later", async () => {
+    const w = await world();
+    const month = (line: string, paid: string) => needed(line, { is_recurring: "1", subscription_id: "55", paid_at: paid, plan_status: "active" });
+    await w.pickup("2026-10-01", pump, month("1", "2026-10-01"));
+    await w.post({ action: "gift-benefit", key: "1", itemId: "CUS", units: 2 });
+    await w.pickup("2026-11-01", month("2", "2026-11-01"));
+    expect((await orders(w)).get("2")).toMatchObject({ status: "ready", itemId: "CUS", partsFixed: 2, crmItem: { id: "MOST", name: "Where Needed Most" } });
+  });
+  it("is not offered for an ordinary gift", async () => {
+    const w = await world();
+    await w.pickup("2026-11-30", pump);
+    expect((await w.post({ action: "gift-benefit", key: "90", itemId: "CUS", units: 1 })).status).toBe(400);
+  });
+});
+

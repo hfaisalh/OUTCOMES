@@ -12,6 +12,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | change-events.ts | the one listener for fields that change: priority switches, the require-ID setting, tick boxes, the file box, and every setting of the workflows,... |
 | drag-events.ts | drag and drop: an item chip onto a category or Unsorted, and a waiting gift onto a place (DECISIONS 66) |
 | filter-events.ts | the filter boxes of the Gifts page and of the Needs attention entries |
+| gift-benefit-events.ts | the Save and take-back buttons of the "Benefit for this gift" box (DECISIONS 384) |
 | mapping-events.ts | hands the events inside the Other sources page to its controller (DECISIONS 93) |
 | next.ts | the marker a click helper returns when it did not handle the click, so the next helper is asked |
 | page-clicks.ts | the main click listener of the shell: tap to sort, remove a category, mark a needs-attention entry, exclude or restore gifts, the top bar menus, page and... |

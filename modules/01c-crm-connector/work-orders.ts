@@ -59,6 +59,7 @@ export interface WorkOrder {
   periodCount?: number; // for a one-off payment: the months it covers (the item's plan length), absent means one period (DECISIONS 64)
   intention: string;
   subscriptionId: string;
+  crmItem?: { id: string; name: string }; // the CRM item a gift was given under, when a person chose its benefit by hand (DECISIONS 384)
   crmSubscriptionId?: string; // the CRM's own plan ID, when a person joined this plan to an earlier one (DECISIONS 383)
   notContinuing?: string[]; // earlier plans a person said this one does not continue (DECISIONS 383)
   instalmentNumber: string;

@@ -29,6 +29,7 @@ export function automationRules(s: LiveSettings): RuleSection[] {
       { text: "Contact details are never kept here: they stay in the CRM or with the partner. Child data is sensitive, so only a name, date of birth, guardian's name and area are held.", decision: "DECISIONS 163, 164" },
     ] },
     { code: ["modules/08-assignment"], id: "assign", title: "Assigning a gift to a partner", intro: "A released gift is handed to a partner. A workflow set to Automatic does it at once; one set to Suggest only shows the suggestion and a person confirms it.", rules: [
+      { text: "A gift whose CRM item cannot say what is owed (no workflow, or a custom amount) can be given a benefit by hand, for that gift or its whole plan, until a partner accepts it.", decision: "DECISIONS 384" },
       { text: "A cancelled recurring plan keeps its place until 7 days after its next expected payment. A similar new plan from the same donor is asked about: until answered the place is kept and the new plan is given none.", decision: "DECISIONS 383" },
       { text: "Which gifts: those routed to a workflow, not excluded, not a custom amount (those are done by hand) and not assigned already. A recurring gift is one assignment however many payments it has, and all its payments go to the same partner.", decision: "DECISIONS 172" },
       { text: "A plan that is paused, cancelled or completed is parked: it is not assigned, and an assignment it had stops using the partner's room until the plan runs again.", decision: "DECISIONS 185" },

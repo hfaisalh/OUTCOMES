@@ -101,7 +101,7 @@ export function buildAttention(input: TriageInput): AttentionItem[] {
     unrouted.set(w.itemId, e);
   }
   for (const [itemId, e] of unrouted) {
-    out.push({ id: `unrouted:${itemId}`, kind: "unrouted", title: `${e.name} has no workflow`, detail: `${e.count} work order${e.count === 1 ? "" : "s"} wait for this item to be put in a workflow.`, itemId, itemName: e.name, count: e.count, lines: e.lines, status: "open" });
+    out.push({ id: `unrouted:${itemId}`, kind: "unrouted", title: `${e.name} has no workflow`, detail: `${e.count} work order${e.count === 1 ? "" : "s"} wait for this item to be put in a workflow. If the item cannot say what is owed (such as where most needed), open each gift and choose its benefit instead.`, itemId, itemName: e.name, count: e.count, lines: e.lines, status: "open" });
   }
 
   // Section: a new plan that may be an old one carried on (DECISIONS 383). It clears itself when a person answers.

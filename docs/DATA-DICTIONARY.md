@@ -390,6 +390,10 @@ Kept on the message (`outbox.records[].access`) in the saved setup. A staff scre
 | host, port, secure, username | The organisation's mail server (SMTP). |
 | secretName | The name of the host setting that holds the password (starts with EMAIL_). The password itself is never saved in OUTCOMES. |
 
+## Chosen benefit (DECISIONS 384)
+
+`crmItem` is the CRM item a gift was given under when a person chose its benefit in OUTCOMES; the gift's item is then the chosen one.
+
 ## Continuation (DECISIONS 383)
 
 A new recurring plan that a person says carries on an earlier one. The saved gift takes the earlier plan ID; `crmSubscriptionId` keeps the CRM's own; `notContinuing` remembers a No.

@@ -33,6 +33,7 @@ The saved work orders (excluded ones are left out).
 | File | What it holds |
 |---|---|
 | catch-up.ts | finds recurring payments that look like a catch-up (one payment that covers more than one instalment, for example a failed month taken together with the... |
+| chosen-benefit.ts | gives one gift a benefit by hand (DECISIONS 384), for a gift whose CRM item cannot say what is owed, such as "where most needed" |
 | commitments.ts | groups work orders into commitments |
 | continuation.ts | notices that a new recurring plan may be an old one carried on, for example after a donor changed their Direct Debit details, and applies a person's answer... |
 | gifts.ts | turns work orders (one per paid line) into gifts for one list (DECISIONS 77) |

@@ -28,6 +28,7 @@ import { templateAction } from "./templates.js";
 import { outboxAction } from "./outbox.js";
 import { emailSave, emailTest, outboxSend } from "./outbox-send.js";
 import { continuationAction } from "./continuation.js";
+import { giftBenefitAction } from "./gift-benefit.js";
 import { outcomeTypeAction, outcomeTypeStarters } from "./types.js";
 
 // --- Exact names ---
@@ -35,7 +36,7 @@ const EXACT = new Map<string, Action>([
   ["item-icon", itemIcon], ["item-kind", itemKind], ["item-units", itemUnits], ["item-timeline", itemTimeline],
   ["rel-approve", releaseDecision], ["rel-wait", releaseDecision],
   ["sample-scenario-remove", sampleScenarioRemove], ["sample-scenario-load", sampleScenarioLoad], ["sample-load", sampleSetup], ["sample-remove", sampleSetup],
-  ["ben-erase", beneficiaryErase], ["ben-area", benArea], ["plan-continuation", continuationAction], ["alloc-steps", allocationSteps], ["gift-priority", giftPriority],
+  ["ben-erase", beneficiaryErase], ["ben-area", benArea], ["plan-continuation", continuationAction], ["gift-benefit", giftBenefitAction], ["alloc-steps", allocationSteps], ["gift-priority", giftPriority],
   ["feature-set", featureSet], ["auto-rule", autoRule], ["auto-note", autoNote], ["auto-sweep", autoSweep], ["auto-run", autoRun],
   ["ot-starters", outcomeTypeStarters],
   ["obx-email-save", emailSave], ["obx-email-test", emailTest], ["obx-send", outboxSend],

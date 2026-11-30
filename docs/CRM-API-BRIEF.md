@@ -121,6 +121,7 @@ Please include these resources, each with every business field **except those un
 | `centres`, `agents` | ID and display name |
 | `channels`, `merchants`, `payment_modes`, `sites` | Reference lists |
 | `legacy_donations` | Payments from the previous website |
+| `legacy_donation_lines` | The lines of those payments, which the CRM already stores: `id`, the order `id`, `item_name` as sold, the mapped `item_id`, `cause_id`, `project_id` and `intention_id` (empty when not mapped), quantity, price, total, `is_recurring`, `subscription_id`. Not needed for day to day running. Please also offer it as an Export Centre export |
 
 Every row has a stable `id` and, where possible, `updated_at`. Joins are by ID.
 

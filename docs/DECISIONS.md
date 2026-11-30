@@ -1485,3 +1485,8 @@ Faisal: the CRM cannot say which plan replaces which; keep the donor's place to 
 - A custom amount gift can be assigned once a person has set its units, and is only suggested, never assigned by itself (revisits decision 382: custom amounts can now be switched on for feedback).
 - Still to build: giving one "where most needed" gift its own benefit. Until then such a gift cannot flow, since the item has no workflow or type of its own.
 
+384. (30/11/26) A benefit chosen for one gift.
+- Faisal agreed that choosing an existing benefit is enough to start. In the gift window, a gift with no workflow, a custom amount, or one already chosen shows **Benefit for this gift**: a benefit and units. It applies to that gift, or all payments of its plan including later ones. The CRM's item is kept and can be put back until a partner accepts or it is allocated.
+- Not built: one-off outcomes for a request that fits no existing benefit.
+- Legacy data: the legacy export only adds a note of what a carried-over plan paid on the old site, so it is not needed to fulfil carried-over plans. The CRM does store legacy order lines with their items; the brief asks for them as an optional resource.
+

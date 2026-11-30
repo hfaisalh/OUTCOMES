@@ -38,6 +38,7 @@ import { state } from "../state";
 import { view } from "../session/view";
 import { applySiteAction } from "../../modules/09-allocation/received";
 import { answerContinuation, dropNewPlan } from "../../modules/04b-commitments/continuation";
+import { chooseBenefit, clearBenefit } from "../../modules/04b-commitments/chosen-benefit";
 import { setLastError, outcomeChange } from "./outcome-change";
 
 // --- Rule (DECISIONS 231): parked outcomes confirm for their partner ---
@@ -133,6 +134,14 @@ export function demoChange(body: Record<string, unknown>): void {
             state.confirmations = { ...state.confirmations, records: dropNewPlan(state.confirmations.records, gone) };
             state.allocations = { ...state.allocations, records: dropNewPlan(state.allocations.records, gone) };
           }
+          break;
+        }
+        case "gift-benefit": { // the same pure rule the server uses (DECISIONS 384)
+          const key = String(body["key"] ?? "");
+          const r = body["clear"] === true ? clearBenefit(state.workOrders, key, (id) => ({ frameworkId: state.itemFramework[id] ?? "", categoryId: state.itemCategories[id] ?? "" })) : chooseBenefit(state.workOrders, key, String(body["itemId"] ?? ""), Number(body["units"]));
+          if ("error" in r) { error = r.error; break; }
+          const changedBy = new Map(r.changed.map((w) => [w.key, w]));
+          state.workOrders = state.workOrders.map((w) => changedBy.get(w.key) ?? w);
           break;
         }
         case "alc-run": case "alc-set": case "alc-undo": case "alc-reset": case "alc-site": { // Allocation, the rewired Allocation (DECISIONS 175): the same pure rule the server uses.

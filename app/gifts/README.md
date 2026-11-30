@@ -9,6 +9,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 |---|---|
 | gift-actions.ts | the small changes a person makes to a gift's work order from the Gifts list and its window: exclude or restore, the months a payment covers, the months of a... |
 | gift-allocation.ts | where gifts are allocated, worked out once for the list and the window |
+| gift-benefit.ts | the "Benefit for this gift" box of the gift window (DECISIONS 384), shown for a gift with no workflow, a custom amount, or one already given a benefit |
 | gift-cells.ts | the small pieces of a gift row: the project, the item icon, the plan with no end shown as the infinity sign (DECISIONS 119) and the symbols with their... |
 | gift-data.ts | the data behind the Gifts list: the columns a person may hide and filter by (DECISIONS 215), sorting, the value of each column for a gift, the filters, and... |
 | gift-detail.ts | the window for one gift (DECISIONS 78): everything the list leaves out, the plan, the units, the dates, the payments and the notes |
