@@ -1525,3 +1525,6 @@ The rehearsal load showed monthly bank and other payments loaded as one-off gift
 - Other benefits (pumps and the like) are never joined by pattern.
 - Plan numbers changed, so the rehearsal Salesforce gifts are removed and loaded again, and the continuation answers given on them are redone.
 
+390. (30/11/26) A joined plan keeps every payment's own plan ID.
+In the rehearsal organisation, joining a plan that had already taken in a later one overwrote the later plan's ID, so the next import would not have recognised it. A payment now keeps the ID the CRM gave it, however many times its plan is joined on (completes 383).
+

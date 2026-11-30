@@ -76,10 +76,11 @@ export function keepJoined<T extends { subscriptionId: string }>(lines: T[], sav
 }
 
 // A person's answer. Returns only the work orders that changed.
+// Rule: each payment keeps the plan ID the CRM gave it, even when the plan it was joined to is joined again, so a later import still recognises it.
 export function answerContinuation(orders: WorkOrder[], today: string, oldSub: string, newSub: string, same: boolean): { changed: WorkOrder[] } | { error: string } {
   if (!openContinuations(orders, today).some((c) => c.oldSub === oldSub && c.newSub === newSub)) return { error: "That question is no longer open. Refresh the page." };
   const mine = orders.filter((w) => w.subscriptionId === newSub);
-  return { changed: mine.map((w) => (same ? { ...w, subscriptionId: oldSub, crmSubscriptionId: newSub } : { ...w, notContinuing: [...new Set([...(w.notContinuing ?? []), oldSub])] })) };
+  return { changed: mine.map((w) => (same ? { ...w, subscriptionId: oldSub, crmSubscriptionId: w.crmSubscriptionId || w.subscriptionId } : { ...w, notContinuing: [...new Set([...(w.notContinuing ?? []), oldSub])] })) };
 }
 
 // Records made for the new plan before it was joined are dropped: the old plan's own records carry on.

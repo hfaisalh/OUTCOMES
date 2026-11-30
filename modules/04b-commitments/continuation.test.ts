@@ -39,6 +39,17 @@ describe("a plan that may carry on under a new ID", () => {
     expect(openContinuations(after, "2026-10-13")).toEqual([]);
     expect(keepJoined([{ subscriptionId: "22" }, { subscriptionId: "99" }], after)).toEqual([{ subscriptionId: "11" }, { subscriptionId: "99" }]);
   });
+  it("keeps every plan's own ID when one joined plan is then joined to an earlier one", () => {
+    const rows = [old({ planStatus: "cancelled" }), fresh(), pay("L3", "33", "2026-11-12")];
+    const apply = (orders: never[], oldSub: string, newSub: string) => {
+      const r = answerContinuation(orders, "2026-11-13", oldSub, newSub, true);
+      if (!("changed" in r)) throw new Error("not answered");
+      return orders.map((w) => r.changed.find((c) => c.key === (w as { key: string }).key) ?? w) as never[];
+    };
+    const after = apply(apply(rows, "22", "33"), "11", "22"); // the later pair is answered first
+    expect(after.map((w) => (w as { crmSubscriptionId?: string }).crmSubscriptionId)).toEqual([undefined, "22", "33"]);
+    expect(keepJoined([{ subscriptionId: "22" }, { subscriptionId: "33" }], after)).toEqual([{ subscriptionId: "11" }, { subscriptionId: "11" }]);
+  });
   it("remembers a No and releases the old place after the 7 days", () => {
     const orders = [old({ planStatus: "cancelled" }), fresh()];
     const r = answerContinuation(orders, "2026-10-13", "11", "22", false);
