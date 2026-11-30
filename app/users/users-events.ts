@@ -56,9 +56,15 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const email = b.dataset.email ?? "";
   switch (b.dataset.user) {
-    case "add-open": usersUi.adding = true; usersUi.message = ""; usersUi.error = ""; return shell.draw();
+    case "add-open": usersUi.adding = true; usersUi.invite = null; usersUi.message = ""; usersUi.error = ""; return shell.draw();
     case "add-cancel": usersUi.adding = false; return shell.draw();
-    case "add": return void run({ action: "user-add", name: value("us-name"), email: value("us-email"), role: value("us-role"), partnerId: value("us-partner"), password: value("us-pass") }, "The person was added. Tell them the temporary password in person or by phone.").then((ok) => { if (ok) { usersUi.adding = false; shell.draw(); } });
+    case "add": {
+      const who = { name: value("us-name").trim(), email: value("us-email").trim().toLowerCase() };
+      return void run({ action: "user-add", ...who, role: value("us-role"), partnerId: value("us-partner"), password: value("us-pass") }, "").then((ok) => { if (ok) { usersUi.adding = false; usersUi.invite = who; shell.draw(); } });
+    }
+    // Rule: if the browser will not copy, the words are selected so the person can copy them.
+    case "invite-copy": { const box = document.getElementById("us-invite-text") as HTMLTextAreaElement | null; if (!box) return; return void (navigator.clipboard?.writeText(box.value) ?? Promise.reject(new Error("no clipboard"))).then(() => { b.textContent = "Copied"; }).catch(() => box.select()); }
+    case "invite-done": usersUi.invite = null; return shell.draw();
     case "toggle": return void run({ action: "user-active", email, active: b.dataset.on !== "1" }, b.dataset.on === "1" ? "The account was switched off." : "The account was switched on.");
     case "reset-open": usersUi.resetFor = email; usersUi.error = ""; return shell.draw();
     case "reset-cancel": usersUi.resetFor = ""; return shell.draw();

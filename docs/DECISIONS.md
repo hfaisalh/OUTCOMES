@@ -1402,3 +1402,11 @@ Faisal found the gift window had empty space, the project form had a long Benefi
 - **Sections.** A long form is split into small tabs (`app/shared/sub-tabs.ts`) that stay in view while the section scrolls. The project Details tab has Name and notes, Benefits, Partners, and Enrolment and outcomes. The partner profile has Identity, Delivery, Legal and safety, and Notes and more. Every section is drawn and the others only hidden, so a field in another section is still saved. This replaces the folded optional sections of decision 366.
 - **Gift window.** Two balanced columns of cards (Delivery and Donor on the left, The gift on the right) instead of three uneven ones. The Type row (already in the header) and the Units card on a gift that is not recurring are left out. The payments table fills the width.
 - **Partner form.** The long capacity explanation is folded under "How capacity and rates work". A contact is laid out in three columns, so its last field no longer sits alone on a second row.
+
+## 370 (30/11/26): a new person gets an invitation the administrator sends
+
+Faisal added a person and expected them to get an email. Nothing is sent: the temporary password is passed on by phone or in person (decision 338), and OUTCOMES' own email sending is not set up yet. The page did not say this clearly. Now:
+- The add form says that OUTCOMES does not email the new person, and it opens above the list, next to its button.
+- After adding, a card says **No email has been sent** and gives the invitation words (sign-in address and email), with Open in your email, Copy the words and Done.
+- Rule: the invitation never holds the password.
+- Not built: sending the invitation from OUTCOMES. It needs email sending to be set up (decision 358) and Faisal's choice.

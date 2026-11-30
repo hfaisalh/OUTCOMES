@@ -8,12 +8,16 @@
  */
 
 import { introHtml } from "../shared/intro";
+import { inviteCardHtml, type Invite } from "./invite";
 import { ROLES } from "../../modules/00-platform/roles";
 import { shortDateTime } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
 
-export interface UsersUi { adding: boolean; resetFor: string; message: string; error: string }
-export const noUsersUi = (): UsersUi => ({ adding: false, resetFor: "", message: "", error: "" });
+export interface UsersUi { adding: boolean; resetFor: string; message: string; error: string; invite: Invite | null }
+export const noUsersUi = (): UsersUi => ({ adding: false, resetFor: "", message: "", error: "", invite: null });
+
+// Where a person signs in. Outside a browser (the tests) there is no address.
+const signInLink = (): string => `${(globalThis as { location?: { origin?: string } }).location?.origin ?? ""}/app/`;
 
 const roleOptions = (current: string, partnerOk: boolean): string => `${ROLES.map((r) => `<option value="${esc(r.id)}"${r.id === current ? " selected" : ""}>${esc(r.name)}</option>`).join("")}${partnerOk ? `<option value="partner"${current === "partner" ? " selected" : ""}>Partner</option>` : ""}`;
 
@@ -32,6 +36,7 @@ export function usersPage(v: View, ui: UsersUi, me: string): string {
       ${ui.resetFor === l.email ? `<tr class="us-reset"><td colspan="5"><label class="wf-field"><span>Temporary password for ${esc(l.name)} (12 or more characters)</span><input id="us-temp" type="password" autocomplete="new-password"></label><div class="actions"><button class="primary" type="button" data-user="reset" data-email="${esc(l.email)}">Set it</button><button type="button" data-user="reset-cancel">Cancel</button></div><p class="muted">They must choose their own at the next sign-in. Tell them the temporary one in person or by phone, never in a message with their email.</p></td></tr>` : ""}`;
   }).join("");
   const form = ui.adding ? `<form class="card us-form" data-user="add-form" aria-labelledby="us-ah"><h2 id="us-ah">Add a person</h2>
+    <p class="muted">OUTCOMES does not email the new person. After adding them you can send the invitation from your own email.</p>
     <div class="pf-grid">
       <label class="wf-field"><span>Name</span><input id="us-name" autocomplete="off" required></label>
       <label class="wf-field"><span>Email</span><input id="us-email" type="email" autocomplete="off" required></label>
@@ -42,8 +47,8 @@ export function usersPage(v: View, ui: UsersUi, me: string): string {
   return `<h1>Users</h1>
     ${introHtml(`The people who can sign in to this organisation, and what each may do. A person from the CRM is also kept inside the limits of their CRM role. Everyone chooses their own password at their first sign-in.`)}
     ${ui.message ? `<div class="note" role="status">${esc(ui.message)}</div>` : ""}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
+    ${ui.invite ? inviteCardHtml(ui.invite, signInLink()) : ""}${form}
     <div class="card"><div class="pf-head"><h2>People <span class="muted">(${people.length})</span></h2><button class="primary" type="button" data-user="add-open">Add a person</button></div>
       ${people.length === 0 ? '<div class="empty">No one has an account here yet.</div>' : `<div class="tablewrap"><table class="us-table"><thead><tr><th>Person</th><th>Role</th><th>Status</th><th>Last sign-in</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`}
-      <p class="muted">An organisation always keeps one active administrator. Switching a person off keeps their record, so switching them on again brings everything back.</p></div>
-    ${form}`;
+      <p class="muted">An organisation always keeps one active administrator. Switching a person off keeps their record, so switching them on again brings everything back.</p></div>`;
 }
