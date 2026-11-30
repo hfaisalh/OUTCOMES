@@ -43,6 +43,9 @@ export async function loadFiles(files: File[]): Promise<void> {
       const res = await importFeed(packFeed(r.rows), files.map((f) => f.name).join(", "), r.issues.map((i) => i.message), catalogueFromFiles(parsed)); // Rule (DECISIONS 387): the whole catalogue is kept, feedback or not
       if (!res.ok) throw new Error(res.error || "The import did not finish.");
       await reloadLive();
+      // The Salesforce card needs the whole catalogue at once, not only after the page is opened again.
+      const catalogue = catalogueFromFiles(parsed);
+      if (catalogue.length > 0) state.itemCatalogue = catalogue;
       state.pendingFiles = [];
       const a = state.audits[0];
       state.loadNote = `Imported ${res.rows} lines: ${res.created} new work orders, ${res.unchanged} already saved.${r.info?.length ? ` ${r.info.join(" ")}` : ""}${a ? ` Audit: ${a.counts.changed + a.counts.moved} changed or moved, ${a.complete ? a.counts.removed : 0} no longer in the CRM.` : ""} ${state.attention.filter((i) => i.status === "open").length} need attention. Saved.`;
