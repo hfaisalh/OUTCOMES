@@ -13,9 +13,10 @@
  * if the person reopens it.
  */
 
+import { openContinuations } from "../04b-commitments/continuation.js";
 import type { ReviewItem, WorkOrder } from "../01c-crm-connector/work-orders.js";
 
-export type AttentionKind = "unrouted" | "import" | "changed" | "no_longer_needs_feedback" | "missing_from_feed" | "messages_waiting";
+export type AttentionKind = "unrouted" | "import" | "changed" | "no_longer_needs_feedback" | "missing_from_feed" | "messages_waiting" | "continuation";
 
 // One work order shown under an entry, so a person can see exactly which lines it is about (DECISIONS 48). No contact details.
 export interface AttentionLine {
@@ -47,6 +48,7 @@ export interface AttentionItem {
   page?: string; // when the work is done on another page: the page to open (the Communications tab for waiting messages)
   was?: string; // for a change: what was saved
   now?: string; // for a change: what the CRM says now
+  continuation?: { oldSub: string; newSub: string }; // the question whether a new plan carries on an old one (DECISIONS 383)
   status: "open" | "reviewed";
   reviewedAt?: string;
   note?: string;
@@ -63,6 +65,7 @@ export interface TriageInput {
   review: ReviewItem[]; // changes held for a person (Module 1c)
   notes: string[]; // problems found while reading or converting the last import
   marks: Record<string, TriageMark>;
+  today?: string; // YYYY-MM-DD: with it, plans that may carry on an earlier one are asked about (DECISIONS 383)
   waiting?: number; // messages in the outbox that are due and queued (DECISIONS 353), only given when the outbox is on and the person may change settings
 }
 
@@ -99,6 +102,12 @@ export function buildAttention(input: TriageInput): AttentionItem[] {
   }
   for (const [itemId, e] of unrouted) {
     out.push({ id: `unrouted:${itemId}`, kind: "unrouted", title: `${e.name} has no workflow`, detail: `${e.count} work order${e.count === 1 ? "" : "s"} wait for this item to be put in a workflow.`, itemId, itemName: e.name, count: e.count, lines: e.lines, status: "open" });
+  }
+
+  // Section: a new plan that may be an old one carried on (DECISIONS 383). It clears itself when a person answers.
+  for (const c of input.today ? openContinuations(input.workOrders, input.today) : []) {
+    const money = (n: number): string => `${c.currency ? `${c.currency} ` : ""}${n}`;
+    out.push({ id: `continuation:${c.oldSub}>${c.newSub}`, kind: "continuation", title: `Is this the same sponsorship? ${c.supporterName}, ${c.itemName}`, detail: `The earlier plan (${money(c.oldAmount)}) was expected on ${c.expected}. A new plan (${money(c.newAmount)}) was first paid on ${c.newFirstPaid}. The beneficiary is kept until you answer, and the new plan is not given another.`, continuation: { oldSub: c.oldSub, newSub: c.newSub }, status: "open" });
   }
 
   // Section: problems found when a file was imported.

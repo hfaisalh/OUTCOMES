@@ -37,6 +37,7 @@ import { outboxDemo } from "../communications/communications-demo";
 import { state } from "../state";
 import { view } from "../session/view";
 import { applySiteAction } from "../../modules/09-allocation/received";
+import { answerContinuation, dropNewPlan } from "../../modules/04b-commitments/continuation";
 import { setLastError, outcomeChange } from "./outcome-change";
 
 // --- Rule (DECISIONS 231): parked outcomes confirm for their partner ---
@@ -119,6 +120,19 @@ export function demoChange(body: Record<string, unknown>): void {
           if ("error" in r) { error = r.error; break; }
           state.confirmations = r.value;
           if (r.message) state.message = r.message;
+          break;
+        }
+        case "plan-continuation": { // the same pure rule the server uses (DECISIONS 383)
+          const r = answerContinuation(state.workOrders, new Date().toISOString().slice(0, 10), String(body["oldSub"] ?? ""), String(body["newSub"] ?? ""), body["same"] === true);
+          if ("error" in r) { error = r.error; break; }
+          const changedBy = new Map(r.changed.map((w) => [w.key, w]));
+          state.workOrders = state.workOrders.map((w) => changedBy.get(w.key) ?? w);
+          if (body["same"] === true) {
+            const gone = String(body["newSub"] ?? "");
+            state.assignments = { ...state.assignments, records: dropNewPlan(state.assignments.records, gone) };
+            state.confirmations = { ...state.confirmations, records: dropNewPlan(state.confirmations.records, gone) };
+            state.allocations = { ...state.allocations, records: dropNewPlan(state.allocations.records, gone) };
+          }
           break;
         }
         case "alc-run": case "alc-set": case "alc-undo": case "alc-reset": case "alc-site": { // Allocation, the rewired Allocation (DECISIONS 175): the same pure rule the server uses.

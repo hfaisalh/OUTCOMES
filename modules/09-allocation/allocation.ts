@@ -34,6 +34,7 @@ import { RESUMABLE, whyEnded, type EndReason } from "./end-reasons.js";
 import { comparePlaces, DEFAULT_STEPS, type Step } from "./order.js";
 import { addStock, freeStock, removeStock, setStockPriority, usedStock, type StockItem } from "./stock.js";
 import type { Beneficiary } from "../07-beneficiaries/beneficiaries.js";
+import { holdPlans } from "../04b-commitments/continuation.js";
 import type { Enrolment, ItemRules } from "../07-beneficiaries/enrolments.js";
 
 export const isActive = (p: { to?: string }): boolean => p.to === undefined;
@@ -80,12 +81,10 @@ export interface AllocationContext {
 export function allocateContext(a: { assignments: Assignment[]; assignables: Assignable[]; workOrders: { itemId: string; frameworkId?: string; subscriptionId?: string; paidDate?: string; planStatus?: string }[]; enrolments: Enrolment[]; beneficiaries: Beneficiary[]; giftProjects: GiftProject[]; frameworks: FrameworkTemplate[]; rulesOf: (itemId: string) => ItemRules | undefined; now: string; itemUnits?: Record<string, number>; urgent?: Set<string>; steps?: Step[]; behind?: Record<string, number>; graceDays?: number; renewalDays?: number }): AllocationContext {
   const itemFramework: Record<string, string> = {};
   for (const w of a.workOrders) if ((w.frameworkId ?? "") !== "" && itemFramework[w.itemId] === undefined) itemFramework[w.itemId] = w.frameworkId as string;
-  // The gifts still in scope. When no list of gifts is given (a caller that only has assignments), every assignment counts.
-  const live = new Set(a.assignables.length > 0 ? a.assignables.map((u) => u.key) : a.assignments.map((x) => x.key));
-  // The plan status of each recurring gift, from its newest line that has one.
-  const parkedBy: Record<string, EndReason> = {};
+  const live = new Set(a.assignables.length > 0 ? a.assignables.map((u) => u.key) : a.assignments.map((x) => x.key)); // the gifts still in scope; with no list of gifts, every assignment counts
+  const parkedBy: Record<string, EndReason> = {}; // the plan status of each recurring gift, from its newest line that has one; a held plan counts as running (DECISIONS 383)
   const bySub = new Map<string, { paidDate: string; planStatus: string }[]>();
-  for (const w of a.workOrders) if ((w.subscriptionId ?? "") !== "" && w.planStatus !== undefined) bySub.set(w.subscriptionId as string, [...(bySub.get(w.subscriptionId as string) ?? []), { paidDate: w.paidDate ?? "", planStatus: w.planStatus }]);
+  for (const w of holdPlans(a.workOrders as Parameters<typeof holdPlans>[0], a.now.slice(0, 10))) if ((w.subscriptionId ?? "") !== "" && w.planStatus !== undefined) bySub.set(w.subscriptionId as string, [...(bySub.get(w.subscriptionId as string) ?? []), { paidDate: w.paidDate ?? "", planStatus: w.planStatus }]);
   for (const [sub, lines] of bySub) {
     const status = [...lines].sort((x, y) => x.paidDate.localeCompare(y.paidDate)).at(-1)?.planStatus ?? "";
     if (status === "paused" || status === "cancelled" || status === "completed") parkedBy[`sub:${sub}`] = status;

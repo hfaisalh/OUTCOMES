@@ -51,6 +51,14 @@ function listClicks(target: HTMLElement, deps: PageClickDeps): unknown {
     afterConfig();
     return draw();
   }
+  // Needs attention: is a new plan the same sponsorship carried on (DECISIONS 383)?
+  const cont = target.closest("[data-cont]") as HTMLElement | null;
+  if (cont) {
+    void outcomeChange({ action: "plan-continuation", oldSub: cont.dataset.old ?? "", newSub: cont.dataset.new ?? "", same: cont.dataset.cont === "yes" })
+      .then(() => { const said = state.message; return state.live() ? reloadLive().then(() => { state.message = said; }) : undefined; })
+      .then(draw);
+    return;
+  }
   // Needs attention: mark an entry reviewed or reopen it. Saved on the server.
   const attn = target.closest("[data-attn]") as HTMLElement | null;
   if (attn && attn.dataset.attn) {

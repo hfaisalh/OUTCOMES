@@ -245,7 +245,7 @@ export async function handleTriage(req: HttpRequest, d: Deps): Promise<HttpRespo
   // Rule (DECISIONS 353): the count of waiting messages is only given to a person who may change settings, and only while the outbox is on, as the outbox itself is.
   const config = a.claims.perms.includes(P.mapFrameworks) ? await d.store.getConfig(org) : null;
   const waiting = config && featureOn(config.features, "outbox") ? waitingCount(config.outbox as Outbox | undefined, new Date(d.nowMs()).toISOString().slice(0, 10)) : 0;
-  return json(200, { items: buildAttention({ workOrders, review, notes, marks, waiting }) });
+  return json(200, { items: buildAttention({ workOrders, review, notes, marks, waiting, today: new Date(d.nowMs()).toISOString().slice(0, 10) }) });
 }
 
 // POST /api/work-orders  { key | keys, action: "exclude" | "restore" | "covers", reason, covers }  ("parts" sets the parts of a payment, "covers" says how many instalments a payment covers, DECISIONS 84)  A person takes work orders out of the active list, or puts them back, one or many at once.

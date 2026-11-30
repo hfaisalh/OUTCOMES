@@ -1477,3 +1477,11 @@ A team member listed cases beyond what the CRM is set up for (age wishes, event-
 - Fault 2 (endless pump plans) is dropped: MWF does not sell pumps on an endless plan.
 - Fault 3 (a new plan after a Direct Debit change): Faisal's rule, still to build. The place is held until the expected payment date plus 7 days. If the payment does not come and a similar plan with another ID exists, OUTCOMES asks whether it is a continuation; if yes, it joins the same journey and allocation.
 
+383. (30/11/26) A new plan after a Direct Debit change, and custom amounts switched on for feedback.
+Faisal: the CRM cannot say which plan replaces which; keep the donor's place to the expected date plus 7 days; ask whether a similar plan is a continuation; agreed: amounts may differ and both are shown, anyone who manages gifts answers, and with no answer the place is kept.
+- Similar: same donor and benefit, another plan ID, first paid after the old plan's last payment and within 45 days of the expected date (the 45 is our choice). Asked in Needs attention when the old plan is cancelled or its payment did not come.
+- While unanswered the old plan keeps its place and the new one is not given another. Yes joins the new plan to the old journey (same assignment, beneficiary and history), also at later imports. No is remembered.
+- So a cancelled plan now keeps its place until the expected date plus 7 days, even with no new plan (this changes decision 185 for those days).
+- A custom amount gift can be assigned once a person has set its units, and is only suggested, never assigned by itself (revisits decision 382: custom amounts can now be switched on for feedback).
+- Still to build: giving one "where most needed" gift its own benefit. Until then such a gift cannot flow, since the item has no workflow or type of its own.
+

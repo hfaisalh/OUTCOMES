@@ -9,7 +9,7 @@
  *
  * Rules:
  * - Rule (DECISIONS 185): a plan that is paused, cancelled or completed is parked: it is not assigned, and an assignment it already had stops using up the partner's room until the plan runs again.
- * - Which gifts (DECISIONS 172): work orders that are ready (routed to a workflow), not excluded, not a custom amount (those are done by hand), and not already assigned. A recurring gift is ONE assignment, however many
+ * - Which gifts (DECISIONS 172): work orders that are ready (routed to a workflow), not excluded, and not already assigned. A custom amount waits until a person has set its units, and is then only suggested, never assigned by itself. A recurring gift is ONE assignment, however many
  *   payments it has: all the payments of a subscription go to the same partner, and it takes its units (the parts of one instalment) once. A one-off payment is its own assignment.
  * - Which partners (DECISIONS 154): a gift for a project goes to that project's partners in the project's order. The project must offer the benefit. A gift with no project, or a blank or "Where Needed Most" one,
  *   is not a general fund: it is for its own item and goes to any partner that delivers it.
@@ -36,6 +36,7 @@ import type { OutcomeType } from "../05-outcomes/outcome-types.js";
 import { batchSizeOf, labelBatches } from "./batches.js";
 import { stockCount, type StockItem } from "../09-allocation/stock.js";
 import { runnerOf } from "../06-projects/runner.js";
+import { awaitingPlans, holdPlans } from "../04b-commitments/continuation.js";
 import { capacityFor, crmMatchNames, eligiblePartners, isGeneralProjectName, projectOffers, projectVendors, type GiftProject, type Project } from "../06-projects/projects.js";
 
 export interface Assignment {
@@ -81,7 +82,6 @@ export interface Suggestion {
   urgent: boolean;
 }
 type Result = { value: Assignments } | { error: string };
-
 // Builds the context from what the callers hold: each workflow gives its Assignment setting (automatic or suggest) and its Reassign switch.
 export function contextFrom(a: { workOrders: WorkOrder[]; partners: Project[]; giftProjects: GiftProject[]; frameworks: FrameworkTemplate[]; outcomeTypes: OutcomeType[]; urgent?: Set<string>; refused?: Record<string, string[]>; today: string; now: string; enrolments?: Enrolment[]; beneficiaries?: Beneficiary[]; rulesOf?: (itemId: string) => ItemRules | undefined; itemUnits?: Record<string, number>; stock?: StockItem[] }): AssignContext {
   const fw = (id: string): FrameworkTemplate | undefined => a.frameworks.find((f) => f.id === id);
@@ -109,7 +109,7 @@ export function contextFrom(a: { workOrders: WorkOrder[]; partners: Project[]; g
     }).length * whole;
   } : undefined;
   return {
-    workOrders: a.workOrders, partners: a.partners, giftProjects: a.giftProjects, urgent: a.urgent ?? new Set(), ...(a.refused ? { refused: a.refused } : {}), today: a.today, now: a.now, ...(derived ? { derived } : {}),
+    workOrders: holdPlans(a.workOrders, a.today), partners: a.partners, giftProjects: a.giftProjects, urgent: a.urgent ?? new Set(), ...(a.refused ? { refused: a.refused } : {}), today: a.today, now: a.now, ...(derived ? { derived } : {}),
     modeOf: (id) => { const f = fw(id); return f ? assignOf(f, typeForFramework(a.outcomeTypes, id)) : "suggest"; },
     reassignOf: (id) => { const f = fw(id); return f ? flagOf(f, "reassign") : true; },
     urgentOf: (id) => { const f = fw(id); return f ? flagOf(f, "urgent") : true; },
@@ -138,7 +138,7 @@ const partsPerInstalment = (w: WorkOrder): number => Math.max(1, Math.round(part
 
 // Every assignable in scope, assigned or not: ready, with a workflow, not excluded, not a custom amount, not a legacy upload. Payments of one subscription are grouped. Urgent first, then the oldest payment.
 export function assignables(ctx: AssignContext): Assignable[] {
-  const live = ctx.workOrders.filter((w) => w.status === "ready" && (w.frameworkId ?? "") !== "" && w.customAmount !== true && w.legacyUpload !== true);
+  const live = ctx.workOrders.filter((w) => w.status === "ready" && (w.frameworkId ?? "") !== "" && (w.customAmount !== true || w.partsFixed !== undefined) && w.legacyUpload !== true); // Rule (DECISIONS 383): a custom amount waits until a person has set its units
   const bySub = new Map<string, WorkOrder[]>();
   const out: Assignable[] = [];
   for (const w of live) {
@@ -167,10 +167,9 @@ export function demandByItem(ctx: AssignContext): Record<string, number> {
   return out;
 }
 
-// Which still need a partner: those with no assignment yet.
 export function toAssign(ctx: AssignContext, existing: Assignments): Assignable[] {
-  const done = new Set(existing.records.map((a) => a.key));
-  return assignables(ctx).filter((x) => !done.has(x.key));
+  const done = new Set(existing.records.map((a) => a.key)), waiting = awaitingPlans(ctx.workOrders, ctx.today); // still needing a partner; a new plan waiting for its answer is left (DECISIONS 383)
+  return assignables(ctx).filter((x) => !done.has(x.key) && !waiting.has(x.key));
 }
 
 // Units already given to a partner for an item (the records, and what this run has handed out so far).
@@ -230,7 +229,7 @@ export function suggestAssignments(ctx: AssignContext, existing: Assignments): S
     const first = candidates.find((c) => c.ok);
     if (first) running.push({ key: unit.key, partnerId: first.partnerId, giftProjectId: gp?.id ?? "", itemId: w.itemId, parts, how: "auto", at: ctx.now });
     out.push({
-      key: unit.key, projectId: gp?.id ?? "", itemId: w.itemId, parts, payments: unit.payments, mode: ctx.modeOf(w.frameworkId ?? ""), partnerId: first?.partnerId ?? "", urgent: (ctx.urgent.has(unit.key) || ctx.urgent.has(w.key)) && ctx.urgentOf(w.frameworkId ?? ""), candidates,
+      key: unit.key, projectId: gp?.id ?? "", itemId: w.itemId, parts, payments: unit.payments, mode: w.customAmount ? "suggest" : ctx.modeOf(w.frameworkId ?? ""), partnerId: first?.partnerId ?? "", urgent: (ctx.urgent.has(unit.key) || ctx.urgent.has(w.key)) && ctx.urgentOf(w.frameworkId ?? ""), candidates,
       why: first ? `Goes to ${first.name} (${first.why})` : reason || (all.length > 0 && list.length === 0 ? "Every eligible partner has already refused it or did not answer in time." : "") || `Every eligible partner is full (${candidates.map((c) => c.name).join(", ")}).`,
       blocked: first ? "" : blocked || "full",
     });
@@ -262,7 +261,7 @@ export function runAssignment(ctx: AssignContext, existing: Assignments): { valu
  */
 export function assignManual(ctx: AssignContext, existing: Assignments, key: string, partnerId: string): Result {
   const unit = assignables(ctx).find((x) => x.key === key);
-  if (!unit) return { error: "That gift was not found, or it is not ready to be assigned: it needs a workflow." };
+  if (!unit) return { error: ctx.workOrders.some((w) => (w.key === key || subKey(w.subscriptionId) === key) && w.customAmount === true && w.partsFixed === undefined) ? "This is a custom amount gift. Set its units in the gift window first." : "That gift was not found, or it is not ready to be assigned: it needs a workflow." };
   const w = unit.w;
   const current = existing.records.find((a) => a.key === key);
   if (current && current.partnerId === partnerId) return { error: "It is already assigned to that partner." };

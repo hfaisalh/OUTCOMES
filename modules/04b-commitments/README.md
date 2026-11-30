@@ -34,6 +34,7 @@ The saved work orders (excluded ones are left out).
 |---|---|
 | catch-up.ts | finds recurring payments that look like a catch-up (one payment that covers more than one instalment, for example a failed month taken together with the... |
 | commitments.ts | groups work orders into commitments |
+| continuation.ts | notices that a new recurring plan may be an old one carried on, for example after a donor changed their Direct Debit details, and applies a person's answer... |
 | gifts.ts | turns work orders (one per paid line) into gifts for one list (DECISIONS 77) |
 | parts.ts | the parts of a gift, and the gifts that need a person (DECISIONS 129) |
 | stage.ts | works out which stage of its workflow a gift is in now (DECISIONS 141, 142), from what is known about it: whether it has a workflow, whether it is funded,... |
