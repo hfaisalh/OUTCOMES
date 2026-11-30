@@ -5,13 +5,14 @@
  * Who runs it: a developer, on purpose:
  *   node --env-file=.env.local scripts/create-account.mjs --org platform --email you@example.org --name "Your Name"
  *   node --env-file=.env.local scripts/create-account.mjs --org mwf --email admin@example.org --name "Name" --role admin
- * `--org platform` makes a platform administrator (it may switch between all organisations). Any other `--org` makes an account in that organisation, with `--role` admin by default (admin, manager, gifts, agent, viewer). Add `--reset` to change the password of an account that already exists.
+ * `--org platform` makes a platform administrator (it may switch between all organisations). Any other `--org` makes an account in that organisation, with `--role` admin by default (admin, manager, gifts, agent, viewer). Add `--reset` to change the password of an account that already exists: only the password changes (DECISIONS 371).
  * Rule: the password needs 12 or more characters. A platform administrator is kept in the reserved place `_platform`, apart from every organisation.
- * Depends on: @neondatabase/serverless and node:crypto. The hash is the same as the server's (scrypt, 16 byte salt, 32 byte key).
+ * Depends on: lib/account-reset.mjs, @neondatabase/serverless and node:crypto. The hash is the same as the server's (scrypt, 16 byte salt, 32 byte key).
  */
 import { neon } from "@neondatabase/serverless";
 import { randomBytes, scryptSync } from "node:crypto";
 import { createInterface } from "node:readline";
+import { withNewHash } from "./lib/account-reset.mjs";
 
 const arg = (n) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : "");
 const orgArg = arg("--org");
@@ -48,7 +49,9 @@ const logins = config.logins ?? [];
 const have = logins.find((l) => l.email === email);
 if (have && !reset) { console.error(`${email} already has an account here. Add --reset to change its password.`); process.exit(1); }
 if (!have && reset) { console.error(`${email} has no account here to reset.`); process.exit(1); }
-const next = { ...config, logins: [...logins.filter((l) => l.email !== email), { email, name: have?.name ?? name, role: have?.role ?? role, hash }] };
+// Rule (DECISIONS 371): a reset changes only the password; a new account is added at the end.
+const next = { ...config, logins: reset ? withNewHash(logins, email, hash) : [...logins, { email, name, role, hash }] };
 if (row) await sql.query("UPDATE org_config SET config = $2::jsonb, version = version + 1 WHERE org = $1", [org, JSON.stringify(next)]);
 else await sql.query("INSERT INTO org_config (org, config, version) VALUES ($1, $2::jsonb, 1)", [org, JSON.stringify(next)]);
 console.log(`${reset ? "Password changed" : "Account made"}: ${email}${platform ? " (platform administrator)" : ` in ${org} as ${role}`}. Sign in on the normal sign-in screen with the email and password.`);
+if (have?.active === false) console.log("This account is switched off, so it cannot sign in until it is switched on on the Users page.");

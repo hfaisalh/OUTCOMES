@@ -1410,3 +1410,9 @@ Faisal added a person and expected them to get an email. Nothing is sent: the te
 - After adding, a card says **No email has been sent** and gives the invitation words (sign-in address and email), with Open in your email, Copy the words and Done.
 - Rule: the invitation never holds the password.
 - Not built: sending the invitation from OUTCOMES. It needs email sending to be set up (decision 358) and Faisal's choice.
+
+371. (30/11/26) Forgotten passwords, the first step. Faisal asked what a person does when they forget their password.
+- The sign-in screen says: Forgot your password? Ask your administrator to set a new one. The administrator uses New password on the Users page, which already makes the person choose their own at the next sign-in (decision 338).
+- Fault fixed: scripts/create-account.mjs --reset rewrote the account with only email, name, role and password, so a partner account lost its partner and a switched-off account was switched back on. A reset now changes only the password (scripts/lib/account-reset.mjs, tested).
+- Not built: a Forgot password link that emails a short-lived code. It waits for email sending to be set up (decision 358).
+

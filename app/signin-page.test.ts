@@ -21,6 +21,9 @@ describe("the sign-in screen", () => {
     expect(html).toContain('href="?demo=1"');
     expect(html).not.toContain("warnnote");
   });
+  it("says what to do about a forgotten password (decision 371)", () => {
+    expect(signinHtml("")).toContain("Forgot your password? Ask your administrator");
+  });
   it("shows what went wrong, safely", () => {
     expect(signinHtml("That email or password is not right.")).toContain("That email or password is not right.");
     expect(signinHtml("<img src=x>")).not.toContain("<img src=x>"); // the typed text is shown as text; the only image is our own logo mark
