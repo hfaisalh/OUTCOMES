@@ -412,4 +412,4 @@ The partner that runs a top cluster (an institute). Sub clusters follow it. It d
 |---|---|
 | `orderNo` (work order), `order_no` (feed) | The CRM's order number. Another system's copy of the same gift is recognised by it. Filled quietly on gifts saved before it was kept |
 | `source` (work order and feed) | The preset that made it when not the CRM, for example `salesforce`. Absent: the CRM. A file can only call gifts of its own source missing |
-
+| `itemCatalogue` (saved setup) | Every item of the CRM catalogue, code and name only, kept at each upload (DECISIONS 387) |

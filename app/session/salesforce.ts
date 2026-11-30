@@ -26,7 +26,7 @@ export const sfView = (): SfUi => ({ ...sfUi, saved: state.workOrders.filter((w)
 // Works the preview out again from the files already read. Nothing is sent.
 export function recompute(): void {
   sfUi.result = files && files.gifts.length > 0 && files.tags.length > 0
-    ? adaptSalesforce(files, state.workOrders, { today: new Date().toISOString().slice(0, 10), from: sfUi.from, benefitAs: sfUi.benefitAs, sameDonors: sfUi.sameDonors, includeWebsite: sfUi.includeWebsite })
+    ? adaptSalesforce(files, state.workOrders, { today: new Date().toISOString().slice(0, 10), from: sfUi.from, benefitAs: sfUi.benefitAs, sameDonors: sfUi.sameDonors, includeWebsite: sfUi.includeWebsite, catalogue: state.itemCatalogue })
     : null;
 }
 

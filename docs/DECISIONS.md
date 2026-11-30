@@ -1507,3 +1507,8 @@ Faisal asked for an upload screen with the mapping already set, to run beside th
 - Behind the switch Salesforce files, off by default. No contact details are read.
 - Not built: linking children from the sponsorship list, and the Salesforce commitments file (only 1 of 5,989 recurring lines had one).
 
+387. (30/11/26) Salesforce benefits become items of the CRM's whole catalogue.
+Faisal: the Becomes list should offer every item configured in the CRM, also those with no gifts or no feedback trigger, so items the CRM does not have are not made.
+- Each CRM upload with the Catalogue items file keeps the whole catalogue, item code and name only.
+- An unmatched benefit now waits for a person to choose, and Load stays off until all are chosen. Making a new item is still possible, on purpose.
+

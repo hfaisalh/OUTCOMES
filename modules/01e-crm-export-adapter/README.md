@@ -42,6 +42,7 @@ No centre column, no deleted or replaced markers, no line total. Replaced orders
 
 | File | What it holds |
 |---|---|
+| catalogue-list.ts | lists every item of the CRM's catalogue, with or without a feedback trigger, so another system's benefits can be matched to items that exist (DECISIONS 387) |
 | compact.ts | packs feed rows into a small table for sending to the server, and unpacks them |
 | export-adapter.ts | turns the CRM Export Centre's files (Donation lines, Catalogue items, Recurring plans) into feed rows in the shape of docs/CRM-FEED-SPEC.md, so OUTCOMES can... |
 | old-site.ts | finds the payments a carried-over recurring plan already had on the previous website (DECISIONS 269), from the CRM's Legacy donations export, and summarises... |

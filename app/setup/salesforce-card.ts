@@ -7,6 +7,7 @@
  */
 
 import { LEFT_OUT_WORDS, type LeftOut, type SfResult } from "../../modules/28-salesforce-import/adapter";
+import { itemLabel } from "../../modules/28-salesforce-import/matching";
 import { esc, metric } from "../shared/pages";
 import { introHtml } from "../shared/intro";
 
@@ -29,12 +30,14 @@ const n = (x: number): string => x.toLocaleString("en-GB");
 
 function benefitTable(r: SfResult): string {
   const rows = r.benefits.map((b) => {
-    const options = `<option value="new"${b.chosen === "new" ? " selected" : ""}>A new item: ${esc(b.benefit)}</option>${r.items.map((i) => `<option value="${esc(i.id)}"${b.chosen === i.id ? " selected" : ""}>${esc(i.name)}</option>`).join("")}`;
-    return `<tr data-sf-drop="${esc(b.benefit)}"><td>${esc(b.benefit)}</td><td class="num">${n(b.lines)}</td><td class="num">${n(b.recurring)}</td><td><select aria-label="What ${esc(b.benefit)} becomes" data-sf-benefit="${esc(b.benefit)}">${options}</select></td></tr>`;
+    const own = `<option value="new"${b.chosen === "new" ? " selected" : ""}>${r.hasCatalogue ? "Not in the CRM: make a new item" : `A new item: ${esc(b.benefit)}`}</option>`;
+    const options = `${b.chosen === "" ? '<option value="" selected>Choose the CRM item</option>' : ""}${r.items.map((i) => `<option value="${esc(i.id)}"${b.chosen === i.id ? " selected" : ""}>${esc(itemLabel(i, r.items))}</option>`).join("")}${own}`;
+    return `<tr data-sf-drop="${esc(b.benefit)}"><td>${esc(b.benefit)}${b.chosen === "" ? ' <span class="pill review">Choose</span>' : ""}</td><td class="num">${n(b.lines)}</td><td class="num">${n(b.recurring)}</td><td><select aria-label="What ${esc(b.benefit)} becomes" data-sf-benefit="${esc(b.benefit)}">${options}</select></td></tr>`;
   }).join("");
-  const chips = r.items.map((i) => `<span class="chip" draggable="true" data-sf-item="${esc(i.id)}">${esc(i.name)}</span>`).join("");
+  const chips = r.items.map((i) => `<span class="chip" draggable="true" data-sf-item="${esc(i.id)}">${esc(itemLabel(i, r.items))}</span>`).join("");
   return `<h3>What each benefit becomes</h3>
     <p class="muted">A benefit with the same name as a CRM item uses that item. Drag a CRM item onto a row, or choose from its list.</p>
+    ${r.hasCatalogue ? "" : `<div class="note warnnote" role="status">Only items that already have gifts are listed. To see every CRM item, upload the CRM files again with the Catalogue items file.</div>`}
     ${chips ? `<div class="sf-chips" aria-label="CRM items you can drag">${chips}</div>` : `<p class="muted">No CRM items yet.</p>`}
     <div class="tablewrap"><table><thead><tr><th>Salesforce benefit</th><th class="num">Gifts</th><th class="num">Recurring</th><th>Becomes</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -77,7 +80,7 @@ function preview(r: SfResult, ui: SfUi): string {
     ${benefitTable(r)}
     ${donorList(r, ui)}
     ${heldList(r)}
-    <div class="actions loadbox"><button type="button" class="primary" data-sf="load"${r.rows.length === 0 || ui.busy ? " disabled" : ""}>Load ${n(r.rows.length)} gifts</button></div>
+    <div class="actions loadbox"><button type="button" class="primary" data-sf="load"${r.rows.length === 0 || r.unchosen > 0 || ui.busy ? " disabled" : ""}>Load ${n(r.rows.length)} gifts</button>${r.unchosen > 0 ? ` <span class="muted">First choose what ${r.unchosen} benefit${r.unchosen === 1 ? "" : "s"} become${r.unchosen === 1 ? "s" : ""}.</span>` : ""}</div>
     <p class="muted">Nothing is sent to donors or partners. No contact details are read from the files.</p>`;
 }
 

@@ -8,6 +8,7 @@
 
 import { parseCsv, toRecords } from "../../modules/01-data-mapping/csv";
 import { adaptFiles } from "../../modules/01e-crm-export-adapter/export-adapter";
+import { catalogueFromFiles } from "../../modules/01e-crm-export-adapter/catalogue-list";
 import { importFeed } from "../shared/api";
 import { packFeed } from "../../modules/01e-crm-export-adapter/compact";
 import { state } from "../state";
@@ -39,7 +40,7 @@ export async function loadFiles(files: File[]): Promise<void> {
     }
     if (state.live()) {
       await step(`Sending ${r.counts.lines} lines to your saved data and auditing them...`);
-      const res = await importFeed(packFeed(r.rows), files.map((f) => f.name).join(", "), r.issues.map((i) => i.message));
+      const res = await importFeed(packFeed(r.rows), files.map((f) => f.name).join(", "), r.issues.map((i) => i.message), catalogueFromFiles(parsed)); // Rule (DECISIONS 387): the whole catalogue is kept, feedback or not
       if (!res.ok) throw new Error(res.error || "The import did not finish.");
       await reloadLive();
       state.pendingFiles = [];

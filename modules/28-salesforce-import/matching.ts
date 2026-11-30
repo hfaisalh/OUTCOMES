@@ -8,7 +8,8 @@
  * - Rule: the same gift is the same CRM order number AND a date within 7 days. A number alone is not enough.
  * - Rule: a donor of a matched order is that CRM donor, for all their other Salesforce gifts too.
  * - Rule: donors with the same name are only suggested. A person decides; names are never joined by themselves.
- * - Rule: a benefit takes the CRM item of the same name, or the one CRM item whose name starts with it. Otherwise it is a new item.
+ * - Rule: a benefit takes the CRM item of the same name, or the one CRM item whose name starts with it. Items come from the whole CRM catalogue, feedback or not (DECISIONS 387).
+ * - Rule: with a catalogue, an unmatched benefit waits for a person to choose. Without one it is a new item.
  */
 
 import type { WorkOrder } from "../01c-crm-connector/work-orders.js";
@@ -76,12 +77,18 @@ export function likelySameDonors(donors: Map<string, string>, existing: Existing
 
 export interface ItemChoice { id: string; name: string }
 
-export function crmItems(existing: Existing[]): ItemChoice[] {
-  return [...new Map(existing.filter((w) => !w.source && w.itemId !== "").map((w) => [w.itemId, { id: w.itemId, name: w.itemName }])).values()].sort((a, b) => a.name.localeCompare(b.name));
+// Every item the CRM has: those with gifts first (they win a shared name), then the rest of the catalogue. A name two items share carries its code.
+export function crmItems(existing: Existing[], catalogue: ItemChoice[] = []): ItemChoice[] {
+  const byId = new Map<string, ItemChoice>();
+  for (const w of existing) if (!w.source && w.itemId !== "") byId.set(w.itemId, { id: w.itemId, name: w.itemName });
+  for (const c of catalogue) if (!byId.has(c.id)) byId.set(c.id, c);
+  return [...byId.values()];
 }
 
+export const itemLabel = (item: ItemChoice, all: ItemChoice[]): string => (all.filter((x) => norm(x.name) === norm(item.name)).length > 1 ? `${item.name} (${item.id})` : item.name);
+
 export function suggestItem(benefit: string, items: ItemChoice[]): ItemChoice | undefined {
-  const exact = items.find((i) => norm(i.name) === norm(benefit));
+  const exact = items.find((i) => norm(i.name) === norm(benefit)); // the first of two with one name is the one with gifts
   if (exact) return exact;
   const starting = items.filter((i) => norm(i.name).startsWith(`${norm(benefit)} `));
   return starting.length === 1 ? starting[0] : undefined;

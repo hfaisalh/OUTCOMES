@@ -26,6 +26,7 @@ export interface SfOptions {
   benefitAs: Record<string, string>; // benefit name to the item it is: a CRM item id, or "new". Absent: the suggestion
   sameDonors: string[]; // Salesforce donor numbers a person confirmed are the suggested CRM donor
   includeWebsite: boolean; // load website gifts the CRM files do not have
+  catalogue?: ItemChoice[]; // the CRM's whole catalogue, when kept (DECISIONS 387)
 }
 
 export type LeftOut = "notImplementable" | "beforeFrom" | "notPaid" | "futureDate" | "noDonor" | "badQuantity" | "fromCrm" | "websiteNotInCrm";
@@ -42,6 +43,8 @@ export interface SfResult {
   held: HeldLine[]; // the doubtful lines, for a person to look at
   benefits: BenefitRow[];
   items: ItemChoice[];
+  unchosen: number; // benefits that still need a CRM item chosen
+  hasCatalogue: boolean;
   likelySame: SameDonor[];
   linkedDonors: number;
   alreadySaved: number; // rows that are already saved work orders
@@ -55,7 +58,8 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
   const tagged = new Set(files.tags.filter((t) => t["Is Implementable?"] === "1").map((t) => t["Gift Transaction Designation Name"]));
   const byOrder = crmByOrder(existing);
   const links = linkDonors(files.gifts, byOrder);
-  const items = crmItems(existing);
+  const catalogue = options.catalogue ?? [];
+  const items = crmItems(existing, catalogue);
   const saved = new Set(existing.map((w) => w.key));
   const leftOut: Record<LeftOut, number> = { notImplementable: 0, beforeFrom: 0, notPaid: 0, futureDate: 0, noDonor: 0, badQuantity: 0, fromCrm: 0, websiteNotInCrm: 0 };
   const held: HeldLine[] = [];
@@ -89,7 +93,8 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
     if (had) return had;
     const choice = options.benefitAs[benefit];
     const item = choice === "new" ? undefined : choice ? items.find((i) => i.id === choice) : suggestItem(benefit, items);
-    const row = { benefit, lines: 0, recurring: 0, itemId: item?.id ?? `SF-${slug(benefit)}`, itemName: item?.name ?? benefit, chosen: item?.id ?? "new" };
+    // "" waits for a person: with the catalogue to hand, a new item is only ever made on purpose.
+    const row = { benefit, lines: 0, recurring: 0, itemId: item?.id ?? `SF-${slug(benefit)}`, itemName: item?.name ?? benefit, chosen: item?.id ?? (choice === "new" || catalogue.length === 0 ? "new" : "") };
     benefits.set(benefit, row);
     return row;
   };
@@ -121,7 +126,8 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
   });
   const planList = [...new Map([...plans.values()].map((p) => [p.id, p.status])).values()];
   return {
-    rows, read: files.gifts.length, leftOut, held, items, likelySame, linkedDonors: links.size, alreadySaved,
+    rows, read: files.gifts.length, leftOut, held, items: [...items].sort((a, b) => a.name.localeCompare(b.name)), likelySame,
+    unchosen: [...benefits.values()].filter((x) => x.chosen === "").length, hasCatalogue: catalogue.length > 0, linkedDonors: links.size, alreadySaved,
     benefits: [...benefits.values()].sort((a, b) => b.lines - a.lines || a.benefit.localeCompare(b.benefit)),
     plans: { active: planList.filter((s) => s === "active").length, stopped: planList.filter((s) => s === "cancelled").length },
     crmWithoutOrderNo: existing.filter((w) => !w.source && !w.orderNo).length,

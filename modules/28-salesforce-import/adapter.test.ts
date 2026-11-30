@@ -77,6 +77,21 @@ describe("the same gift, donor and benefit", () => {
   });
 });
 
+describe("the whole CRM catalogue", () => {
+  const catalogue = [{ id: "ORP", name: "Orphan Sponsorship Monthly" }, { id: "MPU", name: "Medium Pump" }, { id: "SOL", name: "Solar Well" }];
+  const pump = (benefit: string) => gift({ "Outcome Activity: Benefit: Benefit Name": benefit });
+  it("matches an item that has no gifts and no feedback trigger", () => {
+    const r = run([pump("Medium Pump")], [crm()], { catalogue });
+    expect(r.rows[0]).toMatchObject({ item_id: "MPU", item_name: "Medium Pump" });
+    expect(r.items.map((i) => i.id).sort()).toEqual(["MPU", "ORP", "SOL"]);
+  });
+  it("waits for a person rather than making an item the CRM does not have, unless asked", () => {
+    expect(run([pump("Solar Tube Well")], [], { catalogue })).toMatchObject({ unchosen: 1 });
+    expect(run([pump("Solar Tube Well")], [], { catalogue, benefitAs: { "Solar Tube Well": "SOL" } }).rows[0]!["item_id"]).toBe("SOL");
+    expect(run([pump("Solar Tube Well")], [], { catalogue, benefitAs: { "Solar Tube Well": "new" } })).toMatchObject({ unchosen: 0 });
+  });
+});
+
 describe("recurring sponsorships", () => {
   const dd = (date: string, over: Parameters<typeof gift>[0] = {}) => gift({ "Donation Date": date, "Payment Method": "Direct Debit", Channel: "Recurring Schedule", ...over });
   it("makes one plan from the monthly payments, numbered in order", () => {

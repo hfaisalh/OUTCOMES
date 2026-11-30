@@ -108,6 +108,7 @@ export async function enterLive(me: Me): Promise<void> {
       state.itemFramework = c.itemFramework ?? {};
     }
     state.itemCategories = c.itemMap;
+    state.itemCatalogue = c.itemCatalogue ?? [];
   } catch (e) {
     state.message = e instanceof Error ? e.message : "Could not load.";
   }
