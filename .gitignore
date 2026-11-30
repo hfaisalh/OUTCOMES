@@ -11,3 +11,5 @@ real-data/
 .vercel
 .vercel/
 .secrets/
+# Salesforce exports hold real donor and child data: never commit or deploy
+SALESFORCE FILES/
