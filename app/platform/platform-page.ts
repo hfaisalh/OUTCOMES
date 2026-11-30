@@ -22,7 +22,7 @@ const when = (iso: string): string => (iso === "" ? '<span class="muted">Never</
 const names = (o: PlatformOrg): string => `<b>${esc(o.name)}</b>${o.name === o.id ? "" : `<div class="muted">${esc(o.id)}</div>`}`;
 
 const row = (o: PlatformOrg, open: boolean): string => `<tr${open ? ' class="on"' : ""}><th scope="row">${names(o)}</th>
-  <td>${o.kind === "test" ? '<span class="pill review">Test</span>' : '<span class="pill ready">Production</span>'}</td>
+  <td>${o.kind === "test" ? '<span class="pill review">Sandbox</span>' : '<span class="pill ready">Production</span>'}</td>
   <td class="num">${o.gifts}</td><td class="num">${o.users}</td><td class="num">${o.partners}</td>
   <td>${when(o.lastPickup)}</td><td>${when(o.lastRun)}</td>
   <td class="pf-btns"><button type="button" data-pf="details" data-org="${esc(o.id)}" aria-expanded="${open}">Details</button> <button type="button" class="primary" data-action="switch-org" data-org="${esc(o.id)}">Open</button></td></tr>`;
@@ -32,8 +32,8 @@ function detail(o: PlatformOrg, d: Detail): string {
   return `<section class="card pf-detail" aria-labelledby="pf-dh"><div class="pf-head"><h2 id="pf-dh">${esc(o.name)} <span class="muted">${esc(o.id)}</span></h2><button type="button" data-pf="close">Close</button></div>
     <div class="pf-two"><div><h3>Name and kind</h3>
       <label class="wf-field"><span>Name</span><input id="pf-dname" value="${esc(o.name)}" autocomplete="off"></label>
-      <label class="wf-field"><span>Kind</span><select id="pf-dkind"><option value="production"${o.kind === "production" ? " selected" : ""}>Production: real data</option><option value="test"${o.kind === "test" ? " selected" : ""}>Test: invented data only</option></select></label>
-      <p class="muted">Sample data can only be loaded in a test organisation.</p>
+      <label class="wf-field"><span>Kind</span><select id="pf-dkind"><option value="production"${o.kind === "production" ? " selected" : ""}>Production: real data</option><option value="test"${o.kind === "test" ? " selected" : ""}>Sandbox: invented data only</option></select></label>
+      <p class="muted">Sample data can only be loaded in a sandbox.</p>
       <div class="actions"><button class="primary" type="button" data-pf="save" data-org="${esc(o.id)}">Save</button></div></div>
       <div><h3>Features</h3><div class="pf-feats">${FEATURES.map((f) => `<div>${switchHtml({ label: f.label, on: o.features[f.id] === true, attrs: `data-pf-feature="${esc(o.id)}|${esc(f.id)}"`, hint: f.what })}</div>`).join("")}</div>
         <p class="muted">A feature switched off is hidden from this organisation and changes none of its data.</p></div></div>
@@ -45,7 +45,7 @@ const form = (): string => `<form class="card pf-form" data-pf="create-form" ari
   <div class="pf-grid">
     <label class="wf-field"><span>Short code</span><input id="pf-id" autocomplete="off" placeholder="for example alpha" required></label>
     <label class="wf-field"><span>Name</span><input id="pf-name" autocomplete="off" placeholder="Alpha Welfare Trust" required></label>
-    <label class="wf-field"><span>Kind</span><select id="pf-kind"><option value="production">Production: real data</option><option value="test">Test: invented data only</option></select></label>
+    <label class="wf-field"><span>Kind</span><select id="pf-kind"><option value="production">Production: real data</option><option value="test">Sandbox: invented data only</option></select></label>
     <label class="wf-field"><span>First administrator's name</span><input id="pf-aname" autocomplete="off" required></label>
     <label class="wf-field"><span>Their email</span><input id="pf-aemail" type="email" autocomplete="off" required></label>
     <label class="wf-field"><span>Temporary password</span><input id="pf-apass" type="password" autocomplete="new-password" required></label>

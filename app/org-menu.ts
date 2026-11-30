@@ -13,7 +13,7 @@ export function orgMenu(orgs: string[] | undefined, current: string): string {
   const here = current === "_platform";
   // Layout: Platform settings first (the way to the console), then one clearly headed list of organisations with a tick on the one you are in.
   const console_ = `<button class="item pm-console${here ? " on" : ""}" data-action="switch-org" data-org="_platform"${here ? ' aria-current="true"' : ""}>Platform settings${here ? " (you are here)" : ""}</button>`;
-  const list = orgs.map((o) => `<button class="item pm-org${o === current ? " on" : ""}" data-action="switch-org" data-org="${esc(o)}"${o === current ? ' aria-current="true"' : ""}><span class="pm-tick" aria-hidden="true">${o === current ? "\u2713" : ""}</span><span>${esc(o)}${o === current ? '<span class="sr-only"> (you are here)</span>' : ""}</span>${/test/i.test(o) ? '<span class="pm-tag">test</span>' : ""}</button>`).join("");
+  const list = orgs.map((o) => `<button class="item pm-org${o === current ? " on" : ""}" data-action="switch-org" data-org="${esc(o)}"${o === current ? ' aria-current="true"' : ""}><span class="pm-tick" aria-hidden="true">${o === current ? "\u2713" : ""}</span><span>${esc(o)}${o === current ? '<span class="sr-only"> (you are here)</span>' : ""}</span>${/sandbox|test/i.test(o) ? '<span class="pm-tag">sandbox</span>' : ""}</button>`).join("");
   return `${console_}<div class="popsec" role="presentation">Organisations</div>${list}`;
 }
 

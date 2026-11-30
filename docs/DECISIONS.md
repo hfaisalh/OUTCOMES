@@ -1416,3 +1416,8 @@ Faisal added a person and expected them to get an email. Nothing is sent: the te
 - Fault fixed: scripts/create-account.mjs --reset rewrote the account with only email, name, role and password, so a partner account lost its partner and a switched-off account was switched back on. A reset now changes only the password (scripts/lib/account-reset.mjs, tested).
 - Not built: a Forgot password link that emails a short-lived code. It waits for email sending to be set up (decision 358).
 
+372. (30/11/26) The test organisation is now called a sandbox, and the CRM API is asked for in writing.
+- Faisal had started demonstrating in the real organisation and asked for a sandbox where colleagues can load invented data and scenarios and check the system. On screen "test organisation" now reads "sandbox". The saved value is still `test`, so nothing stored changes. `scripts/db-copy-setup.mjs --sandbox` makes one from the real setup (workflows, benefits, rules, features, templates), with no gifts, records, partners, projects, accounts or CRM connection.
+- The CRM developer offered a read API over everything. `docs/CRM-API-BRIEF.md` asks for broad coverage but only fields named in views, with donor contact, payment, Gift Aid, login and beneficiary data never returned. Reason: the privacy rule, and a new CRM column must not be exposed by accident.
+- Before that API is connected OUTCOMES needs two changes: read the feed in pages, and use a separate token for report-back.
+

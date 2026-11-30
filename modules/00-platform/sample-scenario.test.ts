@@ -117,7 +117,7 @@ describe("the sample scenario on the sample world", () => {
     await d.store.putConfig("demo", { ...(await d.store.getConfig("demo"))!, orgKind: "production" } as never);
     const refused = await post({ action: "sample-load" });
     expect(refused.status).toBe(400);
-    expect(JSON.stringify(refused.body)).toContain("only be loaded in a test organisation");
+    expect(JSON.stringify(refused.body)).toContain("only be loaded in a sandbox");
     expect((await post({ action: "sample-scenario-load" })).status).toBe(400);
     expect((await post({ action: "sample-remove" })).status).toBe(200); // taking sample data away is always allowed
     expect((await post({ action: "sample-scenario-remove" })).status).toBe(200);

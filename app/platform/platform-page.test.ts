@@ -10,7 +10,7 @@ describe("the platform console", () => {
     const html = platformPage(loaded({ orgs: [org(), org({ id: "beta-test", name: "Beta", kind: "test" })] }));
     expect(html).toContain("<h1>Platform settings</h1>");
     expect(html).toContain("Alpha Trust");
-    expect(html).toContain('<span class="pill review">Test</span>');
+    expect(html).toContain('<span class="pill review">Sandbox</span>');
     expect(html).toContain("Last CRM pick-up");
     expect(html).toContain('<span class="muted">Never</span>'); // the automatic run has not happened
     expect(html).toContain('data-pf="details" data-org="alpha"');
@@ -29,7 +29,7 @@ describe("the platform console", () => {
     expect(html).toContain('data-pf-feature="alpha|home"');
     expect(html).toMatch(/checked[^>]*data-pf-feature="alpha\|home"/);
     expect(html).toContain('id="pf-dkind"');
-    expect(html).toContain("Sample data can only be loaded in a test organisation.");
+    expect(html).toContain("Sample data can only be loaded in a sandbox.");
     expect(html).not.toMatch(/hash/i);
   });
   it("shows the platform administrators and the platform's own activity", () => {

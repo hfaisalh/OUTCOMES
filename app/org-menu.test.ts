@@ -3,16 +3,16 @@ import { describe, expect, it } from "vitest";
 import { orgMenu, signInLabel } from "./org-menu";
 
 describe("the organisation switcher", () => {
-  it("lists each organisation as a button, marks where you are, and labels a test organisation", () => {
-    const html = orgMenu(["mwf", "mwf-test"], "mwf");
+  it("lists each organisation as a button, marks where you are, and labels a sandbox", () => {
+    const html = orgMenu(["mwf", "sandbox"], "mwf");
     expect(html).toContain("Organisations");
     expect(html).toContain('data-org="_platform"'); // the button to the platform console
     expect(html).toContain("Platform settings");
-    expect(html).toContain('data-action="switch-org" data-org="mwf-test"');
+    expect(html).toContain('data-action="switch-org" data-org="sandbox"');
     expect(html).toContain('aria-current="true"'); // only the one you are in
     expect(html.match(/aria-current/g)?.length).toBe(1);
     expect(html).toContain("\u2713"); // the tick
-    expect(html).toContain('<span class="pm-tag">test</span>');
+    expect(html).toContain('<span class="pm-tag">sandbox</span>');
   });
   it("shows nothing to anyone who has no organisations to switch to, and escapes a name", () => {
     expect(orgMenu(undefined, "mwf")).toBe("");

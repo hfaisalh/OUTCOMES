@@ -19,6 +19,10 @@ Three parts, loaded in this order:
 - **Load sample scenario** touches only the sample gifts. It does not change your real gifts, records, workflows, benefit connections, days to fulfil or automatic settings. To see the report loop, moving and reminders at work, switch them on yourself on Workflows and Rules (they are settings, so you can).
 - **Best of all: a separate test organisation** (below), so nothing real is near it.
 
+## The sandbox (DECISIONS 372)
+
+The easiest way: `node --env-file=.env.local scripts/db-copy-setup.mjs --from mwf --to sandbox --sandbox --yes`. Then a platform administrator opens `sandbox` from the account menu, adds people on the Users page, uploads the files in `samples/world/` and loads the sample setup and scenario.
+
 ## A separate test organisation (DECISIONS 331)
 
 Everything OUTCOMES keeps is kept by organisation, so a second organisation, `mwf-test`, has its own setup, gifts and records, apart from the real one. It runs on the same site and database.

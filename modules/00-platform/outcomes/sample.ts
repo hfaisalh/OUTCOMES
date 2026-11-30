@@ -41,7 +41,7 @@ export async function sampleScenarioRemove(c: OutCtx): Promise<HttpResponse> {
 // Rule (DECISIONS 337): sample data may be LOADED only in an organisation marked test (a platform administrator marks it). Removing it is allowed anywhere, so sample data that is already there can be taken away.
 export async function sampleScenarioLoad(c: OutCtx): Promise<HttpResponse> {
   const { d, org, config, b, fw, at, S, fail, save, reply } = c;
-  if ((b["action"] === "sample-load" || b["action"] === "sample-scenario-load") && config.orgKind !== "test") return fail("Sample data can only be loaded in a test organisation. Ask a platform administrator to make one, or to mark this organisation as a test.");
+  if ((b["action"] === "sample-load" || b["action"] === "sample-scenario-load") && config.orgKind !== "test") return fail("Sample data can only be loaded in a sandbox. Ask a platform administrator to make one, or to mark this organisation as a sandbox.");
   const samplePartnerIds = new Set(S.projects.filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => p.id));
   if (!hasSample({ giftProjects: S.giftProjects, register: S.beneficiaries })) return fail("Load the sample setup first.");
   const all = await d.store.listWorkOrders(org);
@@ -78,7 +78,7 @@ export async function sampleScenarioLoad(c: OutCtx): Promise<HttpResponse> {
 // The sample setup (DECISIONS 168): invented partners, projects, clusters, beneficiaries and enrolments, loaded and removed as one.
 export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
   const { d, org, config, b, fw, at, S, fail, save, reply } = c;
-  if ((b["action"] === "sample-load" || b["action"] === "sample-scenario-load") && config.orgKind !== "test") return fail("Sample data can only be loaded in a test organisation. Ask a platform administrator to make one, or to mark this organisation as a test.");
+  if ((b["action"] === "sample-load" || b["action"] === "sample-scenario-load") && config.orgKind !== "test") return fail("Sample data can only be loaded in a sandbox. Ask a platform administrator to make one, or to mark this organisation as a sandbox.");
   const state = { partners: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, register: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, allocations: S.allocations };
   let message = "";
   let next: SampleState = state;
