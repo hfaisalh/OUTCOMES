@@ -1472,3 +1472,8 @@ A team member listed cases beyond what the CRM is set up for (age wishes, event-
 - **A new plan after a Direct Debit change does not reliably keep the child** (when the CRM gives it a new subscription ID). It stayed with the same child only when no other place was freer; it moved to another child when an earlier one was free; a newer donor could take the child first.
 - Agreed: a benefit chosen by hand for a "most needed" gift applies to that gift alone, or its whole recurring plan. A special request is noted on the donation in the CRM (`gift_note`). The brief asks for it and for `replaces_subscription_id`.
 
+382. (30/11/26) Of the three faults in decision 381, one is left to build.
+- Fault 1 (Custom Amount gifts cannot be assigned) is left as it is: Faisal says custom amounts carry no feedback trigger, so they do not come into OUTCOMES. A change started for it was removed before it was published. If a custom amount gift ever gets the per-gift feedback switch (decision 380), this must be looked at again.
+- Fault 2 (endless pump plans) is dropped: MWF does not sell pumps on an endless plan.
+- Fault 3 (a new plan after a Direct Debit change): Faisal's rule, still to build. The place is held until the expected payment date plus 7 days. If the payment does not come and a similar plan with another ID exists, OUTCOMES asks whether it is a continuation; if yes, it joins the same journey and allocation.
+
