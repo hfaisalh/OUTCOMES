@@ -107,7 +107,8 @@ export function buildAttention(input: TriageInput): AttentionItem[] {
   // Section: a new plan that may be an old one carried on (DECISIONS 383). It clears itself when a person answers.
   for (const c of input.today ? openContinuations(input.workOrders, input.today) : []) {
     const money = (n: number): string => `${c.currency ? `${c.currency} ` : ""}${n}`;
-    out.push({ id: `continuation:${c.oldSub}>${c.newSub}`, kind: "continuation", title: `Is this the same sponsorship? ${c.supporterName}, ${c.itemName}`, detail: `The earlier plan (${money(c.oldAmount)}) was expected on ${c.expected}. A new plan (${money(c.newAmount)}) was first paid on ${c.newFirstPaid}. The beneficiary is kept until you answer, and the new plan is not given another.`, continuation: { oldSub: c.oldSub, newSub: c.newSub }, status: "open" });
+    const uk = (d: string): string => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(2, 4)}`; // dates read as in the rest of the app
+    out.push({ id: `continuation:${c.oldSub}>${c.newSub}`, kind: "continuation", title: `Is this the same sponsorship? ${c.supporterName}, ${c.itemName}`, detail: `The earlier plan (${money(c.oldAmount)}) was expected on ${uk(c.expected)}. A new plan (${money(c.newAmount)}) was first paid on ${uk(c.newFirstPaid)}. The beneficiary is kept until you answer, and the new plan is not given another.`, continuation: { oldSub: c.oldSub, newSub: c.newSub }, status: "open" });
   }
 
   // Section: problems found when a file was imported.
