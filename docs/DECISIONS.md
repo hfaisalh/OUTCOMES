@@ -1490,3 +1490,9 @@ Faisal: the CRM cannot say which plan replaces which; keep the donor's place to 
 - Not built: one-off outcomes for a request that fits no existing benefit.
 - Legacy data: the legacy export only adds a note of what a carried-over plan paid on the old site, so it is not needed to fulfil carried-over plans. The CRM does store legacy order lines with their items; the brief asks for them as an optional resource.
 
+385. (30/11/26) Quality visits, preferred institute and delivery cost.
+- A quality visit only scores the partner. It never holds back a donor report.
+- When a donor's preferred institute is full, the gift goes elsewhere. It does not wait.
+- A delivery record carries a cost from the start, for impact value later. The cost is the agreed rate: each assignment already records the agreement it was made under (decision 343), so the delivery record takes the rate from that agreement.
+- Not built yet. The order of work is in the roadmap under Suggested order.
+

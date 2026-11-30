@@ -16,7 +16,7 @@ describe("the sample world", () => {
   it("is read cleanly: three files recognised, every line a paid gift line", () => {
     expect("rows" in r).toBe(true);
     if (!("rows" in r)) return;
-    expect(r.rows.length).toBe(65);
+    expect(r.rows.length).toBe(69);
     expect(r.issues.filter((i) => i.code === "missing_column")).toEqual([]);
   });
   it("has every kind of gift: sponsorships that run until cancelled, a limited scholarship, pumps paid once and in instalments, a home, a camp and a gift that needs no feedback", () => {

@@ -15,3 +15,5 @@ Plan ID,Plan status,Instalments planned,Until cancelled,Instalments paid,Gateway
 614,completed,4,No,4,sub_world_614,7614,
 615,active,4,No,2,sub_world_615,7615,13/12/2026
 616,completed,6,No,6,sub_world_616,7616,
+617,cancelled,,Yes,2,sub_world_617,7617,
+618,active,,Yes,1,sub_world_618,7618,20/12/2026

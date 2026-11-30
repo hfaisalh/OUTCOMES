@@ -20,6 +20,18 @@ The gift journey is built from the CRM feed to a closed batch: work order, Assig
 
 After these: donor feedback (module 7 below), then partner data capture.
 
+## Suggested order (parked 30/11/26, to be built when Faisal says)
+
+| # | Step | What it covers | Can it be built unattended? |
+|---|---|---|---|
+| 1 | Staging database | A separate Neon branch so test builds stop sharing the live database | No: needs a Neon branch and a Vercel setting from Faisal |
+| 2 | Links to other systems, and standard statuses | Each record keeps OUTCOMES' ID plus a list of system and ID; a small set of statuses that every workflow stage rolls up to | Yes |
+| 3 | Upload screen | The Salesforce files and the sponsorship list: matching, preview, unmatched list, drag to correct, sandbox first, nothing sent to donors | Yes, in the sandbox, behind a switch. Faisal reviews before real data |
+| 4 | Delivery record and sync queue | One entry per benefit received, with its agreed rate; changes for another system queued, retried and logged | The record yes. Sending to Salesforce needs the developer's agreement |
+| 5 | Evidence form builder, then the offline field app, then quality visits | Fields, photos and location per stage, versioned; installable web app that works offline; random visits that only score the partner (decision 385) | The form builder yes. The field app needs the agents' phone types |
+
+Rules for all of it: add beside what exists, behind feature switches; Salesforce stays a preset; a preferred institute that is full means the gift goes elsewhere (decision 385).
+
 ## Built
 
 | # | Module | State | What it does |

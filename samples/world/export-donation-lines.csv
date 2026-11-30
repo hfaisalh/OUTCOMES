@@ -64,3 +64,7 @@ Line ID,Item Name,Item Code,Project,Cause,Intention,Instalment no,Subscription I
 30063,Medical Camp (One Day),MWF-MED-001,Medical Camps,Health,Sadaqah,,0,1,REF-3063,Paid,Website,GBP,100,Credit / Debit Card,Stripe,D212,29/09/2026 14:00,One-time,Sample,Supporter M,,100
 30064,General Donation,MWF-GEN-001,Where Needed Most,General,Sadaqah,,0,1,REF-3064,Paid,Website,GBP,20,Credit / Debit Card,Stripe,D213,24/11/2026 14:28,One-time,Sample,Supporter N,,20
 30065,General Donation,MWF-GEN-001,Where Needed Most,General,Sadaqah,,0,1,REF-3065,Paid,Website,GBP,20,Credit / Debit Card,Stripe,D200,06/11/2026 16:34,One-time,Sample,Supporter A,,20
+30066,Custom Amount,MWF-CUS-001,Water for Villages,General,Sadaqah,,0,1,REF-3066,Paid,Website,GBP,475,Credit / Debit Card,Stripe,D214,26/11/2026 12:14,One-time,Sample,Supporter O,,475
+30067,Orphan Sponsorship Monthly,MWF-ORP-001,Aghosh Orphan Home,Orphans,Sadaqah,1,617,1,REF-3067,Paid,Website,GBP,30,Credit / Debit Card,Stripe,D215,19/09/2026 16:10,Monthly,Sample,Supporter P,,30
+30068,Orphan Sponsorship Monthly,MWF-ORP-001,Aghosh Orphan Home,Orphans,Sadaqah,2,617,1,REF-3068,Paid,Website,GBP,30,Credit / Debit Card,Stripe,D215,19/10/2026 10:40,Monthly,Sample,Supporter P,,30
+30069,Orphan Sponsorship Monthly,MWF-ORP-001,Aghosh Orphan Home,Orphans,Sadaqah,1,618,1,REF-3069,Paid,Website,GBP,30,Credit / Debit Card,Stripe,D215,20/11/2026 10:56,Monthly,Sample,Supporter P,,30

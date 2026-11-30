@@ -8,6 +8,7 @@
  * Rules:
  * - Rule: every donor is "Sample Supporter" and nothing holds an email, phone or address. Never put real data here.
  * - Covers: sponsorships that run until cancelled (new, mid-way, paused, cancelled, overdue), a limited scholarship (one finished), pumps paid once and in instalments, a home, a family start, a medical camp and a gift that needs no feedback.
+ * - Covers: a custom amount (the benefit is chosen by hand, DECISIONS 384) and a plan replaced by a new one (the continuation question, DECISIONS 383). Both are added last, so the earlier line and plan numbers never move.
  */
 
 export type Cell = string | number;
@@ -29,6 +30,7 @@ export function sampleWorldTables(day: string): SampleTables {
     BLD: { code: "MWF-BLD-001", name: "Build A Home", cause: "Housing", causeSku: "HOU", project: "Homes for Families", feedback: "Feedback report", sub: "Yes", planned: "6", cancel: "No", cost: 500, period: "Recurring", intention: "Sadaqah Jariyah" },
     FAM: { code: "MWF-FAM-001", name: "Family Startup", cause: "Livelihood", causeSku: "LIV", project: "Livelihood Fund", feedback: "Feedback report", sub: "No", planned: "", cancel: "", cost: 250, period: "One-time", intention: "Sadaqah" },
     MED: { code: "MWF-MED-001", name: "Medical Camp (One Day)", cause: "Health", causeSku: "HEA", project: "Medical Camps", feedback: "Feedback report", sub: "No", planned: "", cancel: "", cost: 100, period: "One-time", intention: "Sadaqah" },
+    CUS: { code: "MWF-CUS-001", name: "Custom Amount", cause: "General", causeSku: "GEN", project: "Water for Villages", feedback: "Feedback report", sub: "No", planned: "", cancel: "", cost: 475, period: "One-time", intention: "Sadaqah" },
     GEN: { code: "MWF-GEN-001", name: "General Donation", cause: "General", causeSku: "GEN", project: "Where Needed Most", feedback: "Acknowledgement only", sub: "No", planned: "", cancel: "", cost: 20, period: "One-time", intention: "Sadaqah" },
   };
 
@@ -49,7 +51,7 @@ export function sampleWorldTables(day: string): SampleTables {
   let line = 30000, order = 3000, planId = 600, d = 0;
   const add = (key: string, offset: number, n: Cell, sub: Cell, donor: string): void => {
     const it = ITEMS[key]!;
-    lines.push([++line, it.name, it.code, it.project, it.cause, it.intention, sub ? n : "", sub ? sub : "0", 1, `REF-${++order}`, "Paid", "Website", "GBP", it.cost, "Credit / Debit Card", "Stripe", `D${200 + DONORS.indexOf(donor)}`, dmy(offset), it.period, "Sample", `Supporter ${donor}`, "", it.cost]);
+    lines.push([++line, it.name, it.code, it.project, it.cause, it.intention, sub ? n : "", sub ? sub : "0", 1, `REF-${++order}`, "Paid", "Website", "GBP", it.cost, "Credit / Debit Card", "Stripe", `D${200 + donor.charCodeAt(0) - "A".charCodeAt(0)}`, dmy(offset), it.period, "Sample", `Supporter ${donor}`, "", it.cost]);
   };
   for (const [key, start, paid, status, nextDueOffset] of PLANS) {
     const it = ITEMS[key]!; const id = ++planId; const gap = key === "BLD" || key === "LPU" ? 30 : 30;
@@ -59,7 +61,18 @@ export function sampleWorldTables(day: string): SampleTables {
     plans.push([id, status, it.planned, it.cancel === "Yes" ? "Yes" : "No", paid, `sub_world_${id}`, 7000 + id, status === "active" || status === "paused" ? dmy(next).slice(0, 10) : ""]);
   }
   for (const [key, offset] of ONCE) add(key, offset, "", "", DONORS[d++ % DONORS.length]!);
-  const catalogue = [["Item SKU", "Item", "Cause SKU", "Cause", "Feedback type", "Subscription", "Instalments", "Continues until cancelled"], ...Object.values(ITEMS).map((i) => [i.code, i.name, i.causeSku, i.cause, i.feedback, i.sub, i.planned, i.cancel])];
+  // A custom amount: the donor chose the figure, so a person says what it pays for.
+  add("CUS", -2, "", "", "O");
+  // A replaced plan: the same sponsor's first plan stops, and a new one for the same benefit starts when the next payment was due.
+  const replaced = (offsets: number[], status: string): void => {
+    const id = ++planId;
+    offsets.forEach((offset, k) => add("ORP", offset, k + 1, id, "P"));
+    plans.push([id, status, "", "Yes", offsets.length, `sub_world_${id}`, 7000 + id, status === "active" ? dmy(offsets[offsets.length - 1]! + 30).slice(0, 10) : ""]);
+  };
+  replaced([-70, -40], "cancelled");
+  replaced([-8], "active");
+  // "Donor chooses" in a price column is how the catalogue marks a custom amount item (DECISIONS 129).
+  const catalogue = [["Item SKU", "Item", "Cause SKU", "Cause", "Feedback type", "Subscription", "Instalments", "Continues until cancelled", "Price 1"], ...Object.values(ITEMS).map((i) => [i.code, i.name, i.causeSku, i.cause, i.feedback, i.sub, i.planned, i.cancel, i.code === ITEMS["CUS"]!.code ? "Donor chooses" : i.cost])];
   return { lines, catalogue, plans };
 }
 

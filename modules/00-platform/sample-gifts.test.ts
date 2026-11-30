@@ -5,6 +5,7 @@
  * Who calls it: vitest. Depends on: the handlers and the memory store. Invented data throughout.
  */
 import { describe, expect, it } from "vitest";
+import { openContinuations } from "../04b-commitments/continuation";
 import { handleDemoLogin, handleOutcomes, type Deps, type HttpRequest } from "./handlers";
 import { isSampleGift } from "./outcomes/sample-gifts";
 import { defaultConfig, memoryStore } from "./store";
@@ -25,7 +26,11 @@ describe("sample data in an empty sandbox", () => {
     expect((await post("sample-load")).status).toBe(200);
     const gifts = await d.store.listWorkOrders("demo");
     expect(gifts.length).toBeGreaterThan(40);
-    expect(gifts.every((w) => isSampleGift(w) && (w.frameworkId ?? "") !== "")).toBe(true);
+    expect(gifts.every((w) => isSampleGift(w) && (w.customAmount === true || (w.frameworkId ?? "") !== ""))).toBe(true);
+    // The two cases a tester could not otherwise see: a custom amount, and a plan replaced by a new one.
+    expect(gifts.filter((w) => w.customAmount === true)).toHaveLength(1);
+    const asked = openContinuations(gifts, "2027-03-15");
+    expect(asked.map((c) => c.supporterName)).toEqual(["Sample Supporter P"]);
     const c = (await d.store.getConfig("demo"))!;
     expect(c.beneficiaries!.records.length).toBeGreaterThan(0);
     expect((await post("sample-scenario-load")).status).toBe(200);
