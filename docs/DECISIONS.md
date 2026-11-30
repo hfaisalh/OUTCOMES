@@ -1458,3 +1458,11 @@ Faisal: a care home may have a pump installed by one partner, Hifz tuition from 
 - The server refused that role the records the figures are counted from. It may now read them, trimmed on the server (`modules/00-platform/dashboard-view.ts`): no donor name or ID, no beneficiary name, ID number, guardian or notes, no partner contacts or rates, no typed notes, no names of who did what. It still cannot change anything or read a history.
 - On screen its dashboard has no links into other pages, no Getting started card and no editing button.
 
+380. (30/11/26) Special requests, unusual gifts, reps and pledges: what was agreed, before building.
+A team member listed cases beyond what the CRM is set up for (age wishes, event-day choice, late start, plate names, bulls from general amounts, offline gifts, rep copies). Faisal's answers:
+- **Donor request on a gift:** recorded by whoever takes the call; stops automatic assignment and allocation until handled; the partner sees it once assigned; it can be refused, and the person contacted tells the donor.
+- **Unusual gifts:** no new catalogue items by staff. The gift goes to the cause's most needed item, with a **Requires feedback** switch at gift entry or the POS. OUTCOMES then gives that one gift a benefit by hand so it flows through a workflow.
+- **Reps** take donations and do not sign in to OUTCOMES. The feed sends the rep's ID and name; a rep picks up reports from the donor profile in the CRM.
+- **A request before the gift arrives** is unlikely, except pledges, which may flow with or without waiting for full payment.
+- Added to the CRM brief and feed spec. Nothing is built. To test first: whether a Custom Amount gift can ever be assigned, whether an endless pump plan makes more than one pump, and whether a changed Direct Debit loses the beneficiary.
+

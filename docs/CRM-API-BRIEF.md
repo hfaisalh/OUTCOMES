@@ -51,6 +51,39 @@ Please build a read API on the CRM for OUTCOMES, our fulfilment and donor-feedba
 | `plan_next_due` | The plan's next due date, `YYYY-MM-DD` |
 | `plan_paid` | How many payments the plan has taken |
 
+### The rep, a feedback switch on one gift, and pledges
+
+These are needed in the feed (part A), and the second also needs a small change in the CRM and POS.
+
+**1. The rep.** Some gifts have a rep: the person who solicited the gift or looks after the donor. Send the rep on every line that has one:
+
+| Column | Value |
+|---|---|
+| `credit_1_role` | `agent` |
+| `credit_1_id` | The rep's ID in the CRM |
+| `credit_1_name` | The rep's display name only, no contact details |
+
+Leave all three empty when there is no rep. Tell us which CRM field holds the rep.
+
+**2. A "Requires feedback" switch on one gift.** Add the switch to the gift entry screen and the POS, off by default, for a gift whose item does not normally need feedback (a one-off or unusual request). No new catalogue item is needed.
+
+| Column | Value |
+|---|---|
+| `item_feedback` | `2` when the item needs feedback, **or** this gift's switch is on |
+| `feedback_by_hand` | `1` when only this gift's switch is on, else empty |
+
+`item_id` and `item_name` stay as the item the gift went to (often the cause's "most needed" item). Switching it on or off later must count as a change, so the line comes again in the next `since` read.
+
+**3. Pledges.** A gift may be entered as a pledge and paid over time. We may start the work at once, or only when the pledge is fully paid. Please tell us how pledges are stored, then send on each line that belongs to one:
+
+| Column | Value |
+|---|---|
+| `pledge_id` | The pledge's ID, empty when the line is not part of a pledge |
+| `pledge_total` | The amount pledged |
+| `pledge_paid` | The amount paid so far |
+
+Also tell us: does a pledge with nothing paid yet have any record we can read, and can its feedback switch be set when the pledge is made?
+
 ## B. Report-back
 
 `POST <base>/report-back` with the second token:
@@ -63,6 +96,7 @@ Please build a read API on the CRM for OUTCOMES, our fulfilment and donor-feedba
 - The same item may be sent twice, so update rather than add.
 - It may write only to its own table, nowhere else in the CRM.
 - To begin with it is enough to save what arrives. Showing it in the CRM can come later.
+- Later: show the status and the report link (`reportUrl`) on the donor's profile, so the donor's rep can pick up the report in the rep portal. Apply your own rule that a rep sees only their own donors. OUTCOMES does not send the link yet.
 
 ## C. General read API
 
@@ -141,5 +175,7 @@ Tell us: can the CRM send a single message when another system asks, which servi
 - Reading every page with `since` empty gives the same number of lines as the CRM holds.
 - Change one line in the sandbox: it appears in the next `since` read.
 - Pause or cancel a plan: its lines appear with the new `plan_status`.
+- A gift with a rep carries the rep's ID and name.
+- Switch "Requires feedback" on for one gift whose item does not need it: the line appears with `item_feedback` `2` and `feedback_by_hand` `1`.
 - Post the same message twice: the donor (in the sandbox, the record) gets it once.
 - Post a message with an email address in it as a field: it is not used.
