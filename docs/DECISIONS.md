@@ -1528,3 +1528,14 @@ The rehearsal load showed monthly bank and other payments loaded as one-off gift
 390. (30/11/26) A joined plan keeps every payment's own plan ID.
 In the rehearsal organisation, joining a plan that had already taken in a later one overwrote the later plan's ID, so the next import would not have recognised it. A payment now keeps the ID the CRM gave it, however many times its plan is joined on (completes 383).
 
+391. (30/11/26) Amounts that do not match the catalogue save up; payment rules become settings. Agreed, not built.
+Salesforce holds Direct Debits set up by hand and naming an item (for example a monthly amount to Small Pump that matches neither the price nor the instalment breakdown). Faisal expects no new cases like this, but the old ones exist.
+- For pumps, the money saves up: each full price (Small Pump 180 GBP) makes one pump. This changes decision 382, which said there are no endless pump plans.
+- Rules for reading payments must not be fixed in code. The Rules page shows them and lets a person change the choice as the data becomes clearer, including later when Direct Debit is a payment method on the website and POS.
+
+392. (30/11/26) A monthly payment recorded in parts is one payment.
+Faisal: two Direct Debit lines of 20 and 30 on 15/01 add up to the 50 collected every month after, and belong to it. OUTCOMES had made three plans.
+- Lines of one day are one payment when the donor and outcome activity match, each is a repeating payment of one unit, the amounts differ and none is paid on another day, and together they equal another payment within 95 days. Both references are kept.
+- Strict on purpose: equal or recurring amounts stay separate plans (two children). One case in the files of 30/11/26; its saved rehearsal gift was corrected.
+- To become a setting with the other payment rules (391).
+

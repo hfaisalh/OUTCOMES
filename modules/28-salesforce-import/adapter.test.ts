@@ -171,3 +171,22 @@ describe("taking an upload out", () => {
     expect(removableLines([crm(), mine("SF-1"), mine("SF-2", "p"), mine("SF-3", "p"), mine("SF-4")], new Set(["sub:p", "SF-4"]))).toEqual({ remove: ["SF-1"], kept: 3 });
   });
 });
+
+describe("a monthly payment recorded as parts on one day (DECISIONS 392)", () => {
+  const pump = (day: string, amount: string, ref: string, over: Partial<Record<(typeof GIFT_COLUMNS)[number], string>> = {}): SfRecord => gift({ "Donation Date": day, "Converted Original Amount": amount, "Legacy Reference No.": ref, "Payment Method": "Direct Debit", Channel: "Recurring Schedule", "Outcome Activity: Name": "Small Pump Where Most Needed", "Outcome Activity: Benefit: Benefit Name": "Small Pump", ...over });
+  it("is one payment of the plan that follows", () => {
+    const r = run([pump("15/01/2026", "20.00", "DD-1"), pump("15/01/2026", "30.00", "DD-1A"), pump("15/02/2026", "50.00", "DD-2"), pump("15/03/2026", "50.00", "DD-3")]);
+    expect(r.rows.map((x) => [x["paid_at"], x["line_total"], x["instalment_number"]])).toEqual([["2026-01-15", "50", "1"], ["2026-02-15", "50", "2"], ["2026-03-15", "50", "3"]]);
+    expect(new Set(r.rows.map((x) => x["subscription_id"])).size).toBe(1);
+    expect(r.rows[0]!["transaction_ref"]).toBe("DD-1 + DD-1A");
+    expect(r.leftOut.joinedPart).toBe(1);
+    expect(r.rows.length + Object.values(r.leftOut).reduce((a, b) => a + b, 0)).toBe(r.read);
+  });
+  it("is left alone when a part's amount is paid on another day too, when the parts are equal, or when nothing matches the sum", () => {
+    const own = run([pump("15/01/2026", "20.00", "A"), pump("15/01/2026", "30.00", "B"), pump("15/02/2026", "20.00", "C"), pump("15/02/2026", "50.00", "D")]);
+    const equal = run([pump("15/01/2026", "25.00", "A"), pump("15/01/2026", "25.00", "B"), pump("15/02/2026", "50.00", "C")]);
+    const none = run([pump("15/01/2026", "20.00", "A"), pump("15/01/2026", "30.00", "B"), pump("15/02/2026", "45.00", "C")]);
+    for (const r of [own, equal, none]) expect(r.leftOut.joinedPart).toBe(0);
+  });
+});
+

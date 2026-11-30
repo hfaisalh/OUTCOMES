@@ -20,6 +20,7 @@ import type { SfFiles, SfRecord } from "./files.js";
 import { crmByOrder, crmItems, donorOf, isoDay, likelySameDonors, linkDonors, norm, sameGift, slug, suggestItem, type Existing, type ItemChoice, type SameDonor } from "./matching.js";
 import { lookalikes } from "./lookalikes.js";
 import { plansOf, unsureLines } from "./plans.js";
+import { joinParts } from "./split-parts.js";
 
 export const MAX_QUANTITY = 24;
 
@@ -34,10 +35,10 @@ export interface SfOptions {
   includeUnsure?: boolean; // load unsure sponsorship payments as one-off gifts anyway (DECISIONS 389)
 }
 
-export type LeftOut = "notImplementable" | "beforeFrom" | "notPaid" | "futureDate" | "noDonor" | "badQuantity" | "fromCrm" | "looksFromCrm" | "websiteNotInCrm" | "mayBelongToPlan" | "severalMonths";
+export type LeftOut = "notImplementable" | "beforeFrom" | "notPaid" | "futureDate" | "noDonor" | "badQuantity" | "fromCrm" | "looksFromCrm" | "websiteNotInCrm" | "mayBelongToPlan" | "severalMonths" | "joinedPart";
 export const LEFT_OUT_WORDS: Record<LeftOut, string> = {
   notImplementable: "Not tagged implementable", beforeFrom: "Dated before your start date", notPaid: "Not paid (unpaid, refunded or written off)", futureDate: "Dated in the future or no date",
-  noDonor: "No donor number", badQuantity: "A share of one, or an unusually large quantity", fromCrm: "Already brought in by the CRM files", looksFromCrm: "Looks like a gift the CRM files already brought", websiteNotInCrm: "Website gift your CRM files do not have", mayBelongToPlan: "Single sponsorship payment from a donor who also has a plan for it", severalMonths: "Sponsorship payment worth three months or more",
+  noDonor: "No donor number", badQuantity: "A share of one, or an unusually large quantity", fromCrm: "Already brought in by the CRM files", looksFromCrm: "Looks like a gift the CRM files already brought", websiteNotInCrm: "Website gift your CRM files do not have", mayBelongToPlan: "Single sponsorship payment from a donor who also has a plan for it", severalMonths: "Sponsorship payment worth three months or more", joinedPart: "Part of one payment recorded in two lines (added to the other line)",
 };
 export interface HeldLine { reason: LeftOut; ref: string; date: string; donor: string; benefit: string; quantity: string }
 export interface BenefitRow { benefit: string; lines: number; recurring: number; itemId: string; itemName: string; chosen: string }
@@ -69,7 +70,7 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
   const catalogue = options.catalogue ?? [];
   const items = crmItems(existing, catalogue);
   const saved = new Set(existing.map((w) => w.key));
-  const leftOut: Record<LeftOut, number> = { notImplementable: 0, beforeFrom: 0, notPaid: 0, futureDate: 0, noDonor: 0, badQuantity: 0, fromCrm: 0, looksFromCrm: 0, websiteNotInCrm: 0, mayBelongToPlan: 0, severalMonths: 0 };
+  const leftOut: Record<LeftOut, number> = { notImplementable: 0, beforeFrom: 0, notPaid: 0, futureDate: 0, noDonor: 0, badQuantity: 0, fromCrm: 0, looksFromCrm: 0, websiteNotInCrm: 0, mayBelongToPlan: 0, severalMonths: 0, joinedPart: 0 };
   const held: HeldLine[] = [];
   let keep: { g: SfRecord; day: string; no: string; name: string; quantity: number }[] = [];
   const recognised = new Set<string>(); // CRM gifts already matched by order number
@@ -94,6 +95,11 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
     else if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) skip("badQuantity", g);
     else keep.push({ g, day, no: donor.no, name: donor.name, quantity });
   }
+
+  // Rule (DECISIONS 392): a monthly payment recorded as parts on one day is one payment again.
+  const parts = joinParts(keep.map((k) => k.g));
+  leftOut.joinedPart = parts.absorbed.size;
+  keep = keep.filter((k) => !parts.absorbed.has(k.g["Name"] ?? "")).map((k) => ({ ...k, g: parts.joined.get(k.g["Name"] ?? "") ?? k.g }));
 
   // --- Items, donors and plans ---
   const benefits = new Map<string, BenefitRow>();

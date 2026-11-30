@@ -20,5 +20,6 @@
 | lookalikes.ts | finds Salesforce gifts that are probably gifts the CRM files already brought, although no order number says so (DECISIONS 388) |
 | matching.ts | recognises what Salesforce and the CRM both hold: the same gift, the same donor and the same benefit (DECISIONS 386) |
 | plans.ts | works out recurring sponsorship plans from the payments, because many have no plan record in Salesforce, and finds the sponsorship payments that need a... |
+| split-parts.ts | puts back together a monthly payment that Salesforce recorded as two or more lines on one day, for example 20 and 30 in January where 50 is paid every other... |
 | undo.ts | says which uploaded Salesforce lines may be taken out again (DECISIONS 386) |
 <!-- files:end -->
