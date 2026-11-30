@@ -44,6 +44,7 @@ import "./dashboard/scatter-open";
 import "./home/home-events";
 import "./timeline/timeline-events";
 import { installGiftBenefitEvents } from "./events/gift-benefit-events";
+import { installSalesforceEvents } from "./events/salesforce-events";
 import "./portal/partner-history-load";
 
 // --- Set-up that needs the shell's calls ---
@@ -72,6 +73,7 @@ installAssignEvents();
 installHistoryWindow();
 installAllocateEvents();
 installGiftBenefitEvents();
+installSalesforceEvents();
 installAgreementEvents();
 installReleaseEvents();
 installSampleEvents();

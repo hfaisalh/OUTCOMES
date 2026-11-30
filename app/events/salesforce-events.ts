@@ -1,0 +1,62 @@
+/**
+ * salesforce-events.ts
+ *
+ * What it does: the choosing, ticking, dragging and buttons of the Salesforce files card (DECISIONS 386).
+ * Who calls it: app/main.ts, once. Depends on: app/session/salesforce.ts, the outcome change, the live reload and the draw.
+ * Data flow: a change updates the choices and the preview is worked out again; Load and Remove change the saved data.
+ */
+
+import { draw } from "../draw/draw";
+import { outcomeChange } from "../outcomes/outcome-change";
+import { reloadLive } from "../session/live";
+import { loadSalesforce, readSalesforce, recompute, sfUi } from "../session/salesforce";
+import { state } from "../state";
+
+// Redraws with the same lists left open, so a tick does not close what the person is reading.
+function again(): void {
+  const open = [...document.querySelectorAll<HTMLDetailsElement>("details[data-sf-keep]")].filter((d) => d.open).map((d) => d.dataset.sfKeep);
+  recompute();
+  draw();
+  for (const k of open) document.querySelector(`details[data-sf-keep="${k}"]`)?.setAttribute("open", "");
+}
+
+export function installSalesforceEvents(): void {
+  document.addEventListener("change", (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.id === "sf-files") return void readSalesforce([...(t.files ?? [])]);
+    if (t.id === "sf-from") sfUi.from = t.value;
+    else if (t.dataset?.sfWebsite !== undefined) sfUi.includeWebsite = t.checked;
+    else if (t.dataset?.sfBenefit !== undefined) sfUi.benefitAs = { ...sfUi.benefitAs, [t.dataset.sfBenefit]: t.value };
+    else if (t.dataset?.sfDonor !== undefined) sfUi.sameDonors = t.checked ? [...sfUi.sameDonors, t.dataset.sfDonor] : sfUi.sameDonors.filter((x) => x !== t.dataset.sfDonor);
+    else return;
+    again();
+  });
+  // Drag a CRM item onto a benefit row: the same as choosing it from the row's list.
+  document.addEventListener("dragstart", (e) => {
+    const chip = (e.target as HTMLElement).closest?.("[data-sf-item]") as HTMLElement | null;
+    if (chip) e.dataTransfer?.setData("text/x-sf-item", chip.dataset.sfItem ?? "");
+  });
+  document.addEventListener("dragover", (e) => {
+    if ((e.target as HTMLElement).closest?.("[data-sf-drop]") && e.dataTransfer?.types.includes("text/x-sf-item")) e.preventDefault();
+  });
+  document.addEventListener("drop", (e) => {
+    const row = (e.target as HTMLElement).closest?.("[data-sf-drop]") as HTMLElement | null;
+    const item = e.dataTransfer?.getData("text/x-sf-item") ?? "";
+    if (!row || item === "") return;
+    e.preventDefault();
+    sfUi.benefitAs = { ...sfUi.benefitAs, [row.dataset.sfDrop ?? ""]: item };
+    again();
+  });
+  document.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest?.("[data-sf]") as HTMLElement | null;
+    if (!b) return;
+    if (b.dataset.sf === "load") {
+      if (window.confirm(`Load ${sfUi.result?.rows.length ?? 0} gifts from Salesforce? You can remove them later while no work has started on them.`)) void loadSalesforce();
+      return;
+    }
+    if (!window.confirm("Remove the Salesforce gifts that no work has started on? CRM gifts are not touched.")) return;
+    void outcomeChange({ action: "sf-remove" })
+      .then(() => { const said = state.message; return state.live() ? reloadLive().then(() => { state.message = said; }) : undefined; })
+      .then(() => { sfUi.note = state.message; again(); });
+  });
+}

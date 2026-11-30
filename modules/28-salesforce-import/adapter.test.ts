@@ -1,0 +1,121 @@
+/**
+ * adapter.test.ts
+ *
+ * What it does: shows the Salesforce preset's rules with invented data (DECISIONS 386). Tests double as examples.
+ * Who calls it: vitest. Depends on: this module and the feed reader.
+ */
+import { describe, expect, it } from "vitest";
+import { MWF_CRM_CONFIG, readFeed } from "../01c-crm-connector/feed";
+import { planWorkOrders, type WorkOrder } from "../01c-crm-connector/work-orders";
+import { auditFeed } from "../01f-batch-audit/audit";
+import { adaptSalesforce, type SfOptions } from "./adapter";
+import { GIFT_COLUMNS, recogniseFiles, type SfRecord } from "./files";
+import { removableLines } from "./undo";
+
+let n = 0;
+const gift = (over: Partial<Record<(typeof GIFT_COLUMNS)[number], string>> = {}): SfRecord => ({
+  Name: `GTD-${++n}`, "Legacy Donor Name": "100001 - Ms Sample Person", "Legacy Reference No.": `R-${n}`, "Donation Date": "05/10/2026", Status: "Paid", "Converted Original Amount": "30.00",
+  "Payment Method": "Cash", Channel: "Centre", "Outcome Activity: Name": "Orphan Sponsorship Where Most Needed", "Outcome Activity: Benefit: Benefit Name": "Orphan Sponsorship",
+  Intention: "Sadaqah", "Website Order Id": "-", "Gift Commitment: Name": "-", Quantity: "1.00", ...over,
+});
+const tags = (lines: SfRecord[], no: string[] = []): SfRecord[] => lines.map((g) => ({ "Gift Transaction Designation Name": g["Name"]!, "Is Implementable?": no.includes(g["Name"]!) ? "0" : "1" }));
+const options: SfOptions = { today: "2026-11-30", from: "2026-01-01", benefitAs: {}, sameDonors: [], includeWebsite: false };
+const crm = (over: Partial<WorkOrder> = {}): WorkOrder => ({
+  key: "900", lineId: "900", transactionRef: "REF-1", orderNo: "5001", paidDate: "2026-10-05", supporterId: "C7", supporterName: "Sample Person", group: "", itemId: "ORP", itemName: "Orphan Sponsorship Monthly",
+  amount: 30, quantity: 1, intention: "", subscriptionId: "", instalmentNumber: "", instalmentCount: "", categoryId: "default", status: "ready", ...over,
+});
+const run = (lines: SfRecord[], existing: WorkOrder[] = [], o: Partial<SfOptions> = {}, no: string[] = []) => adaptSalesforce({ gifts: lines, tags: tags(lines, no), problems: [] }, existing, { ...options, ...o });
+
+describe("recognising the files", () => {
+  it("knows each file by its headings, in either order", () => {
+    const lines = [gift()];
+    const f = recogniseFiles([tags(lines), lines]);
+    expect(f.problems).toEqual([]);
+    expect([f.gifts.length, f.tags.length]).toEqual([1, 1]);
+  });
+  it("refuses a gift file with a column missing, naming it", () => {
+    const { "Website Order Id": _gone, ...short } = gift();
+    expect(recogniseFiles([[short], tags([gift()])]).problems[0]).toContain("Website Order Id");
+  });
+});
+
+describe("what is loaded", () => {
+  it("counts every line once, so the counts add up", () => {
+    const lines = [gift(), gift({ Status: "Unpaid" }), gift({ "Donation Date": "12/11/2030" }), gift({ "Donation Date": "05/10/2025" }), gift({ "Legacy Donor Name": "Someone" }), gift({ Quantity: "0.40" }), gift({ Quantity: "30" }), gift()];
+    const r = run(lines, [], {}, [lines[7]!["Name"]!]);
+    expect(r.rows).toHaveLength(1);
+    expect(r.leftOut).toMatchObject({ notPaid: 1, futureDate: 1, beforeFrom: 1, noDonor: 1, badQuantity: 2, notImplementable: 1 });
+    expect(r.rows.length + Object.values(r.leftOut).reduce((a, b) => a + b, 0)).toBe(r.read);
+  });
+  it("is read by the feed as paid gifts that need feedback", () => {
+    const feed = readFeed(run([gift({ Quantity: "2.00", "Converted Original Amount": "60.00" })]).rows, MWF_CRM_CONFIG);
+    expect(feed.issues).toEqual([]);
+    expect(feed.lines[0]).toMatchObject({ needsFeedback: true, quantity: 2, amount: 30, lineTotal: 60, source: "salesforce", supporterId: "SF-100001", supporterName: "Ms Sample Person" });
+  });
+});
+
+describe("the same gift, donor and benefit", () => {
+  it("leaves out a gift the CRM files already brought, and gives that donor their CRM number everywhere", () => {
+    const r = run([gift({ "Website Order Id": "5001", Channel: "Website" }), gift({ "Donation Date": "06/11/2026" })], [crm()]);
+    expect(r.leftOut.fromCrm).toBe(1);
+    expect(r.rows[0]).toMatchObject({ supporter_id: "C7", supporter_name: "Sample Person", item_id: "ORP", item_name: "Orphan Sponsorship Monthly" });
+  });
+  it("needs the date to agree as well as the order number", () => {
+    const r = run([gift({ "Website Order Id": "5001", Channel: "Website", "Donation Date": "01/03/2026" })], [crm()]);
+    expect(r.leftOut).toMatchObject({ fromCrm: 0, websiteNotInCrm: 1 });
+    expect(run([gift({ "Website Order Id": "5001", Channel: "Website", "Donation Date": "01/03/2026" })], [crm()], { includeWebsite: true }).rows).toHaveLength(1);
+  });
+  it("only suggests a donor with the same name until a person confirms", () => {
+    const line = gift({ "Legacy Donor Name": "100009 - Mr Sample Person" });
+    const before = run([line], [crm()]);
+    expect(before.likelySame).toEqual([{ donorNo: "100009", name: "Mr Sample Person", crmId: "C7", crmName: "Sample Person" }]);
+    expect(before.rows[0]!["supporter_id"]).toBe("SF-100009");
+    expect(run([line], [crm()], { sameDonors: ["100009"] }).rows[0]!["supporter_id"]).toBe("C7");
+  });
+  it("lets a person keep a benefit separate from the CRM item", () => {
+    expect(run([gift()], [crm()], { benefitAs: { "Orphan Sponsorship": "new" } }).rows[0]!["item_id"]).toBe("SF-orphan-sponsorship");
+  });
+});
+
+describe("recurring sponsorships", () => {
+  const dd = (date: string, over: Parameters<typeof gift>[0] = {}) => gift({ "Donation Date": date, "Payment Method": "Direct Debit", Channel: "Recurring Schedule", ...over });
+  it("makes one plan from the monthly payments, numbered in order", () => {
+    const r = run([dd("01/11/2026"), dd("01/09/2026"), dd("01/10/2026")]);
+    expect(new Set(r.rows.map((x) => x["subscription_id"])).size).toBe(1);
+    expect(r.rows.map((x) => [x["paid_at"], x["instalment_number"]]).sort()).toEqual([["2026-09-01", "1"], ["2026-10-01", "2"], ["2026-11-01", "3"]]);
+    expect(r.rows[0]).toMatchObject({ plan_status: "active", plan_next_due: "2026-12-01", plan_paid: "3" });
+  });
+  it("makes two plans when two are paid the same day, and stops one with no recent payment", () => {
+    const r = run([dd("01/11/2026"), dd("01/11/2026"), dd("01/03/2026", { "Legacy Donor Name": "100002 - Mr Other" })]);
+    expect(r.plans).toEqual({ active: 2, stopped: 1 });
+  });
+  it("never joins an anonymous donor's payments", () => {
+    expect(run([dd("01/11/2026", { "Legacy Donor Name": "000001 - Anonymous" })]).rows[0]!["subscription_id"]).toBe("");
+  });
+});
+
+describe("uploading beside the CRM files", () => {
+  const options2 = { categoryByItem: {}, usesFrameworks: false, feedIsComplete: true };
+  it("adds nothing twice, and neither source calls the other's gifts missing", () => {
+    const lines = readFeed(run([gift()], [crm()]).rows, MWF_CRM_CONFIG).lines;
+    const first = planWorkOrders(lines, [crm()], options2);
+    expect(first.created).toHaveLength(1);
+    expect(first.review).toEqual([]);
+    expect(auditFeed(lines, [crm()], { complete: true }).counts.removed).toBe(0);
+    expect(planWorkOrders(lines, [crm(), ...first.created], options2).created).toEqual([]);
+    const crmFeed = readFeed([{ line_id: "901", transaction_ref: "x", status: "paid", paid_at: "2026-10-05", item_id: "ORP", item_feedback: "2" }], MWF_CRM_CONFIG).lines;
+    expect(planWorkOrders(crmFeed, first.created, options2).review).toEqual([]);
+  });
+  it("fills in the CRM order number on a gift saved before it was kept", () => {
+    const old = crm({ orderNo: undefined });
+    const again = readFeed([{ line_id: "900", order_no: "5001", transaction_ref: "REF-1", status: "paid", paid_at: "2026-10-05", supporter_id: "C7", item_id: "ORP", item_feedback: "2", amount: "30", quantity: "1" }], MWF_CRM_CONFIG).lines;
+    expect(planWorkOrders(again, [old], options2).updated[0]).toMatchObject({ orderNo: "5001" });
+  });
+});
+
+describe("taking an upload out", () => {
+  it("removes only its own lines, and keeps any that work has started on", () => {
+    const mine = (key: string, sub = "") => crm({ key, source: "salesforce", subscriptionId: sub });
+    expect(removableLines([crm(), mine("SF-1"), mine("SF-2", "p"), mine("SF-3", "p"), mine("SF-4")], new Set(["sub:p", "SF-4"]))).toEqual({ remove: ["SF-1"], kept: 3 });
+  });
+});

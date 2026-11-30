@@ -1496,3 +1496,14 @@ Faisal: the CRM cannot say which plan replaces which; keep the donor's place to 
 - A delivery record carries a cost from the start, for impact value later. The cost is the agreed rate: each assignment already records the agreement it was made under (decision 343), so the delivery record takes the rate from that agreement.
 - Not built yet. The order of work is in the roadmap under Suggested order.
 
+386. (30/11/26) Uploading Salesforce files.
+Faisal asked for an upload screen with the mapping already set, to run beside the CRM files in a real-data rehearsal organisation.
+- Two files: the gift lines report (with Website Order Id and benefit name) and the gift designations report with Is Implementable?. Files are recognised by their headings; a missing column refuses the file.
+- Only implementable lines. Left out, each counted under one reason: before the start date (starts at 01/01/2026), not paid, future dated, no donor number, a part share or more than 24 units, already brought by the CRM files, and a website gift the CRM files lack (a person may include these).
+- Same gift: the CRM order number and a date within 7 days. The CRM order number is now kept on work orders. Same donor: learnt from matched orders; a matching name is only suggested.
+- A benefit takes the CRM item of the same name, else it is a new item; a person can change it by choosing or dragging.
+- Recurring plans are worked out from payments (Direct Debit and standing order have no plan record): one donor and outcome activity, a second payment on one day a second plan, active within 45 days of the newest payment, next due a month on. Our choice, to be checked. The file must be uploaded again as payments arrive, or sponsorships will look late.
+- Uploading again adds nothing twice. A file only calls its own source's gifts missing. The upload can be taken out again while no work has started on a gift.
+- Behind the switch Salesforce files, off by default. No contact details are read.
+- Not built: linking children from the sponsorship list, and the Salesforce commitments file (only 1 of 5,989 recurring lines had one).
+

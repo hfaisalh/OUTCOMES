@@ -1,0 +1,129 @@
+/**
+ * adapter.ts
+ *
+ * What it does: turns the two Salesforce export files into feed rows, so everything after it (work orders, items, workflows, Needs attention) is the same as for the CRM files (DECISIONS 386).
+ * Who calls it: app/session/salesforce.ts. Depends on: files.ts, matching.ts, plans.ts. Pure: no database, no screen, no clock (today is given).
+ * Data flow: the recognised files, the saved work orders and the person's choices in; feed rows, a count of every line and the lists to check out.
+ *
+ * Rules:
+ * - Rule: only lines tagged implementable are gifts for OUTCOMES.
+ * - Rule: every line read is counted once, as loaded or under one reason for leaving it out, so the counts add up.
+ * - Rule: a gift the CRM files already brought is left out. A website gift the CRM files do not have is held unless a person includes it.
+ * - Rule: nothing doubtful is loaded by itself: unpaid, future dated, no donor number, or a quantity that is a share or unusually large.
+ * - Rule: a line keeps the same key at every upload, so uploading again adds nothing twice.
+ */
+
+import type { FeedRow } from "../01c-crm-connector/feed.js";
+import type { SfFiles, SfRecord } from "./files.js";
+import { crmByOrder, crmItems, donorOf, isoDay, likelySameDonors, linkDonors, norm, sameGift, slug, suggestItem, type Existing, type ItemChoice, type SameDonor } from "./matching.js";
+import { plansOf } from "./plans.js";
+
+export const MAX_QUANTITY = 24;
+
+export interface SfOptions {
+  today: string; // yyyy-mm-dd
+  from: string; // gifts dated before this are left out, "" for all
+  benefitAs: Record<string, string>; // benefit name to the item it is: a CRM item id, or "new". Absent: the suggestion
+  sameDonors: string[]; // Salesforce donor numbers a person confirmed are the suggested CRM donor
+  includeWebsite: boolean; // load website gifts the CRM files do not have
+}
+
+export type LeftOut = "notImplementable" | "beforeFrom" | "notPaid" | "futureDate" | "noDonor" | "badQuantity" | "fromCrm" | "websiteNotInCrm";
+export const LEFT_OUT_WORDS: Record<LeftOut, string> = {
+  notImplementable: "Not tagged implementable", beforeFrom: "Dated before your start date", notPaid: "Not paid (unpaid, refunded or written off)", futureDate: "Dated in the future or no date",
+  noDonor: "No donor number", badQuantity: "A share of one, or an unusually large quantity", fromCrm: "Already brought in by the CRM files", websiteNotInCrm: "Website gift your CRM files do not have",
+};
+export interface HeldLine { reason: LeftOut; ref: string; date: string; donor: string; benefit: string; quantity: string }
+export interface BenefitRow { benefit: string; lines: number; recurring: number; itemId: string; itemName: string; chosen: string }
+export interface SfResult {
+  rows: FeedRow[];
+  read: number;
+  leftOut: Record<LeftOut, number>;
+  held: HeldLine[]; // the doubtful lines, for a person to look at
+  benefits: BenefitRow[];
+  items: ItemChoice[];
+  likelySame: SameDonor[];
+  linkedDonors: number;
+  alreadySaved: number; // rows that are already saved work orders
+  plans: { active: number; stopped: number };
+  crmWithoutOrderNo: number; // CRM gifts that cannot be recognised because their order number was not saved
+}
+
+const BENEFIT = "Outcome Activity: Benefit: Benefit Name";
+
+export function adaptSalesforce(files: SfFiles, existing: Existing[], options: SfOptions): SfResult {
+  const tagged = new Set(files.tags.filter((t) => t["Is Implementable?"] === "1").map((t) => t["Gift Transaction Designation Name"]));
+  const byOrder = crmByOrder(existing);
+  const links = linkDonors(files.gifts, byOrder);
+  const items = crmItems(existing);
+  const saved = new Set(existing.map((w) => w.key));
+  const leftOut: Record<LeftOut, number> = { notImplementable: 0, beforeFrom: 0, notPaid: 0, futureDate: 0, noDonor: 0, badQuantity: 0, fromCrm: 0, websiteNotInCrm: 0 };
+  const held: HeldLine[] = [];
+  const keep: { g: SfRecord; day: string; no: string; name: string; quantity: number }[] = [];
+  const skip = (reason: LeftOut, g: SfRecord, show = true): void => {
+    leftOut[reason]++;
+    if (show) held.push({ reason, ref: g["Name"] ?? "", date: g["Donation Date"] ?? "", donor: donorOf(g["Legacy Donor Name"] ?? "").name, benefit: g[BENEFIT] ?? "", quantity: g["Quantity"] ?? "" });
+  };
+
+  // --- Which lines are gifts to load ---
+  for (const g of files.gifts) {
+    const day = isoDay(g["Donation Date"] ?? "");
+    const donor = donorOf(g["Legacy Donor Name"] ?? "");
+    const quantity = Number((g["Quantity"] ?? "").replace(/,/g, "") || "1");
+    const website = (g["Website Order Id"] ?? "").trim();
+    if (!tagged.has(g["Name"] ?? "")) skip("notImplementable", g, false);
+    else if (day !== "" && day < options.from) skip("beforeFrom", g, false);
+    else if (norm(g["Status"] ?? "") !== "paid") skip("notPaid", g);
+    else if (day === "" || day > options.today) skip("futureDate", g);
+    else if (donor.no === "") skip("noDonor", g);
+    else if (sameGift(g, byOrder)) skip("fromCrm", g, false);
+    else if (/^\d+$/.test(website) && norm(g["Channel"] ?? "") === "website" && !options.includeWebsite) skip("websiteNotInCrm", g);
+    else if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) skip("badQuantity", g);
+    else keep.push({ g, day, no: donor.no, name: donor.name, quantity });
+  }
+
+  // --- Items, donors and plans ---
+  const benefits = new Map<string, BenefitRow>();
+  const itemFor = (benefit: string): BenefitRow => {
+    const had = benefits.get(benefit);
+    if (had) return had;
+    const choice = options.benefitAs[benefit];
+    const item = choice === "new" ? undefined : choice ? items.find((i) => i.id === choice) : suggestItem(benefit, items);
+    const row = { benefit, lines: 0, recurring: 0, itemId: item?.id ?? `SF-${slug(benefit)}`, itemName: item?.name ?? benefit, chosen: item?.id ?? "new" };
+    benefits.set(benefit, row);
+    return row;
+  };
+  const likelySame = likelySameDonors(new Map(keep.map((k) => [k.no, k.name])), existing, links);
+  const confirmed = new Map(likelySame.filter((s) => options.sameDonors.includes(s.donorNo)).map((s) => [s.donorNo, { id: s.crmId, name: s.crmName }]));
+  const newest = keep.reduce((m, k) => (k.day > m ? k.day : m), "");
+  const plans = newest === "" ? new Map() : plansOf(keep.map((k) => k.g), newest);
+
+  // --- The feed rows ---
+  let alreadySaved = 0;
+  const rows = keep.map(({ g, day, no, name, quantity }): FeedRow => {
+    const item = itemFor(g[BENEFIT] ?? "");
+    const plan = plans.get(g["Name"] ?? "");
+    const donor = links.get(no) ?? confirmed.get(no) ?? { id: `SF-${no}`, name };
+    const total = Number((g["Converted Original Amount"] ?? "").replace(/,/g, "")) || 0;
+    const website = (g["Website Order Id"] ?? "").trim();
+    const lineId = `SF-${g["Name"]}`;
+    item.lines++;
+    if (plan) item.recurring++;
+    if (saved.has(lineId)) alreadySaved++;
+    return {
+      line_id: lineId, transaction_ref: (g["Legacy Reference No."] ?? "").trim() || (g["Name"] ?? ""), order_no: /^\d+$/.test(website) ? website : "", source: "salesforce", status: "Paid", paid_at: day,
+      supporter_id: donor.id, supporter_name: donor.name, item_id: item.itemId, item_name: item.itemName, item_feedback: "2",
+      is_recurring: plan ? "1" : "0", instalment_count: "", subscription_id: plan?.id ?? "", instalment_number: plan ? String(plan.number) : "",
+      plan_status: plan?.status ?? "", plan_next_due: plan?.nextDue ?? "", plan_paid: plan ? String(plan.paid) : "",
+      amount: String(Math.round((total / quantity) * 100) / 100), line_total: String(total), currency: "GBP", quantity: String(quantity), bundle_qty: "1",
+      site: no.startsWith("US") ? "US" : no.startsWith("AU") ? "AU" : "GB", cause: (g["Outcome Activity: Name"] ?? "").trim(), intention: (g["Intention"] ?? "").trim(),
+    };
+  });
+  const planList = [...new Map([...plans.values()].map((p) => [p.id, p.status])).values()];
+  return {
+    rows, read: files.gifts.length, leftOut, held, items, likelySame, linkedDonors: links.size, alreadySaved,
+    benefits: [...benefits.values()].sort((a, b) => b.lines - a.lines || a.benefit.localeCompare(b.benefit)),
+    plans: { active: planList.filter((s) => s === "active").length, stopped: planList.filter((s) => s === "cancelled").length },
+    crmWithoutOrderNo: existing.filter((w) => !w.source && !w.orderNo).length,
+  };
+}

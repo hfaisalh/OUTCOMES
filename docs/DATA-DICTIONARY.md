@@ -405,3 +405,11 @@ The partner that runs a top cluster (an institute). Sub clusters follow it. It d
 ## Takes place at, Delivered at, Benefits received (DECISIONS 375)
 
 **Takes place at:** the institute (a top cluster) another cluster happens inside. **Delivered at:** the institute an outcome was delivered at. **Benefits received:** what one institute has now, by benefit and delivering partner, with a reference value from the payments received.
+
+## Where a gift came from (DECISIONS 386)
+
+| Field | Meaning |
+|---|---|
+| `orderNo` (work order), `order_no` (feed) | The CRM's order number. Another system's copy of the same gift is recognised by it. Filled quietly on gifts saved before it was kept |
+| `source` (work order and feed) | The preset that made it when not the CRM, for example `salesforce`. Absent: the CRM. A file can only call gifts of its own source missing |
+

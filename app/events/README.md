@@ -17,5 +17,6 @@ Where things are in this folder. Each file's own header says what it does, who c
 | next.ts | the marker a click helper returns when it did not handle the click, so the next helper is asked |
 | page-clicks.ts | the main click listener of the shell: tap to sort, remove a category, mark a needs-attention entry, exclude or restore gifts, the top bar menus, page and... |
 | project-clicks.ts | the buttons that match CRM names to projects, add levels, types, places and beneficiaries, give IDs, release a place and remove unused outcomes (DECISIONS... |
+| salesforce-events.ts | the choosing, ticking, dragging and buttons of the Salesforce files card (DECISIONS 386) |
 | setup-clicks.ts | the buttons of the setup pages: workflows (add, standard ones, suggest, copy, merge, remove, apply), categories, and the two demo buttons that make the... |
 <!-- files:end -->

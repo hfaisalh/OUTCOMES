@@ -88,6 +88,8 @@ export interface FeedLine {
   instalmentCount: string; // a number, "Indefinitely" for recurring with no count, "" for a one-off (DECISIONS 18)
   needsFeedback: boolean;
   legacyUpload: boolean; // uploaded from an old system: the paid date is the upload date, not the real payment date (DECISIONS 55)
+  orderNo?: string; // the CRM's order number, "" when not given. Another system's copy of the same gift is recognised by it (DECISIONS 386)
+  source?: string; // which preset made the line when it is not the CRM itself, for example "salesforce". "" for the CRM (DECISIONS 386)
 }
 
 export interface SkippedRow {
@@ -220,6 +222,8 @@ export function readFeed(rows: FeedRow[], config: FeedConfig = MWF_CRM_CONFIG): 
       cause: (r["cause"] ?? "").trim(),
       site: (r["site"] ?? "").trim().toUpperCase().slice(0, 12),
       tribute: (r["tribute"] ?? "").trim().slice(0, 500),
+      orderNo: (r["order_no"] ?? "").trim().slice(0, 60),
+      source: (r["source"] ?? "").trim().slice(0, 30),
       customAmount: isYes(r["custom_amount"], ["1", "yes", "true", "y"]),
       intention: (r["intention"] ?? "").trim(),
       subscriptionId: (r["subscription_id"] ?? "").trim(),

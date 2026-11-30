@@ -17,6 +17,9 @@ import { confirmationPage } from "../allocation/confirmation-page";
 import { assignmentPage } from "../allocation/assignment-page";
 import { allocatePage } from "../allocation/allocate-page";
 import { dataFeedPage, dataFilesPage } from "../setup/data-page";
+import { salesforceCard } from "../setup/salesforce-card";
+import { sfView } from "../session/salesforce";
+import { featureOn } from "../../modules/20-platform/features";
 import { benefitsPage } from "../setup/benefits-page";
 import { workflowsPage } from "../setup/workflows-page";
 import { rulesPage } from "../setup/rules-page";
@@ -50,7 +53,7 @@ export function pageBody(v: View, menuCount: number): string {
     : state.page === "communications" ? communicationsPage(v, state.obxUi)
     : state.page === "work-orders" ? giftsPage(v)
     : state.page === "data-feed" ? dataFeedPage(v)
-    : state.page === "data-files" ? dataFilesPage(v)
+    : state.page === "data-files" ? dataFilesPage(v) + (state.live() && featureOn(state.features, "salesforceImport") ? salesforceCard(sfView()) : "")
     : state.page === "workflows" ? workflowsPage(v)
     : state.page === "rules" ? rulesPage(v)
     : state.page === "benefits" ? benefitsPage(v)

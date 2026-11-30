@@ -105,7 +105,9 @@ export function auditFeed(lines: FeedLine[], stored: WorkOrder[], options: { com
   }
 
   if (options.complete) {
+    const sources = new Set(lines.map((l) => l.source ?? "")); // Rule (DECISIONS 386): only lines of the file's own source can be missing from it
     for (const w of stored) {
+      if (!sources.has(w.source ?? "")) continue;
       if (w.status !== "excluded" && w.legacyUpload !== true && !seen.has(w.key) && inCoverage(w.paidDate, coverage)) add({ key: w.key, kind: "removed", message: "The line is no longer in the CRM (refunded, deleted or replaced). The work order was kept." });
     }
   }

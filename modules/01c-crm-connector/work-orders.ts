@@ -50,6 +50,8 @@ export interface WorkOrder {
   currency?: string; // the currency code of the amount, absent when the feed gave none
   quantity: number;
   legacyUpload?: true; // uploaded from an old system, so paid date is the upload date (DECISIONS 55). Absent means a normal line
+  orderNo?: string; // the CRM's order number, so another system's copy of this gift is recognised (DECISIONS 386)
+  source?: string; // the preset that made it when it was not the CRM, for example "salesforce". Absent: the CRM (DECISIONS 386)
   bundleQty?: number; // parts of the item in the bundle bought, absent means 1 (DECISIONS 51)
   cause?: string; // the cause the gift was given to (DECISIONS 109)
   site?: string; // where the gift came from, as a country code (DECISIONS 261). Absent when not known. A label only: it changes nothing about how the gift is handled
@@ -186,6 +188,8 @@ export function planWorkOrders(feed: FeedLine[], existing: WorkOrder[], options:
         ...(line.site !== "" ? { site: line.site } : {}),
         ...(line.customAmount ? { customAmount: true as const } : {}),
         ...(line.legacyUpload ? { legacyUpload: true as const } : {}),
+        ...(line.orderNo ? { orderNo: line.orderNo } : {}),
+        ...(line.source ? { source: line.source } : {}),
         intention: line.intention,
         subscriptionId: line.subscriptionId,
         instalmentNumber: line.instalmentNumber,
@@ -208,12 +212,14 @@ export function planWorkOrders(feed: FeedLine[], existing: WorkOrder[], options:
     const fwMissing = current.frameworkId === undefined && (options.frameworkByItem?.[current.itemId] ?? "") !== "";
 
     // Also the plan link (subscription, instalment number and count), which comes from the plans file and can be completed later (DECISIONS 56).
-    let have = current;
+    // Rule (DECISIONS 386): an order number the saved work order lacks is filled in quietly.
+    let have = current.orderNo === undefined && line.orderNo ? { ...current, orderNo: line.orderNo } : current;
+    const orderFilled = have !== current;
     const refFilled = current.transactionRef === "" && line.transactionRef !== "";
     const planFactsChanged = (current.planStatus ?? "") !== line.planStatus || (current.carriedOver === true) !== line.carriedOver || JSON.stringify(current.prior ?? null) !== JSON.stringify(line.prior) || (current.planNextDue ?? "") !== line.planNextDue || (current.planPaid ?? null) !== line.planPaid;
     const planChanged = refFilled || planFactsChanged || current.subscriptionId !== line.subscriptionId || current.instalmentNumber !== line.instalmentNumber || current.instalmentCount !== line.instalmentCount;
-    if (fwMissing || (current.currency ?? "") !== line.currency || (current.lineTotal ?? null) !== line.lineTotal || (current.bundleQty ?? 1) !== line.bundleQty || (current.periodCount ?? 0) !== line.periodCount || (current.projectName ?? "") !== line.projectName || (current.cause ?? "") !== line.cause || (current.site ?? "") !== line.site || (current.tribute ?? "") !== line.tribute || (current.customAmount === true) !== line.customAmount || (current.legacyUpload === true) !== line.legacyUpload || planChanged) {
-      const { customAmount: _cu2, cause: _ca, tribute: _tr, site: _si, lineTotal: _lt, currency: _cu, bundleQty: _b, periodCount: _c, projectName: _j, legacyUpload: _l, planStatus: _s, planNextDue: _n, planPaid: _p, carriedOver: _co, prior: _pr, ...rest } = current;
+    if (fwMissing || (current.currency ?? "") !== line.currency || (current.lineTotal ?? null) !== line.lineTotal || (current.bundleQty ?? 1) !== line.bundleQty || (current.periodCount ?? 0) !== line.periodCount || (current.projectName ?? "") !== line.projectName || (current.cause ?? "") !== line.cause || (current.site ?? "") !== line.site || (current.tribute ?? "") !== line.tribute || (current.customAmount === true) !== line.customAmount || (current.legacyUpload === true) !== line.legacyUpload || planChanged || orderFilled) {
+      const { customAmount: _cu2, cause: _ca, tribute: _tr, site: _si, lineTotal: _lt, currency: _cu, bundleQty: _b, periodCount: _c, projectName: _j, legacyUpload: _l, planStatus: _s, planNextDue: _n, planPaid: _p, carriedOver: _co, prior: _pr, ...rest } = have;
       have = {
         ...rest,
         ...(fwMissing ? fwOf(current.itemId, options) : {}),
@@ -254,7 +260,9 @@ export function planWorkOrders(feed: FeedLine[], existing: WorkOrder[], options:
   }
 
   if (options.feedIsComplete) {
+    const sources = new Set(feed.map((l) => l.source ?? "")); // Rule (DECISIONS 386): a file can only say that its own source's lines are missing
     for (const w of existing) {
+      if (!sources.has(w.source ?? "")) continue;
       const inside = !options.coverage || (w.paidDate >= options.coverage.from && w.paidDate <= options.coverage.to && w.paidDate !== "");
       if (!seen.has(w.key) && inside && w.status !== "excluded" && w.legacyUpload !== true) review.push({ key: w.key, reason: "missing_from_feed", message: "The line is no longer in the CRM feed (refunded, deleted or replaced). The work order was kept." });
     }

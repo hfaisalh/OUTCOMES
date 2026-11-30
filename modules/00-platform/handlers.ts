@@ -207,13 +207,16 @@ export async function handleImport(req: HttpRequest, d: Deps): Promise<HttpRespo
   const packed = unpackFeed(req.body);
   if ("error" in packed) return json(400, { error: packed.error });
   const config = (await d.store.getConfig(org)) ?? defaultConfig();
+  // Rule (DECISIONS 386): another system's lines come in only where that is switched on, and are never taken as the whole picture, so nothing is called missing.
+  const other = packed.rows.some((r) => (r["source"] ?? "") !== "");
+  if (other && !featureOn(config.features, "salesforceImport")) return json(400, { error: "Salesforce files are not switched on for this organisation." });
   if (config.crm.kind === "none") await d.store.putConfig(org, { ...config, crm: { kind: "upload" } });
   else if (config.crm.kind !== "upload") return json(409, { error: "This organisation reads its CRM directly, so uploads are not accepted." });
   const source = String((req.body as { source?: unknown }).source ?? "Uploaded files").slice(0, 200);
   // Rule: notes are plain text from the page, limited in number and length, so they cannot fill the database.
   const rawNotes = (req.body as { notes?: unknown }).notes;
   const notes = Array.isArray(rawNotes) ? rawNotes.filter((n): n is string => typeof n === "string").slice(0, 20).map((n) => n.slice(0, 300)) : [];
-  const run = await runPickup(org, { store: d.store, reader: { readFeed: async () => packed.rows }, reporter: { send: async () => undefined }, nowIso: new Date(d.nowMs()).toISOString(), complete: true, source, newId: d.newId, notes });
+  const run = await runPickup(org, { store: d.store, reader: { readFeed: async () => packed.rows }, reporter: { send: async () => undefined }, nowIso: new Date(d.nowMs()).toISOString(), complete: !other, source, newId: d.newId, notes });
   return json(200, { ok: run.ok, error: run.error, rows: run.rows, created: run.created, unchanged: run.unchanged, issues: run.issues.slice(0, 5) });
 }
 

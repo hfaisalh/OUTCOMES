@@ -1,0 +1,23 @@
+# 28 Salesforce import
+
+**Purpose:** the Salesforce preset (DECISIONS 386). Turns two Salesforce export files into the same feed the CRM files make, so gifts held only in Salesforce (Direct Debit, standing order, bank, cash, centre) can be fulfilled, without bringing in a gift twice.
+
+**Inputs:** (1) the gift lines report, one row for each designation, with Website Order Id and benefit name; (2) the gift designations report with the Is Implementable? column. Plus the gifts already saved, and the person's choices.
+
+**Outputs:** feed rows, a count of every line (loaded or why not), the lines to check, the benefits and what each becomes, donors who may be the same person, and what an undo may remove.
+
+**Decisions:** DECISIONS 386. Only implementable lines. The same gift is the same CRM order number and a date within 7 days. Recurring plans are worked out from payments. Nothing doubtful loads by itself. Not built: linking children from the sponsorship list.
+
+**How to test:** `npx vitest run modules/28-salesforce-import`. Invented data only. Never commit a real export.
+
+<!-- files:start (made by npm run readmes, do not edit between the markers) -->
+## Files
+
+| File | What it holds |
+|---|---|
+| adapter.ts | turns the two Salesforce export files into feed rows, so everything after it (work orders, items, workflows, Needs attention) is the same as for the CRM... |
+| files.ts | recognises the two Salesforce export files by their column headings, and says in plain words what is missing (DECISIONS 386) |
+| matching.ts | recognises what Salesforce and the CRM both hold: the same gift, the same donor and the same benefit (DECISIONS 386) |
+| plans.ts | works out recurring sponsorship plans from the payments, because Direct Debit and standing order gifts have no plan record in Salesforce (DECISIONS 386) |
+| undo.ts | says which uploaded Salesforce lines may be taken out again (DECISIONS 386) |
+<!-- files:end -->

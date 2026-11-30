@@ -1,0 +1,12 @@
+Legacy Donor Name,Name,Legacy Reference No.,Donation Date,Transaction Completion Date,Status,Converted Original Amount,Payment Method,Channel,Outcome Activity: Name,Outcome Activity: Benefit: Benefit Name,Intention,Website Order Id,Gift Commitment: Name,Quantity
+900001 - Mr Sample Debit,GTD-SAMPLE-0001,SAMPLE-1,19/09/2026,19/09/2026,Paid,30.00,Direct Debit,Recurring Schedule,Orphan Sponsorship Where Most Needed,Orphan Sponsorship,Sadaqah,-,-,1.00
+900001 - Mr Sample Debit,GTD-SAMPLE-0002,SAMPLE-2,19/10/2026,19/10/2026,Paid,30.00,Direct Debit,Recurring Schedule,Orphan Sponsorship Where Most Needed,Orphan Sponsorship,Sadaqah,-,-,1.00
+900001 - Mr Sample Debit,GTD-SAMPLE-0003,SAMPLE-3,18/11/2026,18/11/2026,Paid,30.00,Direct Debit,Recurring Schedule,Orphan Sponsorship Where Most Needed,Orphan Sponsorship,Sadaqah,-,-,1.00
+900002 - Ms Sample Standing,GTD-SAMPLE-0004,SAMPLE-4,24/09/2026,24/09/2026,Paid,25.00,Standing Order,Recurring Schedule,Hifz Scholarship Where Most Needed,Hifz Scholarship,Sadaqah,-,-,1.00
+900002 - Ms Sample Standing,GTD-SAMPLE-0005,SAMPLE-5,24/10/2026,24/10/2026,Paid,25.00,Standing Order,Recurring Schedule,Hifz Scholarship Where Most Needed,Hifz Scholarship,Sadaqah,-,-,1.00
+900002 - Ms Sample Standing,GTD-SAMPLE-0006,SAMPLE-6,23/11/2026,23/11/2026,Paid,25.00,Standing Order,Recurring Schedule,Hifz Scholarship Where Most Needed,Hifz Scholarship,Sadaqah,-,-,1.00
+900003 - Mr Sample Bank,GTD-SAMPLE-0007,SAMPLE-7,16/11/2026,16/11/2026,Paid,150.00,Bank Deposit,Bank,Small Pump Where Most Needed,Small Pump,Sadaqah,-,-,1.00
+900004 - Mrs Sample Cash,GTD-SAMPLE-0008,SAMPLE-8,08/11/2026,08/11/2026,Paid,300.00,Cash,Centre,Small Pump Where Most Needed,Small Pump,Sadaqah,-,-,2.00
+900005 - Mr Sample Unpaid,GTD-SAMPLE-0009,SAMPLE-9,25/11/2026,25/11/2026,Unpaid,150.00,Bank Deposit,Bank,Small Pump Where Most Needed,Small Pump,Sadaqah,-,-,1.00
+900006 - Ms Sample Share,GTD-SAMPLE-0010,SAMPLE-10,20/11/2026,20/11/2026,Paid,60.00,Cash,Centre,Small Pump Where Most Needed,Small Pump,Sadaqah,-,-,0.40
+900007 - Mr Sample General,GTD-SAMPLE-0011,SAMPLE-11,19/11/2026,19/11/2026,Paid,20.00,Cash,Centre,General Donation Where Most Needed,General Donation,Sadaqah,-,-,1.00

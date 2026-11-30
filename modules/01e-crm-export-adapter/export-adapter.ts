@@ -270,7 +270,7 @@ export function adaptExports(lines: ExportRow[], catalogue: ExportRow[], plans: 
 
     rows.push({
       line_id: pick(r, "Line ID"),
-      transaction_ref: reference,
+      transaction_ref: reference, order_no: pick(r, "Order No"), // the order number lets a copy of this gift in another system be recognised (DECISIONS 386)
       status: pick(r, "Order Status"),
       is_deleted: "",
       superseded_by: "",

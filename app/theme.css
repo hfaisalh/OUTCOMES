@@ -1103,3 +1103,14 @@ details.pe-more{margin-top:12px}details.pe-more>.pe-grid{padding-top:6px;margin-
 .us-invite a.button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Dashboard-only account (DECISIONS 379): figures keep their look but lead nowhere */
 .dash-readonly button[data-nolink]{opacity:1;color:inherit;cursor:default;transform:none;box-shadow:none}
+/* --- Salesforce upload card (DECISIONS 386) --- */
+.sf-card{container-type:inline-size}.sf-card h3{margin:20px 0 8px;font-size:14px}
+.sf-form{display:grid;gap:12px;grid-template-columns:1fr}
+.sf-grid{display:grid;gap:16px;grid-template-columns:1fr}.sf-grid>section{min-width:0}
+@container (min-width:720px){.sf-form{grid-template-columns:2fr 1fr}.sf-grid{grid-template-columns:1fr 1fr}}
+.sf-card .num{text-align:right}.sf-card .tablewrap{overflow-x:auto}.sf-card select{max-width:100%}
+.sf-chips{margin-bottom:4px}.sf-card tr[data-sf-drop]:hover td{background:var(--accent-bg)}
+.sf-check{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px}
+.sf-know,.sf-donors{padding-left:18px;margin:8px 0}.sf-donors{list-style:none;padding-left:0;max-height:320px;overflow:auto}
+.sf-undo{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+
