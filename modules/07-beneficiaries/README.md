@@ -62,5 +62,6 @@ The screens are `app/beneficiaries/register-page.ts` (the table and filters), `a
 | project-stats.ts | the figures of one project for the Projects list (DECISIONS 245): the people enrolled in it, its clusters, the capacity of its top clusters and how many are... |
 | sample-scenario.ts | the sample scenario (DECISIONS 329): on top of the sample world's gifts and the sample setup, it makes the records of a working organisation, dated back... |
 | sample-setup.ts |  |
+| sample-world.ts | makes the invented "sample world" (DECISIONS 329, 374): three tables shaped like the CRM Export Centre files (donation lines, catalogue, recurring plans),... |
 | waiting.ts | the pool and the waiting list (DECISIONS 246) |
 <!-- files:end -->

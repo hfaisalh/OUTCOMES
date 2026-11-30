@@ -343,8 +343,8 @@ function scenarioCard(v: View): string {
   if (!v.live || v.testOrg === false) return "";
   const ready = hasSample({ giftProjects: v.giftProjects ?? [], register: v.beneficiaries ?? { records: [], counters: {} } });
   return `<div class="card"><h2>Sample scenario</h2>
-    <p class="muted">Makes the records of a working organisation from the sample world's gifts, dated back from today, so every part can be tried: gifts assigned long ago and just now, answers on time, late, refused and missing, allocations, partner steps on time and late, work waiting for review and sent back, a repeating report, messages in a partner's inbox and a Priority gift. It touches only the sample gifts (donors named Sample Supporter): your real gifts, records, workflows, benefit connections and settings are left exactly as they are, and Remove clears only the scenario's own records.</p>
-    <p class="muted">First: upload the three files in samples/world on Upload files, add the standard workflows on Workflows (suggest them from the item names, then apply them to the gifts), and load the sample setup above.</p>
+    <p class="muted">Makes the records of a working organisation from the sample gifts, dated back from today, so every part can be tried: gifts assigned long ago and just now, answers on time, late, refused and missing, allocations, partner steps on time and late, work waiting for review and sent back, a repeating report, messages in a partner's inbox and a Priority gift. It touches only the sample gifts (donors named Sample Supporter): your real gifts, records, workflows, benefit connections and settings are left exactly as they are, and Remove clears only the scenario's own records.</p>
+    <p class="muted">First load the sample setup above.</p>
     <div class="actions"><button class="primary" data-sample="scenario"${ready ? "" : " disabled"}>Load sample scenario</button><button data-sample="scenario-remove">Remove sample scenario</button></div>
     <p class="muted">${ready ? "The sample setup is loaded, so the scenario can be made." : "Load the sample setup first."}</p></div>`;
 }
@@ -354,7 +354,7 @@ function sampleCard(v: View): string { if (v.testOrg === false) return ""; // sa
   const loaded = hasSample({ giftProjects: v.giftProjects ?? [], register: v.beneficiaries ?? { records: [], counters: {} } });
   return `<div class="card"><h2>Sample setup</h2>
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
-    <p class="muted">Loads invented partners, projects with clusters, beneficiaries and households, and enrolments, built from the items that exist, so the whole journey can be tried without real data. Everything it makes is marked as sample, and Remove takes away exactly that and nothing else. Real beneficiary data is never loaded this way.</p>
+    <p class="muted">Loads invented gifts, partners, projects with clusters, beneficiaries and households, and enrolments, so the whole journey can be tried without real data. It also adds any standard workflow that is missing. Nothing needs uploading. Everything it makes is marked as sample, and Remove takes away exactly that and nothing else (the sample gifts stay). Real beneficiary data is never loaded this way.</p>
     <div class="actions"><button class="primary" data-sample="load"${loaded ? " disabled" : ""}>Load sample setup</button><button data-sample="remove"${loaded ? "" : " disabled"}>Remove sample data</button></div>
     <p class="muted">${loaded ? "The sample setup is loaded." : "The sample setup is not loaded."}</p></div>`;
 }

@@ -23,6 +23,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | records.ts | Outcomes and the commitments allocated to them (the older outcomes list): add, active, remove, auto, move, allocate-in-*, legacy, approve-release and release |
 | release.ts | A manager's decision on a release after missed payments (rel-approve, rel-wait) |
 | run-automation.ts | runs the automatic work as a whole (DECISIONS 326): the sweep, Assign and Allocate, each only if its setting is on, then notes what was done |
+| sample-gifts.ts | gives a sandbox its invented gifts before the sample setup is built from them (DECISIONS 374), so nobody has to upload files: it adds the standard workflows... |
 | sample.ts | The sample setup and the sample scenario: invented data loaded and removed as one, for test organisations |
 | settings.ts | Three organisation settings: whether an outcome needs a reference, the renewal days and the grace days |
 | state.ts | the records one outcomes request reads and may change, kept together in one object (S), the answer every request sends back (the whole picture), and the... |

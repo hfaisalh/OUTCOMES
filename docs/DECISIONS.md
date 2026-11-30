@@ -1430,3 +1430,8 @@ Faisal: one child can live in a home and attend a school run by one partner, and
 - Still to build, in order: one active enrolment per benefit across projects; "Also needs" for partners and staff, with a private tick; standing arrangements and Accept or Decline.
 - Not covered: pumps and other gift-first work shared between partners (equal share is not built).
 
+374. (30/11/26) A sandbox loads its own sample gifts. Faisal got "No item has a type yet" in a sandbox with no gifts, and asked why the sample data does not include them.
+- Load sample setup now, in a sandbox with no sample gifts, adds the standard workflows that are missing, puts each sample item in one and picks up the sample world's gifts, dated back from that day, before building the setup. No files are uploaded.
+- The sample world moved into `modules/07-beneficiaries/sample-world.ts`; `scripts/make-sample-world.mjs` writes the same tables to files.
+- Removing the sample data leaves the sample gifts.
+

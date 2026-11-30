@@ -21,7 +21,7 @@ Three parts, loaded in this order:
 
 ## The sandbox (DECISIONS 372)
 
-The easiest way: `node --env-file=.env.local scripts/db-copy-setup.mjs --from mwf --to sandbox --sandbox --yes`. Then a platform administrator opens `sandbox` from the account menu, adds people on the Users page, uploads the files in `samples/world/` and loads the sample setup and scenario.
+In a sandbox, Settings, Organisation: **Load sample setup** brings the gifts and workflows with it, then **Load sample scenario**. No files to upload (DECISIONS 374). To make a sandbox: `node --env-file=.env.local scripts/db-copy-setup.mjs --from mwf --to sandbox --sandbox --yes`. Then a platform administrator opens `sandbox` from the account menu, adds people on the Users page, uploads the files in `samples/world/` and loads the sample setup and scenario.
 
 ## A separate test organisation (DECISIONS 331)
 

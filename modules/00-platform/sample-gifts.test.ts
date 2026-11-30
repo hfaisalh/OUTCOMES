@@ -1,0 +1,47 @@
+/**
+ * sample-gifts.test.ts
+ *
+ * What it does: tests that an empty sandbox loads its own sample gifts, workflows and setup in one request (DECISIONS 374), then the scenario, and that a production organisation gets nothing.
+ * Who calls it: vitest. Depends on: the handlers and the memory store. Invented data throughout.
+ */
+import { describe, expect, it } from "vitest";
+import { handleDemoLogin, handleOutcomes, type Deps, type HttpRequest } from "./handlers";
+import { isSampleGift } from "./outcomes/sample-gifts";
+import { defaultConfig, memoryStore } from "./store";
+
+const req = (over: Partial<HttpRequest> = {}): HttpRequest => ({ method: "GET", query: {}, headers: {}, ...over });
+
+async function empty(orgKind: "test" | "production") {
+  const d: Deps = { store: memoryStore(), secrets: { launch: "l", session: "s", cron: "c" }, nowMs: () => Date.parse("2027-03-15T09:00:00Z"), newId: (() => { let n = 0; return () => `id${++n}`; })(), connector: () => null, storage: "memory", demoLogin: true };
+  await d.store.putConfig("demo", { ...defaultConfig(), orgKind });
+  const cookie = (await handleDemoLogin(req(), d)).headers?.["set-cookie"]?.split(";")[0] as string;
+  const post = (action: string) => handleOutcomes(req({ method: "POST", headers: { cookie }, body: { action } }), d);
+  return { d, post };
+}
+
+describe("sample data in an empty sandbox", () => {
+  it("brings its own gifts, each in a workflow, then the setup and the scenario", async () => {
+    const { d, post } = await empty("test");
+    expect((await post("sample-load")).status).toBe(200);
+    const gifts = await d.store.listWorkOrders("demo");
+    expect(gifts.length).toBeGreaterThan(40);
+    expect(gifts.every((w) => isSampleGift(w) && (w.frameworkId ?? "") !== "")).toBe(true);
+    const c = (await d.store.getConfig("demo"))!;
+    expect(c.beneficiaries!.records.length).toBeGreaterThan(0);
+    expect((await post("sample-scenario-load")).status).toBe(200);
+    expect((await d.store.getConfig("demo"))!.assignments!.records.length).toBeGreaterThanOrEqual(10);
+  });
+  it("does not double the gifts, even after the sample setup is removed and loaded again", async () => {
+    const { d, post } = await empty("test");
+    await post("sample-load");
+    const first = (await d.store.listWorkOrders("demo")).length;
+    await post("sample-remove");
+    expect((await post("sample-load")).status).toBe(200);
+    expect((await d.store.listWorkOrders("demo")).length).toBe(first);
+  });
+  it("puts nothing in a production organisation", async () => {
+    const { d, post } = await empty("production");
+    expect((await post("sample-load")).status).toBe(400);
+    expect(await d.store.listWorkOrders("demo")).toEqual([]);
+  });
+});

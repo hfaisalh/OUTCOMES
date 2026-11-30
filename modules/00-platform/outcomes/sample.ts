@@ -17,10 +17,10 @@ import { normaliseSteps } from "../../09-allocation/order.js";
 import { stepsFor } from "../../12-progress/context.js";
 import { addMessages } from "../../18-automation/messages.js";
 import { type HttpResponse } from "../http.js";
+import { isSampleGift } from "./sample-gifts.js";
 import type { OutCtx } from "./context.js";
 
 // --- Which records belong to the sample gifts ---
-const isSampleGift = (w: { supporterName?: string }): boolean => (w.supporterName ?? "").startsWith("Sample Supporter");
 const sampleKeysOf = (wos: { key: string; subscriptionId?: string; supporterName?: string }[]): Set<string> => new Set(wos.filter(isSampleGift).flatMap((w) => [w.key, ...((w.subscriptionId ?? "") !== "" ? [`sub:${w.subscriptionId}`] : [])]));
 
 // --- sampleScenarioRemove ---
@@ -46,7 +46,7 @@ export async function sampleScenarioLoad(c: OutCtx): Promise<HttpResponse> {
   if (!hasSample({ giftProjects: S.giftProjects, register: S.beneficiaries })) return fail("Load the sample setup first.");
   const all = await d.store.listWorkOrders(org);
   const wosS = all.filter(isSampleGift); // Rule: the scenario sees only the sample gifts, so no real gift is assigned, answered, allocated or followed
-  if (wosS.length === 0) return fail("There are no sample gifts. Upload the files in samples/world first.");
+  if (wosS.length === 0) return fail("There are no sample gifts. Remove the sample data, then load it again.");
   if (fw.length === 0 || !wosS.some((w) => (w.frameworkId ?? "") !== "")) return fail("Set up the workflows first: on Workflows, add the standard workflows, suggest them from the item names, and apply them to the gifts.");
   const today = at.slice(0, 10);
   const namesS = new Map(wosS.map((w) => [w.itemId, w.itemName]));

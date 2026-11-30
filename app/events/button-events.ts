@@ -60,7 +60,8 @@ export function installSampleEvents(): void {
     if (!b) return;
     const which = b.dataset.sample ?? "";
     const action = which === "remove" ? "sample-remove" : which === "scenario" ? "sample-scenario-load" : which === "scenario-remove" ? "sample-scenario-remove" : "sample-load";
-    // The scenario changes the saved workflows too, so a live organisation reads its setup again afterwards.
-    void outcomeChange({ action }).then(() => (which.startsWith("scenario") && state.live() ? reloadLive().then(draw) : undefined));
+    // The scenario changes the saved workflows too, and loading the setup can add gifts and workflows (DECISIONS 374), so a live organisation reads everything again afterwards.
+    // Rule: reading again clears the message, so it is put back: the person should still see what happened.
+    void outcomeChange({ action }).then(() => { const said = state.message; return (which.startsWith("scenario") || which === "load") && state.live() ? reloadLive().then(() => { state.message = said; draw(); }) : undefined; });
   });
 }
