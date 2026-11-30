@@ -2,6 +2,19 @@
 
 We are moving ongoing sponsorships and feedback work into OUTCOMES, our fulfilment system. Some of it is only recorded in Salesforce, for example Direct Debit, bank, cash and cheque gifts. Please prepare the four files below.
 
+## Quickest way: start from reports you already have
+
+Column headings read from these saved reports on 30/11/2026. Copy them (do not change the shared ones), then add what is missing.
+
+| For | Start from | It already has | Please add | Please remove |
+|---|---|---|---|---|
+| File 2, gift lines | **Implementable Transactions - Last Week** | Outcome Activity Name, Gift Transaction Name, Completion Date, Donor Legacy Donor Name, Donor Account Name, Head Account Name, Benefit Name, Program Name, Quantity, Total Received Amount, Gift Plate Name | Account ID, Gift Transaction ID, Status, Currency, Payment Method, Channel, Legacy Reference No., Website order ID, Gift Commitment ID, Designation name; date range from 1 January 2025 | Donor Email, Donor Phone |
+| File 2, extra columns | **Gift Batch Upload Report** | Legacy Reference No., Donation Date, Status, Payment Method, Channel, Bank Account Name, Campaign, Google Sheet Number, Gift Designation, Outcome Activity | (use it to check the above) | Billing Address, Gift Aid Status |
+| File 1, donors | **Accounts Report** | Legacy Donor ID, Legacy Donor Name, FullID, Account Name, Account Record Type | Account ID, CRM donor ID if held | Person Account First Name, Last Name |
+| File 3, commitments | **Commitment By Type** and **Paid Commitment Report** | Commitment Name, Type, Status, Schedule Type, Due Date, Legacy Transaction ID, Campaign, Designation | Account ID, amount, currency, frequency, start, end, next due, instalments, outcome activity | |
+
+Please also tell us **which filter makes a gift "implementable"** in that report: it is the list we need.
+
 ## Rules for every file
 
 - **CSV, UTF-8**, one header row. Dates as `YYYY-MM-DD`.
