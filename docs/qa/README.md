@@ -1,0 +1,11 @@
+# QA pack
+
+What the team uses to test OUTCOMES in a sandbox. Invented data only.
+
+| File | What it is |
+|---|---|
+| tester-guide.docx | The guide to hand to testers (Word, also opens in Google Docs) |
+| tester-guide.html | The same guide as a web page |
+| feedback-sheet.csv | The empty feedback sheet: upload to Google Drive and open with Google Sheets, then share it |
+
+Keep the Known gaps section up to date as things are fixed. Never put real names or tester feedback that holds real data in this folder.
