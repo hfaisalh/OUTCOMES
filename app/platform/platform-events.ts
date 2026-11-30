@@ -25,16 +25,16 @@ export async function loadPlatform(): Promise<void> {
 
 document.addEventListener("change", (e) => {
   const t = e.target as HTMLInputElement | null;
-  const f = t?.dataset?.pfFeature;
+  const f = t?.dataset?.platFeature;
   if (!t || f === undefined) return;
   const [org, id] = f.split("|") as [string, string];
   void platformFeature(org, id, t.checked).then(async (r) => { platformUi.orgs = r.orgs; platformUi.message = "Saved."; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
 });
 
 document.addEventListener("click", (e) => {
-  const b = (e.target as HTMLElement).closest?.("[data-pf]") as HTMLElement | null;
+  const b = (e.target as HTMLElement).closest?.("[data-plat]") as HTMLElement | null;
   if (!b) return;
-  const what = b.dataset.pf;
+  const what = b.dataset.plat;
   if (what === "new") { platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
   else if (what === "cancel") { platformUi.creating = false; shell.draw(); }
   else if (what === "close") { platformUi.detail = null; shell.draw(); }
@@ -46,10 +46,10 @@ document.addEventListener("click", (e) => {
   }
   else if (what === "save") {
     const id = b.dataset.org ?? "";
-    void platformUpdateOrg(id, value("pf-dname"), value("pf-dkind")).then(async (r) => { platformUi.orgs = r.orgs; platformUi.message = "Saved."; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
+    void platformUpdateOrg(id, value("plat-dname"), value("plat-dkind")).then(async (r) => { platformUi.orgs = r.orgs; platformUi.message = "Saved."; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
   }
   else if (what === "create") {
-    void platformCreateOrg({ id: value("pf-id"), name: value("pf-name"), kind: value("pf-kind"), adminName: value("pf-aname"), adminEmail: value("pf-aemail"), adminPassword: value("pf-apass") })
+    void platformCreateOrg({ id: value("plat-id"), name: value("plat-name"), kind: value("plat-kind"), adminName: value("plat-aname"), adminEmail: value("plat-aemail"), adminPassword: value("plat-apass") })
       .then(async (r) => { platformUi.orgs = r.orgs; platformUi.creating = false; platformUi.message = "The organisation was made. Open it, and give its administrator the email and temporary password."; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
   }
 });

@@ -13,7 +13,7 @@ describe("the platform console", () => {
     expect(html).toContain('<span class="pill review">Sandbox</span>');
     expect(html).toContain("Last CRM pick-up");
     expect(html).toContain('<span class="muted">Never</span>'); // the automatic run has not happened
-    expect(html).toContain('data-pf="details" data-org="alpha"');
+    expect(html).toContain('data-plat="details" data-org="alpha"');
     expect(html).toContain('data-action="switch-org" data-org="beta-test"');
     expect(html).toContain("shows no gifts, beneficiaries or donors");
   });
@@ -26,9 +26,9 @@ describe("the platform console", () => {
     expect(html).toContain("People with an account");
     expect(html).toContain("ada@alpha.org");
     expect(html).toContain("Home and the setup guide"); // the name is shown, not only a switch
-    expect(html).toContain('data-pf-feature="alpha|home"');
-    expect(html).toMatch(/checked[^>]*data-pf-feature="alpha\|home"/);
-    expect(html).toContain('id="pf-dkind"');
+    expect(html).toContain('data-plat-feature="alpha|home"');
+    expect(html).toMatch(/checked[^>]*data-plat-feature="alpha\|home"/);
+    expect(html).toContain('id="plat-dkind"');
     expect(html).toContain("Sample data can only be loaded in a sandbox.");
     expect(html).not.toMatch(/hash/i);
   });
@@ -43,7 +43,7 @@ describe("the platform console", () => {
     expect(platformPage(noPlatformUi())).toContain("Loading the organisations.");
     expect(platformPage(loaded())).toContain("No organisation yet.");
     expect(platformPage(loaded())).not.toContain("pf-form");
-    expect(platformPage(loaded({ creating: true }))).toContain('data-pf="create"');
+    expect(platformPage(loaded({ creating: true }))).toContain('data-plat="create"');
   });
   it("escapes names and shows an error in words", () => {
     const html = platformPage(loaded({ orgs: [org({ name: "<b>x</b>" })], error: "That short code is already used." }));
@@ -51,3 +51,13 @@ describe("the platform console", () => {
     expect(html).toContain("That short code is already used.");
   });
 });
+
+describe("the console keeps to its own marks (decision 376)", () => {
+  it("uses no mark of the partner window, so one press does one thing", () => {
+    const html = platformPage(loaded({ creating: true }));
+    expect(html).toContain('data-plat="create"');
+    expect(html).not.toMatch(/data-pf[=-]/);
+    expect(html).not.toMatch(/id="pf-(id|name|kind|aname|aemail|apass|dname|dkind)"/);
+  });
+});
+

@@ -4,6 +4,7 @@
  * What it does: the platform console (DECISIONS 336, 337), opened from the Platform settings button, for platform administrators only. It is not inside any organisation, so it shows no gift, beneficiary or donor: only the organisations with their counts, health and settings. It lists them, opens one's details (its people, its name and kind), switches a feature for one, makes a new organisation with its first administrator, shows the platform's own activity and its platform administrators, and opens an organisation.
  * Who calls it: app/main.ts, when the session is in the platform place. Depends on: the feature registry (modules/20-platform/features.ts), the switch component and the types in app/shared/api.ts. Pure: it takes the screen state and returns HTML.
  * Data flow: the buttons are handled in app/platform/platform-events.ts, which asks the server and draws again from its answer.
+ * Rule: its buttons are marked data-plat and its fields plat-, never pf-, which belongs to the partner window and reacts to clicks anywhere on the page (DECISIONS 376).
  * UX: one table of the organisations, a test organisation marked in words as well as colour, every feature switch with its name beside it, and one panel at a time for details or for making an organisation.
  */
 
@@ -25,32 +26,32 @@ const row = (o: PlatformOrg, open: boolean): string => `<tr${open ? ' class="on"
   <td>${o.kind === "test" ? '<span class="pill review">Sandbox</span>' : '<span class="pill ready">Production</span>'}</td>
   <td class="num">${o.gifts}</td><td class="num">${o.users}</td><td class="num">${o.partners}</td>
   <td>${when(o.lastPickup)}</td><td>${when(o.lastRun)}</td>
-  <td class="pf-btns"><button type="button" data-pf="details" data-org="${esc(o.id)}" aria-expanded="${open}">Details</button> <button type="button" class="primary" data-action="switch-org" data-org="${esc(o.id)}">Open</button></td></tr>`;
+  <td class="pf-btns"><button type="button" data-plat="details" data-org="${esc(o.id)}" aria-expanded="${open}">Details</button> <button type="button" class="primary" data-action="switch-org" data-org="${esc(o.id)}">Open</button></td></tr>`;
 
 function detail(o: PlatformOrg, d: Detail): string {
   const people = !d.loaded ? '<div class="muted">Loading.</div>' : d.people.length === 0 ? '<div class="muted">No one has an account here yet.</div>' : `<table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>${d.people.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.email)}</td><td>${esc(p.role)}</td></tr>`).join("")}</tbody></table>`;
-  return `<section class="card pf-detail" aria-labelledby="pf-dh"><div class="pf-head"><h2 id="pf-dh">${esc(o.name)} <span class="muted">${esc(o.id)}</span></h2><button type="button" data-pf="close">Close</button></div>
+  return `<section class="card pf-detail" aria-labelledby="pf-dh"><div class="pf-head"><h2 id="pf-dh">${esc(o.name)} <span class="muted">${esc(o.id)}</span></h2><button type="button" data-plat="close">Close</button></div>
     <div class="pf-two"><div><h3>Name and kind</h3>
-      <label class="wf-field"><span>Name</span><input id="pf-dname" value="${esc(o.name)}" autocomplete="off"></label>
-      <label class="wf-field"><span>Kind</span><select id="pf-dkind"><option value="production"${o.kind === "production" ? " selected" : ""}>Production: real data</option><option value="test"${o.kind === "test" ? " selected" : ""}>Sandbox: invented data only</option></select></label>
+      <label class="wf-field"><span>Name</span><input id="plat-dname" value="${esc(o.name)}" autocomplete="off"></label>
+      <label class="wf-field"><span>Kind</span><select id="plat-dkind"><option value="production"${o.kind === "production" ? " selected" : ""}>Production: real data</option><option value="test"${o.kind === "test" ? " selected" : ""}>Sandbox: invented data only</option></select></label>
       <p class="muted">Sample data can only be loaded in a sandbox.</p>
-      <div class="actions"><button class="primary" type="button" data-pf="save" data-org="${esc(o.id)}">Save</button></div></div>
-      <div><h3>Features</h3><div class="pf-feats">${FEATURES.map((f) => `<div>${switchHtml({ label: f.label, on: o.features[f.id] === true, attrs: `data-pf-feature="${esc(o.id)}|${esc(f.id)}"`, hint: f.what })}</div>`).join("")}</div>
+      <div class="actions"><button class="primary" type="button" data-plat="save" data-org="${esc(o.id)}">Save</button></div></div>
+      <div><h3>Features</h3><div class="pf-feats">${FEATURES.map((f) => `<div>${switchHtml({ label: f.label, on: o.features[f.id] === true, attrs: `data-plat-feature="${esc(o.id)}|${esc(f.id)}"`, hint: f.what })}</div>`).join("")}</div>
         <p class="muted">A feature switched off is hidden from this organisation and changes none of its data.</p></div></div>
     <h3>People with an account</h3>${people}</section>`;
 }
 
-const form = (): string => `<form class="card pf-form" data-pf="create-form" aria-labelledby="pf-ch"><h2 id="pf-ch">Make an organisation</h2>
+const form = (): string => `<form class="card pf-form" data-plat="create-form" aria-labelledby="pf-ch"><h2 id="pf-ch">Make an organisation</h2>
   <p class="muted">It starts empty, with its first administrator. Give the administrator a temporary password (12 or more characters) and tell them to keep it private.</p>
   <div class="pf-grid">
-    <label class="wf-field"><span>Short code</span><input id="pf-id" autocomplete="off" placeholder="for example alpha" required></label>
-    <label class="wf-field"><span>Name</span><input id="pf-name" autocomplete="off" placeholder="Alpha Welfare Trust" required></label>
-    <label class="wf-field"><span>Kind</span><select id="pf-kind"><option value="production">Production: real data</option><option value="test">Sandbox: invented data only</option></select></label>
-    <label class="wf-field"><span>First administrator's name</span><input id="pf-aname" autocomplete="off" required></label>
-    <label class="wf-field"><span>Their email</span><input id="pf-aemail" type="email" autocomplete="off" required></label>
-    <label class="wf-field"><span>Temporary password</span><input id="pf-apass" type="password" autocomplete="new-password" required></label>
+    <label class="wf-field"><span>Short code</span><input id="plat-id" autocomplete="off" placeholder="for example alpha" required></label>
+    <label class="wf-field"><span>Name</span><input id="plat-name" autocomplete="off" placeholder="Alpha Welfare Trust" required></label>
+    <label class="wf-field"><span>Kind</span><select id="plat-kind"><option value="production">Production: real data</option><option value="test">Sandbox: invented data only</option></select></label>
+    <label class="wf-field"><span>First administrator's name</span><input id="plat-aname" autocomplete="off" required></label>
+    <label class="wf-field"><span>Their email</span><input id="plat-aemail" type="email" autocomplete="off" required></label>
+    <label class="wf-field"><span>Temporary password</span><input id="plat-apass" type="password" autocomplete="new-password" required></label>
   </div>
-  <div class="actions"><button class="primary" type="button" data-pf="create">Make the organisation</button><button type="button" data-pf="cancel">Cancel</button></div></form>`;
+  <div class="actions"><button class="primary" type="button" data-plat="create">Make the organisation</button><button type="button" data-plat="cancel">Cancel</button></div></form>`;
 
 export function platformPage(ui: PlatformUi): string {
   const open = ui.detail ? ui.orgs.find((o) => o.id === ui.detail?.id) : undefined;
@@ -58,7 +59,7 @@ export function platformPage(ui: PlatformUi): string {
   return `<h1>Platform settings</h1>
     ${introHtml(`The organisations on OUTCOMES. This is outside any organisation, so it shows no gifts, beneficiaries or donors, only counts, health and settings. Open an organisation to work in it.`)}
     ${ui.message ? `<div class="note" role="status">${esc(ui.message)}</div>` : ""}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
-    <div class="card"><div class="pf-head"><h2>Organisations <span class="muted">(${ui.orgs.length})</span></h2><button class="primary" type="button" data-pf="new">Make an organisation</button></div>
+    <div class="card"><div class="pf-head"><h2>Organisations <span class="muted">(${ui.orgs.length})</span></h2><button class="primary" type="button" data-plat="new">Make an organisation</button></div>
       ${!ui.loaded ? '<div class="empty">Loading the organisations.</div>' : ui.orgs.length === 0 ? '<div class="empty">No organisation yet.</div>' : `<div class="tablewrap"><table class="pf-table"><thead><tr><th>Organisation</th><th>Kind</th><th class="num">Gifts</th><th class="num">People</th><th class="num">Partners</th><th>Last CRM pick-up</th><th>Last automatic run</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${ui.orgs.map((o) => row(o, o.id === ui.detail?.id)).join("")}</tbody></table></div>`}</div>
     ${ui.detail && open ? detail(open, ui.detail) : ""}${ui.creating ? form() : ""}
     <div class="pf-two2"><section class="card" aria-labelledby="pf-ah"><h2 id="pf-ah">Platform administrators</h2>${ui.admins.length === 0 ? '<div class="empty">None found.</div>' : `<ul class="pf-admins">${ui.admins.map((a) => `<li><b>${esc(a.name)}</b> <span class="muted">${esc(a.email)}</span></li>`).join("")}</ul>`}<p class="muted">A platform administrator is made from a computer with the create-account command, never from this screen.</p></section>

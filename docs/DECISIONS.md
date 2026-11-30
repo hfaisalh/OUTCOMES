@@ -1442,3 +1442,7 @@ Faisal: a care home may have a pump installed by one partner, Hifz tuition from 
 - The institute's **Benefits received** tab lists each benefit and delivering partner with people, outcomes, gifts and value, each currency apart. Value is the payments received so far of the gifts now supporting it. Staff only; partners receive none of it, including the pointers.
 - Not built: filtering by year, ended support in the totals, and a download.
 
+376. (30/11/26) Fault fixed: a new sandbox could not be made from Platform settings.
+- Faisal got "Open an organisation first" and "That organisation was not found". The console's buttons were marked like the Partners screen's, so pressing Make an organisation also opened a New partner window over the form, and its Save did two wrong things at once.
+- The console now has its own marks (`data-plat`, `plat-`), with a test that it uses none of the partner window's.
+
