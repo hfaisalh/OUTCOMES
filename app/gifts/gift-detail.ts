@@ -105,7 +105,7 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
         </div>
         <div class="gw-col">
         <section class="gw-card"><h3>The gift</h3><div class="fgrid two">
-        ${row("Workflow", `${g.unrouted && first ? workflowPicker(v, first.itemId) : `<span class="muted">${esc((v.frameworks ?? []).find((f) => f.id === g.frameworkId)?.name ?? "")}${first && first.bundleQty && first.bundleQty > 1 && g.kind !== "recurring" ? ` \u00B7 bundle of ${first.bundleQty}${first.quantity > 1 ? ` x ${first.quantity}` : ""}` : ""}</span>`}`)}
+        ${row("Workflow", `${g.unrouted && first ? `${workflowPicker(v, first.itemId)}<div class="muted">This applies to every gift of this item. For this gift only, use Benefit for this gift above.</div>` : `<span class="muted">${esc((v.frameworks ?? []).find((f) => f.id === g.frameworkId)?.name ?? "")}${first && first.bundleQty && first.bundleQty > 1 && g.kind !== "recurring" ? ` \u00B7 bundle of ${first.bundleQty}${first.quantity > 1 ? ` x ${first.quantity}` : ""}` : ""}</span>`}`)}
         ${row("Recurring ID", g.kind === "recurring" ? `<b>${esc(g.key)}</b>` : "")}
         ${row("Project chosen", esc(g.projectName))}
         ${row("Site", first?.site ? `${siteChip(first.site, first.currency)} <span class="muted">${esc(first.currency ?? "")}</span>` : "")}
