@@ -15,6 +15,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | dash-charts.ts | the small pieces the Dashboard is made of (DECISIONS 301): a progress ring, a donut with its legend and a table view, a figure tile with an icon, and the icons |
 | dashboard-data.ts | gathers, from what the screens already hold (the View), the counts and splits the Dashboard draws (DECISIONS 301): the journey of a gift, the figure tiles... |
 | dashboard-page.ts | draws the Dashboard (DECISIONS 301): the journey of a gift from payment to delivered outcome with one fulfilment score and how much is late at each stage,... |
+| dashboard-readonly.ts | the Dashboard for a person who may only see dashboards (DECISIONS 379): the same figures, with nothing that leads to a page or a change they may not open |
 | line-chart.ts | a line chart for the Dashboard's trends (DECISIONS 304), drawn as SVG with no library: one or more lines over months, with a hairline grid, a value at the... |
 | scatter-chart.ts | "Gift age against stage" on the Dashboard (DECISIONS 311): a scatter of numbers |
 | scatter-open.ts | a click (or Enter, or Space) on a bubble of the "Gift age against stage" chart opens the Gifts list with only the gifts counted in that bubble (DECISIONS 312) |

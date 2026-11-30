@@ -16,13 +16,14 @@ import { behindByKey } from "../09-allocation/missed-payment.js";
 import { handlePartner } from "./partner-handler.js";
 import { handlePlaces } from "./places-handler.js";
 import { handleReport } from "./report-handler.js";
-import { need, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
+import { need, needView, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { defaultConfig, setupOf } from "./store.js";
 import { writeContext } from "./outcomes/context.js";
 import { newState, replier, settleIds } from "./outcomes/state.js";
 import { actionFor } from "./outcomes/table.js";
 import { MAX_OUTCOMES } from "./outcomes/records.js";
 import { seedSampleGifts } from "./outcomes/sample-gifts.js";
+import { dashboardOutcomes } from "./dashboard-view.js";
 import { historyRead } from "./outcomes/history.js";
 
 export { runAutomation } from "./outcomes/run-automation.js";
@@ -40,9 +41,12 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   if (!write && req.query["places"] !== undefined) return handlePlaces(req, d);
   // Rule (DECISIONS 249): a partner's sign-in gets its own slice from this same address (the host allows only 12 functions), and can do nothing else here.
   if (sessionOf(req, d)?.partner !== undefined) return handlePartner(req, d);
-  const a = need(req, d, write ? P.mapFrameworks : P.viewWorkOrders);
+  // Rule (DECISIONS 379): a dashboard-only account may read, trimmed. It may not change anything or read histories.
+  const a = write ? need(req, d, P.mapFrameworks) : needView(req, d);
   if ("response" in a) return a.response;
   const org = a.claims.org;
+  const dashboardOnly = "dashboardOnly" in a && a.dashboardOnly === true;
+  if (dashboardOnly && req.query["history"] !== undefined) return text(403, "Your account sees the Dashboard only.");
   // Rule (DECISIONS 353): the logged changes of a few keys, for the timeline of a gift, a beneficiary or an outcome. Only the keys asked for, cut down to a few facts each.
   if (!write && req.query["history"] !== undefined) return historyRead(d, org, req.query["history"]);
   // Rule (DECISIONS 374): a sandbox makes its own sample gifts first, so the sample setup has items to build from.
@@ -66,5 +70,6 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   } else if (settleIds(S, config)) {
     await d.store.putConfig(org, { ...config, outcomes: S.outcomes, outcomeAllocations: S.outcomeAllocations, outcomeTypes: S.outcomeTypes, idCounters: S.idCounters }); // a read that only gives older records their IDs: not one of the logged parts
   }
-  return reply({ ...S.extra });
+  const full = reply({ ...S.extra });
+  return dashboardOnly ? { ...full, body: dashboardOutcomes(full.body as Record<string, unknown>) } : full;
 }

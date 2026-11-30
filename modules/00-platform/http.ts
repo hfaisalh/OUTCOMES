@@ -50,6 +50,14 @@ export function sessionOf(req: HttpRequest, d: Deps): Claims | null {
   return v.ok ? v.claims : null;
 }
 
+// Rule (DECISIONS 379): the reads the Dashboard needs are also open to a person who may only see dashboards, who is then sent trimmed records (dashboard-view.ts).
+export function needView(req: HttpRequest, d: Deps): { claims: Claims; dashboardOnly: boolean } | { response: HttpResponse } {
+  const full = need(req, d, P.viewWorkOrders);
+  if (!("response" in full)) return { claims: full.claims, dashboardOnly: false };
+  const dash = need(req, d, P.dashboards);
+  return "response" in dash ? full : { claims: dash.claims, dashboardOnly: true };
+}
+
 // Rule: no session is 401, a session without the permission is 403.
 export function need(req: HttpRequest, d: Deps, perm: string): { claims: Claims } | { response: HttpResponse } {
   const claims = sessionOf(req, d);

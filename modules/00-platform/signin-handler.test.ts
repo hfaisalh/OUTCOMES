@@ -97,7 +97,9 @@ describe("signing in with an email", () => {
     await add({ email: "viewer@mwf.org", role: "viewer", partnerId: "" });
     const c = cookieOf(await handleSignIn(post({ email: "viewer@mwf.org", password: "correct horse battery" }), d));
     expect((await handleMe(as(c), d)).body).toMatchObject({ perms: ["outcomes.access", "outcomes.dashboards"] });
-    expect((await handleConfig(as(c), d)).status).toBe(403);
+    // Rule (DECISIONS 379): the Dashboard needs the setup to count its figures, so it may be read, but never changed.
+    expect((await handleConfig(as(c), d)).status).toBe(200);
+    expect((await handleConfig({ ...as(c), method: "PUT", body: { categories: [], itemMap: {} } }, d)).status).toBe(403);
   });
 
   it("answers a wrong password and an unknown email the same way", async () => {

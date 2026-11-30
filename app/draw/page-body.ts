@@ -36,6 +36,9 @@ import "../communications/communications-senders-events";
 import { attentionPage, auditPage, categoriesPage, settingsPage, type View } from "../shared/pages";
 import { homePage } from "../home/home-page";
 import { state } from "../state";
+import { readOnlyDashboard } from "../dashboard/dashboard-readonly";
+import { permissions } from "../session/live";
+import { PERMISSIONS } from "../menu";
 import { mapping } from "./mapping";
 
 export function pageBody(v: View, menuCount: number): string {
@@ -62,6 +65,8 @@ export function pageBody(v: View, menuCount: number): string {
     : state.page === "progress" ? progressPage(v)
     : state.page === "outcome-list" ? beneficiariesPage(v)
     : state.page === "audit" ? auditPage(v)
+    // Rule (DECISIONS 379): a dashboard-only person sees the figures, with no way into pages they may not open.
+    : state.page === "dashboard" && !permissions().includes(PERMISSIONS.viewWorkOrders) ? readOnlyDashboard(dashboardPage(v, trendsView) + areasCard(v, areasView) + costsCard(v))
     : state.page === "dashboard" ? withSetupCard(dashboardPage(v, trendsView), v) + areasCard(v, areasView) + costsCard(v)
     : state.page === "categories" ? categoriesPage(v)
     : state.page === "sources" ? mapping.html()

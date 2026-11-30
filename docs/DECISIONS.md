@@ -1454,3 +1454,7 @@ Faisal: a care home may have a pump installed by one partner, Hifz tuition from 
 - `docs/CRM-API-BRIEF.md` part D asks the CRM developer for the sending endpoint: by donor ID only, never twice for one instruction, one-time codes at once, no mail password shared.
 - Team emails (invitations, password resets) stay out of it. Email setup is left alone until QA is done.
 
+379. (30/11/26) Fault fixed: the Dashboard viewer saw an empty dashboard.
+- The server refused that role the records the figures are counted from. It may now read them, trimmed on the server (`modules/00-platform/dashboard-view.ts`): no donor name or ID, no beneficiary name, ID number, guardian or notes, no partner contacts or rates, no typed notes, no names of who did what. It still cannot change anything or read a history.
+- On screen its dashboard has no links into other pages, no Getting started card and no editing button.
+

@@ -17,6 +17,7 @@ import { loadOutcomes, loadAttention, loadAudits, loadConfig, loadPartner, loadW
 import { DEMO_ROLES } from "../demo-data";
 import { featureOn as featureOnIn } from "../../modules/20-platform/features";
 import { state } from "../state";
+import { PERMISSIONS } from "../menu";
 import { draw } from "../draw/draw";
 
 // --- Features and permissions ---
@@ -100,7 +101,7 @@ export async function enterLive(me: Me): Promise<void> {
   try {
     const c = await loadConfig();
     // A new organisation has no categories yet: start from the MWF starter list and save it, staff then edit it.
-    if (c.categories.length === 0) await saveConfig({ categories: state.categories, itemMap: {}, frameworks: state.frameworks, itemFramework: {} });
+    if (c.categories.length === 0 && permissions().includes(PERMISSIONS.mapFrameworks)) await saveConfig({ categories: state.categories, itemMap: {}, frameworks: state.frameworks, itemFramework: {} });
     else {
       state.categories = c.categories;
       state.frameworks = c.frameworks ?? [];

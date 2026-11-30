@@ -32,7 +32,8 @@ import { autoRulesOf } from "../18-automation/rules.js";
 import { featureOn } from "../20-platform/features.js";
 import { runAutomation } from "./outcomes-handler.js";
 import { SESSION_COOKIE } from "./launch-token.js";
-import { json, need, nowSeconds, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
+import { dashboardReview, dashboardWorkOrders } from "./dashboard-view.js";
+import { json, need, needView, nowSeconds, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 export type { Deps, HttpRequest, HttpResponse } from "./http.js";
 export { handleOutcomes, MAX_OUTCOMES } from "./outcomes-handler.js";
 export { handlePartner } from "./partner-handler.js";
@@ -125,7 +126,7 @@ export async function handleConfig(req: HttpRequest, d: Deps): Promise<HttpRespo
     await d.store.saveWorkOrders(a.claims.org, [...changed.values()]);
     return json(200, { ok: true, routed: rerouted.length, reapplied: again.length });
   }
-  const a = need(req, d, P.viewWorkOrders);
+  const a = needView(req, d);
   if ("response" in a) return a.response;
   const c = (await d.store.getConfig(a.claims.org)) ?? defaultConfig();
   // The CRM setting is not sent to the page, only whether one exists.
@@ -137,7 +138,7 @@ export async function handleConfig(req: HttpRequest, d: Deps): Promise<HttpRespo
 
 // GET /api/work-orders  This organisation's work orders, what is held for review, and the last pick-up.
 export async function handleWorkOrders(req: HttpRequest, d: Deps): Promise<HttpResponse> {
-  const a = need(req, d, P.viewWorkOrders);
+  const a = needView(req, d);
   if ("response" in a) return a.response;
   const org = a.claims.org;
   const [listed, review, run] = await Promise.all([d.store.listWorkOrders(org), d.store.getReview(org), d.store.getRun(org)]);
@@ -150,7 +151,8 @@ export async function handleWorkOrders(req: HttpRequest, d: Deps): Promise<HttpR
   if (config && made && made.added.length > 0) await d.store.putConfig(org, { ...config, giftProjects: made.projects });
   const byKey = new Map(parted.map((w) => [w.key, w]));
   const workOrders = parted.length > 0 ? listed.map((w) => byKey.get(w.key) ?? w) : listed;
-  return json(200, { workOrders, review, run });
+  // Rule (DECISIONS 379): a dashboard-only account gets no donor details.
+  return json(200, a.dashboardOnly ? { workOrders: dashboardWorkOrders(workOrders), review: dashboardReview(review), run: undefined } : { workOrders, review, run });
 }
 
 async function pickupOne(org: string, d: Deps) {
