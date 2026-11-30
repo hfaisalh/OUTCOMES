@@ -35,7 +35,7 @@ document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest?.("[data-plat]") as HTMLElement | null;
   if (!b) return;
   const what = b.dataset.plat;
-  if (what === "new") { platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
+  if (what === "new") { platformUi.invite = null; platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
   else if (what === "cancel") { platformUi.creating = false; shell.draw(); }
   else if (what === "close") { platformUi.detail = null; shell.draw(); }
   else if (what === "details") {
@@ -48,8 +48,12 @@ document.addEventListener("click", (e) => {
     const id = b.dataset.org ?? "";
     void platformUpdateOrg(id, value("plat-dname"), value("plat-dkind")).then(async (r) => { platformUi.orgs = r.orgs; platformUi.message = "Saved."; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
   }
+  // Rule: if the browser will not copy, the words are selected so the person can copy them.
+  else if (what === "invite-copy") { const box = document.getElementById("us-invite-text") as HTMLTextAreaElement | null; if (box) void (navigator.clipboard?.writeText(box.value) ?? Promise.reject(new Error("no clipboard"))).then(() => { b.textContent = "Copied"; }).catch(() => box.select()); }
+  else if (what === "invite-done") { platformUi.invite = null; shell.draw(); }
   else if (what === "create") {
+    const who = { name: value("plat-aname").trim(), email: value("plat-aemail").trim().toLowerCase() };
     void platformCreateOrg({ id: value("plat-id"), name: value("plat-name"), kind: value("plat-kind"), adminName: value("plat-aname"), adminEmail: value("plat-aemail"), adminPassword: value("plat-apass") })
-      .then(async (r) => { platformUi.orgs = r.orgs; platformUi.creating = false; platformUi.message = "The organisation was made. Open it, and give its administrator the email and temporary password."; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
+      .then(async (r) => { platformUi.orgs = r.orgs; platformUi.creating = false; platformUi.invite = who; platformUi.message = "The organisation was made."; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
   }
 });

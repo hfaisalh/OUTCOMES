@@ -1446,3 +1446,6 @@ Faisal: a care home may have a pump installed by one partner, Hifz tuition from 
 - Faisal got "Open an organisation first" and "That organisation was not found". The console's buttons were marked like the Partners screen's, so pressing Make an organisation also opened a New partner window over the form, and its Save did two wrong things at once.
 - The console now has its own marks (`data-plat`, `plat-`), with a test that it uses none of the partner window's.
 
+377. (30/11/26) Making an organisation shows the invitation for its first administrator.
+- Faisal expected the ready invitation of decision 370 after making a sandbox. It was only on the Users page. Platform settings now shows the same card (the sign-in address and email, never the password).
+

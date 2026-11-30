@@ -17,7 +17,7 @@ export interface UsersUi { adding: boolean; resetFor: string; message: string; e
 export const noUsersUi = (): UsersUi => ({ adding: false, resetFor: "", message: "", error: "", invite: null });
 
 // Where a person signs in. Outside a browser (the tests) there is no address.
-const signInLink = (): string => `${(globalThis as { location?: { origin?: string } }).location?.origin ?? ""}/app/`;
+export const signInLink = (): string => `${(globalThis as { location?: { origin?: string } }).location?.origin ?? ""}/app/`;
 
 const roleOptions = (current: string, partnerOk: boolean): string => `${ROLES.map((r) => `<option value="${esc(r.id)}"${r.id === current ? " selected" : ""}>${esc(r.name)}</option>`).join("")}${partnerOk ? `<option value="partner"${current === "partner" ? " selected" : ""}>Partner</option>` : ""}`;
 

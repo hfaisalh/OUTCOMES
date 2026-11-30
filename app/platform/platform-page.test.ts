@@ -61,3 +61,13 @@ describe("the console keeps to its own marks (decision 376)", () => {
   });
 });
 
+describe("the invitation for a new organisation's administrator (decision 377)", () => {
+  it("is shown with its own buttons and never holds the password", () => {
+    const html = platformPage(loaded({ invite: { name: "Sample Tester", email: "tester@example.org" } }));
+    expect(html).toContain("Sample Tester was added");
+    expect(html).toContain("No email has been sent.");
+    expect(html).toContain('data-plat="invite-copy"');
+    expect(html).not.toContain('data-user="invite');
+  });
+});
+
