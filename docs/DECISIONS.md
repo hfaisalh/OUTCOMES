@@ -1435,3 +1435,10 @@ Faisal: one child can live in a home and attend a school run by one partner, and
 - The sample world moved into `modules/07-beneficiaries/sample-world.ts`; `scripts/make-sample-world.mjs` writes the same tables to files.
 - Removing the sample data leaves the sample gifts.
 
+375. (30/11/26) An institute can receive benefits from several partners, and totals what it received.
+Faisal: a care home may have a pump installed by one partner, Hifz tuition from another and solar panels from a third, and MWF wants the total benefit offered to the institute, with values for reference (not accounting). The managing partner sees only what it delivers itself.
+- A top cluster may say it **Takes place at** another institute (a tutor's cluster at the home). The partner that runs that cluster delivers it.
+- An outcome may say where it was **Delivered at** (Outcomes page). A parked outcome counts where its cluster is unless said otherwise.
+- The institute's **Benefits received** tab lists each benefit and delivering partner with people, outcomes, gifts and value, each currency apart. Value is the payments received so far of the gifts now supporting it. Staff only; partners receive none of it, including the pointers.
+- Not built: filtering by year, ended support in the totals, and a download.
+

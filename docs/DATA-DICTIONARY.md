@@ -394,3 +394,6 @@ Kept on the message (`outbox.records[].access`) in the saved setup. A staff scre
 
 The partner that runs a top cluster (an institute). Sub clusters follow it. It decides where gifts go and who may see an enrolment. The record's "given by" partner (its home partner) is a different thing: who registered the beneficiary and may edit it.
 
+## Takes place at, Delivered at, Benefits received (DECISIONS 375)
+
+**Takes place at:** the institute (a top cluster) another cluster happens inside. **Delivered at:** the institute an outcome was delivered at. **Benefits received:** what one institute has now, by benefit and delivering partner, with a reference value from the payments received.

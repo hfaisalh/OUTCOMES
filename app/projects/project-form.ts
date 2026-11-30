@@ -15,13 +15,14 @@ import type { Enrolment } from "../../modules/07-beneficiaries/enrolments";
 import type { StockItem } from "../../modules/09-allocation/stock";
 import type { Allocation } from "../../modules/09-allocation/allocation";
 import { esc } from "../shared/pages";
+import type { InstituteData } from "./institute-tab";
 import { subTabs } from "../shared/sub-tabs";
 
 export interface ProjectFormContext {
   crmNames: { name: string; gifts: number }[]; // the names the CRM uses on gifts
   partners: Project[];
   items?: { id: string; name: string }[]; // the benefits (gift items) a project can offer
-  people?: { beneficiaries: Beneficiary[]; enrolments: Enrolment[]; allocations?: Allocation[]; stock?: StockItem[]; stockItemIds?: string[]; receivers?: Record<string, string> }; // the register and the enrolments, for the Beneficiaries tab of a cluster (DECISIONS 167)
+  people?: { beneficiaries: Beneficiary[]; enrolments: Enrolment[]; allocations?: Allocation[]; stock?: StockItem[]; stockItemIds?: string[]; receivers?: Record<string, string>; institute?: InstituteData }; // the register and the enrolments, for the Beneficiaries tab of a cluster (DECISIONS 167)
 }
 
 // The sections of the Details tab (DECISIONS 369): the benefits and the partners are long lists, so each has its own section.
@@ -37,7 +38,7 @@ export function projectFormHtml(g: Partial<GiftProject>, id: string, ctx: Projec
   return `<div class="pf-overlay" role="dialog" aria-modal="true" aria-label="Project"><div class="pf-box">
     <header role="none" class="gw-head"><div><h2>${id ? esc(g.name ?? "Project") : "New project"}</h2>${id && crmLocked ? `<div class="gw-sub muted">CRM project ${esc(crmLocked)}</div>` : ""}</div><button data-pj="cancel" aria-label="Close">Close</button></header>
     ${id ? `<nav class="pf-tabs" role="tablist"><button type="button" role="tab" class="${tab === "details" ? "on" : ""}" data-pj="tab" data-tab="details">Details</button><button type="button" role="tab" class="${tab === "clusters" ? "on" : ""}" data-pj="tab" data-tab="clusters">Clusters${(g.clusters ?? []).length ? ` <span class="muted">(${(g.clusters ?? []).length})</span>` : ""}</button></nav>` : ""}
-    ${id && tab === "clusters" ? clustersTabHtml(clusterStateOf(g.levels, g.clusters), error, ctx.people ? { projectId: id, items: (g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? [], beneficiaries: ctx.people.beneficiaries, enrolments: ctx.people.enrolments, ...(ctx.people.allocations ? { allocations: ctx.people.allocations } : {}), itemNames: Object.fromEntries((ctx.items ?? []).map((i) => [i.id, i.name])), ...(ctx.people.receivers ? { receivers: ctx.people.receivers } : {}), enrolItemIds: (ctx.items ?? []).filter((i) => !(ctx.people?.stockItemIds ?? []).includes(i.id)).map((i) => i.id), stock: (ctx.people.stock ?? []).filter((s) => s.giftProjectId === id), stockItems: ((g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? []).filter((i) => (ctx.people?.stockItemIds ?? []).includes(i.id)), partners: (g.partnerIds ?? []).map((pid) => ({ id: pid, name: ctx.partners.find((p) => p.id === pid)?.name ?? pid })) } : undefined) : `<div class="pf-body">${subTabs("pjsub", id || "new", `
+    ${id && tab === "clusters" ? clustersTabHtml(clusterStateOf(g.levels, g.clusters), error, ctx.people ? { projectId: id, items: (g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? [], beneficiaries: ctx.people.beneficiaries, enrolments: ctx.people.enrolments, ...(ctx.people.allocations ? { allocations: ctx.people.allocations } : {}), itemNames: Object.fromEntries((ctx.items ?? []).map((i) => [i.id, i.name])), ...(ctx.people.receivers ? { receivers: ctx.people.receivers } : {}), ...(ctx.people.institute ? { institute: ctx.people.institute } : {}), enrolItemIds: (ctx.items ?? []).filter((i) => !(ctx.people?.stockItemIds ?? []).includes(i.id)).map((i) => i.id), stock: (ctx.people.stock ?? []).filter((s) => s.giftProjectId === id), stockItems: ((g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? []).filter((i) => (ctx.people?.stockItemIds ?? []).includes(i.id)), partners: (g.partnerIds ?? []).map((pid) => ({ id: pid, name: ctx.partners.find((p) => p.id === pid)?.name ?? pid })) } : undefined) : `<div class="pf-body">${subTabs("pjsub", id || "new", `
       <!--sub:basics-->
       <section><div class="pf-grid"><label class="pf-field"><span>Display Name</span><input id="pr-name" value="${esc(g.name ?? "")}" placeholder="For example Aghosh" required /></label>
         ${crmLocked ? `<label class="pf-field"><span>Original Name (fixed)</span><input id="pr-crm-locked" value="${esc(crmLocked)}" readonly aria-readonly="true" title="The CRM's own project name. It cannot be changed, so this project stays tied to it." /></label>`

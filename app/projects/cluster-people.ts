@@ -16,10 +16,12 @@ import { countOfEnrolment } from "../../modules/09-allocation/history";
 import type { Allocation } from "../../modules/09-allocation/allocation";
 import { usedStock, type StockItem } from "../../modules/09-allocation/stock";
 import { pathOf, type Cluster, type ClusterState } from "../../modules/06-projects/clusters";
+import type { InstituteData } from "./institute-tab";
 import { esc } from "../shared/pages";
 
 // What the tab needs besides the clusters: the project, the benefits it can enrol for, the register and the enrolments.
 export interface PeopleContext {
+  institute?: InstituteData; // what the institute window adds up, and the other institutes to point at (DECISIONS 375)
   projectId: string;
   items: { id: string; name: string }[]; // the benefits the project offers (all flagged items when it names none)
   itemNames?: Record<string, string>; // the name of every benefit, so a row never shows a code (DECISIONS 210)

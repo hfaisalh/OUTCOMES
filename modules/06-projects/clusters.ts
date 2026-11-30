@@ -32,6 +32,7 @@ export interface Cluster {
   locationId?: string; // the checked place the Location was chosen from (DECISIONS 274, 277). Absent when only typed
   capacity?: number; // top clusters only
   partnerId?: string; // top clusters only: the partner that runs it (DECISIONS 373). Absent: not named
+  atSite?: string; // top clusters only: the institute it takes place at, "projectId/clusterId" (DECISIONS 375). Absent: it is its own place
   status: ClusterStatus;
   roles?: string[]; // the people it needs, for example Principal
   levelId?: string; // older: the level it was in. Turned into the label by clusterStateOf
@@ -55,7 +56,7 @@ export function clusterStateOf(levels: ClusterLevel[] | undefined, clusters: Clu
       const { levelId, ...rest } = c;
       const label = rest.label ?? levels?.find((l) => l.id === levelId)?.name ?? "";
       const next: Cluster = { ...rest, label, parentId: rest.parentId ?? "" };
-      if (next.parentId !== "") { delete next.capacity; delete next.partnerId; }
+      if (next.parentId !== "") { delete next.capacity; delete next.partnerId; delete next.atSite; }
       return next;
     }),
   };
@@ -106,7 +107,7 @@ export function addCluster(s: ClusterState, raw: { name: unknown; label?: unknow
 }
 
 // Rule: a cluster can change its name, label, place, capacity (top cluster only), status and roles. Where it sits does not change (remove it and add it again instead).
-export function setCluster(s: ClusterState, id: string, patch: { name?: unknown; label?: unknown; place?: unknown; locationId?: unknown; capacity?: unknown; status?: unknown; roles?: unknown; partnerId?: unknown }): Result {
+export function setCluster(s: ClusterState, id: string, patch: { name?: unknown; label?: unknown; place?: unknown; locationId?: unknown; capacity?: unknown; status?: unknown; roles?: unknown; partnerId?: unknown; atSite?: unknown }): Result {
   const c = s.clusters.find((x) => x.id === id);
   if (!c) return { error: "That cluster was not found." };
   const next: Cluster = { ...c };
@@ -131,6 +132,10 @@ export function setCluster(s: ClusterState, id: string, patch: { name?: unknown;
     const partner = clean(patch.partnerId);
     if (partner !== "" && c.parentId !== "") return { error: "The partner is named on the cluster, and its sub clusters follow it." };
     if (partner === "") delete next.partnerId; else next.partnerId = partner;
+  }
+  if (patch.atSite !== undefined) {
+    const site = clean(patch.atSite);
+    if (site === "" || c.parentId !== "") delete next.atSite; else next.atSite = site;
   }
   if (patch.status !== undefined) {
     if (patch.status !== "active" && patch.status !== "closed") return { error: "That status is not known." };
@@ -207,7 +212,7 @@ export function applyClusterAction(s: ClusterState, body: Record<string, unknown
   const str = (k: string) => (typeof body[k] === "string" ? (body[k] as string) : "");
   switch (body["action"]) {
     case "cluster-add": return addCluster(s, { name: body["name"], ...(body["label"] !== undefined ? { label: body["label"] } : {}), parentId: body["parentId"], place: body["place"], locationId: body["locationId"], capacity: body["capacity"], roles: body["roles"], partnerId: body["partnerId"] });
-    case "cluster-set": return setCluster(s, str("clusterId"), { ...(typeof body["partnerId"] === "string" ? { partnerId: body["partnerId"] } : {}), ...(typeof body["name"] === "string" ? { name: body["name"] } : {}), ...(typeof body["label"] === "string" ? { label: body["label"] } : {}), ...(typeof body["place"] === "string" ? { place: body["place"] } : {}), ...(body["locationId"] !== undefined ? { locationId: body["locationId"] } : {}), ...(body["capacity"] !== undefined ? { capacity: body["capacity"] } : {}), ...(typeof body["status"] === "string" ? { status: body["status"] } : {}), ...(typeof body["roles"] === "string" ? { roles: body["roles"] } : {}) });
+    case "cluster-set": return setCluster(s, str("clusterId"), { ...(typeof body["partnerId"] === "string" ? { partnerId: body["partnerId"] } : {}), ...(typeof body["atSite"] === "string" ? { atSite: body["atSite"] } : {}), ...(typeof body["name"] === "string" ? { name: body["name"] } : {}), ...(typeof body["label"] === "string" ? { label: body["label"] } : {}), ...(typeof body["place"] === "string" ? { place: body["place"] } : {}), ...(body["locationId"] !== undefined ? { locationId: body["locationId"] } : {}), ...(body["capacity"] !== undefined ? { capacity: body["capacity"] } : {}), ...(typeof body["status"] === "string" ? { status: body["status"] } : {}), ...(typeof body["roles"] === "string" ? { roles: body["roles"] } : {}) });
     case "cluster-remove": return removeCluster(s, str("clusterId"), held(str("clusterId")));
     default: return null;
   }

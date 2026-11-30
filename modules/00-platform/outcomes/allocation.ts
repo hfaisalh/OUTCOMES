@@ -13,6 +13,7 @@ import { prioritySet, setManyPriority } from "../../08-assignment/priority-gifts
 import { allocateContext, applyAllocationAction } from "../../09-allocation/allocation.js";
 import { normaliseSteps, orderText } from "../../09-allocation/order.js";
 import { type HttpResponse } from "../http.js";
+import { applySiteAction } from "../../09-allocation/received.js";
 import type { OutCtx } from "./context.js";
 
 // --- allocationAction ---
@@ -23,7 +24,7 @@ export async function allocationAction(c: OutCtx): Promise<HttpResponse> {
   const names = new Map(wos.map((w) => [w.itemId, w.itemName]));
   const actx = contextFrom({ urgent: prioritySet(config.priorityGifts), workOrders: wos, partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, today: at.slice(0, 10), now: at, enrolments: S.enrolments.records, beneficiaries: S.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, names.get(itemId) ?? ""), itemUnits: config.itemUnits, stock: S.allocations.stock });
   const ctx = allocateContext({ steps: normaliseSteps(config.allocationSteps), urgent: prioritySet(config.priorityGifts), assignments: S.assignments.records, assignables: assignables(actx), workOrders: wos, enrolments: S.enrolments.records, beneficiaries: S.beneficiaries.records, giftProjects: S.giftProjects, frameworks: fw, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, names.get(itemId) ?? ""), now: at, behind, graceDays: S.graceDays, renewalDays: S.renewalDays, ...(config.itemUnits ? { itemUnits: config.itemUnits } : {}) });
-  const r = applyAllocationAction(ctx, S.allocations, b);
+  const r = applySiteAction(S.giftProjects, S.allocations, b) ?? applyAllocationAction(ctx, S.allocations, b); // alc-site: where an outcome was delivered (DECISIONS 375)
   if (!r) return fail("That request is not understood.");
   if ("error" in r) return fail(r.error);
   S.allocations = r.value;

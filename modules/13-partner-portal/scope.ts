@@ -101,7 +101,7 @@ export function partnerSlice(s: PartnerState, partnerId: string): PartnerSlice |
 
   return {
     partner: profile as PartnerSlice["partner"],
-    giftProjects: projects.map((g) => ({ id: g.id, name: g.name, itemIds: g.itemIds ?? [], clusters: (g.clusters ?? []).filter((c) => !c.partnerId || c.partnerId === partnerId || c.parentId !== "" && runnerOf(g, c.id, partnerId) === partnerId), ...(g.enrolAuto ? { enrolAuto: true as const } : {}) })),
+    giftProjects: projects.map((g) => ({ id: g.id, name: g.name, itemIds: g.itemIds ?? [], clusters: (g.clusters ?? []).filter((c) => !c.partnerId || c.partnerId === partnerId || c.parentId !== "" && runnerOf(g, c.id, partnerId) === partnerId).map(({ atSite: _staffOnly, ...c }) => c), ...(g.enrolAuto ? { enrolAuto: true as const } : {}) })),
     beneficiaries: mine.map((b) => (b.partnerId !== partnerId ? forDelivery(b) : { ...b, memberIds: b.memberIds.filter((m) => mineIds.has(m)), ...(elsewhere.has(b.id) ? { elsewhere: true as const } : {}) })),
     enrolments,
     assignments,
@@ -109,7 +109,7 @@ export function partnerSlice(s: PartnerState, partnerId: string): PartnerSlice |
     // Rule: a batch entry is kept as "<partner>|<batch>", so it is matched on the partner's own id.
     progress: s.progress.records.filter((r) => keys.has(r.key) || r.key.startsWith(`${partnerId}|`)),
     // Rule: an allocation is kept only when it fills no place, or a place of the partner's own beneficiary.
-    allocations: s.allocations.records.filter((r) => keys.has(r.key) && (r.enrolmentId === "" || enrolmentIds.has(r.enrolmentId))),
+    allocations: s.allocations.records.filter((r) => keys.has(r.key) && (r.enrolmentId === "" || enrolmentIds.has(r.enrolmentId))).map(({ atSite: _staffOnly, ...r }) => r),
     itemNames,
     // Rule (DECISIONS 259): details are sent only for gifts assigned to this partner.
     // Rule (DECISIONS 280): a partner sees only the costs it recorded itself.

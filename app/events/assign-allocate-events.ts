@@ -39,6 +39,7 @@ export function installAllocateEvents(): void {
   document.addEventListener("change", (e) => {
     const t = e.target as HTMLSelectElement | null;
     if (t?.dataset?.alc === "set" && t.value !== "") void outcomeChange({ action: "alc-set", key: t.dataset.key ?? "", enrolmentId: t.value });
+    if (t?.dataset?.alc === "site") void outcomeChange({ action: "alc-site", outcomeRef: t.dataset.outcome ?? "", atSite: t.value });
     else if (t?.dataset?.allocf === "filter") { state.allocFilter = t.value; draw(); }
   });
 }

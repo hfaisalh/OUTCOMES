@@ -36,6 +36,7 @@ import { templatesDemo } from "../templates/templates-demo";
 import { outboxDemo } from "../communications/communications-demo";
 import { state } from "../state";
 import { view } from "../session/view";
+import { applySiteAction } from "../../modules/09-allocation/received";
 import { setLastError, outcomeChange } from "./outcome-change";
 
 // --- Rule (DECISIONS 231): parked outcomes confirm for their partner ---
@@ -120,13 +121,13 @@ export function demoChange(body: Record<string, unknown>): void {
           if (r.message) state.message = r.message;
           break;
         }
-        case "alc-run": case "alc-set": case "alc-undo": case "alc-reset": { // Allocation, the rewired Allocation (DECISIONS 175): the same pure rule the server uses.
+        case "alc-run": case "alc-set": case "alc-undo": case "alc-reset": case "alc-site": { // Allocation, the rewired Allocation (DECISIONS 175): the same pure rule the server uses.
           const wos = view().workOrders;
           const names2 = new Map(wos.map((w) => [w.itemId, w.itemName]));
           const nowIso = new Date().toISOString();
           const actx = contextFrom({ urgent: prioritySet(state.priorityGifts), workOrders: wos, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: nowIso.slice(0, 10), now: nowIso, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, names2.get(itemId) ?? ""), itemUnits: state.itemUnits, stock: state.allocations.stock });
           const pctx = allocateContext({ steps: state.allocationSteps, urgent: prioritySet(state.priorityGifts), assignments: state.assignments.records, assignables: assignables(actx), workOrders: wos, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, giftProjects: state.giftProjects, frameworks: state.frameworks, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, names2.get(itemId) ?? ""), now: nowIso, itemUnits: state.itemUnits, behind: state.behind, graceDays: state.graceDays, renewalDays: state.renewalDays });
-          const r = applyAllocationAction(pctx, state.allocations, body);
+          const r = applySiteAction(state.giftProjects, state.allocations, body) ?? applyAllocationAction(pctx, state.allocations, body);
           if (!r) { error = "That request is not understood."; break; }
           if ("error" in r) { error = r.error; break; }
           state.allocations = r.value;

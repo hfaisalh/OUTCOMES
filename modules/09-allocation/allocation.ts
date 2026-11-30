@@ -51,7 +51,7 @@ export interface Allocation {
   at: string; // ISO time it started
   to?: string; // the day it ended, YYYY-MM-DD. Absent while it holds the place
   endReason?: EndReason; // why it ended
-  pooled?: true; // made from gifts that share one outcome (DECISIONS 341, 342): it is one piece of work that starts when funded
+  pooled?: true; atSite?: string; // pooled: made from gifts that share one outcome (DECISIONS 341, 342), one piece of work that starts when funded. atSite: the institute an outcome was delivered at (DECISIONS 375)
 }
 export interface Allocations { records: Allocation[]; counter: number; stock?: StockItem[]; stockCounter?: number } // stock: the parked outcomes partners have loaded (DECISIONS 209)
 export const emptyAllocations = (): Allocations => ({ records: [], counter: 0 });

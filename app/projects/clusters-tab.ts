@@ -15,11 +15,13 @@ import { placeFieldHtml } from "../shared/place-picker";
 import { evenShare, insideCount, pathOf, treeRows, suggestLabel, type Cluster, type ClusterState } from "../../modules/06-projects/clusters";
 import { clusterPeopleHtml, clusterStockHtml, peopleCount, stockHere, type PeopleContext } from "./cluster-people";
 import { ICON_SETTINGS } from "../shared/icons";
+import { instituteTabHtml, type InstituteData } from "./institute-tab";
+import { siteKey, siteOptions } from "../../modules/06-projects/institutes";
 import { esc } from "../shared/pages";
 
 // What is shown, kept for the session so editing does not change it: the folders a person has closed (every folder is open until closed), the cluster a sub cluster is being added to, and the cluster window that is open ("" is the list).
 export const closedClusters = new Set<string>();
-export const clusterUi = { adding: "", node: "", nodeTab: "details" as "details" | "inside" | "people" | "outcomes", notice: "" };
+export const clusterUi = { adding: "", node: "", nodeTab: "details" as "details" | "inside" | "people" | "outcomes" | "received", notice: "" };
 
 const SEARCH_FROM = 8; // a search box shows once a list is longer than this
 
@@ -77,7 +79,15 @@ function runByHtml(c: Cluster, partners: { id: string; name: string }[]): string
     ${partners.length > 1 ? `<p class="muted">With several partners, name who runs each cluster. A gift only supports beneficiaries in a cluster run by its partner.</p>` : ""}`;
 }
 
-function detailsHtml(state: ClusterState, c: Cluster, partners: { id: string; name: string }[] = []): string {
+// Rule (DECISIONS 375): a cluster can take place at another institute (a tutor at the home, run by another partner), so it is added up there.
+function takesPlaceHtml(c: Cluster, projectId: string, data?: InstituteData): string {
+  if (!data) return "";
+  const others = siteOptions(data.giftProjects).filter((s) => s.key !== siteKey(projectId, c.id));
+  return `<label>Takes place at<select id="cn-site"><option value="">Its own place</option>${others.map((s) => `<option value="${esc(s.key)}"${c.atSite === s.key ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
+    <p class="muted">Choose the institute if this happens inside another one, for example a Hifz tutor at a home.</p>`;
+}
+
+function detailsHtml(state: ClusterState, c: Cluster, partners: { id: string; name: string }[] = [], site = ""): string {
   const share = evenShare(state, c.id);
   const top = c.parentId === "";
   return `<section class="cl-form">
@@ -85,6 +95,7 @@ function detailsHtml(state: ClusterState, c: Cluster, partners: { id: string; na
     <label>Called<input id="cn-label" list="cl-labels" value="${esc(c.label)}" placeholder="For example Home, Faculty, Classroom"></label>
     ${placeFieldHtml("cn-place", c.place, c.locationId ?? "", "A village, town or district.", "Location")}
     ${top ? runByHtml(c, partners) : '<p class="muted">Run by the same partner as its master cluster.</p>'}
+    ${top ? site : ""}
     <label>Roles it needs<input id="cn-roles" value="${esc((c.roles ?? []).join(", "))}" placeholder="For example Principal, Warden (separate with commas)"></label>
     <label>Status<select id="cn-status"><option value="active"${c.status === "active" ? " selected" : ""}>Active</option><option value="closed"${c.status === "closed" ? " selected" : ""}>Closed</option></select></label>
     ${top ? `<label>Total capacity<input id="cn-capacity" type="number" min="0" value="${c.capacity ?? ""}" placeholder="Shared evenly down through what is inside"></label>` : `<p class="muted">Capacity is set on the master cluster. Its even share here is ${share !== undefined ? `about <b>${share}</b>` : "not set yet"}, as a guide.</p>`}
@@ -106,8 +117,8 @@ function clusterHtml(state: ClusterState, c: Cluster, people?: PeopleContext): s
   const n = insideCount(state, c.id);
   const tab = clusterUi.nodeTab;
   return `<nav class="cl-path" aria-label="Where you are">${crumbs}</nav>
-    <nav class="pf-tabs" role="tablist"><button type="button" role="tab" class="${tab === "details" ? "on" : ""}" data-cl="node-tab" data-tab="details">Details</button><button type="button" role="tab" class="${tab === "inside" ? "on" : ""}" data-cl="node-tab" data-tab="inside">Sub-Clusters <span class="muted">(${n})</span></button>${people ? `<button type="button" role="tab" class="${tab === "people" ? "on" : ""}" data-cl="node-tab" data-tab="people">Beneficiaries <span class="muted">(${peopleCount(state, people, c.id)})</span></button>` : ""}${people && (people.stockItems ?? []).length > 0 ? `<button type="button" role="tab" class="${tab === "outcomes" ? "on" : ""}" data-cl="node-tab" data-tab="outcomes">Outcomes <span class="muted">(${stockHere(state, people, c.id).length})</span></button>` : ""}</nav>
-    ${tab === "people" && people ? clusterPeopleHtml(state, c, people) : tab === "outcomes" && people ? clusterStockHtml(state, c, people) : tab === "inside" ? insideHtml(state, c, clusterUi.adding) : detailsHtml(state, c, people?.partners ?? [])}`;
+    <nav class="pf-tabs" role="tablist"><button type="button" role="tab" class="${tab === "details" ? "on" : ""}" data-cl="node-tab" data-tab="details">Details</button><button type="button" role="tab" class="${tab === "inside" ? "on" : ""}" data-cl="node-tab" data-tab="inside">Sub-Clusters <span class="muted">(${n})</span></button>${people ? `<button type="button" role="tab" class="${tab === "people" ? "on" : ""}" data-cl="node-tab" data-tab="people">Beneficiaries <span class="muted">(${peopleCount(state, people, c.id)})</span></button>` : ""}${people && (people.stockItems ?? []).length > 0 ? `<button type="button" role="tab" class="${tab === "outcomes" ? "on" : ""}" data-cl="node-tab" data-tab="outcomes">Outcomes <span class="muted">(${stockHere(state, people, c.id).length})</span></button>` : ""}${c.parentId === "" && people?.institute ? `<button type="button" role="tab" class="${tab === "received" ? "on" : ""}" data-cl="node-tab" data-tab="received">Benefits received</button>` : ""}</nav>
+    ${tab === "received" && people?.institute ? instituteTabHtml(people.projectId, c.id, people.institute) : tab === "people" && people ? clusterPeopleHtml(state, c, people) : tab === "outcomes" && people ? clusterStockHtml(state, c, people) : tab === "inside" ? insideHtml(state, c, clusterUi.adding) : detailsHtml(state, c, people?.partners ?? [], takesPlaceHtml(c, people?.projectId ?? "", people?.institute))}`;
 }
 
 export function clustersTabHtml(state: ClusterState, error = "", people?: PeopleContext): string {
