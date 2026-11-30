@@ -85,19 +85,26 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
         ${row("Dates", `${esc(shortDate(g.firstPaid))}${g.lastPaid && g.lastPaid !== g.firstPaid ? ` \u2192 ${esc(shortDate(g.lastPaid))}` : ""}${g.nextDue ? `<div class="muted">next due ${esc(shortDate(g.nextDue))}</div>` : ""}`)}
         ${row("Plan status", g.planStatus ? `<span class="pill ${g.planStatus === "active" ? "ready" : "review"}">${esc(g.planStatus)}</span>` : "")}
       </div>
-      <section class="gw-card gw-units"><h3>Units</h3><div class="fgrid one">
-        ${row("Units", g.kind === "recurring" ? unitsVisual(g, v) : "", true)}
-      </div></section>
+      ${g.kind === "recurring" ? `<section class="gw-card gw-units"><h3>Units</h3><div class="fgrid one">${row("Units", unitsVisual(g, v), true)}</div></section>` : ""}
       <div class="gw-cols">
+        <div class="gw-col">
         <section class="gw-card"><h3>Delivery</h3><div class="fgrid two">
         ${row("Stage", `${stagePill(stageFor(v, g, a))}${stageFor(v, g, a).note ? `<div class="muted">${esc(stageFor(v, g, a).note)}</div>` : ""}`)}
         ${row("Assigned to", a.partner ? `${esc(a.partner)}${a.batch !== undefined ? ` <span class="muted">Batch ${a.batch}</span>` : ""}` : `<span class="muted">Not assigned to a partner yet</span>`)}
         ${row("Allocated to", allocation)}
         ${(() => { const hk = giftAllocationKey(g); const hn = hk === "" ? 0 : countOfGift(v.allocations?.records ?? [], hk); return hn > 0 ? row("Allocation history", `<button type="button" class="linkish" data-hist="gift" data-id="${esc(hk)}">View history (${hn})</button>`) : ""; })()}
         </div></section>
+        <section class="gw-card"><h3>Donor and status</h3><div class="fgrid two">
+        ${row("Donor", `${esc(g.supporterName)} <span class="muted">${esc(g.supporterId)}</span>${first && first.group ? ` <span class="muted">· ${esc(first.group)}</span>` : ""}`)}
+        ${donorEmailRow(v, g.supporterId)}
+        ${row("Status", `${status} ${logBtn}${markManual ? `<div class="statusact">${markManual}</div>` : ""}`)}
+        ${first ? row("Credit", creditLine(first), true) : ""}
+        ${row("Could belong to", link, true)}
+        </div></section>
+        </div>
+        <div class="gw-col">
         <section class="gw-card"><h3>The gift</h3><div class="fgrid two">
         ${row("Workflow", `${g.unrouted && first ? workflowPicker(v, first.itemId) : `<span class="muted">${esc((v.frameworks ?? []).find((f) => f.id === g.frameworkId)?.name ?? "")}${first && first.bundleQty && first.bundleQty > 1 && g.kind !== "recurring" ? ` \u00B7 bundle of ${first.bundleQty}${first.quantity > 1 ? ` x ${first.quantity}` : ""}` : ""}</span>`}`)}
-        ${row("Type", esc(kindName))}
         ${row("Recurring ID", g.kind === "recurring" ? `<b>${esc(g.key)}</b>` : "")}
         ${row("Project chosen", esc(g.projectName))}
         ${row("Site", first?.site ? `${siteChip(first.site, first.currency)} <span class="muted">${esc(first.currency ?? "")}</span>` : "")}
@@ -106,13 +113,7 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
         ${row("Tribute", esc(first?.tribute ?? ""))}
         ${row("Parts per instalment", partsControl ? `<span class="partsrow">${partsControl}</span>${fixed ? `<div class="muted">Set manually. The CRM says ${esc(String(g.payments.find((w) => w.legacyUpload !== true) ? sentPartsOf(g.payments.find((w) => w.legacyUpload !== true) as WorkOrder) : g.parts))}.</div>` : ""}` : "")}
         </div></section>
-      <section class="gw-card"><h3>Donor and status</h3><div class="fgrid two">
-        ${row("Donor", `${esc(g.supporterName)} <span class="muted">${esc(g.supporterId)}</span>${first && first.group ? ` <span class="muted">· ${esc(first.group)}</span>` : ""}`)}
-        ${donorEmailRow(v, g.supporterId)}
-        ${row("Status", `${status} ${logBtn}${markManual ? `<div class="statusact">${markManual}</div>` : ""}`)}
-        ${first ? row("Credit", creditLine(first), true) : ""}
-        ${row("Could belong to", link, true)}
-      </div></section>
+        </div>
       </div>
       <section><h3>Payments (${g.payments.length})</h3>${paymentsTable(g, v)}</section>
     </div>

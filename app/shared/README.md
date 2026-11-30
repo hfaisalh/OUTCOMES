@@ -20,6 +20,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | place-picker.ts | the Area field with place suggestions (DECISIONS 274) |
 | popover.ts | the one drop-down panel the lists use for "filter this column by its values" and "choose the columns" (DECISIONS 229) |
 | site-chip.ts | the small country code chip (GB, US, NO) that shows where a gift came from (DECISIONS 261), so the flow of a gift can be followed by country |
+| sub-tabs.ts | splits a long form into sections shown one at a time, as a row of small tabs above the form (DECISIONS 369) |
 | switch.ts | the one on/off switch used everywhere a setting or a mark can be on or off (DECISIONS 285), first for every Priority control, so they look and behave the... |
 | symbols.ts | the one set of small icons the lists use for what a gift is and what state it is in (DECISIONS 216) |
 | table-tools.ts | gives every list in OUTCOMES the tools the Gifts list has (DECISIONS 222): click a heading to sort, a funnel in a heading to keep only some values, and a... |

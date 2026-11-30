@@ -21,9 +21,9 @@ export function winTabOf(chosen: { subject: string; tab: string } | undefined, s
 }
 
 // --- The strip ---
-export function windowTabs(win: string, subject: string, tabs: WinTab[], current: string, label = "Sections of this window"): string {
+export function windowTabs(win: string, subject: string, tabs: WinTab[], current: string, label = "Sections of this window", cls = "pf-tabs win-tabs"): string {
   const btn = (t: WinTab): string => `<button type="button" role="tab" id="wt-${win}-${t.id}" aria-selected="${t.id === current}" aria-controls="wp-${win}-${t.id}" tabindex="${t.id === current ? 0 : -1}" class="${t.id === current ? "on" : ""}" data-wtab="${win}:${t.id}">${esc(t.label)}${t.count === undefined ? "" : ` <span class="muted" data-wcount="${win}:${t.id}">(${t.count})</span>`}</button>`;
-  return `<nav class="pf-tabs win-tabs" role="tablist" aria-label="${esc(label)}" data-wsubject="${esc(subject)}">${tabs.map(btn).join("")}</nav>`;
+  return `<nav class="${cls}" role="tablist" aria-label="${esc(label)}" data-wsubject="${esc(subject)}">${tabs.map(btn).join("")}</nav>`;
 }
 
 // --- A panel ---

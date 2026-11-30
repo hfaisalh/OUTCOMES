@@ -1075,3 +1075,23 @@ details.pe-more{margin-top:12px}details.pe-more>.pe-grid{padding-top:6px;margin-
 .filebox input[type="file"]::file-selector-button,.pc-file input[type="file"]::file-selector-button{margin-right:14px;height:36px;padding:0 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .filebox input[type="file"]:disabled{opacity:.5;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){.filebox input[type="file"]{transition:none}}
+
+/* --- Gift window: two balanced columns, sub-tabs for long forms (DECISIONS 369) --- */
+/* Why two columns: the three cards were very different heights, which left a large empty space under the short ones. Two stacks of cards come out nearly level. */
+@container (min-width:720px){.gw-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gw-col{display:grid;gap:8px;align-content:start;min-width:0}
+.gw-in .gw-cols .gw-card{animation:gw-rise .26s var(--ease-out) both}.gw-in .gw-col:nth-child(1)>.gw-card:nth-child(1){animation-delay:.11s}.gw-in .gw-col:nth-child(1)>.gw-card:nth-child(2){animation-delay:.14s}.gw-in .gw-col:nth-child(2)>.gw-card{animation-delay:.17s}
+@media (prefers-reduced-motion:reduce){.gw-in .gw-cols .gw-card{animation:none}}
+.pf-body.gw table{width:100%}
+/* The row of small tabs that splits a long form into sections. It stays in view while the section scrolls. */
+.pf-sub{display:grid;gap:10px;align-content:start}
+.pf-subtabs{position:sticky;top:-6px;z-index:2;display:flex;flex-wrap:wrap;gap:4px;padding:6px 0;background:var(--bg,#fff);border-bottom:1px solid var(--line)}
+.pf-box .pf-subtabs{padding:6px 0}
+.pf-box .pf-subtabs button{min-height:36px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.pf-box .pf-subtabs button:hover{background:#f1f5f9;color:var(--text)}
+.pf-box .pf-subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.pf-subpanel{display:grid;gap:10px;align-content:start}
+.pf-subpanel[hidden]{display:none}
+@media (max-width:640px){.pf-subtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
+@media (min-width:641px){.pf-subpanel{min-height:260px}}
+.pf-contact{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:640px){.pf-contact{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -10,6 +10,7 @@
 import { switchHtml } from "../shared/switch";
 import { DUE_DILIGENCE, FUNDING_METHODS, PARTNER_STATUSES, type Project } from "../../modules/06-projects/projects";
 import { esc } from "../shared/pages";
+import { subTabs } from "../shared/sub-tabs";
 
 export interface FormContext {
   types: string[]; // the organisation's own partner types
@@ -36,21 +37,20 @@ const select = (id: string, label: string, options: { id: string; label: string 
 
 const contactRow = (c: { name?: string; position?: string; phone?: string; mobile?: string; email?: string; handles?: string } = {}) => `<div class="pf-row pf-contact">
   <input data-f="name" placeholder="Name" value="${esc(c.name ?? "")}" /><input data-f="position" placeholder="Position" value="${esc(c.position ?? "")}" /><input data-f="phone" placeholder="Phone" value="${esc(c.phone ?? "")}" />
-  <input data-f="mobile" placeholder="Mobile" value="${esc(c.mobile ?? "")}" /><input data-f="email" placeholder="Email" value="${esc(c.email ?? "")}" /><input data-f="handles" placeholder="Deals with, for example updates" value="${esc(c.handles ?? "")}" /></div>`;
+  <input data-f="mobile" placeholder="Mobile" value="${esc(c.mobile ?? "")}" /><input data-f="email" placeholder="Email" value="${esc(c.email ?? "")}" /><input data-f="handles" placeholder="Deals with, e.g. updates" value="${esc(c.handles ?? "")}" /></div>`;
 const docRow = (d: { title?: string; url?: string } = {}) => `<div class="pf-row pf-doc"><input data-f="title" list="pf-doctitles" placeholder="Document, for example Agreement" value="${esc(d.title ?? "")}" /><input data-f="url" placeholder="Link to the document" value="${esc(d.url ?? "")}" /></div>`;
 export const NEW_CONTACT_ROW = contactRow();
 export const NEW_DOC_ROW = docRow();
 
 // The profile form as the body of the partner window: the fields, then the Save button (DECISIONS 69, 70).
-export const partnerProfileHtml = (p: Partial<Project>, id: string, ctx: FormContext, error = ""): string => foldOptional(profileHtml(p, id, ctx, error));
+export const partnerProfileHtml = (p: Partial<Project>, id: string, ctx: FormContext, error = ""): string => profileHtml(p, id, ctx, error);
 function profileHtml(p: Partial<Project>, id: string, ctx: FormContext, error = ""): string {
   const types = [...new Set([...(p.type && !ctx.types.includes(p.type) ? [p.type] : []), ...ctx.types])];
   const picked = new Set(p.itemIds ?? []);
   const contacts = p.contacts && p.contacts.length ? p.contacts : [{}, {}];
   const docs = p.documents && p.documents.length ? p.documents : [{}];
-  return `<div class="pf-profile">
-    <div class="pf-body">
-      <p class="muted">Only the name and the type are required. The rest can be filled in later.</p>
+  const sections = `
+      <!--sub:identity-->
       <section><h3>Who they are</h3><div class="pf-grid">
         ${input("pf-name", "Name (working name)", p.name ?? "", "text", "required")}${input("pf-officialName", "Official name", p.officialName ?? "")}
         <label class="pf-field"><span>Type</span><select id="pf-type"><option value="">Choose a type...</option>${types.map((t) => `<option value="${esc(t)}"${t === p.type ? " selected" : ""}>${esc(t)}</option>`).join("")}<option value="__new__">New type...</option></select></label>
@@ -58,42 +58,43 @@ function profileHtml(p: Partial<Project>, id: string, ctx: FormContext, error = 
         ${select("pf-status", "Status", PARTNER_STATUSES, p.status ?? "pending")}${input("pf-reference", "Partner reference", p.reference ?? "")}
         ${input("pf-parent", "Part of a larger organisation", p.parent ?? "")}${input("pf-established", "Date established", p.established ?? "", "date")}${input("pf-partnershipStart", "Partnership started", p.partnershipStart ?? "", "date")}
       </div></section>
-      <section><h3>Legal and funding</h3><div class="pf-grid">
-        ${input("pf-registrationNumber", "Registration number", p.registrationNumber ?? "")}${input("pf-legalStatus", "Legal status", p.legalStatus ?? "", "text", 'placeholder="For example Registered charity, NGO, Company"')}${input("pf-sectors", "What they work in", p.sectors ?? "", "text", 'placeholder="For example Education, Health, WASH"')}
-        ${select("pf-fundingMethod", "How money is sent to them", FUNDING_METHODS, p.fundingMethod ?? "")}${input("pf-fundingNote", "Funding note", p.fundingNote ?? "")}</div>
-        <p class="muted">Only for information: OUTCOMES does not manage money. Bank details stay in your finance system, with a link under Documents if needed.</p></section>
-      <section><h3>Safeguarding</h3><div class="pf-grid">${input("pf-safeguardingLead", "Safeguarding lead", p.safeguardingLead ?? "")}${input("pf-safeguardingContact", "How to reach them", p.safeguardingContact ?? "")}</div></section>
       <section><h3>Contacts</h3><div id="pf-contacts">${contacts.map(contactRow).join("")}</div><button data-pf="add-contact">Add a contact</button></section>
+      <!--sub:delivery-->
       <section><h3>Where they work</h3><div class="pf-grid">${input("pf-countries", "Countries of operation", p.countries ?? "")}${input("pf-regions", "Regions and cities", p.regions ?? "")}</div>
         <p class="muted">Branches and their addresses are part of the structure, which you build on the partner's page.</p></section>
       <section><h3>Benefits they are active for</h3>
-        <p class="muted">Add the benefits (gift items) this partner can fulfil, one line each. A gift for an item is only offered to partners active for it. With none added it can take any item. For each, you can set its capacity (how many at once) and the cost per unit agreed with this partner, for reference only. A capacity of 0 stops new work orders for that item. Without one, the capacity below is used. For a sponsorship benefit (where a beneficiary comes first) the room is worked out from the partner's own enrolled beneficiaries, so leave the capacity empty: a number typed here is only a ceiling that can hold the partner below what it has registered.</p>
+        <p class="muted">Add the benefits (gift items) this partner can fulfil, one line each. With none added it can take any item.</p><details class="more"><summary>How capacity and rates work</summary><p class="muted">A gift for an item is only offered to partners active for it. For each, you can set its capacity (how many at once) and the cost per unit agreed with this partner, for reference only. A capacity of 0 stops new work orders for that item. Without one, the capacity below is used. For a sponsorship benefit (where a beneficiary comes first) the room is worked out from the partner's own enrolled beneficiaries, so leave the capacity empty: a number typed here is only a ceiling that can hold the partner below what it has registered.</p></details>
         ${ctx.items.length ? `<div class="pf-bentable"><table><thead><tr><th>Benefit</th><th class="num">Capacity</th><th class="num">Agreed rate per unit</th><th>Currency</th><th class="c">All inclusive</th><th>Note</th><th class="actcol"><span class="sr-only">Actions</span></th></tr></thead><tbody id="pf-bentbody">${ctx.items.filter((i) => picked.has(i.id)).map((i) => benefitRow(i.id, i.name, p.benefitTerms?.[i.id])).join("")}</tbody></table>
           <p class="muted" id="pf-benempty"${picked.size ? " hidden" : ""}>No benefits added: this partner can take any benefit.</p></div>
           <div class="pf-additem"><select id="pf-additem" aria-label="Add a benefit"><option value="">Add a benefit...</option>${ctx.items.filter((i) => !picked.has(i.id)).map((i) => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join("")}</select></div>` : `<span class="muted">No items need feedback yet. Load the CRM files first.</span>`}
         <div class="pf-grid">${input("pf-capacity", "Capacity, jobs at once", p.capacity === undefined ? "" : String(p.capacity), "number", 'min="0"')}${input("pf-batchSize", "Batch size, work orders (10 if empty)", p.batchSize === undefined ? "" : String(p.batchSize), "number", 'min="1"')}${input("pf-capacityNote", "Capacity note", p.capacityNote ?? "")}</div></section>
       <section><h3>How they report</h3><div class="pf-grid">${input("pf-reportVia", "How they send updates", p.reportVia ?? "")}${input("pf-reportContact", "Who to chase", p.reportContact ?? "")}${input("pf-language", "Language", p.language ?? "")}</div>${area("pf-media", "Media capacity: cameras, video, trained staff", p.media ?? "")}</section>
+      <!--sub:compliance-->
+      <section><h3>Legal and funding</h3><div class="pf-grid">
+        ${input("pf-registrationNumber", "Registration number", p.registrationNumber ?? "")}${input("pf-legalStatus", "Legal status", p.legalStatus ?? "", "text", 'placeholder="For example Registered charity, NGO, Company"')}${input("pf-sectors", "What they work in", p.sectors ?? "", "text", 'placeholder="For example Education, Health, WASH"')}
+        ${select("pf-fundingMethod", "How money is sent to them", FUNDING_METHODS, p.fundingMethod ?? "")}${input("pf-fundingNote", "Funding note", p.fundingNote ?? "")}</div>
+        <p class="muted">Only for information: OUTCOMES does not manage money. Bank details stay in your finance system, with a link under Documents if needed.</p></section>
+      <section><h3>Safeguarding</h3><div class="pf-grid">${input("pf-safeguardingLead", "Safeguarding lead", p.safeguardingLead ?? "")}${input("pf-safeguardingContact", "How to reach them", p.safeguardingContact ?? "")}</div></section>
       <section><h3>Due diligence</h3><p class="muted">Done in your separate tool. Only the result is kept here. A partner can be active only while it is approved and in date.</p>
         <div class="pf-grid">${input("pf-ddReference", "Reference in that tool", p.ddReference ?? "")}${select("pf-ddStatus", "Result", DUE_DILIGENCE, p.ddStatus ?? "none")}${input("pf-ddReview", "Review due", p.ddReview ?? "", "date")}</div></section>
+      <!--sub:more-->
       <section><h3>Notes and documents</h3>${area("pf-notes", "Notes", p.notes ?? "")}<div id="pf-docs">${docs.map(docRow).join("")}</div><datalist id="pf-doctitles">${SUGGESTED_DOCS.map((d) => `<option value="${esc(d)}"></option>`).join("")}</datalist><button data-pf="add-doc">Add a document link</button></section>
       <section><h3>Extra fields</h3>${ctx.fields.length ? `<div class="pf-grid">${ctx.fields.map((f) => `<label class="pf-field"><span>${esc(f)} <button class="linkbtn" data-pf="remove-field" data-name="${esc(f)}" title="Remove this field from every partner">remove</button></span><input data-custom="${esc(f)}" value="${esc(p.custom?.[f] ?? "")}" /></label>`).join("")}</div>` : `<p class="muted">None yet. Add any field you want on every partner.</p>`}
         <div class="actions"><input id="pf-newfield" placeholder="Name of a new field" /><button data-pf="add-field">Add field</button></div></section>
       ${id ? "" : `<section><h3>Structure</h3><label class="pf-field"><span>Start the structure from</span><select id="pf-copy"><option value="">Nothing, I will build it</option>${ctx.others.map((o) => `<option value="${esc(o.id)}">A copy of ${esc(o.name)}</option>`).join("")}</select></label></section>`}
+  `;
+  return `<div class="pf-profile">
+    <div class="pf-body">
+      <p class="muted">Only the name and the type are required. The rest can be filled in later.</p>
+      ${subTabs("pfsub", id || "new", sections, PROFILE_TABS)}
     </div>
     <footer>${id ? `<button class="danger" data-pf="remove" title="Remove this partner">Remove partner</button>` : ""}<span id="pf-error" class="pf-error" role="alert">${esc(error)}</span><button data-pf="cancel">Close</button><button class="primary" data-pf="save">Save partner</button></footer>
   </div>`;
 }
 
-// --- The optional sections (DECISIONS 366) ---
-// Only the name and the type are needed, so the sections about the law, safeguarding, where they work, how they report, notes and extra fields are folded away. A section that already holds something is open, so nothing filled in is hidden.
-const OPTIONAL = ["Legal and funding", "Safeguarding", "Where they work", "How they report", "Notes and documents", "Extra fields"];
-export function foldOptional(html: string): string {
-  return html.replace(/<section><h3>([^<]+)<\/h3>([\s\S]*?)<\/section>/g, (whole, name: string, inner: string) => {
-    if (!OPTIONAL.includes(name)) return whole;
-    const filled = /\svalue="[^"\s][^"]*"/.test(inner) || /<textarea[^>]*>[^<\s]/.test(inner);
-    return `<details class="pf-opt"${filled ? " open" : ""}><summary><h3>${name}</h3><span class="muted">optional</span></summary>${inner}</details>`;
-  });
-}
+// --- The sections of the profile (DECISIONS 369) ---
+// Rule: a long profile is split into four sections a person opens one at a time, so nothing needs a long scroll. All four are drawn and the others only hidden, so what was typed is kept.
+const PROFILE_TABS = { identity: "Identity", delivery: "Delivery", compliance: "Legal and safety", more: "Notes and more" };
 
 // Reads the form back as the profile the server expects. Needs a page.
 export function readPartnerForm(root: ParentNode): Record<string, unknown> {

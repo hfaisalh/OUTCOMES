@@ -1395,3 +1395,10 @@ The message after an action sat at the top of the page, which a person working d
 ## 368 (29/11/26): a file box you can see and drop files on
 
 The upload page showed the browser's plain file control. The file boxes (CRM export files, the partner's CSV) are now a large dashed target with a button that matches the app, a hover state and a visible keyboard focus. Files can be dropped on it as before. The long explanation above it is folded under How this works.
+
+## 369 (30/11/26): long forms split into sections, and a gift window without empty space
+
+Faisal found the gift window had empty space, the project form had a long Benefits list in the way, and the partner profile was a long scroll. Fixes:
+- **Sections.** A long form is split into small tabs (`app/shared/sub-tabs.ts`) that stay in view while the section scrolls. The project Details tab has Name and notes, Benefits, Partners, and Enrolment and outcomes. The partner profile has Identity, Delivery, Legal and safety, and Notes and more. Every section is drawn and the others only hidden, so a field in another section is still saved. This replaces the folded optional sections of decision 366.
+- **Gift window.** Two balanced columns of cards (Delivery and Donor on the left, The gift on the right) instead of three uneven ones. The Type row (already in the header) and the Units card on a gift that is not recurring are left out. The payments table fills the width.
+- **Partner form.** The long capacity explanation is folded under "How capacity and rates work". A contact is laid out in three columns, so its last field no longer sits alone on a second row.
