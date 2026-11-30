@@ -1466,3 +1466,9 @@ A team member listed cases beyond what the CRM is set up for (age wishes, event-
 - **A request before the gift arrives** is unlikely, except pledges, which may flow with or without waiting for full payment.
 - Added to the CRM brief and feed spec. Nothing is built. To test first: whether a Custom Amount gift can ever be assigned, whether an endless pump plan makes more than one pump, and whether a changed Direct Debit loses the beneficiary.
 
+381. (30/11/26) Three suspected faults tested on invented data; all three are real. Nothing changed yet.
+- **Custom Amount gifts can never be assigned.** `assignables` leaves out every gift marked custom amount, even after a person sets its units, and the refusal wrongly says it needs a workflow.
+- **An endless pump plan makes only one outcome.** After 12 monthly payments there is one outcome and one assignment, whether one payment or four make a pump.
+- **A new plan after a Direct Debit change does not reliably keep the child** (when the CRM gives it a new subscription ID). It stayed with the same child only when no other place was freer; it moved to another child when an earlier one was free; a newer donor could take the child first.
+- Agreed: a benefit chosen by hand for a "most needed" gift applies to that gift alone, or its whole recurring plan. A special request is noted on the donation in the CRM (`gift_note`). The brief asks for it and for `replaces_subscription_id`.
+

@@ -74,6 +74,8 @@ Leave all three empty when there is no rep. Tell us which CRM field holds the re
 
 `item_id` and `item_name` stay as the item the gift went to (often the cause's "most needed" item). Switching it on or off later must count as a change, so the line comes again in the next `since` read.
 
+**A note on the gift.** When a donor asks for something special, our team types it on the donation (a note box in the POS and in manual gift entry). Send it as `gift_note`, up to 500 characters, empty when there is none. It is not the tribute, and the box should say: no contact or payment details. Editing it must count as a change.
+
 **3. Pledges.** A gift may be entered as a pledge and paid over time. We may start the work at once, or only when the pledge is fully paid. Please tell us how pledges are stored, then send on each line that belongs to one:
 
 | Column | Value |
@@ -83,6 +85,8 @@ Leave all three empty when there is no rep. Tell us which CRM field holds the re
 | `pledge_paid` | The amount paid so far |
 
 Also tell us: does a pledge with nothing paid yet have any record we can read, and can its feedback switch be set when the pledge is made?
+
+**4. Replaced plans.** When a donor's Direct Debit or card details change, does the recurring plan keep its `subscription_id`? If a new plan is made, send `replaces_subscription_id` on the new plan's lines, so the donor keeps the same beneficiary.
 
 ## B. Report-back
 
@@ -176,6 +180,8 @@ Tell us: can the CRM send a single message when another system asks, which servi
 - Change one line in the sandbox: it appears in the next `since` read.
 - Pause or cancel a plan: its lines appear with the new `plan_status`.
 - A gift with a rep carries the rep's ID and name.
+- A note typed on a donation arrives as `gift_note`.
+- Change a donor's Direct Debit details in the sandbox and tell us whether the subscription ID stays the same.
 - Switch "Requires feedback" on for one gift whose item does not need it: the line appears with `item_feedback` `2` and `feedback_by_hand` `1`.
 - Post the same message twice: the donor (in the sandbox, the record) gets it once.
 - Post a message with an email address in it as a field: it is not used.
