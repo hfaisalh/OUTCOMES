@@ -69,13 +69,22 @@ function listHtml(state: ClusterState): string {
 }
 
 // ---- One cluster: its path, Details and Inside ----
-function detailsHtml(state: ClusterState, c: Cluster): string {
+// Rule (DECISIONS 373): the institute names the partner that runs it. Its gifts go to that partner, and only that partner sees who is enrolled in it.
+function runByHtml(c: Cluster, partners: { id: string; name: string }[]): string {
+  if (partners.length === 0) return `<p class="muted">Run by: tick this project's partners under Details first.</p>`;
+  const none = partners.length === 1 ? `Not named (${esc(partners[0]?.name ?? "")}, the only partner)` : "Not named";
+  return `<label>Run by (partner)<select id="cn-partner"><option value="">${none}</option>${partners.map((p) => `<option value="${esc(p.id)}"${c.partnerId === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>
+    ${partners.length > 1 ? `<p class="muted">With several partners, name who runs each cluster. A gift only supports beneficiaries in a cluster run by its partner.</p>` : ""}`;
+}
+
+function detailsHtml(state: ClusterState, c: Cluster, partners: { id: string; name: string }[] = []): string {
   const share = evenShare(state, c.id);
   const top = c.parentId === "";
   return `<section class="cl-form">
     <label>Name<input id="cn-name" value="${esc(c.name)}"></label>
     <label>Called<input id="cn-label" list="cl-labels" value="${esc(c.label)}" placeholder="For example Home, Faculty, Classroom"></label>
     ${placeFieldHtml("cn-place", c.place, c.locationId ?? "", "A village, town or district.", "Location")}
+    ${top ? runByHtml(c, partners) : '<p class="muted">Run by the same partner as its master cluster.</p>'}
     <label>Roles it needs<input id="cn-roles" value="${esc((c.roles ?? []).join(", "))}" placeholder="For example Principal, Warden (separate with commas)"></label>
     <label>Status<select id="cn-status"><option value="active"${c.status === "active" ? " selected" : ""}>Active</option><option value="closed"${c.status === "closed" ? " selected" : ""}>Closed</option></select></label>
     ${top ? `<label>Total capacity<input id="cn-capacity" type="number" min="0" value="${c.capacity ?? ""}" placeholder="Shared evenly down through what is inside"></label>` : `<p class="muted">Capacity is set on the master cluster. Its even share here is ${share !== undefined ? `about <b>${share}</b>` : "not set yet"}, as a guide.</p>`}
@@ -98,7 +107,7 @@ function clusterHtml(state: ClusterState, c: Cluster, people?: PeopleContext): s
   const tab = clusterUi.nodeTab;
   return `<nav class="cl-path" aria-label="Where you are">${crumbs}</nav>
     <nav class="pf-tabs" role="tablist"><button type="button" role="tab" class="${tab === "details" ? "on" : ""}" data-cl="node-tab" data-tab="details">Details</button><button type="button" role="tab" class="${tab === "inside" ? "on" : ""}" data-cl="node-tab" data-tab="inside">Sub-Clusters <span class="muted">(${n})</span></button>${people ? `<button type="button" role="tab" class="${tab === "people" ? "on" : ""}" data-cl="node-tab" data-tab="people">Beneficiaries <span class="muted">(${peopleCount(state, people, c.id)})</span></button>` : ""}${people && (people.stockItems ?? []).length > 0 ? `<button type="button" role="tab" class="${tab === "outcomes" ? "on" : ""}" data-cl="node-tab" data-tab="outcomes">Outcomes <span class="muted">(${stockHere(state, people, c.id).length})</span></button>` : ""}</nav>
-    ${tab === "people" && people ? clusterPeopleHtml(state, c, people) : tab === "outcomes" && people ? clusterStockHtml(state, c, people) : tab === "inside" ? insideHtml(state, c, clusterUi.adding) : detailsHtml(state, c)}`;
+    ${tab === "people" && people ? clusterPeopleHtml(state, c, people) : tab === "outcomes" && people ? clusterStockHtml(state, c, people) : tab === "inside" ? insideHtml(state, c, clusterUi.adding) : detailsHtml(state, c, people?.partners ?? [])}`;
 }
 
 export function clustersTabHtml(state: ClusterState, error = "", people?: PeopleContext): string {

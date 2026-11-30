@@ -73,6 +73,7 @@ This module was called Placement. People and code now use the same words, so a d
 | File | What it holds |
 |---|---|
 | allocation.ts |  |
+| end-reasons.ts | says why an allocation ends (DECISIONS 186, 373): the words for each reason, which reasons let a plan have its previous child back, and the rule that ends a... |
 | history.ts | the allocation history (DECISIONS 186) |
 | lifecycle.ts | the sponsorship lifecycle rules that sit around Allocate (DECISIONS 340): a renewal keeps its beneficiary, and a beneficiary who ends is handled the way the... |
 | missed-payment.ts | the rule for a sponsor whose payment has not arrived (DECISIONS 74, 339) |

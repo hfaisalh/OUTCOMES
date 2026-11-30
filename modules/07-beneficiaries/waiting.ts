@@ -11,7 +11,7 @@
  *   An automatic decision carries the note "Automatic: ..." and is worked out again when the record changes. A decision a person made (any other note, or Declined) is never changed here.
  * - Rule: priority (DECISIONS 247). A person marked Priority goes ahead of everyone who is not, and between people with priority it is first come, first served. A priority person still needs a complete record (Ready) first.
  * - Rule: the waiting list of a project is the active persons who are Ready, have that project as their target, and have never been enrolled in it. First in, first out: by the date registered, then by ID (IDs only go up).
- * - Rule: a project with "Enrol automatically" on enrols the next in line whenever it has room, into the top cluster with the most vacancies, for the first benefit of the project that takes a person.
+ * - Rule: a project with "Enrol automatically" on enrols the next in line whenever it has room, into the top cluster with the most vacancies (of the partner the person came from, when it runs any of them, DECISIONS 373), for the first benefit of the project that takes a person.
  *   A project with no benefits listed, or no active cluster, enrols no one by itself. Capacity is still checked by the enrolment rule itself (enrol), so this module cannot overfill a cluster.
  * - Rule: room opens when an enrolment ends, a cluster is added or its capacity raised. Every save runs this again, so the next in line is enrolled at once.
  * - Nothing is changed in place: every function returns a new value.
@@ -79,9 +79,11 @@ export function positionOf(reg: Register, enr: Enrolments, b: Beneficiary): { pr
 
 // --- Enrolling the next in line ---
 // The top cluster with the most vacancies. A cluster with no capacity set has no limit, so it counts as having room but ranks below one with a known number.
-function roomiest(g: GiftProject, enr: Enrolments): Cluster | undefined {
+function roomiest(g: GiftProject, enr: Enrolments, home: string): Cluster | undefined {
   const state = clusterStateOf(g.levels, g.clusters);
-  const tops = state.clusters.filter((c) => c.status === "active" && c.parentId === "");
+  const all = state.clusters.filter((c) => c.status === "active" && c.parentId === "");
+  // Rule (DECISIONS 373): when the partner the child came from runs an institute of this project, the child waits for that partner's institutes (or one with no partner named), never another partner's.
+  const tops = all.some((c) => c.partnerId === home && home !== "") ? all.filter((c) => c.partnerId === home || !c.partnerId) : all;
   const room = (c: Cluster): number => (c.capacity === undefined ? 0.5 : c.capacity - activeIn(enr, state, g.id, c.id, true).length);
   return tops.filter((c) => room(c) > 0).sort((a, b) => room(b) - room(a))[0];
 }
@@ -98,8 +100,8 @@ export function settlePool(ctx: Omit<EnrolContext, "beneficiaries">, reg: Regist
   for (const g of ctx.giftProjects) {
     if (g.enrolAuto !== true) continue;
     for (const b of poolOf(register, enrolments, g.id).waiting) {
-      const cluster = roomiest(g, enrolments);
-      if (!cluster) break; // no room anywhere in this project: the rest keep waiting
+      const cluster = roomiest(g, enrolments, b.partnerId);
+      if (!cluster) continue; // no room for this person (their partner's institutes are full): the next in line is tried
       const itemId = (g.itemIds ?? []).find((i) => { const r = ctx.rulesOf(i); return !r || r.receiver === "person" || r.receiver === "list"; });
       if (itemId === undefined) break; // nothing to enrol for
       const r = enrol({ ...ctx, beneficiaries: register }, enrolments, { beneficiaryId: b.id, giftProjectId: g.id, clusterId: cluster.id, itemId });

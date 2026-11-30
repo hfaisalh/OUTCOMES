@@ -389,3 +389,8 @@ Kept on the message (`outbox.records[].access`) in the saved setup. A staff scre
 | enabled | The organisation's own switch for sending from OUTCOMES. Off by default. |
 | host, port, secure, username | The organisation's mail server (SMTP). |
 | secretName | The name of the host setting that holds the password (starts with EMAIL_). The password itself is never saved in OUTCOMES. |
+
+## Run by (a cluster's partner, DECISIONS 373)
+
+The partner that runs a top cluster (an institute). Sub clusters follow it. It decides where gifts go and who may see an enrolment. The record's "given by" partner (its home partner) is a different thing: who registered the beneficiary and may edit it.
+

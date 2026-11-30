@@ -9,7 +9,8 @@
 import { describe, expect, it } from "vitest";
 import type { WorkOrder } from "../01c-crm-connector/work-orders";
 import type { GiftProject, Project } from "../06-projects/projects";
-import { applyAssignmentAction, assignables, contextFrom, demandByItem, liveRecords, assignManual, emptyAssignments, hasRoom, loads, projectOfOrder, runAssignment, suggestAssignments, toAssign, unassign, type AssignContext, type Assignments } from "./assignment";
+import { applyAssignmentAction, assignables, contextFrom, demandByItem, liveRecords, assignManual, emptyAssignments, hasRoom, projectOfOrder, runAssignment, suggestAssignments, toAssign, unassign, type AssignContext, type Assignments } from "./assignment";
+import { loads } from "./loads";
 
 const wo = (key: string, over: Partial<WorkOrder> = {}): WorkOrder => ({
   key, lineId: key, transactionRef: `T-${key}`, paidDate: `2026-10-${key.slice(-2).padStart(2, "0")}`, supporterId: "S1", supporterName: "Invented Donor", group: "", itemId: "I10", itemName: "Orphan Sponsorship Monthly", amount: 30, quantity: 1,
@@ -136,6 +137,7 @@ describe("room from a partner's own children (DECISIONS 183)", () => {
       orders: [orders[0]!],
       enrolments: [enr("E1", "B1"), enr("E2", "B2"), enr("E3", "B3"), enr("E4", "B4", "other"), { ...enr("E5", "B5"), role: "Warden" }, { ...enr("E6", "B6"), status: "ended" as const }],
       beneficiaries: [kid("B1", "trust"), kid("B2", "trust", { eligibility: "review" }), kid("B3", "trust", { status: "inactive" }), kid("B4", "trust"), kid("B5", "trust"), kid("B6", "trust")],
+      projects: [aghosh, { id: "other", name: "Other", crmNames: [], partnerIds: ["trust"], itemIds: ["I10"] }],
     });
     expect(c.derived?.(trust, "I10", "aghosh")).toBe(3); // only B1
     expect(c.derived?.(trust, "I10", "other")).toBe(3); // B4, in the other project

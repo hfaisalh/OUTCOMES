@@ -563,7 +563,7 @@ export function applyProjectAction(s: ProjectState, fw: FrameworkTemplate[], bod
     const id = str("giftProjectId");
     const gp = s.giftProjects.find((g) => g.id === id);
     if (!gp) return fail("That project was not found.");
-    const r = applyClusterAction(clusterStateOf(gp.levels, gp.clusters), body, (clusterId) => clusterHeld(id, clusterId));
+    const r = applyClusterAction(clusterStateOf(gp.levels, gp.clusters), body, (clusterId) => clusterHeld(id, clusterId), gp.partnerIds);
     if (r === null) return undefined;
     if ("error" in r) return fail(r.error);
     return done({ ...s, giftProjects: s.giftProjects.map((g) => (g.id === id ? { ...g, levels: undefined, ...(r.value.clusters.length ? { clusters: r.value.clusters } : { clusters: undefined }) } : g)) });

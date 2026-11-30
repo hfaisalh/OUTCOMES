@@ -44,5 +44,6 @@ The screen is `app/allocation/assignment-page.ts`. Assignments are saved on the 
 |---|---|
 | assignment.ts |  |
 | batches.ts | Batches (DECISIONS 203) |
+| loads.ts | the room each partner has left for each benefit it delivers, for the partner table of the Assignment page |
 | priority-gifts.ts | gifts marked Priority (DECISIONS 284) |
 <!-- files:end -->

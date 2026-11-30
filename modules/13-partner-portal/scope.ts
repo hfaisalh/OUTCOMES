@@ -6,7 +6,9 @@
  *
  * Rules:
  * - Rule: a partner sees only its own profile, with a short list of fields. Due diligence, funding and MWF's notes are never sent. Rule (DECISIONS 290): the rate agreed with the partner for each benefit it delivers is sent, since it is the partner's own agreement; it is only that partner's.
- * - Rule: a partner sees only the projects it delivers, and only the beneficiaries it gave (the record's partner is that partner), their enrolments in those projects, and the gifts assigned to it.
+ * - Rule: a partner sees only the projects it delivers and the gifts assigned to it.
+ * - Rule (DECISIONS 373): it sees the beneficiaries it gave and those enrolled in a place it runs, and only the enrolments in places it runs. So neither partner learns what the other provides.
+ * - Rule (DECISIONS 373): for a beneficiary another partner gave, only what is needed to deliver is sent (name, date of birth, gender, guardian, area), never who gave it, ID numbers, notes, priority or where else it is meant for.
  * - Rule: the slice carries no donor details at all. The work order details a partner needs (what to deliver, the tribute) are a separate, later step, and only for gifts assigned to it.
  * - Rule: a household shows only the members the partner itself gave.
  * - An unknown partner id gives undefined, never an empty or a full picture.
@@ -14,6 +16,7 @@
 
 import type { GiftProject, Project } from "../06-projects/projects.js";
 import type { Register, Beneficiary } from "../07-beneficiaries/beneficiaries.js";
+import { runnerOf } from "../06-projects/runner.js";
 import type { Enrolments } from "../07-beneficiaries/enrolments.js";
 import type { Assignments } from "../08-assignment/assignment.js";
 import type { Allocations } from "../09-allocation/allocation.js";
@@ -50,7 +53,7 @@ const PROFILE_FIELDS = ["id", "name", "officialName", "reference", "type", "stat
 export interface PartnerSlice {
   partner: Partial<Project> & { id: string; name: string };
   giftProjects: Pick<GiftProject, "id" | "name" | "itemIds" | "clusters" | "enrolAuto">[];
-  beneficiaries: Beneficiary[];
+  beneficiaries: PartnerBeneficiary[];
   enrolments: Enrolments["records"];
   assignments: Assignments["records"];
   confirmations: Confirmations["records"];
@@ -64,6 +67,15 @@ export interface PartnerSlice {
   features?: Record<string, boolean>; // which features are on for the organisation (DECISIONS 332)
 }
 
+// shared: another partner gave this record and this partner only serves it. elsewhere: the partner gave it, and it is enrolled where it was meant to be, in a place this partner does not run.
+export type PartnerBeneficiary = Beneficiary & { shared?: true; elsewhere?: true };
+
+// What a partner is sent about a beneficiary another partner gave: only what it needs to deliver (DECISIONS 373). Everything else is blank.
+const forDelivery = (b: Beneficiary): PartnerBeneficiary => ({
+  id: b.id, kind: b.kind, name: b.name, status: b.status, dob: b.dob, gender: b.gender, guardian: b.guardian, guardianRelation: b.guardianRelation, area: b.area, ...(b.locationId ? { locationId: b.locationId } : {}),
+  notes: "", placeOfBirth: "", idNumber: "", fatherStatus: "", motherStatus: "", eligibility: b.eligibility, eligibilityNote: "", partnerId: "", partnerRef: "", memberIds: [], shared: true,
+} as PartnerBeneficiary);
+
 // --- The rule ---
 export function partnerSlice(s: PartnerState, partnerId: string): PartnerSlice | undefined {
   const p = s.partners.find((x) => x.id === partnerId);
@@ -73,9 +85,12 @@ export function partnerSlice(s: PartnerState, partnerId: string): PartnerSlice |
 
   const projects = s.giftProjects.filter((g) => g.partnerIds.includes(partnerId));
   const projectIds = new Set(projects.map((g) => g.id));
-  const mine = s.register.records.filter((b) => b.partnerId === partnerId);
-  const mineIds = new Set(mine.map((b) => b.id));
-  const enrolments = s.enrolments.records.filter((e) => projectIds.has(e.giftProjectId) && mineIds.has(e.beneficiaryId));
+  const byId = new Map(s.register.records.map((b) => [b.id, b]));
+  const enrolments = s.enrolments.records.filter((e) => projectIds.has(e.giftProjectId) && runnerOf(projects.find((g) => g.id === e.giftProjectId), e.clusterId, byId.get(e.beneficiaryId)?.partnerId ?? "") === partnerId);
+  const served = new Set(enrolments.map((e) => e.beneficiaryId));
+  const mine = s.register.records.filter((b) => b.partnerId === partnerId || served.has(b.id));
+  const mineIds = new Set(mine.filter((b) => b.partnerId === partnerId).map((b) => b.id));
+  const elsewhere = new Set(s.enrolments.records.filter((e) => e.status === "active" && !served.has(e.beneficiaryId) && byId.get(e.beneficiaryId)?.targetProjectId === e.giftProjectId).map((e) => e.beneficiaryId));
   const enrolmentIds = new Set(enrolments.map((e) => e.id));
   const assignments = s.assignments.records.filter((a) => a.partnerId === partnerId);
   const keys = new Set(assignments.map((a) => a.key));
@@ -86,8 +101,8 @@ export function partnerSlice(s: PartnerState, partnerId: string): PartnerSlice |
 
   return {
     partner: profile as PartnerSlice["partner"],
-    giftProjects: projects.map((g) => ({ id: g.id, name: g.name, itemIds: g.itemIds ?? [], clusters: g.clusters ?? [], ...(g.enrolAuto ? { enrolAuto: true as const } : {}) })),
-    beneficiaries: mine.map((b) => ({ ...b, memberIds: b.memberIds.filter((m) => mineIds.has(m)) })),
+    giftProjects: projects.map((g) => ({ id: g.id, name: g.name, itemIds: g.itemIds ?? [], clusters: (g.clusters ?? []).filter((c) => !c.partnerId || c.partnerId === partnerId || c.parentId !== "" && runnerOf(g, c.id, partnerId) === partnerId), ...(g.enrolAuto ? { enrolAuto: true as const } : {}) })),
+    beneficiaries: mine.map((b) => (b.partnerId !== partnerId ? forDelivery(b) : { ...b, memberIds: b.memberIds.filter((m) => mineIds.has(m)), ...(elsewhere.has(b.id) ? { elsewhere: true as const } : {}) })),
     enrolments,
     assignments,
     confirmations: s.confirmations.records.filter((c) => c.partnerId === partnerId),

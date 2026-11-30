@@ -31,6 +31,7 @@ export interface Cluster {
   place: string;
   locationId?: string; // the checked place the Location was chosen from (DECISIONS 274, 277). Absent when only typed
   capacity?: number; // top clusters only
+  partnerId?: string; // top clusters only: the partner that runs it (DECISIONS 373). Absent: not named
   status: ClusterStatus;
   roles?: string[]; // the people it needs, for example Principal
   levelId?: string; // older: the level it was in. Turned into the label by clusterStateOf
@@ -54,7 +55,7 @@ export function clusterStateOf(levels: ClusterLevel[] | undefined, clusters: Clu
       const { levelId, ...rest } = c;
       const label = rest.label ?? levels?.find((l) => l.id === levelId)?.name ?? "";
       const next: Cluster = { ...rest, label, parentId: rest.parentId ?? "" };
-      if (next.parentId !== "") delete next.capacity;
+      if (next.parentId !== "") { delete next.capacity; delete next.partnerId; }
       return next;
     }),
   };
@@ -89,7 +90,7 @@ export function suggestLabel(s: ClusterState, parentId: string): string {
   return s.clusters.find((c) => c.label !== "" && depthOf(s, c) === depth)?.label ?? "";
 }
 
-export function addCluster(s: ClusterState, raw: { name: unknown; label?: unknown; parentId?: unknown; place?: unknown; locationId?: unknown; capacity?: unknown; roles?: unknown }): Result {
+export function addCluster(s: ClusterState, raw: { name: unknown; label?: unknown; parentId?: unknown; place?: unknown; locationId?: unknown; capacity?: unknown; roles?: unknown; partnerId?: unknown }): Result {
   const name = clean(raw.name).slice(0, 80);
   const parentId = clean(raw.parentId);
   if (name.length < 2) return { error: "Give the cluster a name." };
@@ -100,12 +101,12 @@ export function addCluster(s: ClusterState, raw: { name: unknown; label?: unknow
   const roles = cleanRoles(raw.roles ?? "");
   if (roles === "bad") return { error: `A cluster has at most ${MAX_ROLES} roles.` };
   const label = raw.label === undefined ? suggestLabel(s, parentId) : clean(raw.label).slice(0, 40);
-  const cluster: Cluster = { id: uniqueId(name, s.clusters.map((c) => c.id)), name, label, parentId, place: clean(raw.place).slice(0, 120), ...(validPlaceId(raw.locationId) ? { locationId: raw.locationId } : {}), ...(capacity !== undefined && parentId === "" ? { capacity } : {}), status: "active", ...(roles.length ? { roles } : {}) };
+  const cluster: Cluster = { id: uniqueId(name, s.clusters.map((c) => c.id)), name, label, parentId, place: clean(raw.place).slice(0, 120), ...(validPlaceId(raw.locationId) ? { locationId: raw.locationId } : {}), ...(capacity !== undefined && parentId === "" ? { capacity } : {}), ...(parentId === "" && clean(raw.partnerId) !== "" ? { partnerId: clean(raw.partnerId) } : {}), status: "active", ...(roles.length ? { roles } : {}) };
   return { value: { clusters: [...s.clusters, cluster] } };
 }
 
 // Rule: a cluster can change its name, label, place, capacity (top cluster only), status and roles. Where it sits does not change (remove it and add it again instead).
-export function setCluster(s: ClusterState, id: string, patch: { name?: unknown; label?: unknown; place?: unknown; locationId?: unknown; capacity?: unknown; status?: unknown; roles?: unknown }): Result {
+export function setCluster(s: ClusterState, id: string, patch: { name?: unknown; label?: unknown; place?: unknown; locationId?: unknown; capacity?: unknown; status?: unknown; roles?: unknown; partnerId?: unknown }): Result {
   const c = s.clusters.find((x) => x.id === id);
   if (!c) return { error: "That cluster was not found." };
   const next: Cluster = { ...c };
@@ -124,6 +125,12 @@ export function setCluster(s: ClusterState, id: string, patch: { name?: unknown;
     if (cap === "bad") return { error: "Capacity is a whole number, or leave it empty." };
     if (cap !== undefined && c.parentId !== "") return { error: "Capacity is set on the cluster, not on its sub clusters. It is shared evenly down." };
     if (cap === undefined) delete next.capacity; else next.capacity = cap;
+  }
+  // Rule (DECISIONS 373): the partner that runs an institute is named on its top cluster.
+  if (patch.partnerId !== undefined) {
+    const partner = clean(patch.partnerId);
+    if (partner !== "" && c.parentId !== "") return { error: "The partner is named on the cluster, and its sub clusters follow it." };
+    if (partner === "") delete next.partnerId; else next.partnerId = partner;
   }
   if (patch.status !== undefined) {
     if (patch.status !== "active" && patch.status !== "closed") return { error: "That status is not known." };
@@ -194,11 +201,13 @@ export function pathOf(s: ClusterState, id: string): Cluster[] {
 /**
  * The requests the page makes on clusters, applied by one pure function so the server and the demo behave the same. Returns null for a request that is not about clusters.
  */
-export function applyClusterAction(s: ClusterState, body: Record<string, unknown>, held: (clusterId: string) => number = () => 0): Result | null {
+export function applyClusterAction(s: ClusterState, body: Record<string, unknown>, held: (clusterId: string) => number = () => 0, partnerIds?: string[]): Result | null {
+  // Rule (DECISIONS 373): only a partner of this project can run one of its clusters.
+  if (partnerIds && typeof body["partnerId"] === "string" && body["partnerId"] !== "" && !partnerIds.includes(body["partnerId"])) return { error: "Choose a partner that delivers this project." };
   const str = (k: string) => (typeof body[k] === "string" ? (body[k] as string) : "");
   switch (body["action"]) {
-    case "cluster-add": return addCluster(s, { name: body["name"], ...(body["label"] !== undefined ? { label: body["label"] } : {}), parentId: body["parentId"], place: body["place"], locationId: body["locationId"], capacity: body["capacity"], roles: body["roles"] });
-    case "cluster-set": return setCluster(s, str("clusterId"), { ...(typeof body["name"] === "string" ? { name: body["name"] } : {}), ...(typeof body["label"] === "string" ? { label: body["label"] } : {}), ...(typeof body["place"] === "string" ? { place: body["place"] } : {}), ...(body["locationId"] !== undefined ? { locationId: body["locationId"] } : {}), ...(body["capacity"] !== undefined ? { capacity: body["capacity"] } : {}), ...(typeof body["status"] === "string" ? { status: body["status"] } : {}), ...(typeof body["roles"] === "string" ? { roles: body["roles"] } : {}) });
+    case "cluster-add": return addCluster(s, { name: body["name"], ...(body["label"] !== undefined ? { label: body["label"] } : {}), parentId: body["parentId"], place: body["place"], locationId: body["locationId"], capacity: body["capacity"], roles: body["roles"], partnerId: body["partnerId"] });
+    case "cluster-set": return setCluster(s, str("clusterId"), { ...(typeof body["partnerId"] === "string" ? { partnerId: body["partnerId"] } : {}), ...(typeof body["name"] === "string" ? { name: body["name"] } : {}), ...(typeof body["label"] === "string" ? { label: body["label"] } : {}), ...(typeof body["place"] === "string" ? { place: body["place"] } : {}), ...(body["locationId"] !== undefined ? { locationId: body["locationId"] } : {}), ...(body["capacity"] !== undefined ? { capacity: body["capacity"] } : {}), ...(typeof body["status"] === "string" ? { status: body["status"] } : {}), ...(typeof body["roles"] === "string" ? { roles: body["roles"] } : {}) });
     case "cluster-remove": return removeCluster(s, str("clusterId"), held(str("clusterId")));
     default: return null;
   }

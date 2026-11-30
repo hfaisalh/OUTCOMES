@@ -17,7 +17,8 @@
 
 import type { Commitment } from "../04b-commitments/commitments.js";
 import { monthStatus } from "../05-outcomes/outcomes.js";
-import { END_LABEL, isActive, type EndReason, type Allocation } from "../09-allocation/allocation.js";
+import { isActive, type Allocation } from "../09-allocation/allocation.js";
+import { END_LABEL, type EndReason } from "../09-allocation/end-reasons.js";
 import { commitmentOfKey, slotOf, type GiftInfo, type MonthCell, type Slot } from "../07-beneficiaries/implementation.js";
 import { needsLook } from "../04b-commitments/commitments.js";
 

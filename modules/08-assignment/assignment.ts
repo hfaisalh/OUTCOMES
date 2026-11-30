@@ -14,9 +14,9 @@
  * - Which partners (DECISIONS 154): a gift for a project goes to that project's partners in the project's order. The project must offer the benefit. A gift with no project, or a blank or "Where Needed Most" one,
  *   is not a general fund: it is for its own item and goes to any partner that delivers it.
  * - A partner is eligible when it is active with its due diligence approved and in date, delivers the item, and its capacity for the item is not 0.
- * - Rule: room for a type where the beneficiary comes first (sponsorship) (DECISIONS 183). A partner's room is its own approved, enrolled children: the units that make one whole child, for each child it gave that is enrolled for the
+ * - Rule: room for a type where the beneficiary comes first (sponsorship) (DECISIONS 183). A partner's room is the approved children enrolled in places it runs (runner.ts, DECISIONS 373): the units that make one whole child, for each child enrolled there for the
  *   benefit (in the gift's project when the gift has one, else in any project it delivers for), less what is already assigned to it. Nothing is typed. A capacity typed on the partner is only a ceiling: it may hold less than it has
- *   registered, never more. A partner with no child of its own for the benefit has no room, so the gift goes to one that has.
+ *   registered, never more. A partner with no child enrolled for the benefit in a place it runs has no room, so the gift goes to one that has.
  * - Rule: room for any other type is the partner's typed capacity. A partner's capacity for an item is the units it can take (the benefit's capacity, else the partner's total). The units already given to it for that item, and those handed out earlier in the same run, are
  *   counted. A gift needs its units to fit: if it does not, the next partner is tried. A partner with no capacity set has no limit.
  * - Rule: order. Gifts marked Priority first (DECISIONS 284, when the workflow lets an urgent gift jump ahead), then the oldest payment first, so the order is the same every time.
@@ -35,6 +35,7 @@ import type { Enrolment, ItemRules } from "../07-beneficiaries/enrolments.js";
 import type { OutcomeType } from "../05-outcomes/outcome-types.js";
 import { batchSizeOf, labelBatches } from "./batches.js";
 import { stockCount, type StockItem } from "../09-allocation/stock.js";
+import { runnerOf } from "../06-projects/runner.js";
 import { capacityFor, crmMatchNames, eligiblePartners, isGeneralProjectName, projectOffers, projectVendors, type GiftProject, type Project } from "../06-projects/projects.js";
 
 export interface Assignment {
@@ -104,7 +105,7 @@ export function contextFrom(a: { workOrders: WorkOrder[]; partners: Project[]; g
     };
     return (a.enrolments ?? []).filter((e) => {
       const b = byId.get(e.beneficiaryId);
-      return e.status === "active" && e.role === "" && e.itemId === itemId && inScope(e.giftProjectId) && !!b && b.status === "active" && b.partnerId === p.id && (b.kind !== "person" || b.eligibility === "ready");
+      return e.status === "active" && e.role === "" && e.itemId === itemId && inScope(e.giftProjectId) && !!b && b.status === "active" && runnerOf(a.giftProjects.find((g) => g.id === e.giftProjectId), e.clusterId, b.partnerId) === p.id && (b.kind !== "person" || b.eligibility === "ready");
     }).length * whole;
   } : undefined;
   return {
@@ -173,7 +174,7 @@ export function toAssign(ctx: AssignContext, existing: Assignments): Assignable[
 }
 
 // Units already given to a partner for an item (the records, and what this run has handed out so far).
-const taken = (records: Assignment[], partnerId: string, itemId: string): number => records.filter((a) => a.partnerId === partnerId && a.itemId === itemId).reduce((n, a) => n + a.parts, 0);
+export const taken = (records: Assignment[], partnerId: string, itemId: string): number => records.filter((a) => a.partnerId === partnerId && a.itemId === itemId).reduce((n, a) => n + a.parts, 0);
 
 // Units already given to a partner for an item inside one project (a gift for a project uses that project's children).
 const takenIn = (records: Assignment[], partnerId: string, itemId: string, giftProjectId: string): number => records.filter((a) => a.partnerId === partnerId && a.itemId === itemId && a.giftProjectId === giftProjectId).reduce((n, a) => n + a.parts, 0);
@@ -279,22 +280,6 @@ export function assignManual(ctx: AssignContext, existing: Assignments, key: str
 export function unassign(existing: Assignments, key: string): Result {
   if (!existing.records.some((a) => a.key === key)) return { error: "That gift is not assigned." };
   return { value: { records: existing.records.filter((a) => a.key !== key) } };
-}
-
-// The room each partner has left for each item it delivers, for the partner table. `capacity` is the typed ceiling (undefined when none). `derived` is the units its own enrolled children give (DECISIONS 183), undefined for a
-// benefit where the beneficiary does not come first.
-export interface Load { partnerId: string; itemId: string; capacity: number | undefined; derived?: number; taken: number }
-export function loads(partners: Project[], existing: Assignments, ctx?: AssignContext): Load[] {
-  const out: Load[] = [];
-  const records = ctx ? liveRecords(ctx, existing.records) : existing.records; // a parked plan does not use up room (DECISIONS 185)
-  for (const p of partners) {
-    const items = new Set([...(p.itemIds ?? []), ...records.filter((a) => a.partnerId === p.id).map((a) => a.itemId)]);
-    for (const itemId of items) {
-      const d = ctx?.derived?.(p, itemId, "");
-      out.push({ partnerId: p.id, itemId, capacity: capacityFor(p, itemId), ...(d !== undefined ? { derived: d } : {}), taken: taken(records, p.id, itemId) });
-    }
-  }
-  return out;
 }
 
 /**

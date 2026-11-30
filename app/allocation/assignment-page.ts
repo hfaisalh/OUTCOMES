@@ -10,7 +10,8 @@
 import { introHtml } from "../shared/intro";
 import { prioritySet } from "../../modules/08-assignment/priority-gifts";
 import { siteBadge } from "../shared/site-chip";
-import { assignables, contextFrom, emptyAssignments, loads, projectOfOrder, suggestAssignments, toAssign, type Suggestion } from "../../modules/08-assignment/assignment";
+import { assignables, contextFrom, emptyAssignments, projectOfOrder, suggestAssignments, toAssign, type Suggestion } from "../../modules/08-assignment/assignment";
+import { loads } from "../../modules/08-assignment/loads";
 import { batchRollup, batchSizeOf, labelBatches } from "../../modules/08-assignment/batches";
 import { isActive } from "../../modules/09-allocation/allocation";
 import { eligiblePartners } from "../../modules/06-projects/projects";

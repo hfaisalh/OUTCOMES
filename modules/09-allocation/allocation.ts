@@ -29,15 +29,13 @@ import { findPool, joinWhy } from "./pooling.js";
 import { keptFor, keptPlaces, needsPerson, DEFAULT_RENEWAL_DAYS } from "./lifecycle.js";
 import { unitsOfItem } from "../02-project-rules/benefits.js";
 import type { GiftProject } from "../06-projects/projects.js";
+import { runnerOf } from "../06-projects/runner.js";
+import { RESUMABLE, whyEnded, type EndReason } from "./end-reasons.js";
 import { comparePlaces, DEFAULT_STEPS, type Step } from "./order.js";
 import { addStock, freeStock, removeStock, setStockPriority, usedStock, type StockItem } from "./stock.js";
 import type { Beneficiary } from "../07-beneficiaries/beneficiaries.js";
 import type { Enrolment, ItemRules } from "../07-beneficiaries/enrolments.js";
 
-// Why an allocation ended (DECISIONS 186). The first three are the plan's own status in the CRM.
-export type EndReason = "paused" | "cancelled" | "completed" | "beneficiary-left" | "unassigned" | "released" | "moved" | "taken-back";
-export const END_LABEL: Record<EndReason, string> = { paused: "The plan was paused", cancelled: "The plan was cancelled", completed: "The plan was completed", "beneficiary-left": "The beneficiary left", unassigned: "The gift's assignment to a partner was withdrawn", released: "The gift is no longer in scope", moved: "A person moved it to another beneficiary", "taken-back": "A person took it back" };
-const RESUMABLE: EndReason[] = ["paused", "cancelled", "completed", "released"]; // a plan that ended for one of these and runs again is offered its previous child
 export const isActive = (p: { to?: string }): boolean => p.to === undefined;
 
 export interface Allocation {
@@ -131,6 +129,8 @@ export function optionsFor(ctx: AllocationContext, a: Assignment, records: Alloc
   return ctx.enrolments
     .filter((e) => e.status === "active" && e.role === "" && e.itemId === a.itemId && inProject(e.giftProjectId))
     .filter((e) => { const b = byId.get(e.beneficiaryId); return !!b && b.status === "active" && (b.kind !== "person" || b.eligibility === "ready"); })
+    // Rule (DECISIONS 373): strict matching. A gift supports only a child enrolled in a place the gift's assigned partner runs.
+    .filter((e) => runnerOf(ctx.giftProjects.find((g) => g.id === e.giftProjectId), e.clusterId, byId.get(e.beneficiaryId)?.partnerId ?? "") === a.partnerId)
     .map((e): AllocationOption => { const u = used(records, e.id, ctx.live); return { enrolmentId: e.id, beneficiaryId: e.beneficiaryId, name: byId.get(e.beneficiaryId)?.name ?? e.beneficiaryId, giftProjectId: e.giftProjectId, clusterId: e.clusterId, used: u, capacity: whole, fits: u + a.parts <= whole && !avoid.has(e.id) }; })
     // Rule (DECISIONS 186): a plan that runs again is offered its previous child first. Rule (DECISIONS 183): then the assigned partner's own children, since a partner's room is its own children. Rule (DECISIONS 282): then a beneficiary marked Priority. Then the lowest fill, then the earliest enrolled.
     // Rule (DECISIONS 293): the steps in between are the organisation's own order; the previous beneficiary comes first and the earliest enrolled decides a tie.
@@ -242,14 +242,7 @@ export function syncAllocations(ctx: AllocationContext, existing: Allocations): 
   const stillOutcome = (itemId: string): boolean => { const r = ctx.rulesOf(itemId); return !r || r.first === "gift" || r.receiver === "none"; };
   const dropped = existing.records.filter((p) => p.kind === "outcome" && isActive(p) && ctx.live.has(p.key) && (!assigned.has(p.key) || allocatedKeys.has(p.key) || !stillOutcome(p.itemId)));
   const kept = existing.records.filter((p) => !dropped.includes(p));
-  const r = endRecords(kept, (p) => {
-    if (!ctx.live.has(p.key)) return ctx.parkedBy[p.key] ?? "released";
-    if (!assigned.has(p.key)) return "unassigned";
-    const e = enrolled.get(p.enrolmentId);
-    const b = e ? byId.get(e.beneficiaryId) : undefined;
-    if (!e || e.status !== "active" || !b || b.status !== "active" || (b.kind === "person" && b.eligibility !== "ready")) return "beneficiary-left";
-    return undefined;
-  }, today);
+  const r = endRecords(kept, (p) => whyEnded(ctx, p, assigned, enrolled, byId), today);
   return { value: { ...existing, records: r.records }, ended: r.ended + dropped.length };
 }
 
@@ -287,7 +280,7 @@ export function allocateManual(ctx: AllocationContext, existing: Allocations, ke
   existing = { ...existing, records: existing.records.filter((p) => !(p.key === key && p.kind === "outcome" && isActive(p))) };
   const others = existing.records.filter((p) => p.key !== key || !isActive(p)); // the gift's own active allocations leave the count while it is moved
   const option = optionsFor(ctx, a, others).find((o) => o.enrolmentId === enrolmentId);
-  if (!option) return { error: "That beneficiary cannot take this gift: it must be an approved beneficiary enrolled for this benefit in the right project." };
+  if (!option) return { error: "That beneficiary cannot take this gift: it must be an approved beneficiary enrolled for this benefit in the right project, in a place run by the gift's partner." };
   if (!option.fits) return { error: `${option.name} is already funded: ${option.used} of ${option.capacity} units taken, and this gift needs ${a.parts}.` };
   // Rule (DECISIONS 186): the gift's earlier allocation ends as moved and stays as history.
   const ended = existing.records.map((p) => (p.key === key && isActive(p) && p.kind === "beneficiary" ? { ...p, to: ctx.now.slice(0, 10), endReason: "moved" as const } : p));

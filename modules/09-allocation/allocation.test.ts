@@ -212,14 +212,18 @@ describe("a gift of a parked plan holds no place (DECISIONS 185)", () => {
   });
 });
 
-describe("the assigned partner's own children first (DECISIONS 183)", () => {
-  it("fills a child the assigned partner gave before another partner's, even when the other has less filled", () => {
-    const c = ctx({ beneficiaries: [child("B1", "Amina", { partnerId: "backup" }), child("B2", "Bilal", { partnerId: "trust" })], assignments: [asg("G1", { partnerId: "trust" }), asg("G2", { partnerId: "backup" })] });
-    const s = suggestAllocations(c, emptyAllocations());
-    expect(s.map((x) => [x.key, x.enrolmentId])).toEqual([["G1", "EN-2"], ["G2", "EN-1"]]); // each partner's gift fills its own child
+describe("strict matching: a gift supports only a child in a place its partner runs (DECISIONS 373)", () => {
+  const shared: GiftProject = { ...aghosh, partnerIds: ["trust", "backup"] }; // no cluster names a partner, so each child's own partner runs its place
+  it("fills each partner's gift with its own child", () => {
+    const c = ctx({ giftProjects: [shared], beneficiaries: [child("B1", "Amina", { partnerId: "backup" }), child("B2", "Bilal", { partnerId: "trust" })], assignments: [asg("G1", { partnerId: "trust" }), asg("G2", { partnerId: "backup" })] });
+    expect(suggestAllocations(c, emptyAllocations()).map((x) => [x.key, x.enrolmentId])).toEqual([["G1", "EN-2"], ["G2", "EN-1"]]);
   });
-  it("falls back to another partner's child when it has none of its own open", () => {
-    const c = ctx({ beneficiaries: [child("B1", "Amina", { partnerId: "backup" }), child("B2", "Bilal", { partnerId: "backup" })], assignments: [asg("G1", { partnerId: "trust" })] });
+  it("does not fall back to another partner's child: the gift waits", () => {
+    const c = ctx({ giftProjects: [shared], beneficiaries: [child("B1", "Amina", { partnerId: "backup" }), child("B2", "Bilal", { partnerId: "backup" })], assignments: [asg("G1", { partnerId: "trust" })] });
+    expect(suggestAllocations(c, emptyAllocations())[0]?.kind).toBe("");
+  });
+  it("lets a project's only partner support any child in it, whoever registered the child", () => {
+    const c = ctx({ beneficiaries: [child("B1", "Amina", { partnerId: "backup" }), child("B2", "Bilal")], assignments: [asg("G1", { partnerId: "trust" })] });
     expect(suggestAllocations(c, emptyAllocations())[0]?.kind).toBe("beneficiary");
   });
 });

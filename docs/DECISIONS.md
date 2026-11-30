@@ -1421,3 +1421,12 @@ Faisal added a person and expected them to get an email. Nothing is sent: the te
 - The CRM developer offered a read API over everything. `docs/CRM-API-BRIEF.md` asks for broad coverage but only fields named in views, with donor contact, payment, Gift Aid, login and beneficiary data never returned. Reason: the privacy rule, and a new CRM column must not be exposed by accident.
 - Before that API is connected OUTCOMES needs two changes: read the feed in pages, and use a separate token for report-back.
 
+373. (30/11/26) The partner belongs to the institute, not to the child (step 1 of 4 for shared beneficiaries).
+Faisal: one child can live in a home and attend a school run by one partner, and do Hifz at an institute run by another. Partners must not necessarily learn what the other provides, in either direction.
+- A top cluster names the partner that runs it (Run by). With none named: a project with one partner is run by it; with several, the partner the record came from, as before (`modules/06-projects/runner.ts`).
+- Strict matching: a partner's room, and the children its gifts may support, are those enrolled in places it runs. An allocation whose place the gift's partner no longer runs ends as history.
+- A partner sees the beneficiaries it gave or serves, and only the enrolments it runs. For one another partner gave it receives name, date of birth, gender, guardian and area only, and cannot edit it.
+- The waiting list keeps a child with its home partner's institutes when that partner runs any in the project.
+- Still to build, in order: one active enrolment per benefit across projects; "Also needs" for partners and staff, with a private tick; standing arrangements and Accept or Decline.
+- Not covered: pumps and other gift-first work shared between partners (equal share is not built).
+

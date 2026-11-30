@@ -6,7 +6,7 @@
  * Data flow: the slice and the thing asked about (a gift key or a beneficiary ID) in; a Timeline out, or undefined when the thing is not the partner's own.
  *
  * Rules:
- * - Rule: only a gift assigned to this partner, or a beneficiary this partner gave, has a history for it. Anything else gives undefined, never an empty timeline that could be told apart from "not yours" (the server answers 404 for both).
+ * - Rule: only a gift assigned to this partner, or a beneficiary this partner gave or serves, has a history for it. Anything else gives undefined, never an empty timeline that could be told apart from "not yours" (the server answers 404 for both).
  * - Rule: no change log is used. A partner is never given the log, so who took each step is not shown: the organisation's steps say "the organisation".
  */
 

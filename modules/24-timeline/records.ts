@@ -12,7 +12,8 @@
  * - Rule (DECISIONS 354): for a partner no event names a person. What the organisation did (assigned, allocated, sent back, reviewed, answered on a partner's behalf) says "the organisation"; what the partner did says nothing about who, since it was its own. The reasons an allocation ended are put in words that say nothing of the sponsor's plan, and no event carries a link to a staff screen.
  */
 
-import { END_LABEL, type Allocation, type EndReason } from "../09-allocation/allocation.js";
+import type { Allocation } from "../09-allocation/allocation.js";
+import { END_LABEL, type EndReason } from "../09-allocation/end-reasons.js";
 import type { Assignment } from "../08-assignment/assignment.js";
 import type { Confirmation } from "../11-confirmation/confirmation.js";
 import type { Enrolment } from "../07-beneficiaries/enrolments.js";

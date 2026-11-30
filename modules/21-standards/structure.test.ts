@@ -27,8 +27,8 @@ const OVER: Record<string, number> = {
   "modules/05-outcomes/outcomes.ts": 366,
   "modules/06-projects/projects.ts": 968,
   "modules/07-beneficiaries/sample-setup.ts": 412,
-  "modules/08-assignment/assignment.ts": 322,
-  "modules/09-allocation/allocation.ts": 331,
+  "modules/08-assignment/assignment.ts": 307,
+  "modules/09-allocation/allocation.ts": 324,
 };
 
 // --- Find every source file (tests excluded) ---

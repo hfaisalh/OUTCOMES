@@ -58,4 +58,5 @@ The screens are `app/projects/projects-page.ts` and `app/projects/project-form.t
 | clusters.ts | the clusters of a project (DECISIONS 152, 158, 161) |
 | projects.ts | projects, the structure each one defines for itself (levels such as Branch, Block, Class), the places in that structure (nodes), the types of beneficiary... |
 | readiness.ts | checks that each gift item is connected end to end before Assignment is built on top (DECISIONS 156): it has a workflow, a type, at least one partner that... |
+| runner.ts | says which partner runs the place a beneficiary is enrolled in (DECISIONS 373) |
 <!-- files:end -->

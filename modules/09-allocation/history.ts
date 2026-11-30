@@ -11,7 +11,8 @@
  * - Newest first: by the day it started, then by when it ended.
  */
 
-import { END_LABEL, type Allocation } from "./allocation.js";
+import type { Allocation } from "./allocation.js";
+import { END_LABEL } from "./end-reasons.js";
 
 export interface HistoryRow {
   from: string; // YYYY-MM-DD it started
