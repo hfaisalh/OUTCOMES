@@ -125,6 +125,27 @@ describe("recurring sponsorships", () => {
   });
 });
 
+describe("monthly sponsorship payments not marked as recurring", () => {
+  const bank = (date: string, over: Parameters<typeof gift>[0] = {}) => gift({ "Donation Date": date, "Payment Method": "Bank Deposit", Channel: "Bank", ...over });
+  it("are one plan when the same amount is paid about a month apart, and two plans for two a day", () => {
+    const r = run([bank("05/09/2026"), bank("05/10/2026"), bank("05/11/2026"), bank("05/09/2026"), bank("05/10/2026")]);
+    expect(r.plans.active + r.plans.stopped).toBe(2);
+    expect(r.rows.every((x) => x["subscription_id"] !== "")).toBe(true);
+  });
+  it("leaves a single payment as a one-off, and never joins pumps", () => {
+    expect(run([bank("05/09/2026")]).rows[0]!["subscription_id"]).toBe("");
+    const pumps = [bank("05/09/2026", { "Outcome Activity: Benefit: Benefit Name": "Small Pump" }), bank("05/10/2026", { "Outcome Activity: Benefit: Benefit Name": "Small Pump" })];
+    expect(run(pumps).rows.map((x) => x["subscription_id"])).toEqual(["", ""]);
+  });
+  it("holds a stray payment of a donor with a plan, and one worth three months or more", () => {
+    const stray = run([bank("05/09/2026"), bank("05/10/2026"), bank("15/10/2026", { "Converted Original Amount": "12.00" })]);
+    expect(stray.leftOut.mayBelongToPlan).toBe(1);
+    const lump = run([bank("05/09/2026", { "Legacy Donor Name": "100005 - Mr Lump", "Converted Original Amount": "180.00" }), bank("05/09/2026", { "Legacy Donor Name": "100006 - Ms Usual" }), bank("07/09/2026", { "Legacy Donor Name": "100007 - Ms Other" })]);
+    expect(lump.leftOut.severalMonths).toBe(1);
+    expect(run([bank("05/09/2026"), bank("05/10/2026"), bank("15/10/2026", { "Converted Original Amount": "12.00" })], [], { includeUnsure: true }).rows).toHaveLength(3);
+  });
+});
+
 describe("uploading beside the CRM files", () => {
   const options2 = { categoryByItem: {}, usesFrameworks: false, feedIsComplete: true };
   it("adds nothing twice, and neither source calls the other's gifts missing", () => {

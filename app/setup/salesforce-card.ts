@@ -15,6 +15,7 @@ export interface SfUi {
   from: string;
   includeWebsite: boolean;
   includeLookalikes: boolean;
+  includeUnsure: boolean;
   names: string[];
   problems: string[];
   result: SfResult | null;
@@ -56,7 +57,8 @@ function checksList(r: SfResult, ui: SfUi): string {
     <li><b>${n(r.plans.active)}</b> recurring sponsorships look active and <b>${n(r.plans.stopped)}</b> stopped (no payment in 45 days).</li>
     <li><b>${n(r.alreadySaved)}</b> of the lines to load are already saved and will not be added again.</li></ul>
     <label class="sf-check"><input type="checkbox" data-sf-website${ui.includeWebsite ? " checked" : ""}> Also load website gifts that the CRM files do not have</label>
-    ${r.lookalikes > 0 ? `<label class="sf-check"><input type="checkbox" data-sf-lookalikes${ui.includeLookalikes ? " checked" : ""}> Also load the ${n(r.lookalikes)} that look like gifts the CRM already brought (same item, price and date, same donor or name)</label>` : ""}</section>`;
+    ${r.lookalikes > 0 ? `<label class="sf-check"><input type="checkbox" data-sf-lookalikes${ui.includeLookalikes ? " checked" : ""}> Also load the ${n(r.lookalikes)} that look like gifts the CRM already brought (same item, price and date, same donor or name)</label>` : ""}
+    ${r.unsure > 0 ? `<label class="sf-check"><input type="checkbox" data-sf-unsure${ui.includeUnsure ? " checked" : ""}> Also load the ${n(r.unsure)} unsure sponsorship payments as one-off gifts (each would be given its own beneficiary)</label>` : ""}</section>`;
 }
 
 function donorList(r: SfResult, ui: SfUi): string {

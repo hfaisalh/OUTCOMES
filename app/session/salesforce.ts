@@ -18,7 +18,7 @@ import { paint } from "./load-files";
 import { reloadLive } from "./live";
 
 let files: SfFiles | null = null;
-export const sfUi: SfUi = { from: "2026-01-01", includeWebsite: false, includeLookalikes: false, names: [], problems: [], result: null, benefitAs: {}, sameDonors: [], busy: "", note: "", saved: 0 };
+export const sfUi: SfUi = { from: "2026-01-01", includeWebsite: false, includeLookalikes: false, includeUnsure: false, names: [], problems: [], result: null, benefitAs: {}, sameDonors: [], busy: "", note: "", saved: 0 };
 
 // --- Remembering what each benefit became (DECISIONS 388) ---
 // Saved with the organisation at each load, and in this browser as each choice is made, so a refresh loses nothing.
@@ -35,7 +35,7 @@ export const sfView = (): SfUi => ({ ...sfUi, saved: state.workOrders.filter((w)
 // Works the preview out again from the files already read. Nothing is sent.
 export function recompute(): void {
   sfUi.result = files && files.gifts.length > 0 && files.tags.length > 0
-    ? adaptSalesforce(files, state.workOrders, { today: new Date().toISOString().slice(0, 10), from: sfUi.from, benefitAs: sfUi.benefitAs, sameDonors: sfUi.sameDonors, includeWebsite: sfUi.includeWebsite, includeLookalikes: sfUi.includeLookalikes, catalogue: state.itemCatalogue })
+    ? adaptSalesforce(files, state.workOrders, { today: new Date().toISOString().slice(0, 10), from: sfUi.from, benefitAs: sfUi.benefitAs, sameDonors: sfUi.sameDonors, includeWebsite: sfUi.includeWebsite, includeLookalikes: sfUi.includeLookalikes, includeUnsure: sfUi.includeUnsure, catalogue: state.itemCatalogue })
     : null;
 }
 

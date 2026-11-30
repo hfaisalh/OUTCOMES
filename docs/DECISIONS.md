@@ -1518,3 +1518,10 @@ The first real load in the rehearsal organisation showed up to 98 Salesforce gif
 - What each benefit became is kept with the organisation at each load, and in the browser as it is chosen.
 - The app page is no longer stored by browsers, so the Back button cannot show an older version.
 
+389. (30/11/26) Monthly sponsorship payments that are not marked as recurring.
+The rehearsal load showed monthly bank and other payments loaded as one-off gifts, each of which would have asked for its own child. Faisal agreed:
+- For a sponsorship (tagged so in Salesforce, or named sponsorship or scholarship), payments of the same donor, outcome activity and amount about a month apart (20 to 95 days) are one plan, however paid. Same-day pairs are two plans.
+- A payment outside every plan is held when its donor has a plan for the same benefit, or it is worth three months or more of the usual price. A person may include them as one-offs.
+- Other benefits (pumps and the like) are never joined by pattern.
+- Plan numbers changed, so the rehearsal Salesforce gifts are removed and loaded again, and the continuation answers given on them are redone.
+

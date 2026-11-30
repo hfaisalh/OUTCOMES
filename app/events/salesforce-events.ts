@@ -27,6 +27,7 @@ export function installSalesforceEvents(): void {
     if (t.id === "sf-from") sfUi.from = t.value;
     else if (t.dataset?.sfWebsite !== undefined) sfUi.includeWebsite = t.checked;
     else if (t.dataset?.sfLookalikes !== undefined) sfUi.includeLookalikes = t.checked;
+    else if (t.dataset?.sfUnsure !== undefined) sfUi.includeUnsure = t.checked;
     else if (t.dataset?.sfBenefit !== undefined) choose(t.dataset.sfBenefit, t.value);
     else if (t.dataset?.sfDonor !== undefined) sfUi.sameDonors = t.checked ? [...sfUi.sameDonors, t.dataset.sfDonor] : sfUi.sameDonors.filter((x) => x !== t.dataset.sfDonor);
     else return;

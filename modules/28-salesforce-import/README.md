@@ -19,6 +19,6 @@
 | files.ts | recognises the two Salesforce export files by their column headings, and says in plain words what is missing (DECISIONS 386) |
 | lookalikes.ts | finds Salesforce gifts that are probably gifts the CRM files already brought, although no order number says so (DECISIONS 388) |
 | matching.ts | recognises what Salesforce and the CRM both hold: the same gift, the same donor and the same benefit (DECISIONS 386) |
-| plans.ts | works out recurring sponsorship plans from the payments, because Direct Debit and standing order gifts have no plan record in Salesforce (DECISIONS 386) |
+| plans.ts | works out recurring sponsorship plans from the payments, because many have no plan record in Salesforce, and finds the sponsorship payments that need a... |
 | undo.ts | says which uploaded Salesforce lines may be taken out again (DECISIONS 386) |
 <!-- files:end -->
