@@ -37,7 +37,7 @@ One row for each donor who appears in files 2 or 3.
 | Legacy donor ID | We believe this is the 6 digit number used in our sponsorship spreadsheets (`Legacy_Donor_ID__c`). Please confirm |
 | Donor display name | Name only |
 | Donor type | Individual, organisation or community centre |
-| CRM donor ID | If Salesforce holds the website CRM's donor ID |
+| CRM donor ID | If Salesforce holds the website CRM's donor ID. The new website integration does not send one |
 
 ## File 2: `gift-lines.csv`
 
@@ -54,7 +54,7 @@ One row for each gift **line** (one designation on one gift), from **1 January 2
 | **Child or beneficiary ID** | For sponsorships, the ID such as `A-0365` or `H-0123`, wherever it is recorded |
 | Plate name or "on behalf of" name | |
 | Legacy reference number | `Legacy_Reference_No__c` |
-| **Website order ID** | `Website_Order_Id__c`. This tells us which gifts the website CRM already sends, so they are not counted twice |
+| **Website donation ID and order reference** | The website sends both (`donationId`, `orderReference` in the "CRM to Salesforce Integration" API contract v1). Please tell us which fields hold them (is one `Website_Order_Id__c`?). This tells us which gifts came from the website, so they are not counted twice |
 | Payment method, channel, bank account name | Name of our receiving account only |
 | Commitment ID | For recurring gifts and pledges |
 | Community centre, rep | Name or ID |
@@ -72,6 +72,7 @@ Every recurring gift and pledge that is active, paused, or ended since 1 January
 | Start date, end date, next due date, last paid date | |
 | Number of instalments, and number paid | Empty when open ended |
 | Payment method | For example Direct Debit, standing order |
+| Website subscription ID | The website sends `subscriptionId` and `installmentNo` for its recurring plans |
 | Designation and outcome activity | |
 | Child or beneficiary ID | As above |
 
@@ -87,3 +88,4 @@ The list of designations and outcome activities: ID, name, parent or group, and 
 4. How is a stopped or failed recurring gift shown?
 5. How many rows are in each file? (So we can check nothing was cut off.)
 6. For each column, its Salesforce API name.
+7. From which date has the website integration (contract v1) been live, and were earlier gifts sent another way?
