@@ -41,7 +41,7 @@ describe("giftsPage", () => {
     expect(html).toContain("3/10");
     expect(html).toContain('data-keys="s1 s2 s3"'); // one tick box takes every payment
     expect(html).toContain('data-gift-open="S9"'); // a click opens the details
-    expect(html.replace(/<details class="keydrop">.*?<\/details>/s, "")).not.toContain("<details"); // the payments are in the window, not the row (the key to the symbols is the only disclosure)
+    expect(html.replace(/<details class="(?:keydrop|more keydet)">.*?<\/details>/gs, "")).not.toContain("<details"); // the payments are in the window, not the row (the key to the symbols is the only disclosure)
     const detail = giftDetailHtml(view({ workOrders: orders }), "S9");
     expect(detail).toContain("3 of 10");
     expect(detail).toContain("Payments (3)");
