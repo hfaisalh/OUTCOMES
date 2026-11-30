@@ -15,7 +15,7 @@ export const CLEAR_TABLES = ["work_orders", "review", "runs", "audits", "triage"
 
 // Every key of the saved setup (OrgConfig in modules/00-platform/store.ts) is in exactly one of these lists.
 export const KEEP_KEYS = [
-  "version", "categories", "itemMap", "frameworks", "itemFramework", "itemCatalogue", "kindFeatures", "orgName", "orgKind", "features", "autoRules", "itemTimelines", "itemUnits", "itemKinds", "itemIcons",
+  "version", "categories", "itemMap", "frameworks", "itemFramework", "itemCatalogue", "sfChoices", "kindFeatures", "orgName", "orgKind", "features", "autoRules", "itemTimelines", "itemUnits", "itemKinds", "itemIcons",
   "allocationSteps", "outcomeTypes", "partnerTypes", "partnerFields", "requireRef", "allocationPrefix", "templates", "email", "renewalDays", "graceDays", "logins", "usesFrameworks", "feed", "crm",
   "bufferMonths", // an older number setting that no code reads now: kept, since it is a setting and not a record
 ];

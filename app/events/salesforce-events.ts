@@ -9,7 +9,7 @@
 import { draw } from "../draw/draw";
 import { outcomeChange } from "../outcomes/outcome-change";
 import { reloadLive } from "../session/live";
-import { loadSalesforce, readSalesforce, recompute, sfUi } from "../session/salesforce";
+import { choose, loadSalesforce, readSalesforce, recompute, sfUi } from "../session/salesforce";
 import { state } from "../state";
 
 // Redraws with the same lists left open, so a tick does not close what the person is reading.
@@ -26,7 +26,8 @@ export function installSalesforceEvents(): void {
     if (t.id === "sf-files") return void readSalesforce([...(t.files ?? [])]);
     if (t.id === "sf-from") sfUi.from = t.value;
     else if (t.dataset?.sfWebsite !== undefined) sfUi.includeWebsite = t.checked;
-    else if (t.dataset?.sfBenefit !== undefined) sfUi.benefitAs = { ...sfUi.benefitAs, [t.dataset.sfBenefit]: t.value };
+    else if (t.dataset?.sfLookalikes !== undefined) sfUi.includeLookalikes = t.checked;
+    else if (t.dataset?.sfBenefit !== undefined) choose(t.dataset.sfBenefit, t.value);
     else if (t.dataset?.sfDonor !== undefined) sfUi.sameDonors = t.checked ? [...sfUi.sameDonors, t.dataset.sfDonor] : sfUi.sameDonors.filter((x) => x !== t.dataset.sfDonor);
     else return;
     again();
@@ -44,7 +45,7 @@ export function installSalesforceEvents(): void {
     const item = e.dataTransfer?.getData("text/x-sf-item") ?? "";
     if (!row || item === "") return;
     e.preventDefault();
-    sfUi.benefitAs = { ...sfUi.benefitAs, [row.dataset.sfDrop ?? ""]: item };
+    choose(row.dataset.sfDrop ?? "", item);
     again();
   });
   document.addEventListener("click", (e) => {

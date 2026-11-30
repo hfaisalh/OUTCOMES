@@ -8,6 +8,7 @@
  * - Rule: the same gift is the same CRM order number AND a date within 7 days. A number alone is not enough.
  * - Rule: a donor of a matched order is that CRM donor, for all their other Salesforce gifts too.
  * - Rule: donors with the same name are only suggested. A person decides; names are never joined by themselves.
+ * - Rule: without an order number, a gift that pairs with a CRM gift (same item, same unit price, within 3 days, same donor or same name) is held as probably the same gift. Each CRM gift pairs once (DECISIONS 388).
  * - Rule: a benefit takes the CRM item of the same name, or the one CRM item whose name starts with it. Items come from the whole CRM catalogue, feedback or not (DECISIONS 387).
  * - Rule: with a catalogue, an unmatched benefit waits for a person to choose. Without one it is a new item.
  */
@@ -15,10 +16,10 @@
 import type { WorkOrder } from "../01c-crm-connector/work-orders.js";
 import type { SfRecord } from "./files.js";
 
-export type Existing = Pick<WorkOrder, "key" | "orderNo" | "paidDate" | "supporterId" | "supporterName" | "itemId" | "itemName" | "source">;
+export type Existing = Pick<WorkOrder, "key" | "orderNo" | "paidDate" | "supporterId" | "supporterName" | "itemId" | "itemName" | "source" | "amount">;
 
 export const norm = (s: string): string => s.toLowerCase().replace(/\s+/g, " ").trim();
-const person = (s: string): string => norm(s).replace(/^(mr|mrs|ms|miss|dr|mx)\.? /, "");
+export const person = (s: string): string => norm(s).replace(/^(mr|mrs|ms|miss|dr|mx)\.? /, "");
 export const slug = (s: string): string => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 
 // "123456 - Mr A Name" is the donor number and the name. Some countries carry letters first (US0001).
@@ -36,7 +37,7 @@ export function isoDay(text: string): string {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso ? iso : "";
 }
 
-const daysApart = (a: string, b: string): number => Math.abs(Date.parse(`${a.slice(0, 10)}T00:00:00Z`) - Date.parse(`${b.slice(0, 10)}T00:00:00Z`)) / 86400000;
+export const daysApart = (a: string, b: string): number => Math.abs(Date.parse(`${a.slice(0, 10)}T00:00:00Z`) - Date.parse(`${b.slice(0, 10)}T00:00:00Z`)) / 86400000;
 
 // The CRM's own work orders by order number.
 export function crmByOrder(existing: Existing[]): Map<string, Existing[]> {

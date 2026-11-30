@@ -18,7 +18,16 @@ import { paint } from "./load-files";
 import { reloadLive } from "./live";
 
 let files: SfFiles | null = null;
-export const sfUi: SfUi = { from: "2026-01-01", includeWebsite: false, names: [], problems: [], result: null, benefitAs: {}, sameDonors: [], busy: "", note: "", saved: 0 };
+export const sfUi: SfUi = { from: "2026-01-01", includeWebsite: false, includeLookalikes: false, names: [], problems: [], result: null, benefitAs: {}, sameDonors: [], busy: "", note: "", saved: 0 };
+
+// --- Remembering what each benefit became (DECISIONS 388) ---
+// Saved with the organisation at each load, and in this browser as each choice is made, so a refresh loses nothing.
+const store = (): string => `outcomes-sf-choices:${state.me?.org ?? ""}`;
+const typed = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(store()) ?? "{}") as Record<string, string>; } catch { return {}; } };
+export function choose(benefit: string, item: string): void {
+  sfUi.benefitAs = { ...sfUi.benefitAs, [benefit]: item };
+  try { localStorage.setItem(store(), JSON.stringify({ ...typed(), [benefit]: item })); } catch { /* not kept this time */ }
+}
 
 // The screen as it should be drawn now.
 export const sfView = (): SfUi => ({ ...sfUi, saved: state.workOrders.filter((w) => w.source === "salesforce").length });
@@ -26,7 +35,7 @@ export const sfView = (): SfUi => ({ ...sfUi, saved: state.workOrders.filter((w)
 // Works the preview out again from the files already read. Nothing is sent.
 export function recompute(): void {
   sfUi.result = files && files.gifts.length > 0 && files.tags.length > 0
-    ? adaptSalesforce(files, state.workOrders, { today: new Date().toISOString().slice(0, 10), from: sfUi.from, benefitAs: sfUi.benefitAs, sameDonors: sfUi.sameDonors, includeWebsite: sfUi.includeWebsite, catalogue: state.itemCatalogue })
+    ? adaptSalesforce(files, state.workOrders, { today: new Date().toISOString().slice(0, 10), from: sfUi.from, benefitAs: sfUi.benefitAs, sameDonors: sfUi.sameDonors, includeWebsite: sfUi.includeWebsite, includeLookalikes: sfUi.includeLookalikes, catalogue: state.itemCatalogue })
     : null;
 }
 
@@ -47,6 +56,8 @@ export async function readSalesforce(chosen: File[]): Promise<void> {
     }
     await busy("Checking every line...");
     files = recogniseFiles(parsed);
+    sfUi.benefitAs = { ...state.sfChoices, ...typed() };
+    sfUi.sameDonors = [];
     sfUi.names = chosen.map((f) => f.name);
     sfUi.problems = files.problems;
     recompute();
@@ -62,7 +73,8 @@ export async function loadSalesforce(): Promise<void> {
   const r = sfUi.result;
   if (!r || r.rows.length === 0) return;
   await busy(`Saving ${r.rows.length} gifts. This can take a minute.`);
-  const res = await importFeed(packFeed(r.rows), "Salesforce files", [`Salesforce upload: ${r.read} lines read, ${r.rows.length} loaded, ${r.read - r.rows.length} left out.`]);
+  const res = await importFeed(packFeed(r.rows), "Salesforce files", [`Salesforce upload: ${r.read} lines read, ${r.rows.length} loaded, ${r.read - r.rows.length} left out.`], [], Object.fromEntries(r.benefits.filter((b) => b.chosen !== "").map((b) => [b.benefit, b.chosen])));
+  if (res.ok) state.sfChoices = { ...state.sfChoices, ...sfUi.benefitAs };
   if (res.ok) {
     await reloadLive();
     recompute();

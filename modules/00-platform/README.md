@@ -52,6 +52,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | guard.ts | two small protections for the server (DECISIONS 291): a limit on wrong sign-in tries, and a refusal of requests that change something but come from another... |
 | handlers.ts | the server's endpoints written as plain functions: a request goes in, a response comes out |
 | http.ts | the small shared pieces every endpoint uses (DECISIONS 233): the request and response shapes, the dependencies an endpoint is given, the JSON and text... |
+| import-extras.ts | the two things an upload keeps beside the gifts: the CRM's whole catalogue (DECISIONS 387) and what each Salesforce benefit became (DECISIONS 388) |
 | launch-token.ts | makes and checks the signed tokens used for sign-in (DECISIONS 32) |
 | logins.ts | the test sign-in accounts (DECISIONS 250) |
 | mailer.ts | the server's link to an organisation's mail (DECISIONS 357, 358): Microsoft 365 through Graph, or an SMTP server: makes a Mailer from the saved settings and... |

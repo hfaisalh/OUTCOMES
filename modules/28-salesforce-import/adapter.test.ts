@@ -66,7 +66,7 @@ describe("the same gift, donor and benefit", () => {
     expect(run([gift({ "Website Order Id": "5001", Channel: "Website", "Donation Date": "01/03/2026" })], [crm()], { includeWebsite: true }).rows).toHaveLength(1);
   });
   it("only suggests a donor with the same name until a person confirms", () => {
-    const line = gift({ "Legacy Donor Name": "100009 - Mr Sample Person" });
+    const line = gift({ "Legacy Donor Name": "100009 - Mr Sample Person", "Donation Date": "06/11/2026" });
     const before = run([line], [crm()]);
     expect(before.likelySame).toEqual([{ donorNo: "100009", name: "Mr Sample Person", crmId: "C7", crmName: "Sample Person" }]);
     expect(before.rows[0]!["supporter_id"]).toBe("SF-100009");
@@ -92,6 +92,22 @@ describe("the whole CRM catalogue", () => {
   });
 });
 
+describe("probably the same gift, without an order number", () => {
+  const web = (over: Parameters<typeof gift>[0] = {}) => gift({ Channel: "Website", "Payment Method": "PayPal", ...over });
+  it("holds it for the same donor or the same name, with the same item, price and a near date", () => {
+    expect(run([web()], [crm()]).leftOut.looksFromCrm).toBe(1); // same name, different donor numbers
+    expect(run([web({ "Website Order Id": "5001", "Donation Date": "01/03/2026" }), web()], [crm()], { includeWebsite: true }).leftOut.looksFromCrm).toBe(1);
+    expect(run([web()], [crm()], { includeLookalikes: true }).rows).toHaveLength(1);
+  });
+  it("pairs each CRM gift once, and not at all when the item, price, date or name differ", () => {
+    expect(run([web(), web()], [crm()]).rows).toHaveLength(1);
+    expect(run([web({ "Converted Original Amount": "25.00" })], [crm()]).rows).toHaveLength(1);
+    expect(run([web({ "Donation Date": "20/10/2026" })], [crm()]).rows).toHaveLength(1);
+    expect(run([web({ "Legacy Donor Name": "100003 - Mr Somebody Else" })], [crm()]).rows).toHaveLength(1);
+    expect(run([web()], [crm({ itemId: "SPU", itemName: "Small Pump" })]).rows).toHaveLength(1);
+  });
+});
+
 describe("recurring sponsorships", () => {
   const dd = (date: string, over: Parameters<typeof gift>[0] = {}) => gift({ "Donation Date": date, "Payment Method": "Direct Debit", Channel: "Recurring Schedule", ...over });
   it("makes one plan from the monthly payments, numbered in order", () => {
@@ -112,7 +128,7 @@ describe("recurring sponsorships", () => {
 describe("uploading beside the CRM files", () => {
   const options2 = { categoryByItem: {}, usesFrameworks: false, feedIsComplete: true };
   it("adds nothing twice, and neither source calls the other's gifts missing", () => {
-    const lines = readFeed(run([gift()], [crm()]).rows, MWF_CRM_CONFIG).lines;
+    const lines = readFeed(run([gift({ "Donation Date": "06/11/2026" })], [crm()]).rows, MWF_CRM_CONFIG).lines;
     const first = planWorkOrders(lines, [crm()], options2);
     expect(first.created).toHaveLength(1);
     expect(first.review).toEqual([]);

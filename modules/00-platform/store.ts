@@ -55,6 +55,7 @@ export interface OrgConfig {
   itemTimelines?: import("../02-project-rules/timeline.js").ItemTimelines; // when an item's journey starts and how long its outcome lives, by item id. Absent: the workflow's default (DECISIONS 314)
   itemUnits?: Record<string, number>; // the units that make one whole beneficiary, by item id. Absent: the workflow's (DECISIONS 188)
   itemKinds?: Record<string, string>; // the kind of benefit chosen for an item, by item id. Absent: the kind is suggested from the name (DECISIONS 143)
+  sfChoices?: Record<string, string>; // what each Salesforce benefit became at the last upload (DECISIONS 388)
   itemCatalogue?: { id: string; name: string }[]; // every item of the CRM's catalogue, feedback or not, kept at each upload (DECISIONS 387)
   itemIcons?: Record<string, string>; // the icon chosen for an item, by item id. Absent: the icon is suggested from the name (DECISIONS 107)
   allocations?: Allocations; // which place each assigned gift fills, or which outcome it created, kept apart from the gifts so a test run can be reset (DECISIONS 175)

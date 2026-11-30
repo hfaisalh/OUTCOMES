@@ -9,6 +9,7 @@
  * - Rule: only lines tagged implementable are gifts for OUTCOMES.
  * - Rule: every line read is counted once, as loaded or under one reason for leaving it out, so the counts add up.
  * - Rule: a gift the CRM files already brought is left out. A website gift the CRM files do not have is held unless a person includes it.
+ * - Rule: a gift that looks like one the CRM files brought (lookalikes.ts) is held unless a person includes them (DECISIONS 388).
  * - Rule: nothing doubtful is loaded by itself: unpaid, future dated, no donor number, or a quantity that is a share or unusually large.
  * - Rule: a line keeps the same key at every upload, so uploading again adds nothing twice.
  */
@@ -16,6 +17,7 @@
 import type { FeedRow } from "../01c-crm-connector/feed.js";
 import type { SfFiles, SfRecord } from "./files.js";
 import { crmByOrder, crmItems, donorOf, isoDay, likelySameDonors, linkDonors, norm, sameGift, slug, suggestItem, type Existing, type ItemChoice, type SameDonor } from "./matching.js";
+import { lookalikes } from "./lookalikes.js";
 import { plansOf } from "./plans.js";
 
 export const MAX_QUANTITY = 24;
@@ -27,12 +29,13 @@ export interface SfOptions {
   sameDonors: string[]; // Salesforce donor numbers a person confirmed are the suggested CRM donor
   includeWebsite: boolean; // load website gifts the CRM files do not have
   catalogue?: ItemChoice[]; // the CRM's whole catalogue, when kept (DECISIONS 387)
+  includeLookalikes?: boolean; // load gifts that look like CRM gifts anyway (DECISIONS 388)
 }
 
-export type LeftOut = "notImplementable" | "beforeFrom" | "notPaid" | "futureDate" | "noDonor" | "badQuantity" | "fromCrm" | "websiteNotInCrm";
+export type LeftOut = "notImplementable" | "beforeFrom" | "notPaid" | "futureDate" | "noDonor" | "badQuantity" | "fromCrm" | "looksFromCrm" | "websiteNotInCrm";
 export const LEFT_OUT_WORDS: Record<LeftOut, string> = {
   notImplementable: "Not tagged implementable", beforeFrom: "Dated before your start date", notPaid: "Not paid (unpaid, refunded or written off)", futureDate: "Dated in the future or no date",
-  noDonor: "No donor number", badQuantity: "A share of one, or an unusually large quantity", fromCrm: "Already brought in by the CRM files", websiteNotInCrm: "Website gift your CRM files do not have",
+  noDonor: "No donor number", badQuantity: "A share of one, or an unusually large quantity", fromCrm: "Already brought in by the CRM files", looksFromCrm: "Looks like a gift the CRM files already brought", websiteNotInCrm: "Website gift your CRM files do not have",
 };
 export interface HeldLine { reason: LeftOut; ref: string; date: string; donor: string; benefit: string; quantity: string }
 export interface BenefitRow { benefit: string; lines: number; recurring: number; itemId: string; itemName: string; chosen: string }
@@ -50,6 +53,7 @@ export interface SfResult {
   alreadySaved: number; // rows that are already saved work orders
   plans: { active: number; stopped: number };
   crmWithoutOrderNo: number; // CRM gifts that cannot be recognised because their order number was not saved
+  lookalikes: number; // gifts that look like CRM gifts, held or loaded as the person chose
 }
 
 const BENEFIT = "Outcome Activity: Benefit: Benefit Name";
@@ -61,9 +65,10 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
   const catalogue = options.catalogue ?? [];
   const items = crmItems(existing, catalogue);
   const saved = new Set(existing.map((w) => w.key));
-  const leftOut: Record<LeftOut, number> = { notImplementable: 0, beforeFrom: 0, notPaid: 0, futureDate: 0, noDonor: 0, badQuantity: 0, fromCrm: 0, websiteNotInCrm: 0 };
+  const leftOut: Record<LeftOut, number> = { notImplementable: 0, beforeFrom: 0, notPaid: 0, futureDate: 0, noDonor: 0, badQuantity: 0, fromCrm: 0, looksFromCrm: 0, websiteNotInCrm: 0 };
   const held: HeldLine[] = [];
-  const keep: { g: SfRecord; day: string; no: string; name: string; quantity: number }[] = [];
+  let keep: { g: SfRecord; day: string; no: string; name: string; quantity: number }[] = [];
+  const recognised = new Set<string>(); // CRM gifts already matched by order number
   const skip = (reason: LeftOut, g: SfRecord, show = true): void => {
     leftOut[reason]++;
     if (show) held.push({ reason, ref: g["Name"] ?? "", date: g["Donation Date"] ?? "", donor: donorOf(g["Legacy Donor Name"] ?? "").name, benefit: g[BENEFIT] ?? "", quantity: g["Quantity"] ?? "" });
@@ -80,7 +85,7 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
     else if (norm(g["Status"] ?? "") !== "paid") skip("notPaid", g);
     else if (day === "" || day > options.today) skip("futureDate", g);
     else if (donor.no === "") skip("noDonor", g);
-    else if (sameGift(g, byOrder)) skip("fromCrm", g, false);
+    else if (sameGift(g, byOrder)) { recognised.add(sameGift(g, byOrder)!.key); skip("fromCrm", g, false); }
     else if (/^\d+$/.test(website) && norm(g["Channel"] ?? "") === "website" && !options.includeWebsite) skip("websiteNotInCrm", g);
     else if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) skip("badQuantity", g);
     else keep.push({ g, day, no: donor.no, name: donor.name, quantity });
@@ -88,11 +93,15 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
 
   // --- Items, donors and plans ---
   const benefits = new Map<string, BenefitRow>();
+  const chosenItem = (benefit: string): ItemChoice | undefined => {
+    const choice = options.benefitAs[benefit];
+    return choice === "new" ? undefined : choice ? items.find((i) => i.id === choice) : suggestItem(benefit, items);
+  };
   const itemFor = (benefit: string): BenefitRow => {
     const had = benefits.get(benefit);
     if (had) return had;
     const choice = options.benefitAs[benefit];
-    const item = choice === "new" ? undefined : choice ? items.find((i) => i.id === choice) : suggestItem(benefit, items);
+    const item = chosenItem(benefit);
     // "" waits for a person: with the catalogue to hand, a new item is only ever made on purpose.
     const row = { benefit, lines: 0, recurring: 0, itemId: item?.id ?? `SF-${slug(benefit)}`, itemName: item?.name ?? benefit, chosen: item?.id ?? (choice === "new" || catalogue.length === 0 ? "new" : "") };
     benefits.set(benefit, row);
@@ -100,6 +109,15 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
   };
   const likelySame = likelySameDonors(new Map(keep.map((k) => [k.no, k.name])), existing, links);
   const confirmed = new Map(likelySame.filter((s) => options.sameDonors.includes(s.donorNo)).map((s) => [s.donorNo, { id: s.crmId, name: s.crmName }]));
+  // Gifts that look like ones the CRM brought, although no order number says so. Their benefit keeps its row, so its choice can still be changed.
+  const amountOf = (g: SfRecord): number => Number((g["Converted Original Amount"] ?? "").replace(/,/g, "")) || 0;
+  const alike = lookalikes(keep.filter((k) => !saved.has(`SF-${k.g["Name"]}`)).map((k) => ({
+    id: k.g["Name"] ?? "", donorId: (links.get(k.no) ?? confirmed.get(k.no))?.id ?? `SF-${k.no}`, donorName: k.name, itemId: chosenItem(k.g[BENEFIT] ?? "")?.id ?? "", unit: amountOf(k.g) / k.quantity, day: k.day,
+  })), existing, recognised);
+  if (!options.includeLookalikes) {
+    for (const k of keep) if (alike.has(k.g["Name"] ?? "")) { itemFor(k.g[BENEFIT] ?? ""); skip("looksFromCrm", k.g); }
+    keep = keep.filter((k) => !alike.has(k.g["Name"] ?? ""));
+  }
   const newest = keep.reduce((m, k) => (k.day > m ? k.day : m), "");
   const plans = newest === "" ? new Map() : plansOf(keep.map((k) => k.g), newest);
 
@@ -131,5 +149,6 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
     benefits: [...benefits.values()].sort((a, b) => b.lines - a.lines || a.benefit.localeCompare(b.benefit)),
     plans: { active: planList.filter((s) => s === "active").length, stopped: planList.filter((s) => s === "cancelled").length },
     crmWithoutOrderNo: existing.filter((w) => !w.source && !w.orderNo).length,
+    lookalikes: alike.size,
   };
 }

@@ -133,6 +133,7 @@ export const state = {
   workflowSel: { id: "", stage: 1, parts: 1, allocated: false, pick: "", hide: [] as string[] } as NonNullable<View["workflowSel"]>, // the workflow and stage the Workflows page shows, and its sample gift (DECISIONS 130)
   itemIcons: {} as Record<string, string>, // the icon chosen for an item (DECISIONS 107)
   itemCatalogue: [] as { id: string; name: string }[], // the CRM's whole catalogue (DECISIONS 387)
+  sfChoices: {} as Record<string, string>, // what each Salesforce benefit became (DECISIONS 388)
   kindSel: "", // the kind the Benefits page shows (DECISIONS 146)
   kindFeatures: {} as Record<string, unknown>, // the features of the kinds a person changed (DECISIONS 146)
   home: { door: "", step: "" } as { door: string; step: string }, // the door and the setup step open on the Home page (DECISIONS 328)

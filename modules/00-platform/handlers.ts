@@ -30,7 +30,7 @@ import { PARTNER_PERMISSIONS } from "../13-partner-portal/scope.js";
 import { publicOf } from "./logins.js";
 import { autoRulesOf } from "../18-automation/rules.js";
 import { featureOn } from "../20-platform/features.js";
-import { cleanCatalogue } from "../01e-crm-export-adapter/catalogue-list.js";
+import { importExtras } from "./import-extras.js";
 import { runAutomation } from "./outcomes-handler.js";
 import { SESSION_COOKIE } from "./launch-token.js";
 import { dashboardReview, dashboardWorkOrders } from "./dashboard-view.js";
@@ -134,7 +134,7 @@ export async function handleConfig(req: HttpRequest, d: Deps): Promise<HttpRespo
   // Rule: a setup in a shape that is not understood at all is shown as empty. An older shape is migrated.
   const current = c.categories.every(isCurrentCategory);
   const setup = current ? setupOf(c) : { categories: [], itemMap: {}, frameworks: [], itemFramework: {} };
-  return json(200, { categories: setup.categories, itemMap: setup.itemMap, frameworks: setup.frameworks, itemFramework: setup.itemFramework, feed: currentFeedConfig(c.feed), crmConnected: c.crm.kind !== "none", itemCatalogue: c.itemCatalogue ?? [] });
+  return json(200, { categories: setup.categories, itemMap: setup.itemMap, frameworks: setup.frameworks, itemFramework: setup.itemFramework, feed: currentFeedConfig(c.feed), crmConnected: c.crm.kind !== "none", itemCatalogue: c.itemCatalogue ?? [], sfChoices: c.sfChoices ?? {} });
 }
 
 // GET /api/work-orders  This organisation's work orders, what is held for review, and the last pick-up.
@@ -211,9 +211,9 @@ export async function handleImport(req: HttpRequest, d: Deps): Promise<HttpRespo
   // Rule (DECISIONS 386): another system's lines come in only where that is switched on, and are never taken as the whole picture, so nothing is called missing.
   const other = packed.rows.some((r) => (r["source"] ?? "") !== "");
   if (other && !featureOn(config.features, "salesforceImport")) return json(400, { error: "Salesforce files are not switched on for this organisation." });
-  // Rule (DECISIONS 387): the CRM's whole catalogue, code and name only, replaces the one kept.
-  const catalogue = cleanCatalogue((req.body as { catalogue?: unknown }).catalogue);
-  if (config.crm.kind === "none" || (config.crm.kind === "upload" && catalogue.length > 0)) await d.store.putConfig(org, { ...config, crm: { kind: "upload" }, ...(catalogue.length > 0 ? { itemCatalogue: catalogue } : {}) });
+  // Rule (DECISIONS 387, 388): an upload also keeps the CRM catalogue and the Salesforce choices it was made with.
+  const extras = importExtras(req.body, config);
+  if (config.crm.kind === "none" || (config.crm.kind === "upload" && Object.keys(extras).length > 0)) await d.store.putConfig(org, { ...config, crm: { kind: "upload" }, ...extras });
   else if (config.crm.kind !== "upload") return json(409, { error: "This organisation reads its CRM directly, so uploads are not accepted." });
   const source = String((req.body as { source?: unknown }).source ?? "Uploaded files").slice(0, 200);
   // Rule: notes are plain text from the page, limited in number and length, so they cannot fill the database.

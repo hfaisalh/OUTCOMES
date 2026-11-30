@@ -1512,3 +1512,9 @@ Faisal: the Becomes list should offer every item configured in the CRM, also tho
 - Each CRM upload with the Catalogue items file keeps the whole catalogue, item code and name only.
 - An unmatched benefit now waits for a person to choose, and Load stays off until all are chosen. Making a new item is still possible, on purpose.
 
+388. (30/11/26) Look-alike gifts held, choices remembered.
+The first real load in the rehearsal organisation showed up to 98 Salesforce gifts that matched a CRM gift in item, price and date; many website gifts have no website order ID in Salesforce.
+- A gift that pairs with a CRM gift (same item, same price of one unit, within 3 days, same donor, else same name) is held and counted as "Looks like a gift the CRM files already brought". A person may include them all. Each CRM gift pairs once.
+- What each benefit became is kept with the organisation at each load, and in the browser as it is chosen.
+- The app page is no longer stored by browsers, so the Back button cannot show an older version.
+
