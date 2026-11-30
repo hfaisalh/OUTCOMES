@@ -2,6 +2,20 @@
 
 We are moving ongoing sponsorships and feedback work into OUTCOMES, our fulfilment system. Some of it is only recorded in Salesforce, for example Direct Debit, bank, cash and cheque gifts. Please prepare the four files below.
 
+## What the administrator has confirmed (30/11/2026)
+
+| Item | Where it is |
+|---|---|
+| Implementable items | Tagged on outcome activities and benefit types |
+| Website order ID | On donation records, the website id: it is the CRM order id |
+| Website subscription ID | On commitments, the CRM subscription id field |
+
+## Still to send
+
+1. **Gift lines** (File 2) with the **website id** and Gift Transaction ID added.
+2. **Commitments** (File 3): every recurring gift, with CRM subscription id, Legacy Donor ID, status, next due date, outcome activity and benefit.
+3. **Codes** (File 4): outcome activities and benefit types with their implementable tag.
+
 ## Quickest way: start from reports you already have
 
 Column headings read from these saved reports on 30/11/2026. Copy them (do not change the shared ones), then add what is missing.
