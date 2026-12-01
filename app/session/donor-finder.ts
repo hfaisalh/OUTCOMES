@@ -8,7 +8,7 @@
 
 import { parseCsv, toRecords } from "../../modules/01-data-mapping/csv";
 import { payRulesOf } from "../../modules/04b-commitments/pay-rules";
-import { crmContacts, isCrmDonorFile, isSfContactFile, sfContacts } from "../../modules/28-salesforce-import/donor-contacts";
+import { crmContacts, crmDonorNames, isCrmDonorFile, isSfContactFile, sfContacts } from "../../modules/28-salesforce-import/donor-contacts";
 import { findDonorMatches, recogniseCrmOrders } from "../../modules/28-salesforce-import/donor-match";
 import { draw } from "../draw/draw";
 import { outcomeChange } from "../outcomes/outcome-change";
@@ -37,7 +37,7 @@ export async function findDonors(chosen: File[], sfGifts: Record<string, string>
     if (crm.crmLines.length === 0) return;
     // Only donors whose saved Salesforce gifts are still under their Salesforce number.
     const wanted = new Set(state.workOrders.filter((w) => w.source === "salesforce" && w.supporterId.startsWith("SF-")).map((w) => w.supporterId.slice(3)));
-    const crmNames = new Map(state.workOrders.filter((w) => !w.source).map((w) => [w.supporterId, w.supporterName]));
+    const crmNames = new Map([...crmDonorNames(parsed), ...state.workOrders.filter((w) => !w.source).map((w) => [w.supporterId, w.supporterName] as const)]);
     const answered = new Set(state.donorMatches.filter((m) => m.answer).map((m) => m.donorNo));
     finderUi.found = findDonorMatches({ sf: sfGifts, crmLines: crm.crmLines, oldSite: crm.oldSite, wanted, days: payRulesOf(state.payRules).orderDays, crmNames, sfDetails, crmDetails }).filter((m) => !answered.has(m.donorNo));
   } catch (e) {

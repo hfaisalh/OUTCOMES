@@ -56,6 +56,11 @@ export function crmContacts(files: SfRecord[][]): Contacts {
   return all;
 }
 
+// The CRM's own name for each donor, from the Donors export.
+export function crmDonorNames(files: SfRecord[][]): Map<string, string> {
+  return new Map(files.filter(isCrmDonorFile).flat().map((r) => [(r["Donor ID"] ?? "").trim(), (r["Donor name"] ?? "").trim()] as const).filter(([id, name]) => id !== "" && name !== ""));
+}
+
 // --- Comparing two donors ---
 const verdict = (a: Set<string>, b: Set<string>): Verdict | undefined => (a.size === 0 || b.size === 0 ? undefined : [...a].some((x) => b.has(x)) ? "same" : "different");
 export function compare(a: Contact | undefined, b: Contact | undefined): Verdicts {
