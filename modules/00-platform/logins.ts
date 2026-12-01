@@ -13,6 +13,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { PARTNER_PERMISSIONS } from "../13-partner-portal/scope.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
 import { roleById, ROLES } from "./roles.js";
+import { FUNDER_ROLE, funderPermsFor, isFunderAccess, type FunderAccess } from "../29-proposals/funder-access.js";
 
 // --- Types ---
 export interface Login {
@@ -20,6 +21,8 @@ export interface Login {
   name: string;
   role: string; // an example staff role id, or "partner"
   partnerId?: string; // set when role is "partner"
+  funderId?: string; // set when role is "funder" (DECISIONS 417)
+  access?: FunderAccess; // a funder account's level: admin, approver or viewer (DECISIONS 417)
   hash: string; // "scrypt$<salt>$<hash>", hex
   active?: boolean; // false: the account is switched off and cannot sign in. Absent: active (DECISIONS 338)
   lastSignIn?: string; // ISO time of the last sign-in
@@ -50,12 +53,12 @@ export function checkPassword(password: string, stored: string): boolean {
 export const normEmail = (s: unknown): string => (typeof s === "string" ? s.trim().toLowerCase() : "");
 export const validEmail = (s: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) && s.length <= 120;
 export const isActive = (l: Login): boolean => l.active !== false;
-export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}), active: isActive(l), ...(l.lastSignIn ? { lastSignIn: l.lastSignIn } : {}), ...(l.mustChange ? { mustChange: true } : {}) });
+export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}), ...(l.funderId ? { funderId: l.funderId, access: l.access ?? "viewer" } : {}), active: isActive(l), ...(l.lastSignIn ? { lastSignIn: l.lastSignIn } : {}), ...(l.mustChange ? { mustChange: true } : {}) });
 
 type Result = { value: Login[] } | { error: string };
 
 // Adds an account. `partnerIds` are the partners that exist, so an account cannot point at one that does not.
-export function addLogin(existing: Login[], raw: { email: unknown; name: unknown; role: unknown; partnerId?: unknown; password: unknown }, partnerIds: string[]): Result {
+export function addLogin(existing: Login[], raw: { email: unknown; name: unknown; role: unknown; partnerId?: unknown; funderId?: unknown; access?: unknown; password: unknown }, partnerIds: string[], funderIds: string[] = []): Result {
   const email = normEmail(raw.email);
   const name = typeof raw.name === "string" ? raw.name.trim().replace(/\s+/g, " ").slice(0, 80) : "";
   const role = typeof raw.role === "string" ? raw.role : "";
@@ -65,10 +68,20 @@ export function addLogin(existing: Login[], raw: { email: unknown; name: unknown
   if (name === "") return { error: "Enter a name." };
   if (existing.some((l) => l.email === email)) return { error: "That email already has an account." };
   if (password.length < MIN_PASSWORD_NEW) return { error: `The password needs at least ${MIN_PASSWORD_NEW} characters.` };
+  const funder = funderPartOf(role, raw.funderId, raw.access, funderIds);
+  if ("error" in funder) return funder;
   if (role === PARTNER_ROLE) {
     if (!partnerIds.includes(partnerId)) return { error: "Choose the partner this account belongs to." };
-  } else if (!ROLES.some((r) => r.id === role)) return { error: "Choose what this account signs in as." };
-  return { value: [...existing, { email, name, role, ...(role === PARTNER_ROLE ? { partnerId } : {}), hash: hashPassword(password) }] };
+  } else if (role !== FUNDER_ROLE && !ROLES.some((r) => r.id === role)) return { error: "Choose what this account signs in as." };
+  return { value: [...existing, { email, name, role, ...(role === PARTNER_ROLE ? { partnerId } : {}), ...funder.value, hash: hashPassword(password) }] };
+}
+
+// Rule (DECISIONS 417): a funder account belongs to a funder that exists, at one access level. Any other account has neither.
+function funderPartOf(role: string, funderId: unknown, access: unknown, funderIds: string[]): { value: { funderId?: string; access?: FunderAccess } } | { error: string } {
+  if (role !== FUNDER_ROLE) return { value: {} };
+  const id = typeof funderId === "string" ? funderId : "";
+  if (!funderIds.includes(id)) return { error: "Choose the funder this account belongs to." };
+  return { value: { funderId: id, access: isFunderAccess(access) ? access : "viewer" } };
 }
 
 export const removeLogin = (existing: Login[], email: unknown): Login[] => existing.filter((l) => l.email !== normEmail(email));
@@ -82,9 +95,11 @@ export function findLogin(existing: Login[], email: unknown, password: unknown):
 }
 
 // What the account holds when signed in. Partner: only the partner's own permissions and its id. Staff: the example role's permissions.
-export function sessionPartsFor(l: Login): { perms: string[]; partner?: string; platform?: true } {
+export function sessionPartsFor(l: Login): { perms: string[]; partner?: string; funder?: string; platform?: true } {
   // Rule (DECISIONS 333): a platform administrator holds every permission and may switch organisation; it is checked by the account being in the reserved platform place, not by what the role says.
   if (l.role === PLATFORM_ROLE) return { perms: Object.values(P), platform: true };
+  // Rule (DECISIONS 417): a funder account holds only the funder permissions of its level, and its funder's id.
+  if (l.role === FUNDER_ROLE && l.funderId) return { perms: funderPermsFor(l.access ?? "viewer", P.access), funder: l.funderId };
   return l.role === PARTNER_ROLE && l.partnerId ? { perms: PARTNER_PERMISSIONS, partner: l.partnerId } : { perms: roleById(l.role).permissions };
 }
 
@@ -95,17 +110,19 @@ const guard = (before: Login[], after: Login[]): Result => (keepsAdmin(after) ||
 const find = (existing: Login[], email: unknown): Login | undefined => existing.find((l) => l.email === normEmail(email));
 
 // Changes a person's name, role or partner. A partner account needs its partner; a staff role has none.
-export function updateLogin(existing: Login[], email: unknown, patch: { name?: unknown; role?: unknown; partnerId?: unknown }, partnerIds: string[]): Result {
+export function updateLogin(existing: Login[], email: unknown, patch: { name?: unknown; role?: unknown; partnerId?: unknown; funderId?: unknown; access?: unknown }, partnerIds: string[], funderIds: string[] = []): Result {
   const cur = find(existing, email);
   if (!cur) return { error: "That account was not found." };
   const name = patch.name === undefined ? cur.name : typeof patch.name === "string" ? patch.name.trim().replace(/\s+/g, " ").slice(0, 80) : "";
   const role = patch.role === undefined ? cur.role : typeof patch.role === "string" ? patch.role : "";
   if (name === "") return { error: "Enter a name." };
   const partnerId = role === PARTNER_ROLE ? (typeof patch.partnerId === "string" ? patch.partnerId : cur.partnerId ?? "") : "";
+  const funder = funderPartOf(role, patch.funderId ?? cur.funderId, patch.access ?? cur.access, funderIds);
+  if ("error" in funder) return funder;
   if (role === PARTNER_ROLE) { if (!partnerIds.includes(partnerId)) return { error: "Choose the partner this account belongs to." }; }
-  else if (!ROLES.some((r) => r.id === role)) return { error: "Choose what this account signs in as." };
-  const { partnerId: _gone, ...rest } = cur;
-  return guard(existing, existing.map((l) => (l === cur ? { ...rest, name, role, ...(role === PARTNER_ROLE ? { partnerId } : {}) } : l)));
+  else if (role !== FUNDER_ROLE && !ROLES.some((r) => r.id === role)) return { error: "Choose what this account signs in as." };
+  const { partnerId: _gone, funderId: _f, access: _a, ...rest } = cur;
+  return guard(existing, existing.map((l) => (l === cur ? { ...rest, name, role, ...(role === PARTNER_ROLE ? { partnerId } : {}), ...funder.value } : l)));
 }
 
 // Switches an account off or on. A switched-off account keeps its record, so switching it on again brings everything back.

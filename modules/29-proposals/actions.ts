@@ -40,6 +40,17 @@ function releaseDue(ps: Proposals, id: string, by: string, at: string): { value:
   return { value, releases };
 }
 
+// Rule (DECISIONS 417): the funder answers on its own screen. Only its own proposal, only while a version is with it. Approving releases what is due, exactly as when MWF records the answer.
+export function applyFunderDecision(ps: Proposals, funderId: string, id: string, approve: boolean, note: unknown, by: string, at: string): ProposalResult {
+  const p = proposalOf(ps, id);
+  if (!p || p.funderId !== funderId) return { error: "That proposal was not found." };
+  const r = recordDecision(ps, id, approve, note, `${by} (funder)`, at);
+  if ("error" in r) return r.error === "Send it to the funder first." ? { error: "There is nothing waiting for your approval on this proposal." } : r;
+  if (!approve) return { value: r.value, message: "You declined it. MWF has been told and will put it right.", releases: [] };
+  const due = releaseDue(r.value, id, `${by} (funder)`, at);
+  return { value: due.value, message: "Thank you: you approved it.", releases: due.releases };
+}
+
 export function applyProposalAction(ps: Proposals, b: Record<string, unknown>, who: Who, at: string, partnerName: (id: string) => string = (id) => id): ProposalResult | null {
   const action = s(b, "action"), id = s(b, "id");
   const plain = (r: { value: Proposals } | { error: string }, message: string): ProposalResult => ("error" in r ? r : { value: r.value, message, releases: [] });

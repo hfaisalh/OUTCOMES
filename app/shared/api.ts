@@ -39,6 +39,7 @@ export interface Me {
   demo?: boolean; // true when the organisation is connected to the pretend CRM
   upload?: boolean; // true when the organisation takes uploaded CRM export files
   partner?: string; // set when this is a partner's sign-in (DECISIONS 249)
+  funder?: string; // set when this is a funder's sign-in (DECISIONS 417)
   partners?: { id: string; name: string }[]; // the partners a person who may change settings can look at the app as (DECISIONS 255)
   platform?: boolean; // true for a platform administrator (DECISIONS 333)
   orgs?: string[]; // the organisations a platform administrator may switch to
@@ -47,7 +48,7 @@ export interface Me {
   canReturn?: boolean; // true while a staff person is looking at the app as a partner
   email?: string; // set for a person who signs in with an email and password here (not from the CRM)
   mustChange?: boolean; // the password was set by someone else: it must be changed first (DECISIONS 338)
-  logins?: { email: string; name: string; role: string; partnerId?: string; active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; // the test accounts, for a person who may change settings (DECISIONS 250)
+  logins?: { email: string; name: string; role: string; partnerId?: string; funderId?: string; access?: string; active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; // the test accounts, for a person who may change settings (DECISIONS 250)
 }
 export interface ServerConfig {
   categories: Category[];

@@ -33,13 +33,16 @@ async function run(body: Record<string, unknown>, done: string): Promise<boolean
 
 document.addEventListener("change", (e) => {
   const t = e.target as HTMLSelectElement | null;
-  const email = t?.dataset?.userRole ?? t?.dataset?.userPartner;
+  const email = t?.dataset?.userRole ?? t?.dataset?.userPartner ?? t?.dataset?.userFunder ?? t?.dataset?.userAccess;
   if (!t || email === undefined) return;
   const cur = state.me?.logins?.find((l) => l.email === email);
   if (!cur) return;
   const role = t.dataset.userRole !== undefined ? t.value : cur.role;
   const partnerId = t.dataset.userPartner !== undefined ? t.value : cur.partnerId ?? "";
-  void run({ action: "user-update", email, role, partnerId }, "Saved.");
+  // A funder account (DECISIONS 417): its funder and its level. A new funder account starts with the first funder, so it is never left without one.
+  const funderId = t.dataset.userFunder !== undefined ? t.value : cur.funderId ?? (role === "funder" ? state.proposals.funders[0]?.id ?? "" : "");
+  const access = t.dataset.userAccess !== undefined ? t.value : cur.access ?? "viewer";
+  void run({ action: "user-update", email, role, partnerId, funderId, access }, "Saved.");
 });
 
 document.addEventListener("click", (e) => {
@@ -60,7 +63,7 @@ document.addEventListener("click", (e) => {
     case "add-cancel": usersUi.adding = false; return shell.draw();
     case "add": {
       const who = { name: value("us-name").trim(), email: value("us-email").trim().toLowerCase() };
-      return void run({ action: "user-add", ...who, role: value("us-role"), partnerId: value("us-partner"), password: value("us-pass") }, "").then((ok) => { if (ok) { usersUi.adding = false; usersUi.invite = who; shell.draw(); } });
+      return void run({ action: "user-add", ...who, role: value("us-role"), partnerId: value("us-partner"), funderId: value("us-funder"), access: value("us-access"), password: value("us-pass") }, "").then((ok) => { if (ok) { usersUi.adding = false; usersUi.invite = who; shell.draw(); } });
     }
     // Rule: if the browser will not copy, the words are selected so the person can copy them.
     case "invite-copy": { const box = document.getElementById("us-invite-text") as HTMLTextAreaElement | null; if (!box) return; return void (navigator.clipboard?.writeText(box.value) ?? Promise.reject(new Error("no clipboard"))).then(() => { b.textContent = "Copied"; }).catch(() => box.select()); }

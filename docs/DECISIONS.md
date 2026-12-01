@@ -1656,3 +1656,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The sample is invented data and one set: removing it now also deletes the sample gifts (donors named Sample Supporter) and every record made from them (the scenario's assignments, answers, allocations and steps, priority marks, and the sample partners' messages), with the sample partners, children, funders and proposals as before. Load sample setup then brings a fresh set, so new invented cases reach testers.
 - Only in a sandbox (an organisation marked test). Anywhere else, removing never deletes a gift. Real records are never touched.
 - The button asks to confirm first, and is open while anything sample is left, sample gifts from before included.
+
+417. (01/12/26) Funders sign in (Faisal's answers).
+- A funder account is made by MWF on the Users page (role Funder, tied to one funder), for now; later funders sign in with their CRM credentials.
+- A funder is an organisation, so it has several people, each at a level: administrator (approves, and adds and manages the funder's own people), approver (approves) or viewer (reads). A funder always keeps one active administrator.
+- A funder sees only its own proposals, once MWF has sent them: what waits for its approval (with the notice of changes), agreed, received and still to come, the next payment and its milestone, each line's progress, versions, and how a closed proposal ended.
+- It sees each beneficiary or outcome its proposals pay for exactly as a donor's report shows it (the benefit, the beneficiary's first name or the outcome's reference, the steps done and due), kept up to date as the work moves through the workflow, for as long as it is allocated to the funder's gift.
+- It never sees a partner: no partner name, price request, partner price, actual costs or MWF's margin, and not the proposal's own log. As far as the funder is concerned, MWF implements; a partner's due diligence report can be given on request.
+- The funder approves or declines on its own screen; approving releases what is due, exactly as when MWF records the answer (which staff can still do for a funder who replies by email). A funder's sign-in reaches no staff page.

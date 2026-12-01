@@ -14,6 +14,7 @@ import { migrateGiftProjects } from "../06-projects/projects.js";
 import { perPeriodRule } from "../05-outcomes/outcomes.js";
 import { behindByKey } from "../09-allocation/missed-payment.js";
 import { handlePartner } from "./partner-handler.js";
+import { handleFunder } from "./funder-handler.js";
 import { handlePlaces } from "./places-handler.js";
 import { handleReport } from "./report-handler.js";
 import { need, needView, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
@@ -41,6 +42,8 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   if (!write && req.query["places"] !== undefined) return handlePlaces(req, d);
   // Rule (DECISIONS 249): a partner's sign-in gets its own slice from this same address (the host allows only 12 functions), and can do nothing else here.
   if (sessionOf(req, d)?.partner !== undefined) return handlePartner(req, d);
+  // Rule (DECISIONS 417): a funder's sign-in gets its own slice from the same address, and can do nothing else here.
+  if (sessionOf(req, d)?.funder !== undefined) return handleFunder(req, d);
   // Rule (DECISIONS 379): a dashboard-only account may read, trimmed. It may not change anything or read histories.
   const a = write ? need(req, d, P.mapFrameworks) : needView(req, d);
   if ("response" in a) return a.response;

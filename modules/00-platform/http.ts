@@ -9,6 +9,7 @@
 import { PERMISSIONS as P } from "../../app/menu.js";
 import type { CrmReader, CrmReporter } from "../01c-crm-connector/reader.js";
 import { PARTNER_PERMISSION } from "../13-partner-portal/scope.js";
+import { FUNDER_PERMISSION } from "../29-proposals/funder-access.js";
 import type { CodeSender } from "../25-report-page/sender.js";
 import type { Mailer } from "../27-email/types.js";
 import { readCookie, SESSION_COOKIE, verifyToken, type Claims } from "./launch-token.js";
@@ -69,6 +70,9 @@ export function need(req: HttpRequest, d: Deps, perm: string): { claims: Claims 
   if (claims.org === "_platform") return { response: json(403, { error: "Open an organisation first: the platform console holds no organisation data." }) };
   // Rule (DECISIONS 249): a partner's sign-in reaches the partner's own endpoint only, whatever permissions its token lists. Staff never hold the partner permission.
   if (claims.partner !== undefined && perm !== PARTNER_PERMISSION) return { response: json(403, { error: "This is not open to a partner sign-in." }) };
+  // Rule (DECISIONS 417): a funder's sign-in reaches the funder's own endpoint only. Staff never hold a funder permission.
+  if (claims.funder !== undefined && !perm.startsWith(FUNDER_PERMISSION)) return { response: json(403, { error: "This is not open to a funder sign-in." }) };
+  if (perm.startsWith(FUNDER_PERMISSION) && claims.funder === undefined) return { response: json(403, { error: "This is for a funder's sign-in." }) };
   if (perm === PARTNER_PERMISSION && claims.partner === undefined) return { response: json(403, { error: "This is for a partner's sign-in." }) };
   return { claims };
 }

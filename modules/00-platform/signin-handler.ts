@@ -34,17 +34,18 @@ async function manage(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   let next = existing;
   let error = "";
   const partnerIds = (config.projects ?? []).map((p) => p.id);
+  const funderIds = ((config.proposals?.funders ?? []) as { id: string }[]).map((f) => f.id); // a funder account belongs to a funder that exists (DECISIONS 417)
   const self = a.claims.sub === `login-${typeof b["email"] === "string" ? b["email"].trim().toLowerCase() : ""}`;
   if (b["action"] === "login-add") {
-    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], password: b["password"] }, partnerIds);
+    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"], password: b["password"] }, partnerIds, funderIds);
     if ("error" in r) error = r.error; else next = r.value;
   } else if (b["action"] === "user-add") {
     // The Users page (DECISIONS 338): the password given is temporary, so the person must choose their own at the first sign-in.
-    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], password: b["password"] }, partnerIds);
+    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"], password: b["password"] }, partnerIds, funderIds);
     if ("error" in r) error = r.error; else next = r.value.map((l) => (l.email === String(b["email"]).trim().toLowerCase() ? { ...l, mustChange: true } : l));
   } else if (self && ["login-remove", "user-update", "user-active", "user-reset"].includes(String(b["action"]))) error = "You cannot change your own account here. Ask another administrator, or use Change password in your account menu.";
   else if (b["action"] === "login-remove" || b["action"] === "user-remove") { const r = removeLoginSafely(existing, b["email"]); if ("error" in r) error = r.error; else next = r.value; }
-  else if (b["action"] === "user-update") { const r = updateLogin(existing, b["email"], { name: b["name"], role: b["role"], partnerId: b["partnerId"] }, partnerIds); if ("error" in r) error = r.error; else next = r.value; }
+  else if (b["action"] === "user-update") { const r = updateLogin(existing, b["email"], { name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"] }, partnerIds, funderIds); if ("error" in r) error = r.error; else next = r.value; }
   else if (b["action"] === "user-active") { const r = setActive(existing, b["email"], b["active"]); if ("error" in r) error = r.error; else next = r.value; }
   else if (b["action"] === "user-reset") { const r = resetPassword(existing, b["email"], b["password"]); if ("error" in r) error = r.error; else next = r.value; }
   else return json(400, { error: "That request is not known." });
@@ -80,7 +81,7 @@ async function signInWithAccount(req: HttpRequest, d: Deps): Promise<HttpRespons
     // A platform administrator opens the first organisation it may switch to: the owner's, else the first there is.
     // A platform administrator opens the owner's organisation (else the first there is), as before, and reaches the platform console from the Platform settings button (DECISIONS 336).
     const home = parts.platform ? (known.includes(OWNER_ORG) || known.length === 0 ? OWNER_ORG : (known[0] as string)) : org;
-    const claims: Claims = { typ: "launch", jti: d.newId(), sub: `login-${login.email}`, name: login.name, org: home, perms: parts.perms, ...(parts.partner ? { partner: parts.partner } : {}), ...(parts.platform ? { platform: true } : {}), ...(login.mustChange ? { mustChange: true } : {}), iat: now, exp: now + 60 };
+    const claims: Claims = { typ: "launch", jti: d.newId(), sub: `login-${login.email}`, name: login.name, org: home, perms: parts.perms, ...(parts.partner ? { partner: parts.partner } : {}), ...(parts.funder ? { funder: parts.funder } : {}), ...(parts.platform ? { platform: true } : {}), ...(login.mustChange ? { mustChange: true } : {}), iat: now, exp: now + 60 };
     // The time of the last sign-in is kept for the Users page. It must never stop a sign-in, so a failure to save it is ignored.
     try { if (config) await d.store.putConfig(org, { ...config, logins: (config.logins ?? []).map((l) => (l.email === login.email ? { ...l, lastSignIn: new Date(d.nowMs()).toISOString() } : l)) }); } catch { /* not kept this time */ }
     const headers = { "set-cookie": sessionCookie(signToken(d.secrets.session, sessionFrom(claims, d.newId(), now)), SESSION_SECONDS), "cache-control": "no-store" };

@@ -34,6 +34,8 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | PR6 | Funder report: delivered against agreed, across partners | Medium | Built 01/12/26: per line agreed, released, work orders, partners, delivered and complete (read as the Progress page reads them), as text to copy, and Open these gifts |
 | PR6b | Sandbox sample: two funders and four proposals at four stages, loaded and removed with the sample setup (DECISIONS 415) | Small | Built 01/12/26 |
 | PR6c | Sandbox: Remove sample data also removes the sample gifts and their records, so loading again gives a fresh set (DECISIONS 416) | Small | Built 01/12/26 |
+| PR8 | Funder sign-in (DECISIONS 417): Funder role on Users with a level (administrator, approver, viewer); the funder's own slice (proposals, waiting approvals, progress, beneficiaries and outcomes as a donor sees them, never partners); online approval; a funder's administrator manages its own people | Medium | Server built 01/12/26; the funder's screen next |
+| PR9 | Funders sign in with their CRM credentials | Small | Waits for the CRM |
 | PR7 | Connect the CRM: B2B gift type to proposal payments; funders, catalogues and proposals read from the CRM | Small | Waits for the CRM developer |
 
 ## Suggested order (parked 30/11/26, to be built when Faisal says)
