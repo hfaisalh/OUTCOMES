@@ -21,7 +21,9 @@ type Mark = "yes" | "no" | "none";
 // What was compared, one line each, always in words and with a sign, never by colour alone.
 export function evidence(m: DonorMatch): { mark: Mark; text: string }[] {
   const orders = [m.orders ? `${m.orders} shared` : "", m.oldOrders ? `${m.oldOrders} shared on the old website` : ""].filter(Boolean).join(", ");
-  const detail = (label: string, v: "same" | "different" | undefined): { mark: Mark; text: string } => ({ mark: v === "same" ? "yes" : v === "different" ? "no" : "none", text: `${label}: ${v ?? "not compared"}` });
+  // When another detail was compared, the contact files were there: this one is simply not held in one of the two systems.
+  const missing = m.email || m.phone || m.postcode ? "missing in one system" : "not compared";
+  const detail = (label: string, v: "same" | "different" | undefined): { mark: Mark; text: string } => ({ mark: v === "same" ? "yes" : v === "different" ? "no" : "none", text: `${label}: ${v ?? missing}` });
   return [
     { mark: m.name === "same" ? "yes" : m.name === "unknown" ? "none" : "no", text: `Name: ${NAME_WORDS[m.name]}` },
     { mark: orders ? "yes" : "none", text: `Order number: ${orders || "none shared"}` },
