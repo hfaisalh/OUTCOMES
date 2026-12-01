@@ -25,6 +25,7 @@ export interface ScenarioInput {
   assign: (now: string) => Assignments; // assigns every gift that can be, from nothing
   allocate: (assignments: Assignments, now: string) => Allocations; // allocates the assignments it is given
   stepsOf: (frameworkId: string) => { phases: { id: string; days: number }[]; review: boolean };
+  shown?: Map<string, "complete" | "any">; // gifts someone outside watches (a funder's, DECISIONS 420): answered on time, then complete ("complete", for a closed proposal) or in progress or complete ("any"), never refused or unanswered
 }
 export interface ScenarioRecords { assignments: Assignments; confirmations: Confirmations; allocations: Allocations; progress: Progress; partnerMessages: ReturnType<typeof messagesOf>; priorityGifts: string[] }
 
@@ -37,11 +38,13 @@ export function buildScenario(i: ScenarioInput): ScenarioRecords {
   const back = (days: number): string => addDays(today, -days);
   // --- Assigned at different times, so some are fresh and some are long overdue for an answer ---
   const first = i.assign(at(today));
-  const records = [...first.records].sort((a, b) => a.key.localeCompare(b.key)).map((a, n) => ({ ...a, at: at(back(AGES[n % AGES.length] as number)) }));
+  // Rule (DECISIONS 420): a watched gift of a finished proposal was assigned long ago, so its steps really are done by today.
+  const records = [...first.records].sort((a, b) => a.key.localeCompare(b.key)).map((a, n) => ({ ...a, at: at(back(i.shown?.get(a.key) === "complete" ? 120 : (AGES[n % AGES.length] as number))) }));
   const assignments: Assignments = { records };
   // --- Answers: on time, on time, none, refused, late, none (by turn) ---
   const answers = records.flatMap((a, n) => {
-    const given = (days: number, answer: "confirmed" | "rejected", reason = ""): Confirmations["records"][number][] => (days <= AGES[n % AGES.length]! ? [{ key: a.key, partnerId: a.partnerId, answer, at: at(addDays(a.at.slice(0, 10), days)), by: "Sample partner", reason }] : []);
+    const given = (days: number, answer: "confirmed" | "rejected", reason = ""): Confirmations["records"][number][] => (days <= (i.shown?.get(a.key) === "complete" ? 120 : AGES[n % AGES.length]!) ? [{ key: a.key, partnerId: a.partnerId, answer, at: at(addDays(a.at.slice(0, 10), days)), by: "Sample partner", reason }] : []);
+    if (i.shown?.has(a.key)) return given(1, "confirmed"); // Rule (DECISIONS 420): a watched gift is answered on time, so it moves on
     return [() => given(1, "confirmed"), () => given(1, "confirmed"), () => [], () => given(2, "rejected", "No capacity this month"), () => given(6, "confirmed"), () => []][n % 6]!();
   });
   const confirmations: Confirmations = { records: answers };
@@ -61,7 +64,9 @@ export function buildScenario(i: ScenarioInput): ScenarioRecords {
     const add = (kind: ProgressEntry["kind"], id: string, day: string, reason?: string): void => { if (day <= today) progress.push({ key: p.key, kind, id, at: at(day), by: "Sample", ...(reason ? { reason } : {}) }); };
     let when = start;
     const phases = s.phases;
-    const pattern = [0, 2, 1, 3, 4][j % 5] as number; // 0 complete, 1 waiting for review, 2 sent back, 3 late on a phase, 4 not started
+    const watched = [...(i.shown?.keys() ?? [])].filter((k) => live.some((x) => x.key === k) && i.shown?.get(k) === "any").sort().indexOf(p.key);
+    // Rule (DECISIONS 420): a watched gift of a finished proposal is complete; the others alternate between complete and part-way through, so a funder sees both. Every other gift keeps the mix below.
+    const pattern = i.shown?.get(p.key) === "complete" ? 0 : watched >= 0 ? ([0, 3][watched % 2] as number) : ([0, 2, 1, 3, 4][j % 5] as number); // 0 complete, 1 waiting for review, 2 sent back, 3 late on a phase, 4 not started
     // Rule: work that goes well is done early; work that is late is not.
     const donePhases = pattern === 4 ? 0 : pattern === 3 ? Math.min(1, phases.length) : phases.length;
     phases.slice(0, donePhases).forEach((ph) => { when = addDays(when, Math.max(1, Math.round(ph.days * (pattern <= 2 ? 0.25 : 0.7))));  add("phase", ph.id, when); });

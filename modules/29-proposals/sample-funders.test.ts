@@ -18,7 +18,9 @@ describe("the sandbox funder scenarios", () => {
   it("makes four proposals at four stages", () => {
     const r = built();
     expect(r.value.records.map((p) => [p.id, statusOf(p)])).toEqual([["SAMPLE-P1", "in-delivery"], ["SAMPLE-P2", "with-funder"], ["SAMPLE-P3", "draft"], ["SAMPLE-P4", "closed"]]);
-    expect(r.value.records[0]!.versions.at(-1)!.status).toBe("draft"); // an amendment in draft
+    expect(r.value.records[0]!.versions.at(-1)!.status).toBe("sent"); // an amendment waiting for the funder
+    expect(r.value.records[0]!.quotes.some((q) => q.lineId === "L3" && q.status === "requested")).toBe(true); // a price request not answered yet
+    expect(r.value.records[3]!.versions[0]!.decidedBy).toMatch(/\(funder\)$/); // approved by the funder itself
     expect(r.value.funders.map((f) => f.currency)).toEqual(["GBP", "CAD"]);
   });
   it("releases work orders whose donor is a sample funder, so they are sample gifts", () => {

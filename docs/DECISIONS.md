@@ -1674,3 +1674,9 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Loading the sample setup adds a sign-in for each sample partner, and an administrator, an approver and a viewer for each sample funder, named "(sample user)", at addresses ending @sample.example (reserved, never receives mail).
 - None has a usable password: each is made with a long random secret nobody knows, and must change its password at first sign-in. To try one, an administrator presses New password and gives a temporary password. So no password is ever set by the sample.
 - Removing the sample removes exactly these (by their address); real people are never touched. An address already in use is left alone.
+
+420. (01/12/26) The sandbox scenario gives the funder's and the partners' screens something to see and do (Faisal's request).
+- SAMPLE-P1's amendment (5 more pumps) is sent to the funder, so with SAMPLE-P2 the funder has two things waiting for its approval. A partner has been asked to price those pumps and has not answered, so its screen shows a price request waiting.
+- SAMPLE-P4 is now a medical camp pilot, approved by the funder on its own screen (its history shows it), delivered and closed.
+- Load sample scenario treats a funder's gifts as watched: answered on time, a suggested partner confirmed as a person would, then complete or part-way through, so the funder sees outcomes with their references and steps, and a sponsored child supported now. A closed proposal's gifts are complete.
+- Every other sample gift keeps the scenario's usual mix (late, refused, sent back and so on).

@@ -2,10 +2,10 @@
  * sample-funders.ts
  *
  * What it does: the invented funder scenarios of a sandbox (DECISIONS 415): two funders and four proposals at different stages, made with the same rules staff use, so a tester can see every step of Proposals.
- *   SAMPLE-P1 Water and care: approved, partners chosen by price, first payment received and released (pumps and sponsored children), second payment waiting for its milestone, an amendment in draft.
+ *   SAMPLE-P1 Water and care: approved, partners chosen by price, first payment received and released (pumps and sponsored children), second payment waiting for its milestone, an amendment (5 more pumps) waiting for the funder's approval, and a partner asked to price those pumps who has not answered yet.
  *   SAMPLE-P2 Medical camps: with the funder; partners asked for prices, one answered, one declined.
  *   SAMPLE-P3 Annual agreement 2027: a sister entity in its own currency (CAD), still a draft.
- *   SAMPLE-P4 Hifz pilot: delivered and closed, with leftover money moved to SAMPLE-P1.
+ *   SAMPLE-P4 Medical camp pilot: approved by the funder on its own screen, delivered and closed, with leftover money moved to SAMPLE-P1.
  * Who calls it: modules/00-platform/outcomes/sample.ts (load and remove). Depends on: actions.ts and types.ts. Pure: no database, no screen.
  * Data flow: the items and the sample partners in; the proposals with the funders added, and the releases (to be made into work orders), out.
  *
@@ -15,7 +15,7 @@
  * - Rule: nothing here touches a real funder or proposal.
  */
 
-import { applyProposalAction, type Who } from "./actions.js";
+import { applyFunderDecision, applyProposalAction, type Who } from "./actions.js";
 import type { Release } from "./release.js";
 import type { Proposals } from "./types.js";
 
@@ -85,6 +85,9 @@ export function buildSampleProposals(start: Proposals, input: { items: { id: str
   go({ action: "prp-choose", id: "SAMPLE-P1", lineId: "L2", partnerId: orphA });
   go({ action: "prp-pay", id: "SAMPLE-P1", date: ago(20), amount: 1470, ref: "Bank transfer 1", source: "manual" });
   go({ action: "prp-line-add", id: "SAMPLE-P1", itemId: pump.id, qty: 5, kind: "once" });
+  // Rule (DECISIONS 420): the amendment waits for the funder, and a partner has a price request it has not answered yet, so both screens have something to do.
+  go({ action: "prp-quote-ask", id: "SAMPLE-P1", lineIds: ["L3"], partnerIds: [pumpB] });
+  go({ action: "prp-send", id: "SAMPLE-P1" });
 
   // --- SAMPLE-P2: with the funder, prices coming in ---
   go({ action: "prp-create", proposalId: "SAMPLE-P2", name: "Medical camps, Punjab", funderId: fund(0), start: ago(-30), end: ago(-120) });
@@ -101,15 +104,15 @@ export function buildSampleProposals(start: Proposals, input: { items: { id: str
   go({ action: "prp-line-add", id: "SAMPLE-P3", itemId: pump.id, qty: 8, kind: "once" });
   go({ action: "prp-line-add", id: "SAMPLE-P3", itemId: orphan.id, qty: 6, kind: "living", months: 12 });
 
-  // --- SAMPLE-P4: delivered and closed, leftover moved to SAMPLE-P1 ---
-  go({ action: "prp-create", proposalId: "SAMPLE-P4", name: "Hifz pilot", funderId: fund(0), start: ago(200), end: ago(30) });
-  go({ action: "prp-line-add", id: "SAMPLE-P4", itemId: hifz.id, qty: 2, kind: "living", months: 3 });
-  go({ action: "prp-tranche-add", id: "SAMPLE-P4", label: "Single payment", amount: 240, trigger: "approval", releases: [{ lineId: "L1", qty: 3 }] });
-  const [hifzA] = two(hifz.id);
-  go({ action: "prp-choose", id: "SAMPLE-P4", lineId: "L1", partnerId: hifzA });
+  // --- SAMPLE-P4: a medical camp pilot, approved by the funder itself, delivered and closed, leftover moved to SAMPLE-P1 ---
+  go({ action: "prp-create", proposalId: "SAMPLE-P4", name: "Medical camp pilot", funderId: fund(0), start: ago(200), end: ago(30) });
+  go({ action: "prp-line-add", id: "SAMPLE-P4", itemId: camp.id, qty: 1, kind: "once" });
+  go({ action: "prp-tranche-add", id: "SAMPLE-P4", label: "Single payment", amount: 900, trigger: "approval", releases: [{ lineId: "L1", qty: 1 }] });
+  go({ action: "prp-choose", id: "SAMPLE-P4", lineId: "L1", partnerId: campA });
   go({ action: "prp-send", id: "SAMPLE-P4" });
-  go({ action: "prp-decide", id: "SAMPLE-P4", approve: true });
-  go({ action: "prp-pay", id: "SAMPLE-P4", date: ago(190), amount: 240, ref: "Bank transfer", source: "manual" });
-  go({ action: "prp-close", id: "SAMPLE-P4", underspend: "moved", amount: 30, movedTo: "SAMPLE-P1", note: "Agreed with the funder by email.", actuals: [{ partnerId: hifzA, cost: 200, admin: 10, note: "Completion report received" }] });
+  // The funder approved this one on its own screen, so its history shows the funder's approval.
+  if (!error) { const r = applyFunderDecision(ps, fund(0), "SAMPLE-P4", true, "", `${SAMPLE_FUNDER_PREFIX} Foundation Approver`, input.at); if ("error" in r) error = `funder approval: ${r.error}`; else { ps = r.value; releases.push(...r.releases); } }
+  go({ action: "prp-pay", id: "SAMPLE-P4", date: ago(190), amount: 900, ref: "Bank transfer", source: "manual" });
+  go({ action: "prp-close", id: "SAMPLE-P4", underspend: "moved", amount: 30, movedTo: "SAMPLE-P1", note: "Agreed with the funder by email.", actuals: [{ partnerId: campA, cost: 840, admin: 30, note: "Completion report received" }] });
   return error ? { error } : { value: ps, releases };
 }

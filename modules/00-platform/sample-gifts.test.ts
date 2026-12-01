@@ -9,6 +9,9 @@ import { openContinuations } from "../04b-commitments/continuation";
 import { handleDemoLogin, handleOutcomes, type Deps, type HttpRequest } from "./handlers";
 import { isSampleGift } from "./outcomes/sample-gifts";
 import { defaultConfig, memoryStore } from "./store";
+import { PERMISSIONS as P } from "../../app/menu";
+import { funderPermsFor } from "../29-proposals/funder-access";
+import { SESSION_COOKIE, signToken, type Claims } from "./launch-token";
 
 const req = (over: Partial<HttpRequest> = {}): HttpRequest => ({ method: "GET", query: {}, headers: {}, ...over });
 
@@ -84,6 +87,20 @@ describe("sample data in an empty sandbox", () => {
     expect((await d.store.getConfig("demo"))!.logins!.length).toBe(logins.length);
     await post("sample-remove");
     expect((await d.store.getConfig("demo"))!.logins!.map((l) => l.email)).toEqual(["real@person.example"]);
+  });
+  it("gives the funder and partner screens something to see and do after the scenario (DECISIONS 420)", async () => {
+    const { d, post } = await empty("test");
+    await post("sample-load"); await post("sample-scenario-load");
+    const t = Date.parse("2027-03-15T09:00:00Z") / 1000;
+    const as = (c: Partial<Claims>) => ({ method: "GET", query: {}, headers: { cookie: `${SESSION_COOKIE}=${signToken("s", { typ: "session", jti: `j${JSON.stringify(c)}`, sub: "x", name: "X", org: "demo", iat: t, exp: t + 3600, perms: [], ...c } as Claims)}` } });
+    const f = (await handleOutcomes(as({ perms: funderPermsFor("admin", P.access), funder: "FND-0001" }), d)).body as { waiting: { proposalId: string }[]; gifts: { key: string; stage: string }[] };
+    expect(f.waiting.map((w) => w.proposalId)).toEqual(["SAMPLE-P1", "SAMPLE-P2"]); // an amendment and a proposal to approve
+    expect(f.gifts.find((g) => g.key === "SAMPLE-P4-L1-T1")?.stage).toBe("Complete"); // the closed pilot is complete
+    expect(new Set(f.gifts.map((g) => g.stage)).size).toBeGreaterThanOrEqual(2); // more than one stage to see
+    const partners = ((await d.store.getConfig("demo"))!.projects as { id: string; reference?: string }[]).filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => p.id);
+    const asked: string[] = [];
+    for (const id of partners) asked.push(...(((await handleOutcomes(as({ perms: [P.access, "outcomes.partner"], partner: id }), d)).body as { priceRequests?: { status: string }[] }).priceRequests ?? []).map((r) => r.status));
+    expect(asked).toContain("requested"); // a partner has a price request to answer
   });
   it("puts nothing in a production organisation", async () => {
     const { d, post } = await empty("production");

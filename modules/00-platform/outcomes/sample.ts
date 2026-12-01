@@ -10,7 +10,8 @@ import { type SavedFeatures } from "../../02-project-rules/kind-features.js";
 import { itemRulesOf } from "../../07-beneficiaries/enrolments.js";
 import { buildScenario } from "../../07-beneficiaries/sample-scenario.js";
 import { hasSample, loadSampleSetup, realProjectsFor, removeSampleSetup, removedSummaryText, sampleSummaryText, type SampleState, wholeByItem } from "../../07-beneficiaries/sample-setup.js";
-import { assignables, contextFrom, demandByItem, emptyAssignments, runAssignment } from "../../08-assignment/assignment.js";
+import { assignables, contextFrom, demandByItem, emptyAssignments, runAssignment, suggestAssignments } from "../../08-assignment/assignment.js";
+import { batchSizeOf, labelBatches } from "../../08-assignment/batches.js";
 import { prioritySet } from "../../08-assignment/priority-gifts.js";
 import { allocateContext, applyAllocationAction, emptyAllocations } from "../../09-allocation/allocation.js";
 import { normaliseSteps } from "../../09-allocation/order.js";
@@ -56,16 +57,26 @@ export async function sampleScenarioLoad(c: OutCtx): Promise<HttpResponse> {
   const namesS = new Map(wosS.map((w) => [w.itemId, w.itemName]));
   const ctxAt = (now: string) => contextFrom({ payRules: config.payRules, urgent: new Set<string>(), workOrders: wosS, partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, today: now.slice(0, 10), now, enrolments: S.enrolments.records, beneficiaries: S.beneficiaries.records, rulesOf: (itemId: string) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, namesS.get(itemId) ?? ""), itemUnits: config.itemUnits });
   const units = assignables(ctxAt(at));
+  // The gifts a funder watches (DECISIONS 420): those of a closed proposal are shown complete.
+  const closed = new Set(S.proposals.records.filter((p) => p.closeOut).map((p) => p.id));
+  const watched = new Map(wosS.filter((w) => w.proposal).map((w) => [w.subscriptionId ? `sub:${w.subscriptionId}` : w.key, closed.has(w.proposal!.id) ? "complete" as const : "any" as const]));
   const base = { ...emptyAllocations(), counter: S.allocations.counter }; // new outcome IDs carry on from the real ones, so none repeats
   const made = buildScenario({
     today, units: units.map((u) => ({ key: u.key, itemName: u.w.itemName, frameworkId: u.w.frameworkId ?? "" })),
-    assign: (now) => runAssignment(ctxAt(now), emptyAssignments()).value,
+    assign: (now) => {
+      const r = runAssignment(ctxAt(now), emptyAssignments()).value;
+      // Rule (DECISIONS 420): a funder's gift whose workflow only suggests a partner is confirmed as a person would, so the funder sees it move on.
+      const have = new Set(r.records.map((x) => x.key));
+      const extra = suggestAssignments(ctxAt(now), r).filter((s) => watched.has(s.key) && s.partnerId !== "" && !have.has(s.key)).map((s) => ({ key: s.key, partnerId: s.partnerId, giftProjectId: s.projectId, itemId: s.itemId, parts: s.parts, how: "manual" as const, at: now, ...(s.group ? { group: s.group } : {}) }));
+      return { records: labelBatches([...r.records, ...extra], (id) => batchSizeOf(S.projects.find((p) => p.id === id))) };
+    },
     allocate: (given, now) => {
       const ctx = allocateContext({ payRules: config.payRules, steps: normaliseSteps(config.allocationSteps), urgent: new Set<string>(), assignments: given.records, assignables: assignables(ctxAt(now)), workOrders: wosS, enrolments: S.enrolments.records, beneficiaries: S.beneficiaries.records, giftProjects: S.giftProjects, frameworks: fw, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, namesS.get(itemId) ?? ""), now, ...(config.itemUnits ? { itemUnits: config.itemUnits } : {}) });
       const r = applyAllocationAction(ctx, base, { action: "alc-run" });
       return r && "value" in r ? r.value : base;
     },
     stepsOf: (id) => { const s = stepsFor(fw.find((f) => f.id === id)); return { phases: s.phases.map((p) => ({ id: p.id, days: p.days })), review: s.review }; },
+    shown: watched, // a funder watches these (DECISIONS 420)
   });
   const mine = new Set(units.map((u) => u.key));
   // Merge: whatever the sample gifts had is replaced, every other record stays exactly as it was.
