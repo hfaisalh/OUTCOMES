@@ -70,6 +70,21 @@ describe("sample data in an empty sandbox", () => {
     expect((await post("sample-load")).status).toBe(200);
     expect((await d.store.listWorkOrders("demo")).length).toBe(before);
   });
+  it("adds a sign-in for each sample partner and three for each sample funder, none usable until given a password, and removes only those (DECISIONS 419)", async () => {
+    const { d, post } = await empty("test");
+    const c0 = (await d.store.getConfig("demo"))!;
+    await d.store.putConfig("demo", { ...c0, logins: [{ email: "real@person.example", name: "Real Person", role: "admin", hash: "scrypt$00$00" }] });
+    await post("sample-load");
+    const logins = (await d.store.getConfig("demo"))!.logins!;
+    const sample = logins.filter((l) => l.email.endsWith("@sample.example"));
+    expect(sample.filter((l) => l.role === "partner").length).toBeGreaterThanOrEqual(3);
+    expect(sample.filter((l) => l.role === "funder").map((l) => l.access)).toEqual(["admin", "approver", "viewer", "admin", "approver", "viewer"]);
+    expect(sample.every((l) => l.mustChange === true)).toBe(true);
+    await post("sample-load"); // loading again adds no one twice (it is refused while loaded)
+    expect((await d.store.getConfig("demo"))!.logins!.length).toBe(logins.length);
+    await post("sample-remove");
+    expect((await d.store.getConfig("demo"))!.logins!.map((l) => l.email)).toEqual(["real@person.example"]);
+  });
   it("puts nothing in a production organisation", async () => {
     const { d, post } = await empty("production");
     expect((await post("sample-load")).status).toBe(400);

@@ -1669,3 +1669,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - In the account menu, "Look at the app as a funder" lists the funders. A staff person who may change settings sees that funder's own screen at the administrator level (approve, its people) with "Testing as funder" and Back to staff. The view keeps the same expiry, so switching never extends a sign-in.
 - So the sandbox's sample funders (DECISIONS 415) can be tried at once, with no account made and no password set: Sample Supporter Foundation has a proposal waiting for its approval (SAMPLE-P2), one in delivery with beneficiaries and outcomes (SAMPLE-P1) and a closed one (SAMPLE-P4); Sample Supporter Trust Canada has only a draft, so its screen shows that nothing has been sent yet.
 - Real funder people still get their own accounts on Users (DECISIONS 417).
+
+419. (01/12/26) The sandbox sample includes sample sign-ins (Faisal expected them on Users).
+- Loading the sample setup adds a sign-in for each sample partner, and an administrator, an approver and a viewer for each sample funder, named "(sample user)", at addresses ending @sample.example (reserved, never receives mail).
+- None has a usable password: each is made with a long random secret nobody knows, and must change its password at first sign-in. To try one, an administrator presses New password and gives a temporary password. So no password is ever set by the sample.
+- Removing the sample removes exactly these (by their address); real people are never touched. An address already in use is left alone.

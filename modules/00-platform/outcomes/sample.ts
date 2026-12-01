@@ -21,6 +21,7 @@ import { isSampleGift } from "./sample-gifts.js";
 import { buildSampleProposals, isSampleProposalId, withoutSampleFunders } from "../../29-proposals/sample-funders.js";
 import { saveReleases } from "./proposals.js";
 import { eligiblePartners } from "../../06-projects/projects.js";
+import { isSampleLogin, sampleLogins } from "../sample-logins.js";
 import type { OutCtx } from "./context.js";
 
 // --- Which records belong to the sample gifts ---
@@ -86,6 +87,7 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
   let message = "";
   let next: SampleState = state;
   let sampleGiftsCleared: { gifts: number; keys: Set<string> } | null = null;
+  let logins = config.logins; // the sign-ins, with the sample people added or taken away
   if (b["action"] === "sample-load") {
     const wos = await d.store.listWorkOrders(org);
     const seen = new Map(wos.map((w) => [w.itemId, w.itemName]));
@@ -97,6 +99,10 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
     const f = buildSampleProposals(S.proposals, { items: [...seen.entries()].map(([id, name]) => ({ id, name })), partnerIds: samplePartners, today: at.slice(0, 10), at, canDeliver: (pid, itemId) => eligiblePartners(next.partners, itemId, at.slice(0, 10)).some((p) => p.id === pid) });
     if ("error" in f) message += ` The funder scenarios were not made: ${f.error}`;
     else { S.proposals = f.value; const made = await saveReleases(d, org, config, f.releases); message += ` Funders: 2 sample funders and 4 proposals at different stages, with ${made} work orders released by their payments.`; }
+    // Rule (DECISIONS 419): a sign-in for each sample partner and three for each sample funder, with no usable password until an administrator gives one.
+    const people = sampleLogins(config.logins ?? [], next.partners.filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => ({ id: p.id, name: p.name })), S.proposals.funders.filter((x) => x.name.startsWith("Sample Supporter")));
+    logins = [...(config.logins ?? []), ...people];
+    if (people.length) message += ` Users: ${people.length} sample sign-ins (partners and funders). Press New password on one to try it.`;
   } else {
     const r = removeSampleSetup(state);
     next = r.value; message = removedSummaryText(r);
@@ -106,6 +112,10 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
     const released = all.filter((w) => w.proposal && isSampleProposalId(w.proposal.id)).map((w) => w.key);
     if (released.length > 0) await d.store.deleteWorkOrders(org, released);
     message += " The sample funders and proposals were removed.";
+    // The sample sign-ins go too (DECISIONS 419). Found by their reserved address, so no real person is touched.
+    const before = (config.logins ?? []).length;
+    logins = (config.logins ?? []).filter((l) => !isSampleLogin(l));
+    if (logins.length < before) message += ` ${before - logins.length} sample sign-ins were removed.`;
     // Rule (DECISIONS 416): in a sandbox the sample is one set, so its gifts go too, with every record made from them (the scenario's assignments, answers, allocations and steps, priority marks and the sample partners' messages). Loading again brings a fresh set. Elsewhere the gifts are never deleted.
     if (config.orgKind === "test") {
       const gifts = all.filter(isSampleGift);
@@ -126,7 +136,7 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
   if (next.allocations) S.allocations = next.allocations;
   const cleared = sampleGiftsCleared as { gifts: number; keys: Set<string> } | null;
   const samplePartnerIds = new Set(state.partners.filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => p.id));
-  await save({ ...config, projects: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, allocations: S.allocations, proposals: S.proposals,
+  await save({ ...config, projects: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, allocations: S.allocations, proposals: S.proposals, ...(logins ? { logins } : {}),
     ...(cleared ? { confirmations: S.confirmations, progress: S.progress, priorityGifts: (config.priorityGifts ?? []).filter((k) => !cleared.keys.has(k)), partnerMessages: (config.partnerMessages ?? []).filter((m) => !samplePartnerIds.has(m.partnerId)) } : {}) });
   return reply({ warning: message });
 }

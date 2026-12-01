@@ -67,6 +67,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | report-cookie.ts | the small signed cookie that remembers, for an hour, that a donor got into a report (DECISIONS 355) |
 | report-handler.ts | the public report page (DECISIONS 355) |
 | roles.ts | the example roles OUTCOMES knows how to test with, and which OUTCOMES permissions each holds (DECISIONS 91) |
+| sample-logins.ts | the sample people of a sandbox (DECISIONS 419): one sign-in for each sample partner, and an administrator, an approver and a viewer for each sample funder,... |
 | session-renew.ts | keeps a working person signed in (DECISIONS 413) |
 | signin-handler.ts | POST /api/owner-login (DECISIONS 250, 333, 334), the one address for signing in and for the accounts (the host allows only 12 functions) |
 | store.ts | the storage interface OUTCOMES needs from any database, and an in-memory version for tests and for a demo with no database |
