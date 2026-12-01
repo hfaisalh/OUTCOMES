@@ -1,8 +1,8 @@
 /**
  * river-chart.ts
  *
- * What it does: draws the river chart (DECISIONS 406, 408): three columns joined by flowing bands, thick in proportion to the number of gifts, with a table of the same figures.
- * Who calls it: app/dashboard/dashboard-page.ts. Depends on: the flow figures (modules/17-dashboard/flow.ts) and the colours of dash-charts.ts. Pure: figures in, HTML out, no library.
+ * What it does: draws the river chart (DECISIONS 406, 408, 411): three columns joined by flowing bands, thick in proportion to the number of gifts or to their value, with a table of the same figures.
+ * Who calls it: app/dashboard/dashboard-page.ts. Depends on: the flow figures (modules/17-dashboard/flow.ts), the colours of dash-charts.ts and the money format of app/gifts/gift-money.ts. Pure: figures in, HTML out, no library.
  *
  * Rules:
  * - Rule (DECISIONS 408): only the bands and blocks stretch with the card. Names and numbers are ordinary page text, so they stay the app's own size on any screen.
@@ -15,11 +15,14 @@ import type { Flow } from "../../modules/17-dashboard/flow";
 import { OTHER_BENEFITS } from "../../modules/17-dashboard/flow";
 import { CATEGORICAL, faded, NEUTRAL, ORDINAL } from "./dash-charts";
 import { esc } from "../shared/pages";
+import { money } from "../gifts/gift-money";
+
+// What the bands measure: a count of gifts, or their value in one currency (DECISIONS 411).
+export type RiverMeasure = { by: "gifts" } | { by: "value"; currency: string };
 
 // The drawing's own units: 1000 across (stretched to the card) and H down (the card shows it H pixels high).
 const W = 1000, H = 236, BAR = 9, GAP = 8, LABEL = 18;
 const X = [0, 470, W - BAR];
-const n = (x: number): string => x.toLocaleString("en-GB");
 
 function colours(f: Flow): string[] {
   const seen = [0, 0, 0];
@@ -33,10 +36,12 @@ function colours(f: Flow): string[] {
 }
 
 // "Hifz 12, Small Pump 8": the benefits folded into Other benefits, largest first.
-const otherText = (f: Flow): string => f.other.map((o) => `${o.label} ${n(o.value)}`).join(", ");
+const otherText = (f: Flow, n: (x: number) => string): string => f.other.map((o) => `${o.label} ${n(o.value)}`).join(", ");
 
-export function riverChart(f: Flow, heads: [string, string, string]): string {
-  if (f.total === 0) return `<p class="muted">No gift has been routed yet. Once gifts are routed, they flow in here.</p>`;
+export function riverChart(f: Flow, heads: [string, string, string], m: RiverMeasure = { by: "gifts" }): string {
+  // Value is shown in whole units of money (for reference only, DECISIONS 81); a count as a plain number.
+  const n = (x: number): string => (m.by === "value" ? money(Math.round(x), m.currency) : x.toLocaleString("en-GB"));
+  if (f.total === 0) return `<p class="muted">${m.by === "value" ? "No value has been paid on the gifts to fulfil yet." : "No gift has been routed yet. Once gifts are routed, they flow in here."}</p>`;
   const cols = [0, 1, 2].map((c) => f.nodes.map((node, i) => ({ node, i })).filter((x) => x.node.col === c));
   // One scale for all columns, so a band keeps its width from end to end. A small block still takes a line of text.
   const scale = Math.min(...cols.map((c) => (H - GAP * (c.length - 1) - c.filter((x) => x.node.value < f.total * 0.08).length * LABEL) / f.total));
@@ -70,12 +75,12 @@ export function riverChart(f: Flow, heads: [string, string, string]): string {
   const labels = f.nodes.map((node, i) => {
     const b = box.get(i)!, right = node.col === 2;
     const at = right ? `right:${((BAR + 6) / W) * 100}%` : `left:${((b.x + BAR + 6) / W) * 100}%`;
-    const tip = node.label === OTHER_BENEFITS && f.other.length ? ` title="${esc(otherText(f))}"` : "";
+    const tip = node.label === OTHER_BENEFITS && f.other.length ? ` title="${esc(otherText(f, n))}"` : "";
     return `<span class="flow-label c${node.col}"${tip} style="${at};top:${((b.y + b.h / 2) / H) * 100}%">${esc(node.label)} <b>${n(node.value)}</b></span>`;
   }).join("");
   const rows = f.links.map((l) => `<tr><td>${esc(f.nodes[l.from]!.label)}</td><td>${esc(f.nodes[l.to]!.label)}</td><td class="num">${n(l.value)}</td></tr>`).join("");
   return `<div class="flow-scroll"><div class="flow"><div class="flow-heads">${heads.map((h) => `<span>${esc(h)}</span>`).join("")}</div>
-      <div class="flow-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${n(f.total)} gifts flowing from ${heads[0]} to ${heads[1]} to ${heads[2]}. The table below gives every figure.`)}"><g>${bands}</g>${blocks}</svg>${labels}</div></div></div>
-    ${f.other.length ? `<p class="muted flow-other"><b>${OTHER_BENEFITS}:</b> ${esc(otherText(f))}</p>` : ""}
-    <details class="dash-tbl"><summary>View as a table</summary><table><thead><tr><th>From</th><th>To</th><th class="num">Gifts</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+      <div class="flow-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${n(f.total)}${m.by === "value" ? " of gifts" : " gifts"} flowing from ${heads[0]} to ${heads[1]} to ${heads[2]}. The table below gives every figure.`)}"><g>${bands}</g>${blocks}</svg>${labels}</div></div></div>
+    ${f.other.length ? `<p class="muted flow-other"><b>${OTHER_BENEFITS}:</b> ${esc(otherText(f, n))}</p>` : ""}
+    <details class="dash-tbl"><summary>View as a table</summary><table><thead><tr><th>From</th><th>To</th><th class="num">${m.by === "value" ? "Value" : "Gifts"}</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 }

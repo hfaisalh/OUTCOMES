@@ -63,9 +63,18 @@ function benefitsHtml(d: DashData): string {
 }
 
 // --- The river and the months (DECISIONS 406) ---
-function flowHtml(d: DashData, chosen?: readonly string[]): string {
+// Rule (DECISIONS 411): the river opens measured by value; a switch counts gifts instead. Gifts paid in another currency are named, never added in.
+function riverCard(d: DashData, by: string): string {
+  const heads: [string, string, string] = ["How it is paid", "Benefit", "Where it stands now"];
+  const v = d.riverValue, value = by !== "gifts";
+  const sw = (id: string, label: string): string => `<button type="button" data-flow-by="${id}" class="${(id === "value") === value ? "on" : ""}" aria-pressed="${(id === "value") === value}">${label}</button>`;
+  const note = value && v.leftOut > 0 ? `<p class="muted dash-note">${v.leftOut.toLocaleString("en-GB")} ${v.leftOut === 1 ? "gift was" : "gifts were"} paid in another currency and ${v.leftOut === 1 ? "is" : "are"} not in this value.</p>` : "";
+  return `<div class="tabs ord-chips" role="group" aria-label="Measure the river by">${sw("value", "Value")}${sw("gifts", "Gifts")}</div>
+    ${value ? riverChart(v.flow, heads, { by: "value", currency: v.currency }) : riverChart(d.river, heads)}${note}`;
+}
+function flowHtml(d: DashData, chosen?: readonly string[], flowBy = "value"): string {
   return `<section class="dash-group" aria-label="Flow and months"><h2 class="dash-h2">Where gifts come from and go</h2><div class="dash-flow">
-    <section class="dash-card"><h3 class="dash-h">How gifts flow</h3>${riverChart(d.river, ["How it is paid", "Benefit", "Where it stands now"])}</section>
+    <section class="dash-card"><h3 class="dash-h">How gifts flow</h3>${riverCard(d, flowBy)}</section>
     <section class="dash-card"><h3 class="dash-h">Orders won each month</h3>${ordersCard(d.orders, d.today, chosen)}</section></div></section>`;
 }
 
@@ -117,10 +126,10 @@ function splitsHtml(d: DashData): string {
 }
 
 export function dashboardPage(v: View, trends: TrendsView = noTrendsView()): string {
-  return dashboardHtml(dashboardData(v), trendsCard(v, trends), v.orderTypes);
+  return dashboardHtml(dashboardData(v), trendsCard(v, trends), v.orderTypes, v.flowBy);
 }
 
 // The page from its figures, so it can be tested and looked at with any numbers.
-export function dashboardHtml(d: DashData, trends = "", chosen?: readonly string[]): string {
-  return `<h1>Dashboard</h1><p class="sub">The work at a glance: where gifts are on their way to an outcome, who and what is funded, and what needs a person.</p>${journeyCard(d)}${flowHtml(d, chosen)}${benefitsHtml(d)}${trends}${tilesHtml(d)}${splitsHtml(d)}`;
+export function dashboardHtml(d: DashData, trends = "", chosen?: readonly string[], flowBy?: string): string {
+  return `<h1>Dashboard</h1><p class="sub">The work at a glance: where gifts are on their way to an outcome, who and what is funded, and what needs a person.</p>${journeyCard(d)}${flowHtml(d, chosen, flowBy)}${benefitsHtml(d)}${trends}${tilesHtml(d)}${splitsHtml(d)}`;
 }

@@ -27,6 +27,22 @@ describe("the river", () => {
   });
 });
 
+describe("the river by value (DECISIONS 411)", () => {
+  const v = (source: string, benefit: string, stage: string, weight: number) => ({ source, benefit, stage, weight });
+  const f = flow([v("Recurring", "Orphan", "Waiting", 300), v("One payment", "Pump", "Waiting", 900), v("One payment", "Goat", "Allocated", 50), v("One payment", "Goat", "Waiting", 40)], ["Waiting", "Allocated"], 2);
+  it("sums the value in every column, so each column adds up to the total value", () => {
+    expect(f.total).toBe(1290);
+    for (const col of [0, 1, 2]) expect(f.nodes.filter((n) => n.col === col).reduce((t, n) => t + n.value, 0)).toBe(1290);
+  });
+  it("names the benefits with the most value, not the most gifts, and folds the rest by value", () => {
+    expect(f.nodes.filter((n) => n.col === 1).map((n) => [n.label, n.value])).toEqual([["Pump", 900], ["Orphan", 300], [OTHER_BENEFITS, 90]]);
+    expect(f.other).toEqual([{ label: "Goat", value: 90 }]);
+  });
+  it("leaves a gift with no value paid out of the bands", () => {
+    expect(flow([v("a", "b", "Waiting", 0)], ["Waiting"]).links).toEqual([]);
+  });
+});
+
 describe("the monthly bars", () => {
   it("lists months oldest first, across a new year", () => {
     expect(lastMonths("2026-02-10", 4)).toEqual(["2025-11", "2025-12", "2026-01", "2026-02"]);

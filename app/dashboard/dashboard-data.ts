@@ -18,6 +18,7 @@ import { missingFor } from "../../modules/07-beneficiaries/waiting";
 import type { SavedFeatures } from "../../modules/02-project-rules/kind-features";
 import { benefitShares, byAgeBand, fulfilmentScore, fundingLevels, journey, topParts, type BenefitShare, type JourneyCounts, type Part, type ReviewCounts, type Stage } from "../../modules/17-dashboard/facts";
 import { flow, type Flow } from "../../modules/17-dashboard/flow";
+import { lineValue, type WorkOrder } from "../../modules/01c-crm-connector/work-orders";
 import { orderEntries, type OrderEntry } from "../../modules/17-dashboard/orders";
 import { totalText } from "../../modules/15-partner-costs/costs";
 import { isLate, rowsOf } from "../allocation/confirmation-rows";
@@ -52,6 +53,7 @@ export interface DashData {
   costCount: number;
   benefits: BenefitView[];
   river: Flow; // payment type, benefit, where each gift stands (DECISIONS 406)
+  riverValue: { flow: Flow; currency: string; leftOut: number }; // the same river measured in money, in the commonest currency; leftOut: gifts paid in another currency (DECISIONS 411)
   orders: OrderEntry[]; // every payment, marked as an order won or an ongoing payment (DECISIONS 409)
   today: string;
   splits: { funding: Part[]; clusters: Part[]; ages: Part[]; where: Part[]; plans: Part[]; partners: Part[] };
@@ -164,7 +166,22 @@ export function dashboardData(v: View): DashData {
     if (s?.allocated) return s.stage === "review" || s.stage === "report" ? "In review and report" : "With the partner";
     return rowByKey.get(key)?.st.state === "confirmed" ? "Confirmed, not allocated" : assignedKeys.has(key) ? "Waiting for the partner" : "Not assigned yet";
   };
-  const river = flow(units.map((u) => ({ source: u.w.subscriptionId ? "Recurring" : "One payment", benefit: u.w.itemName || u.w.itemId, stage: standsAt(u.key) })), where.map((w) => w.label));
+  const riverRows = units.map((u) => ({ source: u.w.subscriptionId ? "Recurring" : "One payment", benefit: u.w.itemName || u.w.itemId, stage: standsAt(u.key) }));
+  const river = flow(riverRows, where.map((w) => w.label));
+  // Rule (DECISIONS 411): by value, a gift weighs what has been paid on it so far: a one-off payment its own value, a recurring plan the sum of its payments.
+  // Currencies are never added together, so the river uses the commonest currency and says how many gifts were paid in another.
+  const subLines = new Map<string, WorkOrder[]>();
+  for (const w of live) if (w.subscriptionId) subLines.set(w.subscriptionId, [...(subLines.get(w.subscriptionId) ?? []), w]);
+  const paidOn = units.map((u) => (u.w.subscriptionId ? subLines.get(u.w.subscriptionId) ?? [u.w] : [u.w]));
+  const curCount = new Map<string, number>();
+  for (const ws of paidOn) for (const w of ws) curCount.set(w.currency ?? "", (curCount.get(w.currency ?? "") ?? 0) + 1);
+  const currency = [...curCount].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+  const worth = (ws: WorkOrder[]): number => ws.reduce((t, w) => t + ((w.currency ?? "") === currency && Number.isFinite(lineValue(w)) ? lineValue(w) : 0), 0);
+  const riverValue = {
+    flow: flow(riverRows.map((r, i) => ({ ...r, weight: worth(paidOn[i] ?? []) })), where.map((w) => w.label)),
+    currency,
+    leftOut: paidOn.filter((ws) => ws.some((w) => (w.currency ?? "") !== currency)).length,
+  };
   const orders = orderEntries(grows.filter((g) => g.kind !== "excluded").map((g) => ({
     recurring: g.kind === "recurring", oneOff: g.kind === "one_off",
     payments: g.payments.map((w) => ({ day: (w.paidDate ?? "").slice(0, 10), benefit: w.itemName || w.itemId, source: w.source ?? "", carried: w.carriedOver === true || w.prior !== undefined, instalment: Number(w.instalmentNumber) > 0 ? Number(w.instalmentNumber) : null })),
@@ -172,7 +189,7 @@ export function dashboardData(v: View): DashData {
 
   const partnerCosts = v.partnerCosts ?? [];
   return {
-    river, orders, today,
+    river, riverValue, orders, today,
     stages, score: fulfilmentScore(stages), counts, review,
     value: valueByCurrency(live).text,
     recurringActive: planCount("active"), plansStopped: recurring.filter((g) => ["cancelled", "paused", "completed"].includes(g.planStatus)).length,

@@ -92,6 +92,7 @@ export const state = {
   scopeCriteria: {} as Record<string, Criteria>, // the filter boxes inside Needs attention entries, by list id
   selected: [] as string[], // work orders ticked for a bulk exclude or restore
   orderTypes: ["recurring", "oneoff"] as string[], // the switches of the orders card (DECISIONS 409)
+  flowBy: "value", // what the river measures: "value" or "gifts" (DECISIONS 411)
   attnTab: "all", donorTab: "all", // the chips of Needs attention (DECISIONS 404)
   openAttn: [] as string[], // Needs attention entries whose lines are open
   outcomes: [] as Outcome[], // what gifts are allocated to (DECISIONS 61)

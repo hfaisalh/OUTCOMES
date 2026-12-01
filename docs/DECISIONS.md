@@ -1613,3 +1613,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Under the river chart, a line names each benefit folded into "Other benefits" with its count, and the label's hover says the same.
 - The Location in each add row of the Clusters tab is the same checked place search as the cluster's Details (DECISIONS 274), so a typed place is checked from the start. Several place fields can now share one screen, each with its own hidden fields.
 - Date of birth in the beneficiary window is a date picker, shown in the browser's own day first format. The CSV check table shows dates day first (31/05/2015); either way is read back.
+
+411. (01/12/26) The river chart measures value by default, with a switch to count gifts (Faisal's request).
+- By value, a gift weighs what has been paid on it so far: a one-off payment its own value, a recurring plan the sum of its payments. The blocks, bands, the five named benefits and Other benefits all follow value, so a few large gifts outweigh many small ones.
+- Currencies are never added together (DECISIONS 270). The river uses the commonest currency, and a line under it says how many gifts were paid in another currency and are left out.
+- Values are for reference only (DECISIONS 81) and shown in whole units. The Gifts switch gives the earlier count view unchanged.
