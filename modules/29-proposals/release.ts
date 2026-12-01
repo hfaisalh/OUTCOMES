@@ -9,7 +9,7 @@
  * - Rule: a tranche releases once. It needs its version approved, and, when it waits for a payment, a payment matched to it (a person may release it by hand).
  * - Rule: a transactional line releases one work order per tranche with the units the terms give.
  * - Rule: a living line is a recurring plan whose payments are the tranches. Its first tranche makes the plan (one work order holding every beneficiary); each later tranche is the next payment of the SAME plan
- *   (so no new assignment and no new batch) and covers the months the terms give. The loop of complete and report runs while tranches keep coming, as when a donor's payments stop.
+ *   (so no new assignment and no new batch); the months it pays for move the plan's paid count and next due date on, so the plan is behind only when paid months run out. The loop of complete and report runs while tranches keep coming, as when a donor's payments stop.
  * - Rule: every work order made carries the proposal, the line and the release, and the partner chosen for the line, so Assignment offers that partner and batches it with the same release only.
  * - Rule: the funder is the supporter of every work order, as an organisation. Who paid stays on the payment.
  */
@@ -27,6 +27,12 @@ const addMonths = (day: string, n: number): string => { const d = new Date(`${da
 export const planIdOf = (p: Proposal, l: ProposalLine): string => `${p.id}-${l.id}`;
 
 // --- One feed line ---
+// Rule: a living line's months run from the day its first tranche was released. Its next due date is that day plus every month paid so far, so it is "behind" only when the paid months run out.
+function firstDayOf(p: Proposal, l: ProposalLine, day: string): string {
+  const days = p.tranches.filter((t) => t.releasedAt && t.releases.some((r) => r.lineId === l.id)).map((t) => p.payments.find((x) => x.trancheId === t.id)?.date ?? (t.releasedAt as string).slice(0, 10));
+  return days.sort()[0] ?? day;
+}
+
 function feedLine(p: Proposal, funderName: string, l: ProposalLine, t: Tranche, qty: number, day: string, monthsBefore: number): FeedLine {
   const living = l.kind === "living";
   return {
@@ -35,7 +41,7 @@ function feedLine(p: Proposal, funderName: string, l: ProposalLine, t: Tranche, 
     lineTotal: Math.round((living ? l.qty * qty : qty) * l.price * 100) / 100, currency: p.currency,
     quantity: living ? l.qty : qty, bundleQty: 1, customAmount: false, cause: "", site: "", tribute: "", projectName: "", periodCount: 0, intention: "",
     subscriptionId: living ? planIdOf(p, l) : "", instalmentNumber: living ? String(monthsBefore + 1) : "",
-    prior: null, carriedOver: false, planStatus: living ? "active" : "", planNextDue: living ? addMonths(day, qty) : "", planPaid: null,
+    prior: null, carriedOver: false, planStatus: living ? "active" : "", planNextDue: living ? addMonths(firstDayOf(p, l, day), monthsBefore + qty) : "", planPaid: living ? monthsBefore + qty : null,
     instalmentCount: living ? String(l.months ?? "") : "", needsFeedback: true, legacyUpload: false, orderNo: p.id, source: "proposal",
   };
 }
@@ -57,11 +63,11 @@ export function releaseTranche(ps: Proposals, id: string, trancheId: string, day
     const fl = feedLine(p, funderName, l, t, r.qty, day, l.kind === "living" ? releasedOf(p, l.id) : 0);
     lines.push(fl);
     const tag: ProposalTag = { id: p.id, line: l.id, release: t.id, ...(l.partnerId ? { partnerId: l.partnerId } : {}) };
-    // Rule: a living tranche covers several months, as a payment that covers several instalments (DECISIONS 84).
-    extras[fl.lineId] = { proposal: tag, ...(l.kind === "living" ? { covers: r.qty } : {}) };
+    // Rule: every beneficiary of a living line is a unit of each tranche; the months it pays for are in the plan's paid count and next due date, never in "covers" (which is a late payment filling earlier months).
+    extras[fl.lineId] = { proposal: tag };
   }
   if (lines.length === 0) return { error: `Nothing is left for ${t.label} to release: its lines are closed.` };
-  const text = `${t.label} released: ${lines.map((x) => `${x.subscriptionId ? `${x.quantity} × ${x.itemName} for ${extras[x.lineId]?.covers} months` : `${x.quantity} × ${x.itemName}`}`).join(", ")}.`;
+  const text = `${t.label} released: ${lines.map((x) => `${x.subscriptionId ? `${x.quantity} × ${x.itemName}, months ${x.instalmentNumber} to ${x.planPaid}` : `${x.quantity} × ${x.itemName}`}`).join(", ")}.`;
   const next = { ...p, tranches: p.tranches.map((x) => (x.id === t.id ? { ...x, releasedAt: at } : x)), log: [...p.log, { at, by, text }] };
   return { value: { proposals: put(ps, next), lines, extras, text } };
 }

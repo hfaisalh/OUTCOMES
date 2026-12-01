@@ -67,14 +67,15 @@ describe("the release protocol", () => {
       ["P-0001-L2-T1", "ORPH", 10, "fw-orphan", "ready", "P-0001-L2"],
     ]);
     expect(made[0]).toMatchObject({ supporterName: "Sample Foundation", supporterKind: "organisation", source: "proposal", proposal: { id: "P-0001", line: "L1", release: "T1", partnerId: "PRT-B" } });
-    expect(made[1]).toMatchObject({ covers: 6, instalmentNumber: "1", instalmentCount: "12" }); // ten children for six months
+    expect(made[1]).toMatchObject({ quantity: 10, instalmentNumber: "1", instalmentCount: "12", planPaid: 6, planNextDue: "2027-08-03" }); // ten children, paid for six months from the payment
+    expect(made[1]!.covers).toBeUndefined();
   });
   it("continues the same plan with the second tranche: no new plan, the next months", () => {
     let ps = paid().value;
     const r = step(ps, { action: "prp-pay", id: "P-0001", date: "2027-08-01", amount: 4800 });
     ps = r.value;
     const living = r.releases[0]!.lines.find((l) => l.itemId === "ORPH")!;
-    expect([living.subscriptionId, living.instalmentNumber, r.releases[0]!.extras[living.lineId]?.covers]).toEqual(["P-0001-L2", "7", 6]);
+    expect([living.subscriptionId, living.instalmentNumber, living.planPaid, living.planNextDue, living.quantity]).toEqual(["P-0001-L2", "7", 12, "2028-02-03", 10]); // months 7 to 12, still due from the first payment's day
   });
   it("releases nothing twice, and waits when no payment came", () => {
     const r = applyProposalAction(sampleApproved(), { action: "prp-pay", id: "P-0001", date: "2027-02-03", amount: 3600 }, STAFF, AT)!;

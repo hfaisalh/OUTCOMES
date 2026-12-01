@@ -32,20 +32,22 @@ export function withoutSampleFunders(ps: Proposals): Proposals {
 // Finds a sample item by words in its name, so the scenario works with whatever items the sample gifts have.
 function pick(items: { id: string; name: string }[], words: string[], not: Set<string>): { id: string; name: string } | undefined {
   const free = items.filter((i) => !not.has(i.id));
-  return free.find((i) => words.some((w) => i.name.toLowerCase().includes(w))) ?? free[0];
+  for (const w of words) { const hit = free.find((i) => i.name.toLowerCase().includes(w)); if (hit) return hit; } // the first word wins, so "small pump" is preferred to any pump
+  return free[0];
 }
 
-export function buildSampleProposals(start: Proposals, input: { items: { id: string; name: string }[]; partnerIds: string[]; today: string; at: string }): { value: Proposals; releases: Release[] } | { error: string } {
+export function buildSampleProposals(start: Proposals, input: { items: { id: string; name: string }[]; partnerIds: string[]; today: string; at: string; canDeliver?: (partnerId: string, itemId: string) => boolean }): { value: Proposals; releases: Release[] } | { error: string } {
   const staff: Who = { side: "org", name: "Sample data", canApprove: true };
   const releases: Release[] = [];
   let ps = withoutSampleFunders(start);
   const used = new Set<string>();
   const take = (words: string[]) => { const i = pick(input.items, words, used); if (i) used.add(i.id); return i; };
-  const pump = take(["pump", "well", "water"]), orphan = take(["orphan", "sponsor"]), camp = take(["camp", "medical", "health"]), hifz = take(["hifz", "school", "student"]);
+  const pump = take(["small pump", "pump", "well", "water"]), orphan = take(["orphan", "sponsor"]), camp = take(["camp", "medical", "health"]), hifz = take(["hifz", "school", "student"]);
   if (!pump || !orphan || !camp || !hifz) return { error: "The sample needs at least four items on the sample gifts." };
-  const pA = input.partnerIds[0];
-  if (!pA) return { error: "Load the sample partners first." };
-  const pB = input.partnerIds[1] ?? pA, pC = input.partnerIds[2] ?? pB;
+  if (input.partnerIds.length === 0) return { error: "Load the sample partners first." };
+  // Rule: each line goes to sample partners that can deliver its item (active, approved, delivering it), so the scenario can assign the released gifts. Without such a partner, any sample partner.
+  const able = (itemId: string): string[] => { const ok = input.partnerIds.filter((id) => input.canDeliver?.(id, itemId) ?? true); return ok.length ? ok : input.partnerIds; };
+  const two = (itemId: string): [string, string] => { const a = able(itemId); return [a[0]!, a[1] ?? a[0]!]; };
   let error = "";
   const go = (body: Record<string, unknown>, who: Who = staff): void => {
     if (error) return;
@@ -71,14 +73,16 @@ export function buildSampleProposals(start: Proposals, input: { items: { id: str
   go({ action: "prp-line-add", id: "SAMPLE-P1", itemId: orphan.id, qty: 4, kind: "living", months: 12 });
   go({ action: "prp-tranche-add", id: "SAMPLE-P1", label: "First payment", amount: 1470, trigger: "payment", releases: [{ lineId: "L1", qty: 5 }, { lineId: "L2", qty: 6 }] });
   go({ action: "prp-tranche-add", id: "SAMPLE-P1", label: "Second payment", amount: 1470, trigger: "payment", milestone: "5 pumps installed", releases: [{ lineId: "L1", qty: 5 }, { lineId: "L2", qty: 6 }] });
-  go({ action: "prp-quote-ask", id: "SAMPLE-P1", lineIds: ["L1", "L2"], partnerIds: [...new Set([pA, pB])] });
-  go({ action: "prq-answer", id: "SAMPLE-P1", lineId: "L1", price: 120 }, partner(pA));
-  if (pB !== pA) go({ action: "prq-answer", id: "SAMPLE-P1", lineId: "L1", price: 135 }, partner(pB));
-  go({ action: "prq-answer", id: "SAMPLE-P1", lineId: "L2", price: 26 }, partner(pB));
+  const [pumpA, pumpB] = two(pump.id), [orphA] = two(orphan.id);
+  go({ action: "prp-quote-ask", id: "SAMPLE-P1", lineIds: ["L1"], partnerIds: [...new Set([pumpA, pumpB])] });
+  go({ action: "prp-quote-ask", id: "SAMPLE-P1", lineIds: ["L2"], partnerIds: [orphA] });
+  go({ action: "prq-answer", id: "SAMPLE-P1", lineId: "L1", price: 120 }, partner(pumpA));
+  if (pumpB !== pumpA) go({ action: "prq-answer", id: "SAMPLE-P1", lineId: "L1", price: 135 }, partner(pumpB));
+  go({ action: "prq-answer", id: "SAMPLE-P1", lineId: "L2", price: 26 }, partner(orphA));
   go({ action: "prp-send", id: "SAMPLE-P1" });
   go({ action: "prp-decide", id: "SAMPLE-P1", approve: true });
-  go({ action: "prp-choose", id: "SAMPLE-P1", lineId: "L1", partnerId: pA });
-  go({ action: "prp-choose", id: "SAMPLE-P1", lineId: "L2", partnerId: pB });
+  go({ action: "prp-choose", id: "SAMPLE-P1", lineId: "L1", partnerId: pumpA });
+  go({ action: "prp-choose", id: "SAMPLE-P1", lineId: "L2", partnerId: orphA });
   go({ action: "prp-pay", id: "SAMPLE-P1", date: ago(20), amount: 1470, ref: "Bank transfer 1", source: "manual" });
   go({ action: "prp-line-add", id: "SAMPLE-P1", itemId: pump.id, qty: 5, kind: "once" });
 
@@ -86,9 +90,10 @@ export function buildSampleProposals(start: Proposals, input: { items: { id: str
   go({ action: "prp-create", proposalId: "SAMPLE-P2", name: "Medical camps, Punjab", funderId: fund(0), start: ago(-30), end: ago(-120) });
   go({ action: "prp-line-add", id: "SAMPLE-P2", itemId: camp.id, qty: 3, kind: "once" });
   go({ action: "prp-tranche-add", id: "SAMPLE-P2", label: "Full payment", amount: 2700, trigger: "payment", releases: [{ lineId: "L1", qty: 3 }] });
-  go({ action: "prp-quote-ask", id: "SAMPLE-P2", lineIds: ["L1"], partnerIds: [...new Set([pA, pC])] });
-  go({ action: "prq-answer", id: "SAMPLE-P2", lineId: "L1", price: 980, note: "Includes medicines" }, partner(pC));
-  if (pC !== pA) go({ action: "prq-answer", id: "SAMPLE-P2", lineId: "L1", decline: true, note: "No doctors free in those months" }, partner(pA));
+  const [campA, campB] = two(camp.id);
+  go({ action: "prp-quote-ask", id: "SAMPLE-P2", lineIds: ["L1"], partnerIds: [...new Set([campA, campB])] });
+  go({ action: "prq-answer", id: "SAMPLE-P2", lineId: "L1", price: 980, note: "Includes medicines" }, partner(campA));
+  if (campB !== campA) go({ action: "prq-answer", id: "SAMPLE-P2", lineId: "L1", decline: true, note: "No doctors free in those months" }, partner(campB));
   go({ action: "prp-send", id: "SAMPLE-P2" });
 
   // --- SAMPLE-P3: a sister entity's yearly agreement, in its own currency ---
@@ -100,10 +105,11 @@ export function buildSampleProposals(start: Proposals, input: { items: { id: str
   go({ action: "prp-create", proposalId: "SAMPLE-P4", name: "Hifz pilot", funderId: fund(0), start: ago(200), end: ago(30) });
   go({ action: "prp-line-add", id: "SAMPLE-P4", itemId: hifz.id, qty: 2, kind: "living", months: 3 });
   go({ action: "prp-tranche-add", id: "SAMPLE-P4", label: "Single payment", amount: 240, trigger: "approval", releases: [{ lineId: "L1", qty: 3 }] });
-  go({ action: "prp-choose", id: "SAMPLE-P4", lineId: "L1", partnerId: pC });
+  const [hifzA] = two(hifz.id);
+  go({ action: "prp-choose", id: "SAMPLE-P4", lineId: "L1", partnerId: hifzA });
   go({ action: "prp-send", id: "SAMPLE-P4" });
   go({ action: "prp-decide", id: "SAMPLE-P4", approve: true });
   go({ action: "prp-pay", id: "SAMPLE-P4", date: ago(190), amount: 240, ref: "Bank transfer", source: "manual" });
-  go({ action: "prp-close", id: "SAMPLE-P4", underspend: "moved", amount: 30, movedTo: "SAMPLE-P1", note: "Agreed with the funder by email.", actuals: [{ partnerId: pC, cost: 200, admin: 10, note: "Completion report received" }] });
+  go({ action: "prp-close", id: "SAMPLE-P4", underspend: "moved", amount: 30, movedTo: "SAMPLE-P1", note: "Agreed with the funder by email.", actuals: [{ partnerId: hifzA, cost: 200, admin: 10, note: "Completion report received" }] });
   return error ? { error } : { value: ps, releases };
 }

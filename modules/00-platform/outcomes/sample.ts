@@ -20,6 +20,7 @@ import { type HttpResponse } from "../http.js";
 import { isSampleGift } from "./sample-gifts.js";
 import { buildSampleProposals, isSampleProposalId, withoutSampleFunders } from "../../29-proposals/sample-funders.js";
 import { saveReleases } from "./proposals.js";
+import { eligiblePartners } from "../../06-projects/projects.js";
 import type { OutCtx } from "./context.js";
 
 // --- Which records belong to the sample gifts ---
@@ -92,7 +93,7 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
     next = r.value; message = sampleSummaryText(r.summary);
     // Rule (DECISIONS 415): the funder scenarios come with the sample setup: sample funders, four proposals at four stages, and the work orders their payments released, which are sample gifts.
     const samplePartners = next.partners.filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => p.id);
-    const f = buildSampleProposals(S.proposals, { items: [...seen.entries()].map(([id, name]) => ({ id, name })), partnerIds: samplePartners, today: at.slice(0, 10), at });
+    const f = buildSampleProposals(S.proposals, { items: [...seen.entries()].map(([id, name]) => ({ id, name })), partnerIds: samplePartners, today: at.slice(0, 10), at, canDeliver: (pid, itemId) => eligiblePartners(next.partners, itemId, at.slice(0, 10)).some((p) => p.id === pid) });
     if ("error" in f) message += ` The funder scenarios were not made: ${f.error}`;
     else { S.proposals = f.value; const made = await saveReleases(d, org, config, f.releases); message += ` Funders: 2 sample funders and 4 proposals at different stages, with ${made} work orders released by their payments.`; }
   } else {
