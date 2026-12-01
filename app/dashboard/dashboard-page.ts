@@ -64,9 +64,9 @@ function benefitsHtml(d: DashData): string {
 
 // --- The river and the months (DECISIONS 406) ---
 function flowHtml(d: DashData): string {
-  return `<section class="dash-group" aria-label="How gifts flow"><h2 class="dash-h2">How gifts flow</h2>
-    <div class="dash-card dash-river">${riverChart(d.river, ["How it is paid", "Benefit", "Where it stands now"])}</div></section>
-    <section class="dash-group" aria-label="Payments each month"><h2 class="dash-h2">Payments each month</h2><div class="dash-card">${monthBars(d.monthly)}</div></section>`;
+  return `<section class="dash-group" aria-label="Flow and months"><h2 class="dash-h2">Where gifts come from and go</h2><div class="dash-flow">
+    <section class="dash-card"><h3 class="dash-h">How gifts flow</h3>${riverChart(d.river, ["How it is paid", "Benefit", "Where it stands now"])}</section>
+    <section class="dash-card"><h3 class="dash-h">Payments each month</h3>${monthBars(d.monthly)}</section></div></section>`;
 }
 
 // --- The figure tiles ---

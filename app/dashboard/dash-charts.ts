@@ -17,6 +17,8 @@ import { esc } from "../shared/pages";
 // --- Colours (the reference palette, light surface) ---
 export const CATEGORICAL = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]; // validated for colour-blind readers (DECISIONS 406)
 export const ORDINAL = ["#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#104281", "#0d366b"]; // blue, light to dark: steps 250, 350, 450, 550, 650, 700
+// Rule (DECISIONS 408): large areas of colour are softened, so a chart sits quietly beside the rest of the page.
+export const faded = (colour: string): string => `color-mix(in srgb,${colour} 72%,#fff)`;
 export const NEUTRAL = "#a8a7a0"; // "Other" and "not known"
 export const RING_FILL = "#2a78d6", RING_TRACK = "#cde2fb";
 

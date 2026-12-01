@@ -1601,3 +1601,6 @@ Faisal found OUTCOMES bland and asked for the charts and blends of the reviewed 
 
 407. (01/12/26) Donors known only to the old website are named from the old orders.
 The CRM's Donors export, filtered by site, lists only donors with a paid gift on the new system, so a donor who only gave on the old website had no name or details to compare (found by Faisal). The finder now also reads the Legacy donations export when it carries donor name, email and postcode. The Donors export wins where a donor is in both. As before, details are compared in the browser and only the verdict is saved.
+
+408. (01/12/26) Borrowed ideas are drawn in the OUTCOMES look.
+Faisal found the new river and monthly charts too large and their text out of step with the rest. Rule from now on: take the idea from another product, and draw it with OUTCOMES' own type sizes, card shapes, spacing and soft colours. Chart text is ordinary page text and never stretches with the window; only shapes do. The two charts sit side by side as cards like the others, and stack on a narrow screen. A month is one straight bar whose colours fade into each other, and large areas of colour are softened. Screens must reflow for a phone from the same layout, with no separate phone screens.
