@@ -118,7 +118,7 @@ export const runPickupNow = () => call<{ ok?: boolean; error?: string; created?:
 
 export const loadAudits = () => call<{ audits: AuditRecord[] }>("/api/audits");
 export const importFeed = (feed: CompactFeed, source: string, notes: string[] = [], catalogue: { id: string; name: string }[] = [], choices: Record<string, string> = {}) => call<{ ok: boolean; error: string; rows: number; created: number; unchanged: number; issues: string[] }>("/api/import", { method: "POST", body: { ...feed, source, notes, ...(catalogue.length ? { catalogue } : {}), ...(Object.keys(choices).length ? { choices } : {}) } });
-export const loadAttention = () => call<{ items: AttentionItem[] }>("/api/triage");
+export const loadAttention = () => call<{ items: AttentionItem[]; donorMatches?: import("../../modules/28-salesforce-import/donor-match").DonorMatch[] }>("/api/triage");
 export const decideAttention = (id: string, action: "review" | "reopen", note = "") => call<{ items: AttentionItem[] }>("/api/triage", { method: "POST", body: { id, action, note } });
 export const setCovers = (key: string, covers: number) => call<{ ok: boolean; workOrders: WorkOrder[]; skipped: number; firstError?: string }>("/api/work-orders", { method: "POST", body: { keys: [key], action: "covers", covers } });
 export const setParts = (keys: string[], parts: number) => call<{ ok: boolean; workOrders: WorkOrder[]; skipped: number; firstError?: string }>("/api/work-orders", { method: "POST", body: { keys, action: "parts", parts } });

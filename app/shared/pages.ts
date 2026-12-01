@@ -122,6 +122,7 @@ export interface View {
   selectedItem: string; // item picked by tapping, waiting to be tapped onto a category ("" when none)
   pendingFiles?: string[]; // names of the export files chosen but not loaded yet (demo only)
   loadNote?: string; // what the last load of export files did, shown inside the load card (demo only)
+  donorMatches?: import("../../modules/28-salesforce-import/donor-match").DonorMatch[]; // possible same donors, for staff who may upload (DECISIONS 403)
   attention?: AttentionItem[]; // everything that needs a person, open first (Module 4)
   audits?: AuditRecord[]; // batch audit history, newest first (live only)
   upload?: boolean; // the organisation takes uploaded export files, so the load card is shown even when signed in

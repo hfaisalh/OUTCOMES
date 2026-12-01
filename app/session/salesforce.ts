@@ -11,6 +11,7 @@ import { packFeed } from "../../modules/01e-crm-export-adapter/compact";
 import { adaptSalesforce } from "../../modules/28-salesforce-import/adapter";
 import { recogniseFiles, type SfFiles } from "../../modules/28-salesforce-import/files";
 import { draw } from "../draw/draw";
+import { finderUi, resetFinder } from "./donor-finder";
 import { importFeed } from "../shared/api";
 import type { SfUi } from "../setup/salesforce-card";
 import { state } from "../state";
@@ -18,6 +19,7 @@ import { paint } from "./load-files";
 import { reloadLive } from "./live";
 
 let files: SfFiles | null = null;
+export const sfGifts = (): Record<string, string>[] => files?.gifts ?? [];
 export const sfUi: SfUi = { from: "2026-01-01", includeWebsite: false, includeLookalikes: false, includeUnsure: false, names: [], problems: [], result: null, benefitAs: {}, sameDonors: [], busy: "", note: "", saved: 0 };
 
 // --- Remembering what each benefit became (DECISIONS 388) ---
@@ -30,7 +32,7 @@ export function choose(benefit: string, item: string): void {
 }
 
 // The screen as it should be drawn now.
-export const sfView = (): SfUi => ({ ...sfUi, saved: state.workOrders.filter((w) => w.source === "salesforce").length });
+export const sfView = (): SfUi => ({ ...sfUi, saved: state.workOrders.filter((w) => w.source === "salesforce").length, finder: finderUi });
 
 // Works the preview out again from the files already read. Nothing is sent.
 export function recompute(): void {
@@ -48,6 +50,7 @@ async function busy(text: string): Promise<void> {
 export async function readSalesforce(chosen: File[]): Promise<void> {
   sfUi.note = "";
   sfUi.result = null;
+  resetFinder();
   try {
     const parsed = [];
     for (const f of chosen) {

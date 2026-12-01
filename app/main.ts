@@ -45,6 +45,7 @@ import "./home/home-events";
 import "./timeline/timeline-events";
 import { installGiftBenefitEvents } from "./events/gift-benefit-events";
 import { installSalesforceEvents } from "./events/salesforce-events";
+import { installDonorEvents } from "./events/donor-events";
 import "./portal/partner-history-load";
 import { installDialogFocus } from "./shared/dialog-focus";
 
@@ -76,6 +77,7 @@ installHistoryWindow();
 installAllocateEvents();
 installGiftBenefitEvents();
 installSalesforceEvents();
+installDonorEvents();
 installAgreementEvents();
 installReleaseEvents();
 installSampleEvents();

@@ -19,7 +19,7 @@ export const KEEP_KEYS = [
   "allocationSteps", "outcomeTypes", "partnerTypes", "partnerFields", "requireRef", "allocationPrefix", "templates", "email", "renewalDays", "graceDays", "logins", "usesFrameworks", "feed", "crm",
   "bufferMonths", // an older number setting that no code reads now: kept, since it is a setting and not a record
 ];
-export const CLEAR_KEYS = [
+export const CLEAR_KEYS = ["donorMatches", 
   "outcomes", "outcomeAllocations", "giftProjects", "projects", "nodes", "allocations", "assignments", "progress", "confirmations", "enrolments", "beneficiaries", "idCounters", "partnerCosts",
   "partnerMessages", "priorityGifts", "releaseLog", "releaseHolds", "autoLast", "donorEmails", "locations", "agreements",
 ];

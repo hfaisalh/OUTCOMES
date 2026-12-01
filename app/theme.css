@@ -1113,12 +1113,16 @@ details.pe-more{margin-top:12px}details.pe-more>.pe-grid{padding-top:6px;margin-
 .sf-check{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px}
 .sf-know,.sf-donors{padding-left:18px;margin:8px 0}.sf-donors{list-style:none;padding-left:0;max-height:320px;overflow:auto}
 .sf-undo{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.sf-find{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}.sf-find .fld{max-width:520px}
 
 
 /* Needs attention (DECISIONS 398): sponsorship questions as rows that reflow, and the other entries as a list */
 .cq{container-type:inline-size}
 .cq-group{margin-top:14px}.cq-head{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}.cq-head h3{font-size:14px;margin:0 0 2px}.cq-head p{margin:0}
 .cq-list,.attn-list{list-style:none;margin:8px 0 0;padding:0}
+.dq-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}.dq-why{grid-column:1/-1;margin:0;font-size:12px}
+@container (max-width:760px){.dq-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dq-row .cq-answer{grid-column:1/-1;justify-content:flex-start}}
+@media (pointer:coarse){.dq-row button{min-height:44px}}
 .cq-row{display:grid;grid-template-columns:minmax(160px,1.4fr) minmax(110px,1fr) auto minmax(110px,1fr) auto;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .cq-who,.cq-side{display:flex;flex-direction:column;min-width:0}.cq-who span,.cq-side span{font-size:12px}.cq-side b{font-variant-numeric:tabular-nums}.cq-arrow{color:var(--muted)}.cq-answer{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 @container (max-width:760px){.cq-row{grid-template-columns:1fr auto 1fr}.cq-who,.cq-answer{grid-column:1/-1}.cq-answer{justify-content:flex-start}}

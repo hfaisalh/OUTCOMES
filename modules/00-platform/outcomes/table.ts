@@ -30,6 +30,7 @@ import { emailSave, emailTest, outboxSend } from "./outbox-send.js";
 import { continuationAction, continuationManyAction } from "./continuation.js";
 import { giftBenefitAction } from "./gift-benefit.js";
 import { salesforceRemoveAction } from "./salesforce.js";
+import { donorAnswerAction, donorMatchesSave } from "./donor-match.js";
 import { outcomeTypeAction, outcomeTypeStarters } from "./types.js";
 
 // --- Exact names ---
@@ -37,7 +38,7 @@ const EXACT = new Map<string, Action>([
   ["item-icon", itemIcon], ["item-kind", itemKind], ["item-units", itemUnits], ["item-timeline", itemTimeline],
   ["rel-approve", releaseDecision], ["rel-wait", releaseDecision],
   ["sample-scenario-remove", sampleScenarioRemove], ["sample-scenario-load", sampleScenarioLoad], ["sample-load", sampleSetup], ["sample-remove", sampleSetup],
-  ["ben-erase", beneficiaryErase], ["ben-area", benArea], ["plan-continuation", continuationAction], ["plan-continuation-many", continuationManyAction], ["gift-benefit", giftBenefitAction], ["sf-remove", salesforceRemoveAction], ["alloc-steps", allocationSteps], ["gift-priority", giftPriority],
+  ["ben-erase", beneficiaryErase], ["ben-area", benArea], ["plan-continuation", continuationAction], ["plan-continuation-many", continuationManyAction], ["gift-benefit", giftBenefitAction], ["sf-remove", salesforceRemoveAction], ["donor-matches-save", donorMatchesSave], ["donor-answer", donorAnswerAction], ["alloc-steps", allocationSteps], ["gift-priority", giftPriority],
   ["feature-set", featureSet], ["auto-rule", autoRule], ["auto-note", autoNote], ["auto-sweep", autoSweep], ["auto-run", autoRun],
   ["ot-starters", outcomeTypeStarters],
   ["obx-email-save", emailSave], ["obx-email-test", emailTest], ["obx-send", outboxSend],

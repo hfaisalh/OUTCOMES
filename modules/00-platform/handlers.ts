@@ -35,6 +35,7 @@ import { runAutomation } from "./outcomes-handler.js";
 import { SESSION_COOKIE } from "./launch-token.js";
 import { dashboardReview, dashboardWorkOrders } from "./dashboard-view.js";
 import { json, need, needView, nowSeconds, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
+import { joinImported } from "./outcomes/donor-match.js";
 export type { Deps, HttpRequest, HttpResponse } from "./http.js";
 export { handleOutcomes, MAX_OUTCOMES } from "./outcomes-handler.js";
 export { handlePartner } from "./partner-handler.js";
@@ -220,6 +221,7 @@ export async function handleImport(req: HttpRequest, d: Deps): Promise<HttpRespo
   const rawNotes = (req.body as { notes?: unknown }).notes;
   const notes = Array.isArray(rawNotes) ? rawNotes.filter((n): n is string => typeof n === "string").slice(0, 20).map((n) => n.slice(0, 300)) : [];
   const run = await runPickup(org, { store: d.store, reader: { readFeed: async () => packed.rows }, reporter: { send: async () => undefined }, nowIso: new Date(d.nowMs()).toISOString(), complete: !other, source, newId: d.newId, notes });
+  if (other) await joinImported(d.store, org, config.donorMatches); // DECISIONS 403
   return json(200, { ok: run.ok, error: run.error, rows: run.rows, created: run.created, unchanged: run.unchanged, issues: run.issues.slice(0, 5) });
 }
 
@@ -251,7 +253,8 @@ export async function handleTriage(req: HttpRequest, d: Deps): Promise<HttpRespo
   // Rule (DECISIONS 353): the count of waiting messages is only given to a person who may change settings, and only while the outbox is on, as the outbox itself is.
   const config = a.claims.perms.includes(P.mapFrameworks) ? await d.store.getConfig(org) : null;
   const waiting = config && featureOn(config.features, "outbox") ? waitingCount(config.outbox as Outbox | undefined, new Date(d.nowMs()).toISOString().slice(0, 10)) : 0;
-  return json(200, { items: buildAttention({ payRules: config?.payRules, workOrders, review, notes, marks, waiting, today: new Date(d.nowMs()).toISOString().slice(0, 10) }) });
+  const donors = a.claims.perms.includes(P.settings) ? config?.donorMatches : undefined; // donor names only for staff who may upload (DECISIONS 403)
+  return json(200, { ...(donors ? { donorMatches: donors } : {}), items: buildAttention({ payRules: config?.payRules, workOrders, review, notes, marks, waiting, today: new Date(d.nowMs()).toISOString().slice(0, 10) }) });
 }
 
 // POST /api/work-orders  { key | keys, action: "exclude" | "restore" | "covers", reason, covers }  ("parts" sets the parts of a payment, "covers" says how many instalments a payment covers, DECISIONS 84)  A person takes work orders out of the active list, or puts them back, one or many at once.

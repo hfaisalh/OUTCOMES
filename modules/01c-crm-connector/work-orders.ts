@@ -62,6 +62,7 @@ export interface WorkOrder {
   intention: string;
   subscriptionId: string;
   crmItem?: { id: string; name: string }; // the CRM item a gift was given under, when a person chose its benefit by hand (DECISIONS 384)
+  sfDonor?: string; // the Salesforce donor number, when a person said it is a CRM donor and the gift moved to them (DECISIONS 403)
   crmSubscriptionId?: string; // the CRM's own plan ID, when a person joined this plan to an earlier one (DECISIONS 383)
   notContinuing?: string[]; // earlier plans a person said this one does not continue (DECISIONS 383)
   instalmentNumber: string;
@@ -244,7 +245,7 @@ export function planWorkOrders(feed: FeedLine[], existing: WorkOrder[], options:
 
     if (!line.needsFeedback) {
       review.push({ key, reason: "no_longer_needs_feedback", message: "The CRM item no longer says it needs feedback. The work order was kept." });
-    } else if (current.amount !== line.amount || current.supporterId !== line.supporterId) {
+    } else if (current.amount !== line.amount || current.supporterId !== line.supporterId && line.supporterId !== (current.sfDonor ? `SF-${current.sfDonor}` : undefined)) {
       review.push({ key, reason: "changed", message: "The amount or supporter changed in the CRM after the work order was created.", was: `amount ${current.amount}, supporter ${current.supporterId}`, now: `amount ${line.amount}, supporter ${line.supporterId}` });
     }
 

@@ -10,6 +10,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | assign-allocate-events.ts | the buttons and lists of the Assignment page (DECISIONS 170) and the Allocate page (DECISIONS 175): run, confirm, reset, unassign, pick a partner or a place... |
 | button-events.ts | the buttons that save a decision: the Agreements tab of the partner window (DECISIONS 343), the release approvals (DECISIONS 339) and the sample setup... |
 | change-events.ts | the one listener for fields that change: priority switches, the require-ID setting, tick boxes, the file box, and every setting of the workflows,... |
+| donor-events.ts | the clicks and file choice for finding and answering the same donor (DECISIONS 403) |
 | drag-events.ts | drag and drop: an item chip onto a category or Unsorted, and a waiting gift onto a place (DECISIONS 66) |
 | filter-events.ts | the filter boxes of the Gifts page and of the Needs attention entries |
 | gift-benefit-events.ts | the Save and take-back buttons of the "Benefit for this gift" box (DECISIONS 384) |

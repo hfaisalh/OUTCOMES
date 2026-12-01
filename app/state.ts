@@ -163,6 +163,7 @@ export const state = {
   pendingFiles: [] as File[], // export files chosen but not loaded yet (demo only)
   loadNote: "", // what the last load did, shown in the load card
   audits: [] as AuditRecord[], // batch audit history (live only)
+  donorMatches: [] as import("../modules/28-salesforce-import/donor-match").DonorMatch[], // possible same donors (DECISIONS 403)
   attention: [] as AttentionItem[], // Needs attention, from the server when live (Module 4)
   topMenu: "" as "" | "settings" | "user", // which icon menu in the top bar is open
   gate: "app" as "app" | "checking" | "signin" | "partner" | "platform" | "password", // before anything starts (DECISIONS 91): checking the session, the sign-in screen, or the app

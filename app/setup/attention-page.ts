@@ -9,6 +9,7 @@
 import type { AttentionItem } from "../../modules/04-triage/triage";
 import { money } from "../gifts/gift-money";
 import { shortDate } from "../shared/dates";
+import { answeredDonors, openDonors, sameDonorCard } from "./same-donor-card";
 import { esc, listBase, listBlock, metric, workflowPicker, type View } from "../shared/pages";
 
 type Question = NonNullable<AttentionItem["continuation"]>;
@@ -64,13 +65,16 @@ export function attentionPage(v: View): string {
   const done = items.filter((i) => i.status === "reviewed");
   const rest = open.filter((i) => !i.continuation);
   const questions = open.length - rest.length;
+  const donors = openDonors(v).length;
+  const answered = answeredDonors(v);
   const list = (l: AttentionItem[]): string => `<ul class="attn-list">${l.map((i) => entry(v, i)).join("")}</ul>`;
   return `
     <h1>Needs attention</h1>
     <p class="sub">Everything that needs a person, in one list. Nothing here is changed automatically. An item waiting for a category clears itself when you choose one.</p>
     ${v.message ? `<div class="note" role="status">${esc(v.message)}</div>` : ""}
-    <div class="metrics">${metric(open.length, "Open", open.length ? "warn" : "ok")}${metric(questions, "Sponsorship questions")}${metric(open.filter((i) => i.kind === "unrouted").length, "Items to sort")}${metric(done.length, "Reviewed")}</div>
+    <div class="metrics">${metric(open.length + donors, "Open", open.length + donors ? "warn" : "ok")}${metric(questions, "Sponsorship questions")}${metric(donors, "Donor questions")}${metric(open.filter((i) => i.kind === "unrouted").length, "Items to sort")}${metric(done.length + (v.donorMatches ?? []).filter((m) => m.answer).length, "Reviewed")}</div>
+    ${sameDonorCard(v)}
     ${questionsCard(open)}
-    ${open.length === 0 ? `<div class="card"><h2>Open</h2><div class="empty">All clear. Nothing needs a person right now. Anything that does will appear here.</div></div>` : rest.length ? `<div class="card"><h2>${questions ? "Everything else" : "Open"}</h2>${list(rest)}</div>` : ""}
-    ${done.length ? `<div class="card"><h2>Reviewed</h2>${list(done)}</div>` : ""}`;
+    ${open.length === 0 && donors === 0 ? `<div class="card"><h2>Open</h2><div class="empty">All clear. Nothing needs a person right now. Anything that does will appear here.</div></div>` : rest.length ? `<div class="card"><h2>${questions || donors ? "Everything else" : "Open"}</h2>${list(rest)}</div>` : ""}
+    ${done.length || answered ? `<div class="card"><h2>Reviewed</h2>${done.length ? list(done) : ""}${answered}</div>` : ""}`;
 }

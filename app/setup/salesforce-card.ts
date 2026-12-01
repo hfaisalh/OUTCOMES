@@ -1,7 +1,7 @@
 /**
  * salesforce-card.ts
  *
- * What it does: the "Salesforce files" card of the Upload files page (DECISIONS 386): choose the files, check them, see what will load and why the rest will not, set what each benefit becomes (drag or choose), confirm same donors, then load or take the upload out.
+ * What it does: the "Salesforce files" card of the Upload files page (DECISIONS 386): choose the files, check them, see what will load and why the rest will not, set what each benefit becomes (drag or choose), confirm same donors (before the first load; afterwards find them with the CRM files, DECISIONS 403), then load or take the upload out.
  * Who calls it: app/draw/page-body.ts. Depends on: the preset's result types and the shared page helpers. Pure: values in, HTML out.
  * Data flow: the screen's state in, HTML out. Clicks, changes and drops are handled in app/events/salesforce-events.ts.
  */
@@ -10,6 +10,7 @@ import { LEFT_OUT_WORDS, type LeftOut, type SfResult } from "../../modules/28-sa
 import { itemLabel } from "../../modules/28-salesforce-import/matching";
 import { esc, metric } from "../shared/pages";
 import { introHtml } from "../shared/intro";
+import { donorFinderSection, type FinderUi } from "./donor-finder-section";
 
 export interface SfUi {
   from: string;
@@ -24,6 +25,7 @@ export interface SfUi {
   busy: string;
   note: string;
   saved: number; // Salesforce lines already in the saved data
+  finder?: FinderUi; // finding the same donors, once gifts are saved (DECISIONS 403)
 }
 
 export const SHOWN = 100;
@@ -82,7 +84,7 @@ function preview(r: SfResult, ui: SfUi): string {
     <div class="metrics">${metric(n(r.read), "Lines read")}${metric(n(r.rows.length), "Gifts to load")}${metric(n(r.leftOut.fromCrm), "Already from the CRM")}${metric(n(r.held.length), "To check", r.held.length ? "warn" : "")}</div>
     <div class="sf-grid">${leftOutTable(r)}${checksList(r, ui)}</div>
     ${benefitTable(r)}
-    ${donorList(r, ui)}
+    ${ui.saved > 0 ? donorFinderSection(ui.finder ?? { names: [], problems: [], found: null, busy: "" }) : donorList(r, ui)}
     ${heldList(r)}
     <div class="actions loadbox"><button type="button" class="primary" data-sf="load"${r.rows.length === 0 || r.unchosen > 0 || ui.busy ? " disabled" : ""}>Load ${n(r.rows.length)} gifts</button>${r.unchosen > 0 ? ` <span class="muted">First choose what ${r.unchosen} benefit${r.unchosen === 1 ? "" : "s"} become${r.unchosen === 1 ? "s" : ""}.</span>` : ""}</div>
     <p class="muted">Nothing is sent to donors or partners. No contact details are read from the files.</p>`;

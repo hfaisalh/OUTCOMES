@@ -443,3 +443,10 @@ A recurring gift whose next payment is more than the grace days late, only while
 ## Joined same-day parts (DECISIONS 392)
 
 `transaction_ref` holds every part's reference ("DD-1 + DD-1A"); the line keeps the first part's ID.
+
+## Same donor (DECISIONS 403)
+
+| Field | Where | Meaning |
+|---|---|---|
+| donorMatches | Organisation settings | One entry for each Salesforce donor number that may be a CRM donor: both names and numbers, shared orders (current and old website), how the names compare, other CRM donors the orders point to, and the answer (same or different) with its time |
+| sfDonor | Work order | The Salesforce donor number, kept when the gift moved to the CRM donor, so the move can be undone |

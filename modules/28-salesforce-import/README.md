@@ -6,7 +6,7 @@
 
 **Outputs:** feed rows, a count of every line (loaded or why not), the lines to check, the benefits and what each becomes, donors who may be the same person, and what an undo may remove.
 
-**Decisions:** DECISIONS 386. Only implementable lines. The same gift is the same CRM order number and a date within 7 days. Recurring plans are worked out from payments. Nothing doubtful loads by itself. Not built: linking children from the sponsorship list.
+**Decisions:** DECISIONS 386. Only implementable lines. The same gift is the same CRM order number and a date within 7 days. Recurring plans are worked out from payments. Nothing doubtful loads by itself. DECISIONS 403: donors who may be the same are found from every CRM order and asked about in Needs attention (`donor-match.ts`, `donor-join.ts`). Not built: matching donors by contact details, linking children from the sponsorship list.
 
 **How to test:** `npx vitest run modules/28-salesforce-import`. Invented data only. Never commit a real export.
 
@@ -16,6 +16,8 @@
 | File | What it holds |
 |---|---|
 | adapter.ts | turns the two Salesforce export files into feed rows, so everything after it (work orders, items, workflows, Needs attention) is the same as for the CRM... |
+| donor-join.ts | keeps the answers to "is this the same donor?" and moves the Salesforce gifts to the CRM donor, or back again (DECISIONS 403) |
+| donor-match.ts | finds Salesforce donors who are probably a CRM donor, from every order in the CRM files (the current site and the old one), and failing that by name... |
 | files.ts | recognises the two Salesforce export files by their column headings, and says in plain words what is missing (DECISIONS 386) |
 | lookalikes.ts | finds Salesforce gifts that are probably gifts the CRM files already brought, although no order number says so (DECISIONS 388) |
 | matching.ts | recognises what Salesforce and the CRM both hold: the same gift, the same donor and the same benefit (DECISIONS 386) |
