@@ -2,6 +2,7 @@
  * month-bars.ts
  *
  * What it does: draws payments received each month as one straight bar for the month, coloured by benefit in soft blends, with a legend, totals and a table (DECISIONS 406, 408).
+ * Rule (DECISIONS 412): each month and each legend entry carries what it is (data-mb-month, data-mb-series) and takes the keyboard, so app/dashboard/flow-open.ts can open its gifts.
  * Who calls it: app/dashboard/dashboard-page.ts. Depends on: the monthly figures (modules/17-dashboard/flow.ts) and the colours of dash-charts.ts. Pure: figures in, HTML out.
  */
 
@@ -38,9 +39,9 @@ export function monthBars(s: MonthStack): string {
   const cols = s.months.map((m, i) => {
     const words = totals[i] ? `${label(m)}: ${n(totals[i]!)}. ${s.series.filter((x) => x.values[i]! > 0).map((x) => `${x.label} ${n(x.values[i]!)}`).join(", ")}` : `${label(m)}: none`;
     const bar = totals[i] ? `<i style="height:${((totals[i]! / max) * 100).toFixed(1)}%;background:${blend(s.series.map((x, k) => ({ value: x.values[i]!, colour: colour(k) })))}"></i>` : "";
-    return `<li title="${esc(words)}"><span class="mb-total">${totals[i] ? n(totals[i]!) : ""}</span><span class="mb-track">${bar}</span><span class="mb-month">${short(m)}</span></li>`;
+    return `<li title="${esc(words)}${totals[i] ? ". Click to open these gifts" : ""}"${totals[i] ? ` data-mb-month="${m}" tabindex="0" role="button" aria-label="${esc(words)}. Open these gifts"` : ""}><span class="mb-total">${totals[i] ? n(totals[i]!) : ""}</span><span class="mb-track">${bar}</span><span class="mb-month">${short(m)}</span></li>`;
   }).join("");
-  const legend = `<ul class="mb-legend">${s.series.map((x, i) => `<li><span class="dash-sw" style="background:${colour(i)}" aria-hidden="true"></span>${esc(x.label)} <b>${n(x.values.reduce((t, v) => t + v, 0))}</b></li>`).join("")}</ul>`;
+  const legend = `<ul class="mb-legend">${s.series.map((x, i) => `<li data-mb-series="${esc(x.label)}" tabindex="0" role="button" title="Open these gifts"><span class="dash-sw" style="background:${colour(i)}" aria-hidden="true"></span>${esc(x.label)} <b>${n(x.values.reduce((t, v) => t + v, 0))}</b></li>`).join("")}</ul>`;
   const rows = s.months.map((m, i) => `<tr><td>${label(m)}</td>${s.series.map((x) => `<td class="num">${n(x.values[i]!)}</td>`).join("")}<td class="num"><b>${n(totals[i]!)}</b></td></tr>`).join("");
   return `${legend}<ol class="mb" aria-label="${esc(`Payments each month, ${label(s.months[0]!)} to ${label(s.months[s.months.length - 1]!)}. The table below gives every figure.`)}">${cols}</ol>
     <details class="dash-tbl"><summary>View as a table</summary><div class="tablewrap"><table><thead><tr><th>Month</th>${s.series.map((x) => `<th class="num">${esc(x.label)}</th>`).join("")}<th class="num">All</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;

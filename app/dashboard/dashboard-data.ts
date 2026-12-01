@@ -25,6 +25,7 @@ import { isLate, rowsOf } from "../allocation/confirmation-rows";
 import { standingsOf } from "../allocation/progress-page";
 import { deliveryFlags } from "../../modules/12-progress/progress";
 import { valueByCurrency } from "../gifts/gifts-page";
+import { giftAllocationKey } from "../gifts/gift-allocation";
 import { iconHtml, itemIcon } from "../shared/icons";
 import type { View } from "../shared/pages";
 
@@ -55,6 +56,7 @@ export interface DashData {
   river: Flow; // payment type, benefit, where each gift stands (DECISIONS 406)
   riverValue: { flow: Flow; currency: string; leftOut: number }; // the same river measured in money, in the commonest currency; leftOut: gifts paid in another currency (DECISIONS 411)
   orders: OrderEntry[]; // every payment, marked as an order won or an ongoing payment (DECISIONS 409)
+  orderKeys: string[]; // the key of each order entry's gift, by its `gift` position, so a click opens it in the Gifts list (DECISIONS 412)
   today: string;
   splits: { funding: Part[]; clusters: Part[]; ages: Part[]; where: Part[]; plans: Part[]; partners: Part[] };
 }
@@ -166,7 +168,7 @@ export function dashboardData(v: View): DashData {
     if (s?.allocated) return s.stage === "review" || s.stage === "report" ? "In review and report" : "With the partner";
     return rowByKey.get(key)?.st.state === "confirmed" ? "Confirmed, not allocated" : assignedKeys.has(key) ? "Waiting for the partner" : "Not assigned yet";
   };
-  const riverRows = units.map((u) => ({ source: u.w.subscriptionId ? "Recurring" : "One payment", benefit: u.w.itemName || u.w.itemId, stage: standsAt(u.key) }));
+  const riverRows = units.map((u) => ({ key: u.key, source: u.w.subscriptionId ? "Recurring" : "One payment", benefit: u.w.itemName || u.w.itemId, stage: standsAt(u.key) }));
   const river = flow(riverRows, where.map((w) => w.label));
   // Rule (DECISIONS 411): by value, a gift weighs what has been paid on it so far: a one-off payment its own value, a recurring plan the sum of its payments.
   // Currencies are never added together, so the river uses the commonest currency and says how many gifts were paid in another.
@@ -182,14 +184,15 @@ export function dashboardData(v: View): DashData {
     currency,
     leftOut: paidOn.filter((ws) => ws.some((w) => (w.currency ?? "") !== currency)).length,
   };
-  const orders = orderEntries(grows.filter((g) => g.kind !== "excluded").map((g) => ({
+  const ordered = grows.filter((g) => g.kind !== "excluded");
+  const orders = orderEntries(ordered.map((g) => ({
     recurring: g.kind === "recurring", oneOff: g.kind === "one_off",
     payments: g.payments.map((w) => ({ day: (w.paidDate ?? "").slice(0, 10), benefit: w.itemName || w.itemId, source: w.source ?? "", carried: w.carriedOver === true || w.prior !== undefined, instalment: Number(w.instalmentNumber) > 0 ? Number(w.instalmentNumber) : null })),
   })));
 
   const partnerCosts = v.partnerCosts ?? [];
   return {
-    river, riverValue, orders, today,
+    river, riverValue, orders, orderKeys: ordered.map(giftAllocationKey), today,
     stages, score: fulfilmentScore(stages), counts, review,
     value: valueByCurrency(live).text,
     recurringActive: planCount("active"), plansStopped: recurring.filter((g) => ["cancelled", "paused", "completed"].includes(g.planStatus)).length,

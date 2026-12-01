@@ -41,6 +41,7 @@ import { installAgreementEvents, installReleaseEvents, installSampleEvents } fro
 import "./shared/list-controls";
 import "./setup/workflow-events";
 import "./dashboard/scatter-open";
+import "./dashboard/flow-open";
 import "./home/home-events";
 import "./timeline/timeline-events";
 import { installGiftBenefitEvents } from "./events/gift-benefit-events";

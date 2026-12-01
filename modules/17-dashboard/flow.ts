@@ -8,15 +8,16 @@
  * Rules:
  * - Rule: every gift is counted once in each column, so the three columns add up to the same total.
  * - Rule: only the largest benefits are named. The rest are folded into "Other benefits", and what it holds is listed with each count (DECISIONS 410).
+ * - Rule (DECISIONS 412): each block, band and folded benefit keeps the keys of the gifts in it, so a click can open exactly those gifts.
  * - Rule (DECISIONS 411): a row may carry a weight (its value in money). The river then measures value: blocks, bands, the largest benefits and Other benefits are all sums of the weights. No weight counts as 1, so the same function counts gifts.
  */
 
 export const OTHER_BENEFITS = "Other benefits";
 
-export interface FlowRow { source: string; benefit: string; stage: string; weight?: number } // weight: the row's value; absent counts as 1
-export interface FlowNode { col: 0 | 1 | 2; label: string; value: number }
-export interface FlowLink { from: number; to: number; value: number } // positions in `nodes`
-export interface Flow { nodes: FlowNode[]; links: FlowLink[]; total: number; other: { label: string; value: number }[] } // other: what "Other benefits" holds, largest first (DECISIONS 410)
+export interface FlowRow { source: string; benefit: string; stage: string; weight?: number; key?: string } // weight: the row's value, absent counts as 1; key: the gift's key
+export interface FlowNode { col: 0 | 1 | 2; label: string; value: number; keys: string[] }
+export interface FlowLink { from: number; to: number; value: number; keys: string[] } // positions in `nodes`
+export interface Flow { nodes: FlowNode[]; links: FlowLink[]; total: number; other: { label: string; value: number; keys: string[] }[] } // other: what "Other benefits" holds, largest first (DECISIONS 410)
 
 // The largest names first (ties by name), the rest folded. With weights, largest means the largest total weight.
 export function topNames(names: string[], keep: number, weights?: number[]): Set<string> {
@@ -34,7 +35,7 @@ export function flow(rows: FlowRow[], stageOrder: string[], keep = 5): Flow {
   const column = (col: 0 | 1 | 2, labels: string[], of: (r: FlowRow) => string): void => {
     for (const label of labels) {
       const value = sumOf(of, label);
-      if (value > 0) nodes.push({ col, label, value });
+      if (value > 0) nodes.push({ col, label, value, keys: named.filter((r) => of(r) === label && w(r) > 0 && r.key !== undefined).map((r) => r.key!) });
     }
   };
   const bySize = (of: (r: FlowRow) => string): string[] => {
@@ -51,12 +52,17 @@ export function flow(rows: FlowRow[], stageOrder: string[], keep = 5): Flow {
     for (const [from, to] of [[at(0, r.source), at(1, r.benefit)], [at(1, r.benefit), at(2, r.stage)]] as const) {
       if (from < 0 || to < 0) continue;
       const key = `${from}>${to}`;
-      links.set(key, { from, to, value: (links.get(key)?.value ?? 0) + w(r) });
+      const was = links.get(key);
+      links.set(key, { from, to, value: (was?.value ?? 0) + w(r), keys: r.key === undefined ? was?.keys ?? [] : [...(was?.keys ?? []), r.key] });
     }
   }
-  const folded = new Map<string, number>();
-  for (const r of rows) if (!top.has(r.benefit) && w(r) > 0) folded.set(r.benefit, (folded.get(r.benefit) ?? 0) + w(r));
-  const other = [...folded].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+  const folded = new Map<string, { value: number; keys: string[] }>();
+  for (const r of rows) {
+    if (top.has(r.benefit) || w(r) <= 0) continue;
+    const was = folded.get(r.benefit) ?? { value: 0, keys: [] };
+    folded.set(r.benefit, { value: was.value + w(r), keys: r.key === undefined ? was.keys : [...was.keys, r.key] });
+  }
+  const other = [...folded].map(([label, x]) => ({ label, ...x })).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
   return { nodes, links: [...links.values()].sort((a, b) => a.from - b.from || a.to - b.to), total: named.reduce((t, r) => t + w(r), 0), other };
 }
 

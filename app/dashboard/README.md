@@ -16,6 +16,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | dashboard-data.ts | gathers, from what the screens already hold (the View), the counts and splits the Dashboard draws (DECISIONS 301): the journey of a gift, the figure tiles... |
 | dashboard-page.ts | draws the Dashboard (DECISIONS 301): the journey of a gift from payment to delivered outcome with one fulfilment score and how much is late at each stage,... |
 | dashboard-readonly.ts | the Dashboard for a person who may only see dashboards (DECISIONS 379): the same figures, with nothing that leads to a page or a change they may not open |
+| flow-open.ts | a click (or Enter, or Space) on a part of the two Dashboard charts opens the Gifts list with only the gifts in that part (DECISIONS 412) |
 | line-chart.ts | a line chart for the Dashboard's trends (DECISIONS 304), drawn as SVG with no library: one or more lines over months, with a hairline grid, a value at the... |
 | month-bars.ts | draws payments received each month as one straight bar for the month, coloured by benefit in soft blends, with a legend, totals and a table (DECISIONS 406, 408) |
 | orders-card.ts | the "Orders won each month" card of the Dashboard: three switches (new recurring, new one-off, ongoing payments), how the last month compares, and the... |

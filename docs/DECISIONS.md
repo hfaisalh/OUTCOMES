@@ -1618,3 +1618,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - By value, a gift weighs what has been paid on it so far: a one-off payment its own value, a recurring plan the sum of its payments. The blocks, bands, the five named benefits and Other benefits all follow value, so a few large gifts outweigh many small ones.
 - Currencies are never added together (DECISIONS 270). The river uses the commonest currency, and a line under it says how many gifts were paid in another currency and are left out.
 - Values are for reference only (DECISIONS 81) and shown in whole units. The Gifts switch gives the earlier count view unchanged.
+
+412. (01/12/26) The two charts under "Where gifts come from and go" open the gifts behind them (Faisal's request).
+- River: a click on a name (how it is paid, a benefit, where it stands), on a band between two names, or on a benefit listed under Other benefits opens the Gifts list with only those gifts. It follows the measure on screen: by value, gifts with nothing paid in the main currency are not in the band, so they are not opened either.
+- Orders won each month: a click on a month's bar opens the gifts with an order (or payment, when Ongoing is on) that month; a click on a legend entry opens that benefit's gifts across the twelve months. The switches that are on decide which.
+- The Gifts list shows a chip naming what was clicked; removing the chip shows every gift again (as DECISIONS 312). The names are buttons and the months take the keyboard, so nothing needs a mouse.

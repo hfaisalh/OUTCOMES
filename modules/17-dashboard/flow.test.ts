@@ -20,7 +20,7 @@ describe("the river", () => {
     expect(f.nodes.filter((n) => n.col === 1).map((n) => n.label)).toEqual(["Orphan", "Goat", OTHER_BENEFITS]);
   });
   it("says what Other benefits holds, with each count (DECISIONS 410)", () => {
-    expect(f.other).toEqual([{ label: "Pump", value: 1 }]);
+    expect(f.other).toEqual([{ label: "Pump", value: 1, keys: [] }]);
   });
   it("keeps the stages in the order given and leaves out empty ones", () => {
     expect(flow([row("a", "b", "Allocated")], ["Waiting", "Allocated"]).nodes.filter((n) => n.col === 2).map((n) => n.label)).toEqual(["Allocated"]);
@@ -36,10 +36,24 @@ describe("the river by value (DECISIONS 411)", () => {
   });
   it("names the benefits with the most value, not the most gifts, and folds the rest by value", () => {
     expect(f.nodes.filter((n) => n.col === 1).map((n) => [n.label, n.value])).toEqual([["Pump", 900], ["Orphan", 300], [OTHER_BENEFITS, 90]]);
-    expect(f.other).toEqual([{ label: "Goat", value: 90 }]);
+    expect(f.other).toEqual([{ label: "Goat", value: 90, keys: [] }]);
   });
   it("leaves a gift with no value paid out of the bands", () => {
     expect(flow([v("a", "b", "Waiting", 0)], ["Waiting"]).links).toEqual([]);
+  });
+});
+
+describe("opening the gifts behind the river (DECISIONS 412)", () => {
+  const k = (source: string, benefit: string, stage: string, key: string) => ({ source, benefit, stage, key });
+  const f = flow([k("Recurring", "Orphan", "Waiting", "sub:1"), k("One payment", "Orphan", "Allocated", "a"), k("One payment", "Pump", "Waiting", "b"), k("One payment", "Goat", "Waiting", "c")], ["Waiting", "Allocated"], 1);
+  it("keeps the keys of the gifts in each block and band", () => {
+    expect(f.nodes.find((n) => n.label === "Orphan")?.keys).toEqual(["sub:1", "a"]);
+    expect(f.nodes.find((n) => n.label === "One payment")?.keys).toEqual(["a", "b", "c"]);
+    const at = (l: string) => f.nodes.findIndex((n) => n.label === l);
+    expect(f.links.find((l) => l.from === at("One payment") && l.to === at(OTHER_BENEFITS))?.keys).toEqual(["b", "c"]);
+  });
+  it("keeps the keys of each benefit folded into Other benefits", () => {
+    expect(f.other).toEqual([{ label: "Goat", value: 1, keys: ["c"] }, { label: "Pump", value: 1, keys: ["b"] }]);
   });
 });
 

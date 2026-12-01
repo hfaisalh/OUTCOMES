@@ -8,6 +8,7 @@
  * - Rule (DECISIONS 408): only the bands and blocks stretch with the card. Names and numbers are ordinary page text, so they stay the app's own size on any screen.
  * - Rule: identity is never by colour alone: every block is labelled with its name and number, and there is a table.
  * - Rule (DECISIONS 410): "Other benefits" says what it holds: a line under the chart names each one with its count, and so does the label's hover.
+ * - Rule (DECISIONS 412): every name, band and folded benefit opens the Gifts list with only its gifts (app/dashboard/flow-open.ts). The names are buttons, so a keyboard reaches them too.
  * - Rule: how a gift is paid and the benefits take the categorical colours in a fixed order; where a gift stands takes one hue, light to dark, because those steps have an order.
  */
 
@@ -37,6 +38,8 @@ function colours(f: Flow): string[] {
 
 // "Hifz 12, Small Pump 8": the benefits folded into Other benefits, largest first.
 const otherText = (f: Flow, n: (x: number) => string): string => f.other.map((o) => `${o.label} ${n(o.value)}`).join(", ");
+// The same list as buttons, each opening the gifts of that one benefit.
+const otherButtons = (f: Flow, n: (x: number) => string): string => f.other.map((o, i) => `<button type="button" class="flow-open" data-flow-other="${i}" title="Open these gifts">${esc(o.label)} ${n(o.value)}</button>`).join(", ");
 
 export function riverChart(f: Flow, heads: [string, string, string], m: RiverMeasure = { by: "gifts" }): string {
   // Value is shown in whole units of money (for reference only, DECISIONS 81); a count as a plain number.
@@ -66,7 +69,7 @@ export function riverChart(f: Flow, heads: [string, string, string], m: RiverMea
     const x1 = a.x + BAR, x2 = b.x, mid = (x1 + x2) / 2;
     const words = `${f.nodes[l.from]!.label} to ${f.nodes[l.to]!.label}: ${n(l.value)}`;
     return `<linearGradient id="flow${k}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}"><stop offset="0" style="stop-color:${fill[l.from]}"/><stop offset="1" style="stop-color:${fill[l.to]}"/></linearGradient>
-      <path class="flow-band" fill="url(#flow${k})" d="M${x1} ${y1}C${mid} ${y1},${mid} ${y2},${x2} ${y2}V${y2 + hb}C${mid} ${y2 + hb},${mid} ${y1 + ha},${x1} ${y1 + ha}Z"><title>${esc(words)}</title></path>`;
+      <path class="flow-band" data-flow-link="${k}" fill="url(#flow${k})" d="M${x1} ${y1}C${mid} ${y1},${mid} ${y2},${x2} ${y2}V${y2 + hb}C${mid} ${y2 + hb},${mid} ${y1 + ha},${x1} ${y1 + ha}Z"><title>${esc(words)}</title></path>`;
   }).join("");
   const blocks = f.nodes.map((node, i) => {
     const b = box.get(i)!;
@@ -76,11 +79,11 @@ export function riverChart(f: Flow, heads: [string, string, string], m: RiverMea
     const b = box.get(i)!, right = node.col === 2;
     const at = right ? `right:${((BAR + 6) / W) * 100}%` : `left:${((b.x + BAR + 6) / W) * 100}%`;
     const tip = node.label === OTHER_BENEFITS && f.other.length ? ` title="${esc(otherText(f, n))}"` : "";
-    return `<span class="flow-label c${node.col}"${tip} style="${at};top:${((b.y + b.h / 2) / H) * 100}%">${esc(node.label)} <b>${n(node.value)}</b></span>`;
+    return `<button type="button" class="flow-label c${node.col}" data-flow-node="${i}"${tip || ` title="Open these gifts"`} style="${at};top:${((b.y + b.h / 2) / H) * 100}%">${esc(node.label)} <b>${n(node.value)}</b></button>`;
   }).join("");
   const rows = f.links.map((l) => `<tr><td>${esc(f.nodes[l.from]!.label)}</td><td>${esc(f.nodes[l.to]!.label)}</td><td class="num">${n(l.value)}</td></tr>`).join("");
   return `<div class="flow-scroll"><div class="flow"><div class="flow-heads">${heads.map((h) => `<span>${esc(h)}</span>`).join("")}</div>
       <div class="flow-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${n(f.total)}${m.by === "value" ? " of gifts" : " gifts"} flowing from ${heads[0]} to ${heads[1]} to ${heads[2]}. The table below gives every figure.`)}"><g>${bands}</g>${blocks}</svg>${labels}</div></div></div>
-    ${f.other.length ? `<p class="muted flow-other"><b>${OTHER_BENEFITS}:</b> ${esc(otherText(f, n))}</p>` : ""}
+    ${f.other.length ? `<p class="muted flow-other"><b>${OTHER_BENEFITS}:</b> ${otherButtons(f, n)}</p>` : ""}
     <details class="dash-tbl"><summary>View as a table</summary><table><thead><tr><th>From</th><th>To</th><th class="num">${m.by === "value" ? "Value" : "Gifts"}</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 }
