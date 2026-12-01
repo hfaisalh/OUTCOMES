@@ -14,6 +14,8 @@ import { shell } from "../shell";
 import { dropWindow, putWindow } from "../shared/windows";
 import { forgetWindowTab } from "../shared/window-tabs-events";
 import { state } from "../state";
+import { deliveryFlags } from "../../modules/12-progress/progress";
+import { standingsOf } from "../allocation/progress-page";
 import { fundersWindowHtml } from "./funders-window";
 import { newProposalHtml, proposalWindowHtml } from "./proposal-window";
 import { proposalsUi } from "./proposals-ui";
@@ -36,9 +38,14 @@ export function renderProposals(): void {
   if (ui.open === "") return dropWindow(root);
   const html = ui.open === "funders" ? fundersWindowHtml(state.proposals, ui.funderId, knownItems(), ui.error)
     : ui.open === "new" ? newProposalHtml(state.proposals, ui.error)
-    : proposalWindowHtml({ proposals: state.proposals, id: ui.id, chosenTab: state.winTabs["prp"], partners: partners(), workOrders: state.workOrders, assignedTo: (key) => { const a = state.assignments.records.find((x) => x.key === key); return a ? partners().find((p) => p.id === a.partnerId)?.name ?? a.partnerId : ""; }, canApprove: canApprove(), today: new Date().toISOString().slice(0, 10), error: ui.error });
+    : proposalWindowHtml({ stageOf: stageReader(), proposals: state.proposals, id: ui.id, chosenTab: state.winTabs["prp"], partners: partners(), workOrders: state.workOrders, assignedTo: (key) => { const a = state.assignments.records.find((x) => x.key === key); return a ? partners().find((p) => p.id === a.partnerId)?.name ?? a.partnerId : ""; }, canApprove: canApprove(), today: new Date().toISOString().slice(0, 10), error: ui.error });
   putWindow(root, html);
   for (const k of root.querySelectorAll<HTMLSelectElement>("[data-prp-kind]")) showMonths(k);
+}
+// Delivered and complete, read the way the Progress page reads them, so the two never disagree.
+function stageReader(): (key: string) => { delivered: boolean; complete: boolean } {
+  const byKey = new Map(standingsOf(view()).map((s) => [s.key, s]));
+  return (key) => { const s = byKey.get(key); return { delivered: !!s && deliveryFlags(s).delivered, complete: s?.complete === true }; };
 }
 function close(): void { proposalsUi.open = ""; proposalsUi.error = ""; forgetWindowTab("prp"); dropWindow(document.getElementById("prp-root")); }
 // Months is asked only for a line that runs monthly.

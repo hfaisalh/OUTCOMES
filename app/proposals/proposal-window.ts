@@ -17,7 +17,7 @@ import { itemsTab } from "./proposal-items";
 import { overviewTab } from "./proposal-overview";
 import { partnersTab } from "./proposal-partners";
 import { paymentsTab } from "./proposal-payments";
-import { progressRows, progressTab } from "./proposal-progress";
+import { progressRows, progressTab, type StageOf } from "./proposal-progress";
 
 export interface ProposalWindowData {
   proposals: Proposals;
@@ -26,6 +26,7 @@ export interface ProposalWindowData {
   partners: { id: string; name: string }[];
   workOrders: WorkOrder[];
   assignedTo: (key: string) => string; // the partner's name a gift is assigned to, "" when none
+  stageOf?: StageOf; // whether a gift is delivered and complete, from the Progress page's reading
   canApprove: boolean;
   today: string;
   error: string;
@@ -52,7 +53,7 @@ export function proposalWindowHtml(d: ProposalWindowData): string {
       ${panel("items", itemsTab(p, funder, partnerName))}
       ${panel("partners", partnersTab(p, d.partners))}
       ${panel("payments", paymentsTab(p, d.canApprove, d.today))}
-      ${panel("progress", progressTab(p, funderName, progressRows(p, d.workOrders, d.assignedTo)))}
+      ${panel("progress", progressTab(p, funderName, progressRows(p, d.workOrders, d.assignedTo, d.stageOf)))}
       ${panel("log", closeTab(p, d.proposals.records.filter((x) => x.id !== p.id && !x.closeOut).map((x) => ({ id: x.id, name: x.name })), partnerName, d.canApprove))}</div></div></div>`;
 }
 

@@ -31,7 +31,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | PR3 | Assignment: the partner chosen on the proposal is offered first; one batch per release per partner | Medium | Built 01/12/26 |
 | PR4 | Proposals page and proposal window (Overview, Items, Partners, Payments, Progress, Close and log); Funders and price lists | Large | Built 01/12/26; clicked through end to end in the demo |
 | PR5 | Partner screen: price requests ("not an order") | Medium | Built 01/12/26 |
-| PR6 | Funder report: delivered against agreed, across partners | Medium | First part built 01/12/26: agreed, released, work orders and partners per line, as text to copy, and Open these gifts. Still to add: delivered and reported counts from Progress |
+| PR6 | Funder report: delivered against agreed, across partners | Medium | Built 01/12/26: per line agreed, released, work orders, partners, delivered and complete (read as the Progress page reads them), as text to copy, and Open these gifts |
 | PR7 | Connect the CRM: B2B gift type to proposal payments; funders, catalogues and proposals read from the CRM | Small | Waits for the CRM developer |
 
 ## Suggested order (parked 30/11/26, to be built when Faisal says)

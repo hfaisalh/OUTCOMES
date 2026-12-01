@@ -13,6 +13,7 @@ import type { View } from "../shared/pages";
 import { fundersWindowHtml } from "./funders-window";
 import { proposalsPage } from "./proposals-page";
 import { newProposalHtml, proposalWindowHtml } from "./proposal-window";
+import { funderReport, progressRows } from "./proposal-progress";
 
 const view = (proposals: ReturnType<typeof sampleDraft>): View => ({ proposals, workOrders: [] } as unknown as View);
 const win = (ps: ReturnType<typeof sampleDraft>, canApprove = true) => proposalWindowHtml({ proposals: ps, id: "P-0001", partners: [{ id: "PRT-B", name: "Sample Builders" }, { id: "PRT-C", name: "Sample Care" }], workOrders: [], assignedTo: () => "", canApprove, today: "2027-02-01", error: "" });
@@ -70,5 +71,15 @@ describe("the partner's price requests", () => {
     const html = priceRequestsCardHtml({ priceRequests: partnerRequests(ps, "PRT-B") } as never, "");
     expect(html).toContain("These are price requests, not orders. Do not start any work.");
     expect(html).not.toMatch(/150|Sample Foundation/);
+  });
+});
+
+describe("progress for the funder", () => {
+  it("counts each line's gifts delivered and complete, and says so in the report", () => {
+    const r = step(sampleApproved(), { action: "prp-pay", id: "P-0001", date: "2027-02-03", amount: 3600 });
+    const made = r.releases[0]!.lines.map((l) => ({ key: l.lineId, subscriptionId: l.subscriptionId, proposal: r.releases[0]!.extras[l.lineId]!.proposal })) as never[];
+    const rows = progressRows(r.value.records[0]!, made, () => "Sample Builders", (key) => ({ delivered: key === "P-0001-L1-T1", complete: false }));
+    expect(rows.map((x) => [x.item, x.delivered, x.complete, x.keys])).toEqual([["Small Pump", 1, 0, ["P-0001-L1-T1"]], ["Orphan Sponsorship", 0, 0, ["sub:P-0001-L2"]]]);
+    expect(funderReport(r.value.records[0]!, "Sample Foundation", rows)).toContain("- Small Pump: agreed 40; released 20; being delivered by 1 partner; 1 of 1 gift delivered, 0 complete.");
   });
 });
