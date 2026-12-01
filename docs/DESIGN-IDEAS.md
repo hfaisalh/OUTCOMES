@@ -70,4 +70,8 @@ Looked at 01/12/26: the Code and Chill template shop (codeandchill.store, 231 te
 4. Sponsorship month grid (pattern 10).
 5. Dashboard: received against delivered, stacked by programme, country squares.
 
-Nothing here is built yet.
+## 6. Built
+
+| Batch | Date | What |
+|---|---|---|
+| 1 | 01/12/26 | Patterns 1, 3 and 5 (DECISIONS 404): Undo on the done message, stage tracker on the gift, chips in Needs attention |

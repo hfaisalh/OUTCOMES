@@ -8,6 +8,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | File | What it holds |
 |---|---|
 | api.ts | the page's calls to the OUTCOMES server (modules/00-platform/handlers.ts) |
+| chips.ts | a row of filter chips, each with the number behind it (DECISIONS 404) |
 | dates.ts | how dates are shown everywhere in OUTCOMES (DECISIONS 120): day, month and year in two digits each, 22/11/26, and 22/11/26 21:21 with a time |
 | dialog-focus.ts | the keyboard rules every window shares, in one place (DECISIONS 400): when a window opens, the keyboard moves into it; when it is redrawn and the keyboard... |
 | icons.ts | the icon set for items and outcomes (DECISIONS 107): an orphan, a student, a Hifz student, an Aalim, a university student, a small pump, a large pump, a... |

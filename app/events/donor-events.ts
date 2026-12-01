@@ -2,24 +2,22 @@
  * donor-events.ts
  *
  * What it does: the clicks and file choice for finding and answering the same donor (DECISIONS 403).
- * Who calls it: app/main.ts, once. Depends on: app/session/donor-finder.ts, the Salesforce files already read, the outcome change and the live reload.
- * Data flow: a click sends the listed donor numbers and the answer; the saved data is read again and the page redrawn.
+ * Who calls it: app/main.ts, once. Depends on: app/session/donor-finder.ts, the Salesforce files already read, undoable.ts and the live reload.
+ * Data flow: a click sends the listed donor numbers and the answer; the saved data is read again and Undo is offered.
  */
 
-import { draw } from "../draw/draw";
-import { outcomeChange } from "../outcomes/outcome-change";
 import { findDonors, sendDonorMatches } from "../session/donor-finder";
 import { reloadLive } from "../session/live";
 import { sfGifts } from "../session/salesforce";
 import { state } from "../state";
+import { changeWithUndo } from "./undoable";
 
-async function answer(pairs: string[][], how: string): Promise<void> {
-  await outcomeChange({ action: "donor-answer", answer: how, pairs });
-  const said = state.message;
-  if (state.live()) await reloadLive();
-  state.message = said;
-  draw();
-}
+const answer = (pairs: string[][], how: string): Promise<void> =>
+  changeWithUndo({
+    body: { action: "donor-answer", answer: how, pairs },
+    inverse: how === "undo" ? null : { action: "donor-answer", answer: "undo", pairs },
+    after: async () => { if (state.live()) await reloadLive(); },
+  });
 
 export function installDonorEvents(): void {
   document.addEventListener("change", (e) => {

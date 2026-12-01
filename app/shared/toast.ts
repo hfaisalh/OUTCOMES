@@ -7,12 +7,17 @@
  *
  * Rules:
  * - Rule: a toast is read out politely by a screen reader and never takes focus (role="status", aria-live="polite").
+ * - Rule: a change that has an exact opposite shows Undo beside the message, for 8 seconds (DECISIONS 404).
  * - Rule: it goes after 5 seconds, can be closed, and a person who asks for less motion gets no movement.
  * - Rule: a refusal (a message that starts with Not done, Cannot or could not) keeps the warning colour and stays 8 seconds, because it needs reading.
  */
 
 let shown = "";
 let timer: ReturnType<typeof setTimeout> | undefined;
+let undo: { message: string; run: () => void } | null = null;
+
+// Rule (DECISIONS 404): the next showing of this message carries an Undo button. It is shown again even if it was just shown without one.
+export function offerUndo(message: string, run: () => void): void { undo = { message, run }; shown = ""; }
 
 // Should this message be shown now? Only a new, non-empty one.
 export const wantsToast = (last: string, next: string): boolean => next.trim() !== "" && next !== last;
@@ -35,8 +40,14 @@ function show(message: string): void {
   const text = doc.createElement("span"); text.textContent = message;
   const x = doc.createElement("button"); x.type = "button"; x.className = "toast-x"; x.setAttribute("aria-label", "Close this message"); x.textContent = "×";
   x.addEventListener("click", () => t.remove());
-  t.append(text, x);
+  const back = !bad && undo?.message === message ? undo.run : null;
+  undo = null; // offered once
+  if (back) {
+    const b = doc.createElement("button"); b.type = "button"; b.className = "toast-undo"; b.textContent = "Undo";
+    b.addEventListener("click", () => { t.remove(); shown = ""; back(); });
+    t.append(text, b, x);
+  } else t.append(text, x);
   root.replaceChildren(t); // one at a time, so messages never pile up
   if (timer !== undefined) clearTimeout(timer);
-  timer = setTimeout(() => t.remove(), bad ? 8000 : 5000);
+  timer = setTimeout(() => t.remove(), bad || back ? 8000 : 5000);
 }

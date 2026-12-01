@@ -6,6 +6,7 @@
  * Depends on: app/state.ts, app/session/, app/outcomes/outcome-change.ts and app/events/filter-events.ts.
  */
 
+import { setPriority } from "./priority";
 import { type BenFilter } from "../beneficiaries/beneficiaries-page";
 import { renameCategory, renameFramework, setCategoryFramework, setItemFramework, setKeywords, updateTemplate, type FrameworkTemplate } from "../../modules/02-project-rules/categories";
 import { landingPage } from "../menu";
@@ -23,7 +24,7 @@ export function installChangeEvents(): void {
     const el = e.target as HTMLInputElement;
     if (el.dataset?.f) return onFilterInput(e);
     // The Priority switches (DECISIONS 285): a gift in its window, and a parked outcome in its row.
-    if (el.dataset?.giftPriority !== undefined) return void outcomeChange({ action: "gift-priority", key: el.dataset.giftPriority, on: el.checked }).then(() => { renderGiftWindow(); });
+    if (el.dataset?.giftPriority !== undefined) return void setPriority([el.dataset.giftPriority], el.checked).then(() => { renderGiftWindow(); });
     if (el.dataset?.stockPriority !== undefined) return clusterRequestThen(el.checked ? "Marked as priority: gifts take it first." : "Priority taken away.", { action: "alc-stock-priority", id: el.dataset.stockPriority, priority: el.checked });
     // The setting that places gifts only on beneficiaries that have an ID (DECISIONS 75).
     if (el.dataset?.paystall !== undefined) return void outcomeChange({ action: "set-pay-rule", key: "stallGifts", value: el.checked });

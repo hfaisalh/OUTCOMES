@@ -5,6 +5,7 @@
  * Who calls it: app/main.ts, once, at set-up (installGiftActions), which hands back applyExclusion for the window's bulk buttons. Depends on: app/shared/api.ts for the server calls and the rules in modules/04b-commitments and 01c-crm-connector (the same rules the server runs).
  * Data flow: a button click -> an apply function -> the server (live) or the rule on state.workOrders (demo) -> state.message -> draw().
  */
+import { offerUndo } from "../shared/toast";
 import { loadAttention, setCovers as setCoversApi, setExcluded, setLooked as setLookedApi, setManualApi, setParts as setPartsApi, setPeriodsApi } from "../shared/api";
 import { setCovers, setLooked, setParts, setPeriods } from "../../modules/04b-commitments/catch-up";
 import { setManual } from "../../modules/04b-commitments/parts";
@@ -26,11 +27,13 @@ export function installGiftActions({ state, draw, reloadLive, deriveDemoParts }:
   // Applies an exclude or restore to the chosen work orders, on the server when live, in the browser in the demo.
   async function applyExclusion(keys: string[], restoring: boolean, reason: string): Promise<void> {
     const word = restoring ? "Restored" : "Excluded";
+    let altered: string[] = []; // the payments this change really moved
     try {
       if (state.live()) {
         const r = await setExcluded(keys, restoring ? "restore" : "exclude", reason);
         const back = new Map(r.workOrders.map((w) => [w.key, w]));
         state.workOrders = state.workOrders.map((w) => back.get(w.key) ?? w);
+        altered = [...back.keys()];
         if (!restoring) state.review = state.review.filter((x) => !back.has(x.key));
         state.message = `${word} ${r.workOrders.length}.${r.skipped ? ` Skipped ${r.skipped}: ${r.firstError ?? ""}` : ""}`;
         await loadAttention().then((a) => (state.attention = a.items)).catch(() => undefined);
@@ -40,13 +43,15 @@ export function installGiftActions({ state, draw, reloadLive, deriveDemoParts }:
         state.workOrders = state.workOrders.map((w) => {
           if (!keys.includes(w.key)) return w;
           const r = restoring ? restoreWorkOrder(w) : excludeWorkOrder(w, reason, "Sample User", new Date().toISOString());
-          if ("order" in r) { done++; return r.order; }
+          if ("order" in r) { done++; altered.push(w.key); return r.order; }
           firstError ||= r.error;
           return w;
         });
         state.message = `${word} ${done}.${keys.length - done ? ` Skipped ${keys.length - done}: ${firstError}` : ""}`;
       }
       state.selected = state.selected.filter((k) => !keys.includes(k));
+      // Rule (DECISIONS 404): an exclusion can be undone. A restore cannot, because excluding again needs its reason.
+      if (!restoring && altered.length) { const moved = altered; offerUndo(state.message, () => void applyExclusion(moved, true, "")); }
     } catch (e) {
       state.message = e instanceof Error ? e.message : "That did not work.";
     }

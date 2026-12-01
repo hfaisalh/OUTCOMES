@@ -9,7 +9,7 @@
 import { giftKeysOfPayments } from "../gifts/gifts-page";
 import { NO_CRITERIA, type Criteria } from "../../modules/01c-crm-connector/filter";
 import { acceptSuggestions, removeCategory } from "../../modules/02-project-rules/categories";
-import { decideAttention, signOut, switchOrg, runPickupNow } from "../shared/api";
+import { signOut, switchOrg, runPickupNow } from "../shared/api";
 import { handlePartnerAction, switchView } from "../portal/partner-session";
 import { trendsAction } from "../dashboard/trends-session";
 import { areasAction } from "../dashboard/areas-session";
@@ -17,6 +17,8 @@ import { type PageId } from "../menu";
 import { type Filter } from "../shared/pages";
 import { renderAreasWindow } from "../dashboard/areas-window";
 import { state, saveMenuCollapsed } from "../state";
+import { markAttention } from "./mark-attention";
+import { setPriority } from "./priority";
 import { refresh, reloadLive, afterConfig, sortItem } from "../session/live";
 import { view } from "../session/view";
 import { outcomeChange } from "../outcomes/outcome-change";
@@ -72,10 +74,7 @@ function listClicks(target: HTMLElement, deps: PageClickDeps): unknown {
   // Needs attention: mark an entry reviewed or reopen it. Saved on the server.
   const attn = target.closest("[data-attn]") as HTMLElement | null;
   if (attn && attn.dataset.attn) {
-    void decideAttention(attn.dataset.attn, attn.dataset.attnAction === "reopen" ? "reopen" : "review")
-      .then((r) => (state.attention = r.items))
-      .catch((e) => (state.message = e instanceof Error ? e.message : "That did not work."))
-      .then(draw);
+    void markAttention(attn.dataset.attn, attn.dataset.attnAction === "reopen" ? "reopen" : "review");
     return;
   }
   // Exclude or restore work orders: one (its own button) or all ticked (the bulk bar). A reason is asked for once.
@@ -91,7 +90,7 @@ function listClicks(target: HTMLElement, deps: PageClickDeps): unknown {
     if (how === "priority-on" || how === "priority-off") {
       const keys = giftKeysOfPayments(view(), state.selected);
       if (keys.length === 0) { state.message = "None of the ticked gifts can be given priority."; return draw(); }
-      return void outcomeChange({ action: "gift-priority", keys, on: how === "priority-on" }).then(() => { state.selected = []; draw(); });
+      return void setPriority(keys, how === "priority-on").then(() => { state.selected = []; draw(); });
     }
     const restoring = (excl ? excl.dataset.exclAction : how) === "restore";
     const keys = excl ? [excl.dataset.excl as string] : [...state.selected];

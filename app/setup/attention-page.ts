@@ -9,8 +9,9 @@
 import type { AttentionItem } from "../../modules/04-triage/triage";
 import { money } from "../gifts/gift-money";
 import { shortDate } from "../shared/dates";
+import { chipRow } from "../shared/chips";
 import { answeredDonors, openDonors, sameDonorCard } from "./same-donor-card";
-import { esc, listBase, listBlock, metric, workflowPicker, type View } from "../shared/pages";
+import { esc, listBase, listBlock, workflowPicker, type View } from "../shared/pages";
 
 type Question = NonNullable<AttentionItem["continuation"]>;
 
@@ -67,14 +68,23 @@ export function attentionPage(v: View): string {
   const questions = open.length - rest.length;
   const donors = openDonors(v).length;
   const answered = answeredDonors(v);
+  const unsorted = open.filter((i) => i.kind === "unrouted");
+  const other = rest.filter((i) => i.kind !== "unrouted");
+  const reviewed = done.length + (v.donorMatches ?? []).filter((m) => m.answer).length;
+  const tab = v.attnTab ?? "all";
+  const shows = (id: string): boolean => tab === "all" || tab === id;
+  const chips = chipRow("data-attn-tab", "Show", [{ id: "all", label: "All open", count: open.length + donors }, { id: "donors", label: "Same donor", count: donors }, { id: "sponsorship", label: "Sponsorship", count: questions }, { id: "items", label: "Items to sort", count: unsorted.length }, { id: "other", label: "Other", count: other.length }, { id: "reviewed", label: "Reviewed", count: reviewed }], tab);
+  const middle = tab === "items" ? unsorted : tab === "other" ? other : rest;
   const list = (l: AttentionItem[]): string => `<ul class="attn-list">${l.map((i) => entry(v, i)).join("")}</ul>`;
   return `
     <h1>Needs attention</h1>
     <p class="sub">Everything that needs a person, in one list. Nothing here is changed automatically. An item waiting for a category clears itself when you choose one.</p>
     ${v.message ? `<div class="note" role="status">${esc(v.message)}</div>` : ""}
-    <div class="metrics">${metric(open.length + donors, "Open", open.length + donors ? "warn" : "ok")}${metric(questions, "Sponsorship questions")}${metric(donors, "Donor questions")}${metric(open.filter((i) => i.kind === "unrouted").length, "Items to sort")}${metric(done.length + (v.donorMatches ?? []).filter((m) => m.answer).length, "Reviewed")}</div>
-    ${sameDonorCard(v)}
-    ${questionsCard(open)}
-    ${open.length === 0 && donors === 0 ? `<div class="card"><h2>Open</h2><div class="empty">All clear. Nothing needs a person right now. Anything that does will appear here.</div></div>` : rest.length ? `<div class="card"><h2>${questions || donors ? "Everything else" : "Open"}</h2>${list(rest)}</div>` : ""}
-    ${done.length || answered ? `<div class="card"><h2>Reviewed</h2>${done.length ? list(done) : ""}${answered}</div>` : ""}`;
+    ${chips}
+    ${shows("donors") ? sameDonorCard(v) : ""}
+    ${shows("sponsorship") ? questionsCard(open) : ""}
+    ${open.length === 0 && donors === 0 && tab === "all" ? `<div class="card"><h2>Open</h2><div class="empty">All clear. Nothing needs a person right now. Anything that does will appear here.</div></div>` : ""}
+    ${(tab === "all" || tab === "items" || tab === "other") && middle.length ? `<div class="card"><h2>${tab === "all" && (questions || donors) ? "Everything else" : "Open"}</h2>${list(middle)}</div>` : ""}
+    ${shows("reviewed") && (done.length || answered) ? `<div class="card"><h2>Reviewed</h2>${done.length ? list(done) : ""}${answered}</div>` : ""}
+    ${tab !== "all" && ({ donors, sponsorship: questions, items: unsorted.length, other: other.length, reviewed } as Record<string, number>)[tab] === 0 ? `<div class="card"><div class="empty">Nothing here.<br><button type="button" data-attn-tab="all">Show all open</button></div></div>` : ""}`;
 }

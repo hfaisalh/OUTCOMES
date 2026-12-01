@@ -11,6 +11,7 @@
  */
 
 import { isStrong, type DonorMatch } from "../../modules/28-salesforce-import/donor-match";
+import { chipRow } from "../shared/chips";
 import { esc, type View } from "../shared/pages";
 
 const NAME_WORDS = { same: "same name", part: "part of the name the same", different: "different name", unknown: "CRM name not known" } as const;
@@ -51,10 +52,17 @@ export const openDonors = (v: View): DonorMatch[] => (v.donorMatches ?? []).filt
 export function sameDonorCard(v: View): string {
   const open = openDonors(v);
   if (open.length === 0) return "";
+  // Gifts on both sides: the same person is really held twice, so these matter most.
+  const both = (m: DonorMatch): boolean => v.workOrders.some((w) => w.supporterId === `SF-${m.donorNo}`) && v.workOrders.some((w) => !w.source && w.supporterId === m.crmId);
+  const tabs: [string, string, DonorMatch[]][] = [["all", "All", open], ["both", "Gifts on both sides", open.filter(both)], ["strong", "Order and name agree", open.filter(isStrong)], ["check", "Check these", open.filter((m) => !isStrong(m))]];
+  const tab = v.donorTab ?? "all";
+  const shown = tabs.find(([id]) => id === tab)?.[2] ?? open;
   return `<div class="card cq"><h2>Is this the same donor?</h2>
     <p class="muted">A donor in Salesforce may be a donor in the CRM. Same donor moves their Salesforce gifts to the CRM donor. You can undo any answer below.</p>
-    ${group(v, "Order number and name agree", "The safest ones. Look down the list before answering them together.", open.filter(isStrong), true)}
-    ${group(v, "Check these", "The name differs or is only partly the same, there is no shared order, or the orders point to more than one donor. Check in the CRM and Salesforce.", open.filter((m) => !isStrong(m)), false)}</div>`;
+    ${chipRow("data-donor-tab", "Which donors", tabs.map(([id, label, list]) => ({ id, label, count: list.length })), tab)}
+    ${shown.length === 0 ? `<div class="empty">None of these.</div>` : ""}
+    ${group(v, "Order number and name agree", "The safest ones. Look down the list before answering them together.", shown.filter(isStrong), true)}
+    ${group(v, "Check these", "The name differs or is only partly the same, there is no shared order, or the orders point to more than one donor. Check in the CRM and Salesforce.", shown.filter((m) => !isStrong(m)), false)}</div>`;
 }
 
 export function answeredDonors(v: View): string {

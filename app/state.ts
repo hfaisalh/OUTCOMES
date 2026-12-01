@@ -91,6 +91,7 @@ export const state = {
   criteria: { ...NO_CRITERIA } as Criteria, // the Work orders filter boxes
   scopeCriteria: {} as Record<string, Criteria>, // the filter boxes inside Needs attention entries, by list id
   selected: [] as string[], // work orders ticked for a bulk exclude or restore
+  attnTab: "all", donorTab: "all", // the chips of Needs attention (DECISIONS 404)
   openAttn: [] as string[], // Needs attention entries whose lines are open
   outcomes: [] as Outcome[], // what gifts are allocated to (DECISIONS 61)
   outcomeAllocations: [] as OutcomeAllocation[],

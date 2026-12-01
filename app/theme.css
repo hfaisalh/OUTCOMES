@@ -1045,6 +1045,7 @@ details.more{background:none;border:0;padding:0;box-shadow:none}
 /* A short message after something is done (DECISIONS 364). */
 .toast-root{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;display:grid;justify-items:center;width:min(560px,calc(100vw - 24px));pointer-events:none}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:12px;max-width:100%;padding:10px 14px;border-radius:12px;background:#172033;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.28);font-size:14px;line-height:1.4;animation:toast-in .22s var(--ease-out) both}
+.toast-undo{flex:none;min-height:32px;padding:0 12px;border:1px solid rgba(255,255,255,.4);border-radius:8px;background:transparent;color:#fff;font:inherit;font-weight:600;cursor:pointer}.toast-undo:hover{background:rgba(255,255,255,.14)}.toast-undo:focus-visible{outline:2px solid #fff;outline-offset:1px}@media (pointer:coarse){.toast-undo{min-height:44px}}
 .toast.bad{background:#8a1f1f}.toast span{min-width:0;overflow-wrap:anywhere}
 .toast-x{flex:none;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;width:32px;height:32px;border-radius:8px;cursor:pointer;opacity:.8}.toast-x:hover{opacity:1;background:rgba(255,255,255,.14)}.toast-x:focus-visible{outline:2px solid #fff;outline-offset:1px}
 @keyframes toast-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -1135,3 +1136,15 @@ details.pe-more{margin-top:12px}details.pe-more>.pe-grid{padding-top:6px;margin-
 /* Targets are at least 24px each way (WCAG 2.2) */
 .sortbtn{min-width:24px;justify-content:center}summary{padding-block:3px}
 .pf-box:focus,.wf-modal-box:focus{outline:none}
+
+/* The stage tracker of a gift (DECISIONS 404): a line of steps, done, now and to come. */
+.track{container-type:inline-size;margin:2px 0 14px}.track ol{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));list-style:none;margin:0;padding:0}
+.track li{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;font-size:11px;color:var(--muted)}
+.track li::before{content:"";position:absolute;top:9px;right:50%;width:100%;height:2px;background:var(--line)}.track li:first-child::before{display:none}
+.track li.done::before,.track li.now::before{background:var(--accent)}
+.track i{position:relative;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-style:normal;font-size:11px;line-height:1}
+.track li.done i{border-color:var(--accent);background:var(--accent);color:#fff}.track li.now i{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-bg)}
+.track li.now{color:inherit;font-weight:700}.track p{margin:8px 0 0;font-size:12px;text-align:center}
+.gw-in .track li{animation:gw-rise .26s var(--ease-out) both}
+@container (max-width:620px){.track li:not(.now) span{display:none}.track li.now span{white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){.gw-in .track li{animation:none}}

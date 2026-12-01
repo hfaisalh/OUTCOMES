@@ -9,6 +9,13 @@
 import { state } from "../state";
 import { outcomeChange } from "../outcomes/outcome-change";
 import { draw } from "../draw/draw";
+import { changeWithUndo } from "./undoable";
+
+// Rule (DECISIONS 404): Undo is offered only for a gift that had no partner or place before. A move is put right by choosing again.
+const assignOne = (key: string, partnerId: string): Promise<void> =>
+  changeWithUndo({ body: { action: "asg-set", key, partnerId }, inverse: state.assignments.records.some((r) => r.key === key) ? null : { action: "asg-unassign", key }, said: "Assigned." });
+const allocateOne = (key: string, enrolmentId: string): Promise<void> =>
+  changeWithUndo({ body: { action: "alc-set", key, enrolmentId }, inverse: state.allocations.records.some((r) => r.key === key && r.to === undefined) ? null : { action: "alc-undo", key }, said: "Allocated." });
 
 export function installAssignEvents(): void {
   document.addEventListener("click", (e) => {
@@ -22,7 +29,7 @@ export function installAssignEvents(): void {
   });
   document.addEventListener("change", (e) => {
     const t = e.target as HTMLSelectElement | null;
-    if (t?.dataset?.asg === "set" && t.value !== "") void outcomeChange({ action: "asg-set", key: t.dataset.key ?? "", partnerId: t.value });
+    if (t?.dataset?.asg === "set" && t.value !== "") void assignOne(t.dataset.key ?? "", t.value);
     else if (t?.dataset?.asgf === "filter") { state.assignFilter = t.value; draw(); }
   });
 }
@@ -38,7 +45,7 @@ export function installAllocateEvents(): void {
   });
   document.addEventListener("change", (e) => {
     const t = e.target as HTMLSelectElement | null;
-    if (t?.dataset?.alc === "set" && t.value !== "") void outcomeChange({ action: "alc-set", key: t.dataset.key ?? "", enrolmentId: t.value });
+    if (t?.dataset?.alc === "set" && t.value !== "") void allocateOne(t.dataset.key ?? "", t.value);
     if (t?.dataset?.alc === "site") void outcomeChange({ action: "alc-site", outcomeRef: t.dataset.outcome ?? "", atSite: t.value });
     else if (t?.dataset?.allocf === "filter") { state.allocFilter = t.value; draw(); }
   });
