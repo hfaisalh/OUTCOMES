@@ -414,3 +414,32 @@ The partner that runs a top cluster (an institute). Sub clusters follow it. It d
 | `source` (work order and feed) | The preset that made it when not the CRM, for example `salesforce`. Absent: the CRM. A file can only call gifts of its own source missing |
 | `itemCatalogue` (saved setup) | Every item of the CRM catalogue, code and name only, kept at each upload (DECISIONS 387) |
 | `sfChoices` (saved setup) | What each Salesforce benefit became at the last upload (DECISIONS 388) |
+
+## Payment rules (DECISIONS 395, 399)
+
+`payRules` in the saved setup holds only what an organisation changed. The usual value applies otherwise (`modules/04b-commitments/pay-rules.ts`).
+
+| Field | Meaning | Usual |
+|---|---|---|
+| matchDays | A new plan first paid within this many days of the missed payment may carry the old one on | 45 |
+| holdDays | A cancelled plan keeps its place this many days past its expected payment | 7 |
+| orderDays | Uploaded gift with the CRM's order number and a date this close is the same gift | 7 |
+| alikeDays | Same item and price this close is held as a possible copy | 3 |
+| minGap, maxGap | Monthly payments are this far apart | 20, 95 |
+| activeDays | A plan read from payments is active if paid this recently | 45 |
+| monthsHeld | A single payment worth this many months is held | 3 |
+| maxQuantity | A larger quantity on a line is held | 24 |
+| joinParts | Same-day parts that add up to the monthly amount are one payment | on |
+| stallGifts | Stalled gifts are not offered a partner, and every late payment gets a reminder | off |
+
+## Stalled gift (DECISIONS 394, 399)
+
+A recurring gift whose next payment is more than the grace days late, only while `stallGifts` is on. Worked out each time, never saved.
+
+## Message status (DECISIONS 399)
+
+`queued` reads **Created** on screen: the message is made but not sent. Then `exported`, `sent` or `failed`. A gift's History event carries `message` (the instruction ID) so the message can be shown.
+
+## Joined same-day parts (DECISIONS 392)
+
+`transaction_ref` holds every part's reference ("DD-1 + DD-1A"); the line keeps the first part's ID.
