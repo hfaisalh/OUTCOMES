@@ -62,6 +62,7 @@ export interface WorkOrder {
   intention: string;
   subscriptionId: string;
   crmItem?: { id: string; name: string }; // the CRM item a gift was given under, when a person chose its benefit by hand (DECISIONS 384)
+  proposal?: { id: string; line: string; release: string; partnerId?: string }; // made by a proposal's release (DECISIONS 414): the proposal, its line, the tranche that released it and the partner chosen for the line
   sfDonor?: string; // the Salesforce donor number, when a person said it is a CRM donor and the gift moved to them (DECISIONS 403)
   crmSubscriptionId?: string; // the CRM's own plan ID, when a person joined this plan to an earlier one (DECISIONS 383)
   notContinuing?: string[]; // earlier plans a person said this one does not continue (DECISIONS 383)

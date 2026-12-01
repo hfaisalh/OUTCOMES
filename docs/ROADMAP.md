@@ -20,6 +20,20 @@ The gift journey is built from the CRM feed to a closed batch: work order, Assig
 
 After these: donor feedback (module 7 below), then partner data capture.
 
+## Proposals: B2B funding (agreed 01/12/26, DECISIONS 414)
+
+A funder (a B2B organisation or a sister entity) agrees a proposal; partners price its lines; each payment releases the work orders its payment term covers, into each item's own workflow. Built standalone first; the CRM connects later (a B2B gift type, a funder record, a catalogue per funder, a proposal record).
+
+| # | Step | Size | State |
+|---|---|---|---|
+| PR1 | Rules: funders and catalogues, proposals with add-only lines, versions and amendments, payment terms, payments and matching, price requests, release protocol, close-out | Large | Built 01/12/26 (modules/29-proposals) |
+| PR2 | Server: proposals saved with the setup; releases made into work orders by the import; partner answers price requests | Medium | To do |
+| PR3 | Assignment: the partner chosen on the proposal is offered first; one batch per release per partner | Medium | To do |
+| PR4 | Proposals page and proposal window (Overview, Items, Quotes, Payments, Progress, Close-out, Log); Funders and catalogues | Large | To do |
+| PR5 | Partner screen: price requests ("not an order") | Medium | To do |
+| PR6 | Funder report: delivered against agreed, across partners | Medium | To do |
+| PR7 | Connect the CRM: B2B gift type to proposal payments; funders, catalogues and proposals read from the CRM | Small | Waits for the CRM developer |
+
 ## Suggested order (parked 30/11/26, to be built when Faisal says)
 
 | # | Step | What it covers | Can it be built unattended? |
