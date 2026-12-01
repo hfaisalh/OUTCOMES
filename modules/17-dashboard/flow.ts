@@ -1,0 +1,71 @@
+/**
+ * flow.ts
+ *
+ * What it does: the numbers behind the river chart (DECISIONS 406): how gifts to fulfil flow from the way they are paid, to the benefit, to where each stands now; and the gifts received each month by benefit.
+ * Who calls it: app/dashboard/dashboard-data.ts and the tests. Depends on: nothing. Pure.
+ * Data flow: one row for each gift in; columns of totals and the links between them out.
+ *
+ * Rules:
+ * - Rule: every gift is counted once in each column, so the three columns add up to the same total.
+ * - Rule: only the largest benefits are named. The rest are folded into "Other benefits".
+ */
+
+export const OTHER_BENEFITS = "Other benefits";
+
+export interface FlowRow { source: string; benefit: string; stage: string }
+export interface FlowNode { col: 0 | 1 | 2; label: string; value: number }
+export interface FlowLink { from: number; to: number; value: number } // positions in `nodes`
+export interface Flow { nodes: FlowNode[]; links: FlowLink[]; total: number }
+
+// The largest names first (ties by name), the rest folded.
+export function topNames(names: string[], keep: number): Set<string> {
+  const count = new Map<string, number>();
+  for (const n of names) count.set(n, (count.get(n) ?? 0) + 1);
+  return new Set([...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, keep).map(([n]) => n));
+}
+
+export function flow(rows: FlowRow[], stageOrder: string[], keep = 5): Flow {
+  const top = topNames(rows.map((r) => r.benefit), keep);
+  const named = rows.map((r) => ({ ...r, benefit: top.has(r.benefit) ? r.benefit : OTHER_BENEFITS }));
+  const nodes: FlowNode[] = [];
+  const column = (col: 0 | 1 | 2, labels: string[], of: (r: FlowRow) => string): void => {
+    for (const label of labels) {
+      const value = named.filter((r) => of(r) === label).length;
+      if (value > 0) nodes.push({ col, label, value });
+    }
+  };
+  const bySize = (of: (r: FlowRow) => string): string[] => {
+    const all = [...new Set(named.map(of))];
+    return all.sort((a, b) => Number(a === OTHER_BENEFITS) - Number(b === OTHER_BENEFITS) || named.filter((r) => of(r) === b).length - named.filter((r) => of(r) === a).length || a.localeCompare(b));
+  };
+  column(0, bySize((r) => r.source), (r) => r.source);
+  column(1, bySize((r) => r.benefit), (r) => r.benefit);
+  column(2, stageOrder, (r) => r.stage);
+  const at = (col: number, label: string): number => nodes.findIndex((n) => n.col === col && n.label === label);
+  const links = new Map<string, FlowLink>();
+  for (const r of named) {
+    for (const [from, to] of [[at(0, r.source), at(1, r.benefit)], [at(1, r.benefit), at(2, r.stage)]] as const) {
+      if (from < 0 || to < 0) continue;
+      const key = `${from}>${to}`;
+      links.set(key, { from, to, value: (links.get(key)?.value ?? 0) + 1 });
+    }
+  }
+  return { nodes, links: [...links.values()].sort((a, b) => a.from - b.from || a.to - b.to), total: named.length };
+}
+
+// --- Gifts received each month ---
+export interface MonthStack { months: string[]; series: { label: string; values: number[] }[] }
+
+// The last `back` months up to today's, oldest first, as yyyy-mm.
+export function lastMonths(today: string, back: number): string[] {
+  const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7));
+  return Array.from({ length: back }, (_, i) => new Date(Date.UTC(y, m - back + i, 1)).toISOString().slice(0, 7));
+}
+
+export function monthStack(payments: { day: string; benefit: string }[], today: string, back = 12, keep = 4): MonthStack {
+  const months = lastMonths(today, back);
+  const inside = payments.filter((p) => months.includes(p.day.slice(0, 7)));
+  const top = topNames(inside.map((p) => p.benefit), keep);
+  const labels = [...top, ...(inside.some((p) => !top.has(p.benefit)) ? [OTHER_BENEFITS] : [])];
+  return { months, series: labels.map((label) => ({ label, values: months.map((m) => inside.filter((p) => p.day.slice(0, 7) === m && (label === OTHER_BENEFITS ? !top.has(p.benefit) : p.benefit === label)).length) })) };
+}

@@ -11,6 +11,8 @@ import type { DashData } from "./dashboard-data";
 import { dashboardData } from "./dashboard-data";
 import { donutHtml, dashIcon, kpiHtml, paint, ringHtml, type Kpi } from "./dash-charts";
 import { rejectionRate, type Stage } from "../../modules/17-dashboard/facts";
+import { monthBars } from "./month-bars";
+import { riverChart } from "./river-chart";
 import { noTrendsView, trendsCard, type TrendsView } from "./trends-card";
 import { esc, type View } from "../shared/pages";
 
@@ -58,6 +60,13 @@ function benefitJourney(d: DashData): string {
 function benefitsHtml(d: DashData): string {
   if (d.benefits.length === 0) return `<section class="dash-group" aria-label="Benefits"><h2 class="dash-h2">Benefits in the journey</h2><div class="dash-card"><p class="muted">No gift has been routed to a benefit yet. Once gifts are routed, each benefit's share and its journey appear here.</p></div></section>`;
   return `<section class="dash-group" aria-label="Benefits"><h2 class="dash-h2">Benefits in the journey</h2><div class="dash-two">${shareBars(d)}${benefitJourney(d)}</div></section>`;
+}
+
+// --- The river and the months (DECISIONS 406) ---
+function flowHtml(d: DashData): string {
+  return `<section class="dash-group" aria-label="How gifts flow"><h2 class="dash-h2">How gifts flow</h2>
+    <div class="dash-card dash-river">${riverChart(d.river, ["How it is paid", "Benefit", "Where it stands now"])}</div></section>
+    <section class="dash-group" aria-label="Payments each month"><h2 class="dash-h2">Payments each month</h2><div class="dash-card">${monthBars(d.monthly)}</div></section>`;
 }
 
 // --- The figure tiles ---
@@ -113,5 +122,5 @@ export function dashboardPage(v: View, trends: TrendsView = noTrendsView()): str
 
 // The page from its figures, so it can be tested and looked at with any numbers.
 export function dashboardHtml(d: DashData, trends = ""): string {
-  return `<h1>Dashboard</h1><p class="sub">The work at a glance: where gifts are on their way to an outcome, who and what is funded, and what needs a person.</p>${journeyCard(d)}${benefitsHtml(d)}${trends}${tilesHtml(d)}${splitsHtml(d)}`;
+  return `<h1>Dashboard</h1><p class="sub">The work at a glance: where gifts are on their way to an outcome, who and what is funded, and what needs a person.</p>${journeyCard(d)}${flowHtml(d)}${benefitsHtml(d)}${trends}${tilesHtml(d)}${splitsHtml(d)}`;
 }

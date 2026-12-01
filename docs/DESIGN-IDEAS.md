@@ -31,7 +31,7 @@ Looked at 01/12/26: the Code and Chill template shop (codeandchill.store, 231 te
 | Gauges and scales | Accord: a ticked half dial. Cohora: small rings with a percent | Rings for batch progress. Avoid large dials |
 | Maps | Wynlo: countries as equal squares, darker means more, ranked list beside it | Yes: beneficiaries and pumps by country. Simpler and clearer than a drawn map |
 | Radar charts | Not seen | Not advised: hard to read and compare |
-| River (stream) charts | Not seen | Not advised yet: a stacked bar by month says the same more clearly |
+| River (stream) charts | Not seen | Built as a flow river on the Dashboard at Faisal's request (DECISIONS 406) |
 | Fund buckets | Walto budgets and savings goals | Yes, see pattern 8 |
 
 ## 3. Look and feel
@@ -75,3 +75,4 @@ Looked at 01/12/26: the Code and Chill template shop (codeandchill.store, 231 te
 | Batch | Date | What |
 |---|---|---|
 | 1 | 01/12/26 | Patterns 1, 3 and 5 (DECISIONS 404): Undo on the done message, stage tracker on the gift, chips in Needs attention |
+| 1b | 01/12/26 | Colour blends, river chart of how gifts flow, monthly stacked bars (DECISIONS 406) |

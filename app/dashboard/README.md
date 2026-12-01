@@ -17,6 +17,8 @@ Where things are in this folder. Each file's own header says what it does, who c
 | dashboard-page.ts | draws the Dashboard (DECISIONS 301): the journey of a gift from payment to delivered outcome with one fulfilment score and how much is late at each stage,... |
 | dashboard-readonly.ts | the Dashboard for a person who may only see dashboards (DECISIONS 379): the same figures, with nothing that leads to a page or a change they may not open |
 | line-chart.ts | a line chart for the Dashboard's trends (DECISIONS 304), drawn as SVG with no library: one or more lines over months, with a hairline grid, a value at the... |
+| month-bars.ts | draws payments received each month, stacked by benefit, with a legend, totals and a table (DECISIONS 406) |
+| river-chart.ts | draws the river chart (DECISIONS 406): three columns joined by flowing bands, thick in proportion to the number of gifts, with a table of the same figures |
 | scatter-chart.ts | "Gift age against stage" on the Dashboard (DECISIONS 311): a scatter of numbers |
 | scatter-open.ts | a click (or Enter, or Space) on a bubble of the "Gift age against stage" chart opens the Gifts list with only the gifts counted in that bubble (DECISIONS 312) |
 | setup-card.ts | the "Getting started" card at the top of the Dashboard (DECISIONS 296): six steps from an empty organisation to gifts reaching beneficiaries, each ticked... |

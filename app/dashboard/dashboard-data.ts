@@ -17,6 +17,7 @@ import { emptyEnrolments, itemRulesOf } from "../../modules/07-beneficiaries/enr
 import { missingFor } from "../../modules/07-beneficiaries/waiting";
 import type { SavedFeatures } from "../../modules/02-project-rules/kind-features";
 import { benefitShares, byAgeBand, fulfilmentScore, fundingLevels, journey, topParts, type BenefitShare, type JourneyCounts, type Part, type ReviewCounts, type Stage } from "../../modules/17-dashboard/facts";
+import { flow, monthStack, type Flow, type MonthStack } from "../../modules/17-dashboard/flow";
 import { totalText } from "../../modules/15-partner-costs/costs";
 import { isLate, rowsOf } from "../allocation/confirmation-rows";
 import { standingsOf } from "../allocation/progress-page";
@@ -49,6 +50,8 @@ export interface DashData {
   costs: string;
   costCount: number;
   benefits: BenefitView[];
+  river: Flow; // payment type, benefit, where each gift stands (DECISIONS 406)
+  monthly: MonthStack; // payments of the last twelve months by benefit
   splits: { funding: Part[]; clusters: Part[]; ages: Part[]; where: Part[]; plans: Part[]; partners: Part[] };
 }
 
@@ -152,8 +155,19 @@ export function dashboardData(v: View): DashData {
     icon: iconHtml(itemIcon(b.itemId, b.name, v.itemIcons, (v.outcomeTypes ?? []).find((t) => (per.get(b.itemId)?.framework ?? "") !== "" && t.frameworkIds.includes(per.get(b.itemId)?.framework ?? ""))?.icon ?? ""), b.name, "sm"),
     value: valueByCurrency(live.filter((w) => w.itemId === b.itemId)).text,
   }));
+  // --- The river: each gift to fulfil, by how it is paid, its benefit and where it stands (DECISIONS 406) ---
+  const standsAt = (key: string): string => {
+    const s = standByKey.get(key);
+    if (s?.complete) return "Complete";
+    if (s?.allocated) return s.stage === "review" || s.stage === "report" ? "In review and report" : "With the partner";
+    return rowByKey.get(key)?.st.state === "confirmed" ? "Confirmed, not allocated" : assignedKeys.has(key) ? "Waiting for the partner" : "Not assigned yet";
+  };
+  const river = flow(units.map((u) => ({ source: u.w.subscriptionId ? "Recurring" : "One payment", benefit: u.w.itemName || u.w.itemId, stage: standsAt(u.key) })), where.map((w) => w.label));
+  const monthly = monthStack(live.map((w) => ({ day: w.paidDate ?? "", benefit: w.itemName || w.itemId })), today);
+
   const partnerCosts = v.partnerCosts ?? [];
   return {
+    river, monthly,
     stages, score: fulfilmentScore(stages), counts, review,
     value: valueByCurrency(live).text,
     recurringActive: planCount("active"), plansStopped: recurring.filter((g) => ["cancelled", "paused", "completed"].includes(g.planStatus)).length,
