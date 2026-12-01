@@ -114,7 +114,7 @@ function readFields(reg: Register, kind: BeneficiaryKind, f: Fields, selfId: str
   const name = clean(f.name).slice(0, 80);
   if (name.length < 2) return { error: "Give a name." };
   const dob = kind === "person" ? clean(f.dob) : "";
-  if (dob !== "" && !validDate(dob)) return { error: "The date of birth is not a real date. Write it as YYYY-MM-DD." };
+  if (dob !== "" && !validDate(dob)) return { error: "The date of birth is not a real date. Choose it from the calendar." };
   const gender = clean(f.gender);
   if (gender !== "" && gender !== "female" && gender !== "male") return { error: "Gender is female, male, or empty." };
   let memberIds: string[] = [];

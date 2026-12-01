@@ -1607,3 +1607,9 @@ Faisal found the new river and monthly charts too large and their text out of st
 
 409. (01/12/26) The Dashboard counts orders won, apart from payments arriving on orders already held.
 Faisal: what matters for health is securing the first payment of a recurring gift, or a full one-off; once secured, the rest follows. The monthly chart becomes "Orders won each month" with three switches (new recurring, new one-off, ongoing payments; the first two on), the last complete month against the average of the three before it, and bars by benefit. A plan carried over, already past its first instalment, or first seen within 35 days of where its source's data begins is not counted as won.
+
+410. (01/12/26) Four fixes from Faisal's review: plan squares by instalment number, what Other benefits holds, checked cluster locations, and a calendar for dates.
+- A plan that starts late (its first payment held is instalment 9 of 10) is drawn by instalment number: the squares before the first held are pale green, "paid on the old site" when it was carried over, else "paid before these records", and are never shown as missed. A completed plan, like a paused or cancelled one, expects nothing after its last payment, so it has no orange or red squares. How many instalments count towards units is unchanged.
+- Under the river chart, a line names each benefit folded into "Other benefits" with its count, and the label's hover says the same.
+- The Location in each add row of the Clusters tab is the same checked place search as the cluster's Details (DECISIONS 274), so a typed place is checked from the start. Several place fields can now share one screen, each with its own hidden fields.
+- Date of birth in the beneficiary window is a date picker, shown in the browser's own day first format. The CSV check table shows dates day first (31/05/2015); either way is read back.

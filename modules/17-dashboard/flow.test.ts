@@ -19,6 +19,9 @@ describe("the river", () => {
   it("names the largest benefits and folds the rest, which comes last", () => {
     expect(f.nodes.filter((n) => n.col === 1).map((n) => n.label)).toEqual(["Orphan", "Goat", OTHER_BENEFITS]);
   });
+  it("says what Other benefits holds, with each count (DECISIONS 410)", () => {
+    expect(f.other).toEqual([{ label: "Pump", value: 1 }]);
+  });
   it("keeps the stages in the order given and leaves out empty ones", () => {
     expect(flow([row("a", "b", "Allocated")], ["Waiting", "Allocated"]).nodes.filter((n) => n.col === 2).map((n) => n.label)).toEqual(["Allocated"]);
   });

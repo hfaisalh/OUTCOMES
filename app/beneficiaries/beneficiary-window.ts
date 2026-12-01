@@ -17,16 +17,12 @@ import { winTabOf } from "../shared/window-tabs";
 import { forgetWindowTab } from "../shared/window-tabs-events";
 import { ensureVisible } from "../timeline/timeline-load";
 import { view } from "../session/view";
+import { placeOf } from "../shared/place-picker";
 
 // ---- The Beneficiaries page and its window (DECISIONS 163) ----
 // The window that adds or changes one beneficiary, drawn outside the page that is redrawn. `draft` keeps what was typed when a save is refused.
 // The place chosen in a place picker on screen (DECISIONS 274), as the fields a request carries: its id, and the place itself so the server can keep it once.
-export function placeOfWindow(): Record<string, unknown> {
-  const get = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
-  let location: unknown;
-  try { location = get("pe-location") === "" ? undefined : JSON.parse(get("pe-location")); } catch { location = undefined; }
-  return { locationId: get("pe-locationId"), ...(location ? { location } : {}) };
-}
+export const placeOfWindow = (): Record<string, unknown> => placeOf("pe");
 export function renderBenWindow(error = "", draft?: Partial<Beneficiary>): void {
   const w = state.benWin;
   let root = document.getElementById("ben-root");

@@ -7,7 +7,7 @@
  *
  * Rules:
  * - Rule: every gift is counted once in each column, so the three columns add up to the same total.
- * - Rule: only the largest benefits are named. The rest are folded into "Other benefits".
+ * - Rule: only the largest benefits are named. The rest are folded into "Other benefits", and what it holds is listed with each count (DECISIONS 410).
  */
 
 export const OTHER_BENEFITS = "Other benefits";
@@ -15,7 +15,7 @@ export const OTHER_BENEFITS = "Other benefits";
 export interface FlowRow { source: string; benefit: string; stage: string }
 export interface FlowNode { col: 0 | 1 | 2; label: string; value: number }
 export interface FlowLink { from: number; to: number; value: number } // positions in `nodes`
-export interface Flow { nodes: FlowNode[]; links: FlowLink[]; total: number }
+export interface Flow { nodes: FlowNode[]; links: FlowLink[]; total: number; other: { label: string; value: number }[] } // other: what "Other benefits" holds, largest first (DECISIONS 410)
 
 // The largest names first (ties by name), the rest folded.
 export function topNames(names: string[], keep: number): Set<string> {
@@ -50,7 +50,10 @@ export function flow(rows: FlowRow[], stageOrder: string[], keep = 5): Flow {
       links.set(key, { from, to, value: (links.get(key)?.value ?? 0) + 1 });
     }
   }
-  return { nodes, links: [...links.values()].sort((a, b) => a.from - b.from || a.to - b.to), total: named.length };
+  const folded = new Map<string, number>();
+  for (const r of rows) if (!top.has(r.benefit)) folded.set(r.benefit, (folded.get(r.benefit) ?? 0) + 1);
+  const other = [...folded].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+  return { nodes, links: [...links.values()].sort((a, b) => a.from - b.from || a.to - b.to), total: named.length, other };
 }
 
 // --- Gifts received each month ---

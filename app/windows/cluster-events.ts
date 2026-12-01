@@ -7,6 +7,7 @@
  */
 
 import { placeOfWindow } from "../beneficiaries/beneficiary-window";
+import { placeOf } from "../shared/place-picker";
 import { clusterStateOf } from "../../modules/06-projects/clusters";
 import { closedClusters, clusterUi } from "../projects/clusters-tab";
 import { state } from "../state";
@@ -40,12 +41,12 @@ export function installClusterEvents(): void {
       case "node-tab": clusterUi.nodeTab = b.dataset.tab === "inside" ? "inside" : b.dataset.tab === "people" ? "people" : b.dataset.tab === "outcomes" ? "outcomes" : b.dataset.tab === "received" ? "received" : "details"; clusterUi.adding = ""; return clusterView();
       case "node-save": return clusterRequestThen("Saved.", { action: "cluster-set", clusterId: id, name: val("cn-name"), label: val("cn-label"), place: val("cn-place"), ...placeOfWindow(), roles: val("cn-roles"), status: val("cn-status"), ...(document.getElementById("cn-partner") ? { partnerId: val("cn-partner") } : {}), ...(document.getElementById("cn-site") ? { atSite: val("cn-site") } : {}), ...(document.getElementById("cn-capacity") ? { capacity: val("cn-capacity") } : {}) });
       case "cluster-add": { // Rule: capacity belongs to the master cluster only, so a sub cluster is sent none.
-        if (id === "") return clusterRequest({ action: "cluster-add", name: val("cl-tname"), label: val("cl-tlabel"), parentId: "", place: val("cl-tplace"), capacity: val("cl-tcap") });
+        if (id === "") return clusterRequest({ action: "cluster-add", name: val("cl-tname"), label: val("cl-tlabel"), parentId: "", place: val("cl-tplace"), ...placeOf("cl-t"), capacity: val("cl-tcap") });
         closedClusters.delete(id);
         clusterUi.adding = "";
-        return clusterRequest({ action: "cluster-add", name: val("cl-sname"), label: val("cl-slabel"), parentId: id, place: val("cl-splace") });
+        return clusterRequest({ action: "cluster-add", name: val("cl-sname"), label: val("cl-slabel"), parentId: id, place: val("cl-splace"), ...placeOf("cl-s") });
       }
-      case "cluster-add-b": closedClusters.delete(id); return clusterRequest({ action: "cluster-add", name: val("cl-bname"), label: val("cl-blabel"), parentId: id, place: val("cl-bplace") });
+      case "cluster-add-b": closedClusters.delete(id); return clusterRequest({ action: "cluster-add", name: val("cl-bname"), label: val("cl-blabel"), parentId: id, place: val("cl-bplace"), ...placeOf("cl-b") });
       case "cluster-rm": return clusterRequest({ action: "cluster-remove", clusterId: id });
     }
   });

@@ -22,6 +22,13 @@ describe("the Area field", () => {
     expect(placeFieldHtml("pe-area", "Kasu", "", "A village or district")).toContain("Not a checked place yet");
     expect(placeFieldHtml("pe-area", "", "", "A village or district")).toContain("A village or district");
   });
+  it("gives a field on a shared screen its own hidden fields, and a compact one its title as the placeholder (DECISIONS 410)", () => {
+    const html = placeFieldHtml("cl-tplace", "", "", "hint", "Location", "cl-t", true);
+    expect(html).toContain('id="cl-t-locationId"');
+    expect(html).toContain('data-pl-key="cl-t"');
+    expect(html).toContain('placeholder="Location"');
+    expect(html).toContain('<span class="sr-only">Location</span>');
+  });
   it("draws each suggestion with its district, region and country, escaped", () => {
     const html = optionsHtml("pe-area", [kasur, { ...kasur, id: "osm:N2", name: "<b>x</b>" }]);
     expect(html).toContain("<b>Kasur</b>");

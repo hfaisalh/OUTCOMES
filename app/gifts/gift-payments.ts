@@ -33,7 +33,7 @@ function unitsCell(g: GiftRow, v: View): string {
 }
 
 // Units as a row of small pies (DECISIONS 85): one pie for each instalment of the plan, coloured by what has happened to it.
-// green = paid, blue = filled by a catch-up payment, orange = upcoming (expected, this month or later), red = missed, grey = a slice that is not this gift's.
+// pale green = paid before these records (on the old site), green = paid, blue = filled by a catch-up payment, orange = upcoming (expected, this month or later), red = missed, grey = a slice that is not this gift's.
 // Each pie has a slice for each part of a beneficiary and the gift's own parts are coloured. How the parts are shared out belongs to Allocation, not here.
 export function unitsVisual(g: GiftRow, v: View): string {
   const c = g.commitment;
@@ -45,9 +45,17 @@ export function unitsVisual(g: GiftRow, v: View): string {
   const slots = shares ? 1 : Math.max(1, fw.unitsPerBeneficiary);
   const held = shares ? 1 : Math.min(slots, Math.max(1, c.partsPerInstalment));
   const start = c.paidMonths[0] ?? now;
-  const count = Math.min(24, c.planned ?? Math.max(12, c.paid + 3));
-  const stopped = g.planStatus === "paused" || g.planStatus === "cancelled";
+  // Rule (DECISIONS 410): a plan whose payments carry their instalment numbers is drawn by number, so square 9 is instalment 9. The squares before the first one held were paid before
+  // these records begin (on the old site, when it was carried over), so they are never shown as missed. Without numbers, the squares run month by month from the first payment, as before.
+  const numbers = new Set(c.numbers), first = c.numbers[0] ?? 1, last = c.numbers[c.numbers.length - 1] ?? 0;
+  // Only when the plan starts late and its numbers are one run (a plan carried on under a new number counts again from 1, DECISIONS 397).
+  const byNumber = first > 1 && numbers.size === c.numbers.length;
+  const before = byNumber ? first - 1 : 0;
+  const count = Math.min(24, c.planned ?? Math.max(12, before + c.paid + 3));
+  // Rule: a paused or cancelled plan expects nothing after its last payment, and nor does a completed one.
+  const stopped = g.planStatus === "paused" || g.planStatus === "cancelled" || g.planStatus === "completed";
   const paid = new Set(c.paidMonths), caught = new Set(c.catchUpMonths);
+  const oldSite = c.carriedOver || c.prior !== null || c.legacyOpening;
   const pie = (cls: string, tip: string): string => {
     used.add(cls);
     // Rule (decision 201): one unit means a rounded square, not a pie.
@@ -58,17 +66,18 @@ export function unitsVisual(g: GiftRow, v: View): string {
   };
   const used = new Set<string>();
   const pies = Array.from({ length: count }, (_, i) => {
-    const m = plusMonths(start, i);
+    const m = plusMonths(start, i - before);
+    if (i < before) return pie("o", `Instalment ${i + 1}: paid before these records${oldSite ? ", on the old site" : ""}`);
     if (caught.has(m)) return pie("c", `Instalment ${i + 1}, ${m}: filled by a catch-up payment`);
-    if (paid.has(m)) return pie("p", `Instalment ${i + 1}, ${m}: paid`);
-    // Rule: while a plan is paused or cancelled, the months after the last payment are not expected, so they are not missed.
-    if (stopped && m > (c.paidMonths[c.paidMonths.length - 1] ?? "")) return pie("u", `Instalment ${i + 1}, ${m}: plan ${g.planStatus}, nothing expected`);
+    if (byNumber ? numbers.has(i + 1) : paid.has(m)) return pie("p", `Instalment ${i + 1}, ${m}: paid`);
+    // Rule: while a plan is paused, cancelled or completed, the months after the last payment are not expected, so they are not missed.
+    if (stopped && (byNumber ? i + 1 > last : m > (c.paidMonths[c.paidMonths.length - 1] ?? ""))) return pie("u", `Instalment ${i + 1}: plan ${g.planStatus}, nothing expected`);
     if (m < now) return pie("m", `Instalment ${i + 1}, ${m}: missed`);
     // Rule (DECISIONS 85, as in the Allocation month view): orange is expected. A month not paid yet, this month or later, is expected.
     return pie("e", `Instalment ${i + 1}, ${m}: ${m === now ? "due this month" : "upcoming"}`);
   }).join("");
   // Rule: the key names only the colours that appear, so a pump with no missed instalment does not explain red.
-  const names: [string, string][] = [["p", "paid"], ["c", "catch-up"], ["e", "upcoming"], ["m", "missed"], ["u", "nothing expected"], ["f", "not this gift\u2019s units"]];
+  const names: [string, string][] = [["o", oldSite ? "paid on the old site" : "paid before these records"], ["p", "paid"], ["c", "catch-up"], ["e", "upcoming"], ["m", "missed"], ["u", "nothing expected"], ["f", "not this gift\u2019s units"]];
   const key = `<div class="ukey muted">${names.filter(([k]) => used.has(k)).map(([k, n]) => `<i class="${k}"></i>${n}`).join(" ")}</div>`;
   return `<div class="upies">${pies}</div>${key}${shares ? `<div class="muted small">${unitsCell(g, v)}</div>` : ""}`;
 }

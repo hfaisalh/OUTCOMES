@@ -7,6 +7,7 @@
  * Rules:
  * - Rule (DECISIONS 408): only the bands and blocks stretch with the card. Names and numbers are ordinary page text, so they stay the app's own size on any screen.
  * - Rule: identity is never by colour alone: every block is labelled with its name and number, and there is a table.
+ * - Rule (DECISIONS 410): "Other benefits" says what it holds: a line under the chart names each one with its count, and so does the label's hover.
  * - Rule: how a gift is paid and the benefits take the categorical colours in a fixed order; where a gift stands takes one hue, light to dark, because those steps have an order.
  */
 
@@ -30,6 +31,9 @@ function colours(f: Flow): string[] {
     return faded(ORDINAL[Math.min(ORDINAL.length - 1, i)]!);
   });
 }
+
+// "Hifz 12, Small Pump 8": the benefits folded into Other benefits, largest first.
+const otherText = (f: Flow): string => f.other.map((o) => `${o.label} ${n(o.value)}`).join(", ");
 
 export function riverChart(f: Flow, heads: [string, string, string]): string {
   if (f.total === 0) return `<p class="muted">No gift has been routed yet. Once gifts are routed, they flow in here.</p>`;
@@ -66,10 +70,12 @@ export function riverChart(f: Flow, heads: [string, string, string]): string {
   const labels = f.nodes.map((node, i) => {
     const b = box.get(i)!, right = node.col === 2;
     const at = right ? `right:${((BAR + 6) / W) * 100}%` : `left:${((b.x + BAR + 6) / W) * 100}%`;
-    return `<span class="flow-label c${node.col}" style="${at};top:${((b.y + b.h / 2) / H) * 100}%">${esc(node.label)} <b>${n(node.value)}</b></span>`;
+    const tip = node.label === OTHER_BENEFITS && f.other.length ? ` title="${esc(otherText(f))}"` : "";
+    return `<span class="flow-label c${node.col}"${tip} style="${at};top:${((b.y + b.h / 2) / H) * 100}%">${esc(node.label)} <b>${n(node.value)}</b></span>`;
   }).join("");
   const rows = f.links.map((l) => `<tr><td>${esc(f.nodes[l.from]!.label)}</td><td>${esc(f.nodes[l.to]!.label)}</td><td class="num">${n(l.value)}</td></tr>`).join("");
   return `<div class="flow-scroll"><div class="flow"><div class="flow-heads">${heads.map((h) => `<span>${esc(h)}</span>`).join("")}</div>
       <div class="flow-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${n(f.total)} gifts flowing from ${heads[0]} to ${heads[1]} to ${heads[2]}. The table below gives every figure.`)}"><g>${bands}</g>${blocks}</svg>${labels}</div></div></div>
+    ${f.other.length ? `<p class="muted flow-other"><b>${OTHER_BENEFITS}:</b> ${esc(otherText(f))}</p>` : ""}
     <details class="dash-tbl"><summary>View as a table</summary><table><thead><tr><th>From</th><th>To</th><th class="num">Gifts</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 }

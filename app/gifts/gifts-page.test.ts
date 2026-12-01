@@ -110,6 +110,13 @@ describe("giftsPage", () => {
     expect(pumpWin).toContain("4 of 12 instalments paid, 33% of the whole item");
     expect(pumpWin).toContain('class="sq p"'); // one unit: rounded squares, not pies
     expect(pumpWin).not.toContain('<i class="c">'); // the key names only colours that appear
+    // DECISIONS 410: a completed pump whose last two instalments are held (9 and 10 of 10): the first eight were paid before these records, and nothing is missed or upcoming
+    const late = [9, 10].map((n) => sub(n, { instalmentCount: "10", frameworkId: "delivered-once", planStatus: "completed", paidDate: `2026-0${n - 1}-15 10:00:00` }));
+    const doneWin = giftDetailHtml(view({ workOrders: late, frameworks: fws.map((f) => (f.id === "delivered-once" ? { ...f, instalment: "share_of_whole" as const } : f)) }), "S9");
+    expect(doneWin.match(/class="sq o"/g)?.length).toBe(8);
+    expect(doneWin.match(/class="sq p"/g)?.length).toBe(2);
+    expect(doneWin).not.toContain('class="sq m"');
+    expect(doneWin).not.toContain('class="sq e"');
     // an item with no workflow is still at Gift
     expect(giftListHtml(view())).toContain('class="pill stage st-gift" title="Choose a workflow for its item">Gift</span>');
   });

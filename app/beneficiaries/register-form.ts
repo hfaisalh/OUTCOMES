@@ -28,7 +28,7 @@ export function registerFormHtml(rec: Partial<Beneficiary>, id: string, kind: Be
   const card = (title: string, fields: string, cls = ""): string => `<section class="gw-card rg-card${cls}"><h3>${title}</h3><div class="rg-grid">${fields}</div></section>`;
 
   // --- Cards of a person (the details an admission needs, from the orphan admission form, DECISIONS 164; more comes later through the partner portal) ---
-  const identity = card("Identity", `${input("rg-name", "Name", rec.name ?? "", "", true)}${input("rg-dob", "Date of birth", rec.dob ?? "", ' placeholder="YYYY-MM-DD"')}
+  const identity = card("Identity", `${input("rg-name", "Name", rec.name ?? "", "", true)}${input("rg-dob", "Date of birth", rec.dob ?? "", ' type="date" autocomplete="off"')}
     <label>Gender<select id="rg-gender"><option value="">Not said</option><option value="female"${rec.gender === "female" ? " selected" : ""}>Female</option><option value="male"${rec.gender === "male" ? " selected" : ""}>Male</option></select></label>
     ${input("rg-pob", "Place of birth", rec.placeOfBirth ?? "")}${input("rg-idnumber", "National ID or B-form number", rec.idNumber ?? "")}`);
   const family = card("Family", `${parent("rg-father", "Father", rec.fatherStatus)}${parent("rg-mother", "Mother", rec.motherStatus)}

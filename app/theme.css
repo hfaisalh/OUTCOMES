@@ -1193,3 +1193,10 @@ button.primary{background:linear-gradient(135deg,rgb(var(--primary-rgb)),#4a3ac0
 .ord-figs{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:flex-end;margin-bottom:10px}.ord-figs>div{display:grid;gap:0}.ord-figs b{font-size:20px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}.ord-figs span{font-size:12px;color:var(--muted)}
 .ord-change span{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--accent-bg);color:var(--text);font-weight:600}.ord-change.up span{background:var(--ok-bg);color:var(--ok)}.ord-change.down span{background:var(--bad-bg);color:var(--bad)}
 @media (pointer:coarse){.ord-chips button{min-height:44px}}
+
+/* Paid before these records (on the old site): a pale green square, DECISIONS 410 */
+.upie .sq.o{fill:color-mix(in srgb,#1f8a4c 38%,var(--card))}.upie .seg.o{stroke:color-mix(in srgb,#1f8a4c 38%,var(--card))}.ukey i.o{background:color-mix(in srgb,#1f8a4c 38%,var(--card))}
+/* A checked Location in an add row: the same height as the boxes beside it, its status line small underneath */
+.cl-add{align-items:flex-start}.cl-add .pl-compact{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px;margin:0}.cl-add .pl-compact .pl-status{font-size:11px;line-height:1.3}.cl-add .pl-compact .pl-status:empty{display:none}.pl-compact .pl-list{top:auto}.cl-add .pl-compact input{flex:none;width:100%;min-height:0}
+/* What "Other benefits" holds, under the river chart */
+.flow-other{margin:6px 0 0;font-size:12px}
