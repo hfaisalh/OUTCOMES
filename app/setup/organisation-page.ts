@@ -47,8 +47,8 @@ function scenarioCard(v: View): string {
 // The sample setup card (DECISIONS 168): one button loads invented partners, projects, clusters, beneficiaries and enrolments so the whole chain can be tried, and one removes exactly those.
 function sampleCard(v: View): string { if (v.testOrg === false) return ""; // sample data belongs in a test organisation only (DECISIONS 363)
   const loaded = hasSample({ giftProjects: v.giftProjects ?? [], register: v.beneficiaries ?? { records: [], counters: {} } });
-  // Rule (DECISIONS 416): Remove is open while there is anything sample to take away, sample gifts left from before included.
-  const removable = loaded || v.workOrders.some((w) => (w.supporterName ?? "").startsWith("Sample Supporter"));
+  // Rule (DECISIONS 416): in a signed-in sandbox, Remove is open while there is anything sample to take away, sample gifts left from before included. The demo keeps its built-in gifts.
+  const removable = loaded || (v.live === true && v.workOrders.some((w) => (w.supporterName ?? "").startsWith("Sample Supporter")));
   return `<div class="card"><h2>Sample setup</h2>
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     <p class="muted">Loads invented gifts, partners, projects with clusters, beneficiaries and households, and enrolments, so the whole journey can be tried without real data. It also adds any standard workflow that is missing. Nothing needs uploading. Everything it makes is marked as sample, and Remove takes away exactly that and nothing else: the sample gifts too, with everything done to them, so loading again starts from a fresh set. Real beneficiary data is never loaded this way.</p>
