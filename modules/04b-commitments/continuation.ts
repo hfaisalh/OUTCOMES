@@ -89,3 +89,19 @@ export function answerContinuation(orders: WorkOrder[], today: string, oldSub: s
 
 // Records made for the new plan before it was joined are dropped: the old plan's own records carry on.
 export const dropNewPlan = <T extends { key: string }>(records: T[], newSub: string): T[] => records.filter((r) => r.key !== `sub:${newSub}`);
+
+// Rule (DECISIONS 398): several questions answered Yes in one go. Only the pairs given are answered, in order. One that is no longer open (an earlier answer changed it) is left for the person.
+export function answerMany(orders: WorkOrder[], today: string, pairs: [string, string][], rules?: SavedPayRules): { changed: WorkOrder[]; done: [string, string][]; left: number } {
+  let now = orders;
+  const changed = new Map<string, WorkOrder>();
+  const done: [string, string][] = [];
+  for (const [oldSub, newSub] of pairs) {
+    const r = answerContinuation(now, today, oldSub, newSub, true, rules);
+    if ("error" in r) continue;
+    const by = new Map(r.changed.map((w) => [w.key, w]));
+    now = now.map((w) => by.get(w.key) ?? w);
+    for (const w of r.changed) changed.set(w.key, w);
+    done.push([oldSub, newSub]);
+  }
+  return { changed: [...changed.values()], done, left: pairs.length - done.length };
+}

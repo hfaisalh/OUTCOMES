@@ -19,6 +19,7 @@ import { renderTemplate } from "../22-templates/render.js";
 import type { Template } from "../22-templates/templates.js";
 import { knownOf } from "../22-templates/validate.js";
 import { gatherFacts, type GatherInput, type GiftFacts } from "./facts.js";
+import { lateGifts } from "./every-gift.js";
 import { emptyAccess, type Protection } from "../25-report-page/types.js";
 import { KINDS, type Instruction, type Kind, type Settings } from "./types.js";
 import { addDays, mergeFor } from "./values.js";
@@ -37,6 +38,7 @@ export interface BuildInput extends GatherInput {
   protection?: Protection; // how the report page is protected; a password goes in the message only at "password"
   extras?: ReportField[]; // the beneficiary details switched on "In the donor report", so a template using them is not refused
   lookbackDays?: number;
+  everyGift?: boolean; // a reminder for every late gift, with or without a partner (DECISIONS 399)
 }
 export interface Skipped { kind: Kind; giftKey: string; why: string }
 
@@ -68,13 +70,24 @@ function eventsOf(f: GiftFacts, a: BuildInput): Event[] {
   return out;
 }
 
+// The reminder of a late gift: the one its workflow chose, else the standard missed payment reminder (DECISIONS 399).
+function plainReminder(f: GiftFacts, a: BuildInput): { template: Template | undefined; missing: string } {
+  const chosen = f.workflow ? resolveTemplates(f.workflow, a.library, f.type).reminder.template : null;
+  const template = chosen ?? a.library.find((t) => t.starter === "missed-payment");
+  return { template, missing: template ? "" : "The missed payment reminder is not in your templates. Load the full set on the Templates page." };
+}
+
 // --- Build ---
 export function buildInstructions(a: BuildInput, existing: Instruction[]): { fresh: Instruction[]; skipped: Skipped[] } {
   const have = new Set(existing.map((i) => i.id));
   const known = knownOf(a.extras ?? []);
   const fresh: Instruction[] = [], skipped: Skipped[] = [];
-  for (const f of gatherFacts(a)) {
-    for (const e of eventsOf(f, a)) {
+  const facts = gatherFacts(a);
+  // Rule (DECISIONS 399): with the switch on, a late gift with no partner, or whose workflow does not remind, is reminded too.
+  const reminded = new Set(facts.filter((f) => f.workflow?.instalment === "per_period").map((f) => f.key));
+  const late = a.everyGift ? lateGifts(a, a.graceDays, reminded).map((f) => ({ f, events: [<Event>{ kind: "reminder", id: `reminder:${f.key}:${addDays(a.today, -f.behindDays)}`, sendDate: a.today, ...plainReminder(f, a) }] })) : [];
+  for (const { f, events } of [...facts.map((f) => ({ f, events: eventsOf(f, a) })), ...late]) {
+    for (const e of events) {
       if (have.has(e.id)) continue;
       if (!e.template) { skipped.push({ kind: e.kind, giftKey: f.key, why: e.missing }); continue; }
       const token = a.newToken();

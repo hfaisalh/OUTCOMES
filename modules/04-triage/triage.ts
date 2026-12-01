@@ -49,7 +49,7 @@ export interface AttentionItem {
   page?: string; // when the work is done on another page: the page to open (the Communications tab for waiting messages)
   was?: string; // for a change: what was saved
   now?: string; // for a change: what the CRM says now
-  continuation?: { oldSub: string; newSub: string }; // the question whether a new plan carries on an old one (DECISIONS 383)
+  continuation?: { oldSub: string; newSub: string; name: string; item: string; oldAmount: number; newAmount: number; currency: string; expected: string; newFirstPaid: string }; // the question whether a new plan carries on an old one (DECISIONS 383)
   status: "open" | "reviewed";
   reviewedAt?: string;
   note?: string;
@@ -110,14 +110,15 @@ export function buildAttention(input: TriageInput): AttentionItem[] {
   for (const c of input.today ? openContinuations(input.workOrders, input.today, input.payRules) : []) {
     const money = (n: number): string => `${c.currency ? `${c.currency} ` : ""}${n}`;
     const uk = (d: string): string => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(2, 4)}`; // dates read as in the rest of the app
-    out.push({ id: `continuation:${c.oldSub}>${c.newSub}`, kind: "continuation", title: `Is this the same sponsorship? ${c.supporterName}, ${c.itemName}`, detail: `The earlier plan (${money(c.oldAmount)}) was expected on ${uk(c.expected)}. A new plan (${money(c.newAmount)}) was first paid on ${uk(c.newFirstPaid)}. The beneficiary is kept until you answer, and the new plan is not given another.`, continuation: { oldSub: c.oldSub, newSub: c.newSub }, status: "open" });
+    out.push({ id: `continuation:${c.oldSub}>${c.newSub}`, kind: "continuation", title: `Is this the same sponsorship? ${c.supporterName}, ${c.itemName}`, detail: `The earlier plan (${money(c.oldAmount)}) was expected on ${uk(c.expected)}. A new plan (${money(c.newAmount)}) was first paid on ${uk(c.newFirstPaid)}. The beneficiary is kept until you answer, and the new plan is not given another.`, continuation: { oldSub: c.oldSub, newSub: c.newSub, name: c.supporterName, item: c.itemName, oldAmount: c.oldAmount, newAmount: c.newAmount, currency: c.currency, expected: c.expected, newFirstPaid: c.newFirstPaid }, status: "open" });
   }
 
   // Section: problems found when a file was imported.
   for (const note of [...new Set(input.notes)]) {
     const id = `import:${hash(note)}`;
     const m = mark(id);
-    out.push({ id, kind: "import", title: "Import problem", detail: note, status: m ? "reviewed" : "open", ...(m ? { reviewedAt: m.at, note: m.note } : {}) });
+    // Rule (DECISIONS 398): the note an upload leaves about what it loaded is a summary, not a problem.
+    out.push({ id, kind: "import", title: /^Salesforce upload:/.test(note) ? "Upload summary" : "Import problem", detail: note, status: m ? "reviewed" : "open", ...(m ? { reviewedAt: m.at, note: m.note } : {}) });
   }
 
   // Section: changes the audit found, held for a person (Module 1c, DECISIONS 21).

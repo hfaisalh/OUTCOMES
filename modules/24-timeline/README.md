@@ -23,7 +23,7 @@
 | File | What it holds |
 |---|---|
 | build.ts | puts a timeline together (DECISIONS 353): the events from the records, the change log merged in (who made each step, what was taken back), the messages,... |
-| communications.ts | the messages OUTCOMES asked a mailing system to send, as timeline events (DECISIONS 353): which message, its status (queued, exported, sent or failed) and... |
+| communications.ts | the messages OUTCOMES asked a mailing system to send, as timeline events (DECISIONS 353): which message, its status (created, exported, sent or failed) and... |
 | fixture.ts | an invented organisation for the timeline tests (DECISIONS 353): a recurring sponsorship that went through every stage, a water pump funded by one gift, a... |
 | log.ts | brings the change log into the timeline (DECISIONS 353) |
 | partner.ts | the History a partner sees on its own work order and its own beneficiary (DECISIONS 354) |

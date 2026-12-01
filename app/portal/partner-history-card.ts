@@ -23,7 +23,7 @@ export function partnerHistoryCard(history: Record<string, PartnerHistoryState> 
   const body = h === undefined || h.state === "loading" ? `<p class="muted hist-note" role="status">Reading the history...</p>`
     : h.state === "error" ? `<p class="muted hist-note" role="status">The history could not be read. Close this tab and open it again to try once more.</p>`
     : h.events.length === 0 ? `<div class="empty">${NONE[kind]}</div>`
-    : `<ol class="hist">${h.events.map(eventItem).join("")}</ol>`;
+    : `<ol class="hist">${h.events.map((e) => eventItem(e)).join("")}</ol>`;
   // A plain block with a hidden heading, not a labelled section, so two Histories on screen never make two landmarks of the same name.
   return `<div class="hist-card pt-hist" data-pt-history="${esc(at)}"><h3 class="sr-only">History</h3><p class="muted hist-sub">What happened, newest first.</p>${body}</div>`;
 }

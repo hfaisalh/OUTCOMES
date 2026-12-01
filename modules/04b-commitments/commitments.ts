@@ -103,11 +103,16 @@ export function buildCommitments(workOrders: WorkOrder[]): CommitmentsView {
     const latest = [...sortedAll].reverse().find((w) => w.planStatus !== undefined || w.planNextDue !== undefined) ?? first;
     const count = Number(first.instalmentCount);
     const planned = Number.isInteger(count) && count > 0 ? count : null;
-    const numbers = sorted.map((w) => Number(w.instalmentNumber)).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b);
+    const numberOf = (w: WorkOrder): number => Number(w.instalmentNumber);
+    const real1 = (n: number): boolean => Number.isInteger(n) && n > 0;
+    const numbers = sorted.map(numberOf).filter(real1).sort((a, b) => a - b);
+    // Rule (DECISIONS 397): a plan carried on under a new number numbers its payments its own way, so a gap is looked for within each number's own run, never between two.
+    const runs = new Map<string, number[]>();
+    for (const w of sorted) if (real1(numberOf(w))) runs.set(w.crmSubscriptionId ?? "", [...(runs.get(w.crmSubscriptionId ?? "") ?? []), numberOf(w)]);
     const gaps: number[] = [];
-    if (numbers.length > 0) {
-      const have = new Set(numbers);
-      for (let n = (numbers[0] as number) + 1; n < (numbers[numbers.length - 1] as number); n++) if (!have.has(n)) gaps.push(n);
+    for (const run of runs.values()) {
+      const have = new Set(run);
+      for (let n = Math.min(...run) + 1; n < Math.max(...run); n++) if (!have.has(n)) gaps.push(n);
     }
     // Rule (DECISIONS 84): a payment that covers more than one instalment counts for that many.
     const paid = real.reduce((n, w) => n + (w.covers ?? 1), 0);

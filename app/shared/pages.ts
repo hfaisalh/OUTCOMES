@@ -376,38 +376,3 @@ export function auditPage(v: View): string {
     <div class="card"><h2>Imports</h2>${audits.length === 0 ? `<div class="empty">No imports yet.</div>` : `<table><thead><tr><th>When</th><th>Source</th><th>Lines</th><th>Dates covered</th><th>New</th><th>Changed</th><th>Moved</th><th>Not flagged</th><th>Removed</th></tr></thead><tbody>${audits.map(row).join("")}</tbody></table>`}</div>
     ${latest && latest.findings.length ? `<div class="card"><h2>Latest import: to look at</h2><p class="muted">Work orders already made were kept. A person decides what to do with each.</p><table><tbody>${latest.findings.slice(0, 100).map((f) => `<tr><td>${esc(f.key)}</td><td><span class="pill review">${esc(kindWord[f.kind] ?? f.kind)}</span></td><td>${esc(f.message)}</td></tr>`).join("")}</tbody></table>${latest.findings.length > 100 ? `<p class="muted">Showing 100 of ${latest.findings.length}.</p>` : ""}</div>` : ""}`;
 }
-
-// Needs attention (Module 4): everything that needs a person, in one list. Unrouted items are fixed by choosing a category here.
-export function attentionPage(v: View): string {
-  const items = v.attention ?? [];
-  const open = items.filter((i) => i.status === "open");
-  const done = items.filter((i) => i.status === "reviewed");
-  // Under each entry: the lines it is about, with the same filter boxes and bulk exclude or restore as the Work orders page (DECISIONS 48, 49).
-  const detail = (i: AttentionItem) => {
-    const was = i.was || i.now ? `<p><b>Saved:</b> ${esc(i.was ?? "")}<br><b>CRM now:</b> ${esc(i.now ?? "")}</p>` : "";
-    const base = attentionBase(v, i);
-    const id = `a:${i.id}`;
-    const open = (v.openAttn ?? []).includes(i.id);
-    const jump = [
-      i.itemId !== undefined && i.kind === "unrouted" ? `<button data-view-item="${esc(i.itemId)}">Show in Work orders</button>` : "",
-      i.workOrderKey !== undefined ? `<button data-view-key="${esc(i.workOrderKey)}">Show in Work orders</button>` : "",
-    ].join("");
-    if (base.length === 0) return was ? `<div>${was}</div>` : "";
-    return `<details data-attn-open="${esc(i.id)}"${open ? " open" : ""}><summary>Show the lines (${base.length})</summary>${was}<div data-lazy="${esc(id)}">${open ? listBlock(v, id) : ""}</div>${jump ? `<div class="actions">${jump}</div>` : ""}</details>`;
-  };
-  const card = (i: AttentionItem) => `<tr><td><b>${esc(i.title)}</b><div class="muted">${esc(i.detail)}</div>${i.note ? `<div class="muted">Note: ${esc(i.note)}</div>` : ""}${detail(i)}</td>
-    <td style="text-align:right;white-space:nowrap;vertical-align:top">${
-      i.continuation ? (["yes", "no"] as const).map((a) => `<button${a === "yes" ? ' class="primary"' : ""} data-cont="${a}" data-old="${esc(i.continuation!.oldSub)}" data-new="${esc(i.continuation!.newSub)}">${a === "yes" ? "Yes, it carries on" : "No, a new gift"}</button>`).join(" ") : i.page !== undefined ? `<button class="primary" data-page="${esc(i.page)}">Open Communications</button>` : i.kind === "unrouted" && i.itemId !== undefined ? workflowPicker(v, i.itemId)
-      : !v.live ? ""
-      : i.status === "open" ? `<button data-attn="${esc(i.id)}" data-attn-action="review">Mark reviewed</button>`
-      : `<button data-attn="${esc(i.id)}" data-attn-action="reopen">Reopen</button>`
-    }</td></tr>`;
-  return `
-    <h1>Needs attention</h1>
-    <p class="sub">Everything that needs a person, in one list. Nothing here is changed automatically. An item waiting for a category clears itself when you choose one.</p>
-    ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
-    <div class="metrics">${metric(open.length, "Open", open.length ? "warn" : "ok")}${metric(open.filter((i) => i.kind === "unrouted").length, "Items to sort")}${metric(done.length, "Reviewed")}</div>
-    <div class="card"><h2>Open</h2>${open.length === 0 ? `<div class="empty">All clear. Nothing needs a person right now. Anything that does will appear here.</div>` : `<table><tbody>${open.map(card).join("")}</tbody></table>`}</div>
-    ${done.length ? `<div class="card"><h2>Reviewed</h2><table><tbody>${done.map(card).join("")}</tbody></table></div>` : ""}`;
-}
-

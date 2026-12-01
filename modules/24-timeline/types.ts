@@ -41,6 +41,7 @@ export interface TimelineEvent {
   status: string; // one or two words ("Rejected", "Sent"), "" when there is nothing to add
   tone: Tone;
   link?: EventLink;
+  message?: string; // the message this event is about (its instruction ID), so a gift's History can show it (DECISIONS 399)
   source: "record" | "log"; // "log": the record is gone now, and the change log is what remembers it
 }
 

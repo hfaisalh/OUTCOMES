@@ -30,12 +30,12 @@ describe("an empty outbox", () => {
 describe("with messages", () => {
   it("counts each status, lists a row for each message and says every status in words", () => {
     const h = page(box());
-    for (const label of ["Queued", "Exported", "Sent", "Failed"]) expect(h).toContain(`<span>${label}</span>`);
-    expect(h).toContain(`<b>${made.length}</b><span>Queued</span>`);
+    for (const label of ["Created", "Exported", "Sent", "Failed"]) expect(h).toContain(`<span>${label}</span>`);
+    expect(h).toContain(`<b>${made.length}</b><span>Created</span>`);
     expect(h.match(/data-obx="open"/g)).toHaveLength(made.length);
     expect(h).toContain("Progress report");
     expect(h).toContain("Payment reminder");
-    expect(h).toContain(">Queued</span></td>");
+    expect(h).toContain(">Created</span></td>");
   });
 
   it("escapes a donor's name", () => {
@@ -90,9 +90,9 @@ describe("the open message", () => {
 
 describe("notes and refusals", () => {
   it("says a refusal, what could not be made and why, the IDs not matched and what a download could not finish", () => {
-    const h = page(emptyOutbox(), { ...newObxUi(), error: "There is nothing queued to download.", note: "2 updated.", skipped: [{ kind: "released", giftKey: "sub:601", why: "Load the full set on the Templates page." }], unknown: ["NOPE", "X"], problems: ["report:sub:601:1: its template is not in your templates any more."] });
+    const h = page(emptyOutbox(), { ...newObxUi(), error: "There is nothing waiting to download.", note: "2 updated.", skipped: [{ kind: "released", giftKey: "sub:601", why: "Load the full set on the Templates page." }], unknown: ["NOPE", "X"], problems: ["report:sub:601:1: its template is not in your templates any more."] });
     expect(h).toContain("Not done:");
-    expect(h).toContain("There is nothing queued to download.");
+    expect(h).toContain("There is nothing waiting to download.");
     expect(h).toContain("2 updated.");
     expect(h).toContain("Could not make 1");
     expect(h).toContain("Load the full set");

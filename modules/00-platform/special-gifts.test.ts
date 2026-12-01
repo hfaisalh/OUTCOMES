@@ -70,7 +70,7 @@ describe("a sponsorship after the donor's plan ID changes", () => {
     const w = await switched();
     expect(await holds(w)).toEqual(["sub:22 E2"]);
     const items = ((await handleTriage(req({ headers: { cookie: await w.cookie() } }), w.d)).body as { items: { kind: string; continuation?: unknown }[] }).items;
-    expect(items.filter((i) => i.kind === "continuation").map((i) => i.continuation)).toEqual([{ oldSub: "22", newSub: "33" }]);
+    expect(items.filter((i) => i.kind === "continuation").map((i) => i.continuation)).toMatchObject([{ oldSub: "22", newSub: "33", oldAmount: 30, newAmount: 35 }]);
   });
   it("carries on with the same child on Yes, also at the next import", async () => {
     const w = await switched();

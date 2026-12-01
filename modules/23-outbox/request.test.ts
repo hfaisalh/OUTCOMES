@@ -27,7 +27,7 @@ describe("one request after another", () => {
   });
 
   it("says what is wrong instead of guessing", () => {
-    expect(applyOutboxRequest(w(), { action: "obx-export" }, "Sam", NOW)).toEqual({ error: "There is nothing queued to download." });
+    expect(applyOutboxRequest(w(), { action: "obx-export" }, "Sam", NOW)).toEqual({ error: "There is nothing waiting to download." });
     expect(applyOutboxRequest(w(), { action: "obx-export", ids: [] }, "Sam", NOW)).toEqual({ error: "Choose at least one message." });
     expect(applyOutboxRequest(w(), { action: "obx-results", rows: [{ id: "x", status: "odd" }] }, "Sam", NOW)).toEqual({ error: "The file has no rows with a status of sent or failed." });
     expect(applyOutboxRequest(w(), { action: "something-else" }, "Sam", NOW)).toBeNull();

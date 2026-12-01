@@ -22,11 +22,12 @@ export interface PayRules {
   joinParts: boolean; // parts collected on one day that add up to the monthly amount are one payment
   matchDays: number; // a new plan first paid within this many days of the missed payment may carry the old one on
   holdDays: number; // a cancelled plan keeps its place this many days past its expected payment
+  stallGifts: boolean; // a gift late by more than the grace days is stalled, and every missed payment gets a reminder (DECISIONS 399)
 }
 export type SavedPayRules = Partial<PayRules>;
-export type NumberRule = Exclude<keyof PayRules, "joinParts">;
+export type NumberRule = Exclude<keyof PayRules, "joinParts" | "stallGifts">;
 
-export const USUAL: PayRules = { orderDays: 7, alikeDays: 3, minGap: 20, maxGap: 95, activeDays: 45, monthsHeld: 3, maxQuantity: 24, joinParts: true, matchDays: 45, holdDays: 7 };
+export const USUAL: PayRules = { orderDays: 7, alikeDays: 3, minGap: 20, maxGap: 95, activeDays: 45, monthsHeld: 3, maxQuantity: 24, joinParts: true, matchDays: 45, holdDays: 7, stallGifts: false };
 
 // group: "upload" rules apply to files as they are read; "carry" rules apply to the gifts already saved.
 export const NUMBER_RULES: { key: NumberRule; group: "upload" | "carry"; label: string; min: number; max: number }[] = [
@@ -48,6 +49,7 @@ export function payRulesOf(saved: SavedPayRules | undefined): PayRules {
   const out: PayRules = { ...USUAL };
   for (const r of NUMBER_RULES) if (fits(r.key, saved?.[r.key])) out[r.key] = saved![r.key]!;
   if (typeof saved?.joinParts === "boolean") out.joinParts = saved.joinParts;
+  if (typeof saved?.stallGifts === "boolean") out.stallGifts = saved.stallGifts;
   return out;
 }
 
@@ -55,7 +57,7 @@ export function payRulesOf(saved: SavedPayRules | undefined): PayRules {
 export function setPayRule(saved: SavedPayRules | undefined, key: string, value: unknown): { value: SavedPayRules } | { error: string } {
   const next: Record<string, unknown> = { ...saved };
   const rule = NUMBER_RULES.find((r) => r.key === key);
-  if (key === "joinParts") {
+  if (key === "joinParts" || key === "stallGifts") {
     if (typeof value !== "boolean") return { error: "That setting is on or off." };
   } else if (!rule) return { error: "That setting is not known." };
   else if (!fits(rule.key, value)) return { error: `${rule.label}: a whole number from ${rule.min} to ${rule.max}.` };

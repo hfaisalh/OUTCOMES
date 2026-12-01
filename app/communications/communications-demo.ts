@@ -6,6 +6,7 @@
  * Data flow: the request in; the shell state's outbox (and Progress, when a Report step was recorded) changed, or the error kept for the page to show.
  */
 
+import { payRulesOf } from "../../modules/04b-commitments/pay-rules";
 import { batchSizeOf } from "../../modules/08-assignment/batches";
 import type { SavedFeatures } from "../../modules/02-project-rules/kind-features";
 import { featureOn } from "../../modules/20-platform/features";
@@ -23,7 +24,7 @@ export function outboxDemo(body: Record<string, unknown>): boolean {
   if (!featureOn(state.features, "outbox")) return refuse("The communications outbox is not switched on for this organisation.");
   const at = new Date().toISOString();
   const r = applyOutboxRequest({
-    box: state.outbox, library: state.templates.records, graceDays: state.graceDays, renewalDays: state.renewalDays, orgName: "Your organisation", newToken: randomToken,
+    box: state.outbox, everyGift: payRulesOf(state.payRules).stallGifts, library: state.templates.records, graceDays: state.graceDays, renewalDays: state.renewalDays, orgName: "Your organisation", newToken: randomToken,
     extras: reportFieldsOf(state.outcomeTypes, state.kindFeatures as SavedFeatures),
     gather: {
       today: at.slice(0, 10), workOrders: state.workOrders, assignments: state.assignments.records, allocations: state.allocations.records, progress: state.progress.records, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes,

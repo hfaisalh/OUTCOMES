@@ -27,7 +27,7 @@ export const KINDS: { id: Kind; label: string; starter: string | null }[] = [
   { id: "continue", label: "Invitation to continue giving", starter: "invitation-to-continue" },
 ];
 export const kindLabel = (k: Kind): string => KINDS.find((x) => x.id === k)?.label ?? k;
-export const STATUSES: { id: Status; label: string }[] = [{ id: "queued", label: "Queued" }, { id: "exported", label: "Exported" }, { id: "sent", label: "Sent" }, { id: "failed", label: "Failed" }];
+export const STATUSES: { id: Status; label: string }[] = [{ id: "queued", label: "Created" }, { id: "exported", label: "Exported" }, { id: "sent", label: "Sent" }, { id: "failed", label: "Failed" }];
 
 export interface Instruction {
   id: string; // made from the kind, the gift and the round or day, so building twice never makes a second one

@@ -1559,3 +1559,19 @@ Faisal: rules must not be fixed in code, and can change as the data becomes clea
 - For step 2 (reminders): the History entry says the reminder is "Created" and links to the message. Later it says "Sent".
 - Not yet settings: what an amount off the catalogue price means (it comes with saving up).
 
+396. (01/12/26) Found: Salesforce already has a saving-up engine for pumps, switched off.
+Read from Salesforce Setup (no records, nothing changed). It pools money per donor, item, currency and legal entity and makes one delivery for each full price, with Stalled after 90 days and a cut-over date of 01/01/2028. Details and the differences from what was agreed are in docs/SALESFORCE-LEARNINGS.md. Saving up (391) is not built in OUTCOMES until those differences are settled, because two engines would make two pumps.
+
+397. (01/12/26) A plan carried on is not reported as having missing instalments.
+The audit of the larger data found 14 gifts flagged with long lists of missing instalments, all of them joined plans: the CRM numbers its payments on its own. Gaps are now looked for within each plan number's own run.
+
+398. (01/12/26) Needs attention: the sponsorship questions in their own card.
+43 questions in one long table were hard to work through. They are now grouped by same and different amount, show both amounts and dates side by side, and a button answers Yes to the same-amount group. It answers only the questions listed when pressed, never ones that appear afterwards (the lesson of 30/11/26). The upload's note is called Upload summary, not Import problem.
+
+399. (01/12/26) Step 2 built: stalled gifts and reminders, behind a switch that is off.
+Builds decision 394. On the Rules page: "Stalled gifts and a reminder for every missed payment".
+- Stalled is a recurring payment late by more than the grace days. A stalled gift is not offered to a partner. Allocation already asked no place for it.
+- While late and within the grace days a payment reminder is made, for gifts with no partner and for items paid by the month too. A gift already past the days gets none, so switching on sends no old news.
+- A message that is made but not sent reads **Created** (it was "Queued"). The gift's History links to it.
+- Off by default: nothing changes in any organisation until it is switched on. Reminders also need the Communications outbox.
+

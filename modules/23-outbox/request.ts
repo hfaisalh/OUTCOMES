@@ -30,6 +30,7 @@ import { kindLabel, type Kind, type Outbox } from "./types.js";
 export interface World {
   box: Outbox; gather: GatherInput; library: Template[]; graceDays: number; renewalDays: number; orgName: string; extras: ReportField[]; newToken: () => string;
   org?: string; // the organisation id, for report links
+  everyGift?: boolean; // remind every late gift (DECISIONS 399)
   newPassword?: () => string; // makes a report password
   hash?: (plain: string) => string; // hashes a password to keep. Absent (the demo): no hash is kept and the page cannot be opened
   emails?: Record<string, string>; // the kept donor addresses by donor ID, only when the organisation keeps them
@@ -49,7 +50,7 @@ export function applyOutboxRequest(w: World, body: Record<string, unknown>, by: 
 
   if (action === "obx-build") {
     const settings = { ...box.settings, organisation: box.settings.organisation || w.orgName };
-    const r = buildInstructions({ ...w.gather, library: w.library, settings, graceDays: w.graceDays, renewalDays: w.renewalDays, nowIso: at, newToken: w.newToken, extras: w.extras, ...(w.org ? { org: w.org } : {}), ...(w.newPassword ? { newPassword: w.newPassword } : {}), protection }, box.records);
+    const r = buildInstructions({ ...w.gather, ...(w.everyGift ? { everyGift: true } : {}), library: w.library, settings, graceDays: w.graceDays, renewalDays: w.renewalDays, nowIso: at, newToken: w.newToken, extras: w.extras, ...(w.org ? { org: w.org } : {}), ...(w.newPassword ? { newPassword: w.newPassword } : {}), protection }, box.records);
     const hashed = w.hash ? r.fresh.map((i) => (i.access && i.access.passwordPlain !== "" ? { ...i, access: { ...i.access, passwordHash: (w.hash as (p: string) => string)(i.access.passwordPlain) } } : i)) : r.fresh;
     const added = addInstructions(box, hashed, at);
     const unset = added.added > 0 && settings.baseUrl === "" ? " The report page address is not set yet, so the links are not complete: set it under Where the links point before you download." : "";
@@ -60,7 +61,7 @@ export function applyOutboxRequest(w: World, body: Record<string, unknown>, by: 
     const format: Format = body["format"] === "json" ? "json" : "csv", mode: Mode = body["mode"] === "ready" ? "ready" : "fields";
     const want = Array.isArray(body["ids"]) ? new Set((body["ids"] as unknown[]).filter((x): x is string => typeof x === "string")) : null;
     const rows = box.records.filter((i) => (want ? want.has(i.id) : i.status === "queued"));
-    if (rows.length === 0) return { error: want ? "Choose at least one message." : "There is nothing queued to download." };
+    if (rows.length === 0) return { error: want ? "Choose at least one message." : "There is nothing waiting to download." };
     const keep = box.settings.keepDonorEmail === true;
     // Rule (DECISIONS 356): the sending rules fill From, Reply-to and the email column of the file at download, so a change to a rule applies to messages already queued.
     const withDonor = rows.map((i) => ({ ...i, email: keep ? w.emails?.[i.donorId] ?? "" : "" }));

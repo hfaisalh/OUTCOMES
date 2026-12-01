@@ -29,6 +29,11 @@ describe("buildCommitments", () => {
     expect(buildCommitments([inst("1", 1, "2026-06-01", { instalmentCount: "Indefinitely" })]).commitments[0]).toMatchObject({ state: "open_ended", planned: null });
   });
 
+  it("looks for gaps within each plan number, not between a plan and the one that carried it on (DECISIONS 397)", () => {
+    const on = (key: string, n: number, date: string) => inst(key, n, date, { crmSubscriptionId: "S2" });
+    expect(buildCommitments([inst("1", 1, "2026-06-01"), inst("2", 2, "2026-07-01"), on("3", 49, "2026-08-01"), on("4", 50, "2026-09-01")]).commitments[0]!.gaps).toEqual([]);
+    expect(buildCommitments([inst("1", 1, "2026-06-01"), inst("3", 3, "2026-08-01"), on("4", 49, "2026-09-01"), on("5", 51, "2026-11-01")]).commitments[0]!.gaps).toEqual([2, 50]);
+  });
   it("flags a gap, a plan that starts late, differing parts and a conflict", () => {
     const gap = buildCommitments([inst("1", 1, "2026-06-01"), inst("3", 3, "2026-08-01")]).commitments[0]!;
     expect(gap.gaps).toEqual([2]);

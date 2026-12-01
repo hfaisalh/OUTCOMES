@@ -27,6 +27,7 @@
 | File | What it holds |
 |---|---|
 | build.ts | finds what the engine says is due to tell a donor (DECISIONS 352) and makes one instruction for each: a progress report when a gift's next step is its... |
+| every-gift.ts | the payment reminders that the assigned gifts' rules miss (DECISIONS 394, 399): a gift with no partner yet, and a gift paid by the month whose workflow is... |
 | facts.ts | gathers what the outbox needs to know about each assigned gift (DECISIONS 352): who the donor is, what the gift pays for, where it stands in Progress,... |
 | file.ts | turns instructions into the file an organisation loads into its own mailing tool (DECISIONS 352): a CSV (UTF-8 with a byte order mark, so Excel reads it) or... |
 | fixture.ts | an invented organisation for the outbox tests (DECISIONS 352): two gifts, a sponsorship that is monthly and a water pump paid once, with their donors,... |

@@ -101,7 +101,7 @@ describe("the download", () => {
     expect(((await post(staff, { action: "obx-export", format: "json", mode: "ready" })).body as Reply).outboxFile?.filename).toContain("-ready.json");
     const again = await post(staff, { action: "obx-export", format: "csv", mode: "fields" });
     expect(again.status).toBe(400);
-    expect(JSON.stringify(again.body)).toContain("nothing queued");
+    expect(JSON.stringify(again.body)).toContain("nothing waiting");
   });
 });
 

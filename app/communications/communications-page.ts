@@ -1,7 +1,7 @@
 /**
  * communications-page.ts
  *
- * What it does: draws the Communications page (DECISIONS 352): the messages OUTCOMES asks a mailing system to send to donors, with how many are queued, exported, sent or failed, the toolbar, the list, the open message with its preview, and the addresses the report links are made from. OUTCOMES sends nothing itself yet, and the page says so.
+ * What it does: draws the Communications page (DECISIONS 352): the messages OUTCOMES asks a mailing system to send to donors, with how many are created, exported, sent or failed, the toolbar, the list, the open message with its preview, and the addresses the report links are made from. OUTCOMES sends nothing itself yet, and the page says so.
  * Who calls it: app/draw/page-body.ts. Depends on: communications-toolbar.ts, communications-detail.ts, communications-ui.ts, and View and esc from app/shared/pages.ts. Pure: it takes a View and returns HTML.
  * Data flow: the outbox, the templates and the screen state in; HTML out. Clicks are handled by communications-events.ts.
  *

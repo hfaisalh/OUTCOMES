@@ -7,6 +7,7 @@ The History of a gift, a beneficiary and an outcome (DECISIONS 353). The rules t
 
 | File | What it holds |
 |---|---|
+| message-preview.ts | the "View the message" part of a message event in a gift's History (DECISIONS 399): the email as the donor would see it, folded away until asked for |
 | timeline-card.ts | draws the History of a gift, a beneficiary or an outcome (DECISIONS 353): a list of what happened, newest first, each with its day, who, the stage it... |
 | timeline-events.ts | what happens when a person uses a history (DECISIONS 353): picking a stage to show, opening the beneficiary, outcome, partner or gift an event is about, and... |
 | timeline-load.ts | asks the server for the logged changes of the thing a history is about (DECISIONS 353), once, when its history is first shown, and draws again when they arrive |

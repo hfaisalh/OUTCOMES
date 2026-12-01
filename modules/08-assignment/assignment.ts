@@ -27,18 +27,10 @@
 
 import type { SavedPayRules } from "../04b-commitments/pay-rules.js";
 import { partsOf, type WorkOrder } from "../01c-crm-connector/work-orders.js";
-import type { FrameworkTemplate } from "../02-project-rules/categories.js";
-import { unitsOfItem } from "../02-project-rules/benefits.js";
-import { assignOf, flagOf } from "../02-project-rules/workflows.js";
-import { typeForFramework } from "../05-outcomes/outcome-types.js";
-import type { Beneficiary } from "../07-beneficiaries/beneficiaries.js";
-import type { Enrolment, ItemRules } from "../07-beneficiaries/enrolments.js";
-import type { OutcomeType } from "../05-outcomes/outcome-types.js";
 import { batchSizeOf, labelBatches } from "./batches.js";
-import { stockCount, type StockItem } from "../09-allocation/stock.js";
-import { runnerOf } from "../06-projects/runner.js";
-import { awaitingPlans, holdPlans } from "../04b-commitments/continuation.js";
+import { awaitingPlans } from "../04b-commitments/continuation.js";
 import { capacityFor, crmMatchNames, eligiblePartners, isGeneralProjectName, projectOffers, projectVendors, type GiftProject, type Project } from "../06-projects/projects.js";
+export { contextFrom } from "./context.js"; // built in context.ts; offered here so callers have one place to import assignment from
 
 export interface Assignment {
   key: string; // "sub:" and the subscription id for a recurring gift, or the work order (the CRM line id) for a one-off payment
@@ -63,7 +55,7 @@ export interface AssignContext {
   derived?: (p: Project, itemId: string, giftProjectId: string) => number | undefined; // the units a partner's own enrolled children give for a benefit, undefined when the benefit is not one where the beneficiary comes first (DECISIONS 183)
   urgent: Set<string>; // the gifts marked Priority (DECISIONS 284): assignment keys, or work order keys
   urgentOf: (frameworkId: string) => boolean; // the workflow's "Urgent first" switch: when off, priority changes nothing for its gifts
-  today: string; payRules?: SavedPayRules; // YYYY-MM-DD, and the numbers for a plan carried on (DECISIONS 395)
+  today: string; payRules?: SavedPayRules; stalled?: Set<string>; // the stalled gifts, not offered a partner (DECISIONS 399). YYYY-MM-DD, and the numbers for a plan carried on (DECISIONS 395)
   now: string; // ISO time
   refused?: Record<string, string[]>; // the partners that refused each gift or did not answer in time, by assignment key: not suggested for it again (DECISIONS 326)
 }
@@ -83,40 +75,6 @@ export interface Suggestion {
   urgent: boolean;
 }
 type Result = { value: Assignments } | { error: string };
-// Builds the context from what the callers hold: each workflow gives its Assignment setting (automatic or suggest) and its Reassign switch.
-export function contextFrom(a: { payRules?: SavedPayRules | undefined; workOrders: WorkOrder[]; partners: Project[]; giftProjects: GiftProject[]; frameworks: FrameworkTemplate[]; outcomeTypes: OutcomeType[]; urgent?: Set<string>; refused?: Record<string, string[]>; today: string; now: string; enrolments?: Enrolment[]; beneficiaries?: Beneficiary[]; rulesOf?: (itemId: string) => ItemRules | undefined; itemUnits?: Record<string, number>; stock?: StockItem[] }): AssignContext {
-  const fw = (id: string): FrameworkTemplate | undefined => a.frameworks.find((f) => f.id === id);
-  // Rule (DECISIONS 183): the units a partner's own children give for a benefit. One whole child is the units of its workflow (3 for an orphan, 1 for a scholarship).
-  const itemFramework: Record<string, string> = {};
-  for (const w of a.workOrders) if ((w.frameworkId ?? "") !== "" && itemFramework[w.itemId] === undefined) itemFramework[w.itemId] = w.frameworkId as string;
-  const derived: AssignContext["derived"] = a.rulesOf && a.enrolments && a.beneficiaries ? (p, itemId, giftProjectId) => {
-    const rules = a.rulesOf?.(itemId);
-    // Rule (DECISIONS 209): for a benefit where the gift comes first, or with no beneficiary, a partner that has parked outcomes has that many whole outcomes of capacity. With none parked, its typed capacity applies as before.
-    if (rules && (rules.first === "gift" || rules.receiver === "none")) {
-      const n = stockCount(a.stock ?? [], p.id, itemId, giftProjectId);
-      return n > 0 ? n * unitsOfItem(a.itemUnits, itemId, fw(itemFramework[itemId] ?? "")?.unitsPerBeneficiary ?? 1) : undefined;
-    }
-    if (!rules || rules.first !== "beneficiary" || rules.receiver === "none") return undefined;
-    const whole = unitsOfItem(a.itemUnits, itemId, fw(itemFramework[itemId] ?? "")?.unitsPerBeneficiary ?? 1); // the item's own number, else its workflow's (DECISIONS 188)
-    const byId = new Map((a.beneficiaries ?? []).map((b) => [b.id, b]));
-    const inScope = (gpId: string): boolean => {
-      if (giftProjectId !== "") return gpId === giftProjectId; // a gift for a project: that project's children
-      const gp = a.giftProjects.find((g) => g.id === gpId);
-      return !!gp && gp.partnerIds.includes(p.id) && projectOffers(gp, itemId); // any project the partner delivers for
-    };
-    return (a.enrolments ?? []).filter((e) => {
-      const b = byId.get(e.beneficiaryId);
-      return e.status === "active" && e.role === "" && e.itemId === itemId && inScope(e.giftProjectId) && !!b && b.status === "active" && runnerOf(a.giftProjects.find((g) => g.id === e.giftProjectId), e.clusterId, b.partnerId) === p.id && (b.kind !== "person" || b.eligibility === "ready");
-    }).length * whole;
-  } : undefined;
-  return {
-    payRules: a.payRules, workOrders: holdPlans(a.workOrders, a.today, a.payRules), partners: a.partners, giftProjects: a.giftProjects, urgent: a.urgent ?? new Set(), ...(a.refused ? { refused: a.refused } : {}), today: a.today, now: a.now, ...(derived ? { derived } : {}),
-    modeOf: (id) => { const f = fw(id); return f ? assignOf(f, typeForFramework(a.outcomeTypes, id)) : "suggest"; },
-    reassignOf: (id) => { const f = fw(id); return f ? flagOf(f, "reassign") : true; },
-    urgentOf: (id) => { const f = fw(id); return f ? flagOf(f, "urgent") : true; },
-  };
-}
-
 // Rule: the project a gift belongs to, by the CRM name on the line. Blank and "Where Needed Most" mean none.
 export function projectOfOrder(w: WorkOrder, gps: GiftProject[]): GiftProject | undefined {
   const name = (w.projectName ?? "").trim().toLowerCase();
@@ -170,7 +128,7 @@ export function demandByItem(ctx: AssignContext): Record<string, number> {
 
 export function toAssign(ctx: AssignContext, existing: Assignments): Assignable[] {
   const done = new Set(existing.records.map((a) => a.key)), waiting = awaitingPlans(ctx.workOrders, ctx.today, ctx.payRules); // still needing a partner; a new plan waiting for its answer is left (DECISIONS 383)
-  return assignables(ctx).filter((x) => !done.has(x.key) && !waiting.has(x.key));
+  return assignables(ctx).filter((x) => !done.has(x.key) && !waiting.has(x.key) && !ctx.stalled?.has(x.key)); // Rule (DECISIONS 399): a stalled gift waits for its payment
 }
 
 // Units already given to a partner for an item (the records, and what this run has handed out so far).

@@ -13,6 +13,7 @@
  * - Rule: a download writes one line in the change log (how many, which mode and format, who) and never the report links.
  */
 
+import { payRulesOf } from "../../04b-commitments/pay-rules.js";
 import { featureOn } from "../../20-platform/features.js";
 import type { SavedFeatures } from "../../02-project-rules/kind-features.js";
 import { batchSizeOf } from "../../08-assignment/batches.js";
@@ -40,7 +41,7 @@ export function gatherOf(c: Pick<OutCtx, "S" | "config" | "fw" | "behind" | "tod
 export async function worldOf(c: OutCtx): Promise<World> {
   const { d, org, config, S } = c;
   return {
-    box: S.outbox, gather: gatherOf(c, await d.store.listWorkOrders(org)), library: S.templates.records, graceDays: S.graceDays, renewalDays: S.renewalDays, orgName: config.orgName ?? "",
+    box: S.outbox, everyGift: payRulesOf(S.payRules).stallGifts, gather: gatherOf(c, await d.store.listWorkOrders(org)), library: S.templates.records, graceDays: S.graceDays, renewalDays: S.renewalDays, orgName: config.orgName ?? "",
     extras: reportFieldsOf(S.outcomeTypes, (config.kindFeatures ?? {}) as SavedFeatures), newToken: randomToken,
     org, newPassword, hash: hashPassword, ...(S.outbox.settings.keepDonorEmail === true ? { emails: config.donorEmails ?? {} } : {}),
   };

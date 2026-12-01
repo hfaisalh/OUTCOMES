@@ -84,7 +84,7 @@ describe("sending", () => {
     expect(r.outbox?.records[0]).toMatchObject({ id: q.outbox!.records[0]!.id, status: "sent" });
     expect(r.progress.records.some((p) => p.id === "report")).toBe(true);
     expect(JSON.stringify(await d.store.getConfig("demo"))).not.toMatch(/passwordPlain":"[a-z]/);
-    expect((await post({ action: "obx-send", confirm: true })).status).toBe(400); // nothing queued any more
+    expect((await post({ action: "obx-send", confirm: true })).status).toBe(400); // nothing waiting any more
   });
   it("leaves a message queued with the reason when its sender is not confirmed", async () => {
     await ready({ confirmed: false });

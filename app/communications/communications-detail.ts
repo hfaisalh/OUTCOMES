@@ -22,7 +22,7 @@ import { frameHeight } from "../templates/templates-frame";
 import type { ObxUi } from "./communications-ui";
 
 export const STATUS_PILL: Record<string, string> = { queued: "blue", exported: "unrouted", sent: "ready", failed: "review" };
-export const STATUS_WORD: Record<string, string> = { queued: "Queued", exported: "Exported", sent: "Sent", failed: "Failed" };
+export const STATUS_WORD: Record<string, string> = { queued: "Created", exported: "Exported", sent: "Sent", failed: "Failed" };
 
 function frame(i: Instruction, library: Template[], extras: ReportField[], width: ObxUi["width"]): string {
   const t = library.find((x) => x.id === i.templateId);

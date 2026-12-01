@@ -26,6 +26,7 @@ export function installChangeEvents(): void {
     if (el.dataset?.giftPriority !== undefined) return void outcomeChange({ action: "gift-priority", key: el.dataset.giftPriority, on: el.checked }).then(() => { renderGiftWindow(); });
     if (el.dataset?.stockPriority !== undefined) return clusterRequestThen(el.checked ? "Marked as priority: gifts take it first." : "Priority taken away.", { action: "alc-stock-priority", id: el.dataset.stockPriority, priority: el.checked });
     // The setting that places gifts only on beneficiaries that have an ID (DECISIONS 75).
+    if (el.dataset?.paystall !== undefined) return void outcomeChange({ action: "set-pay-rule", key: "stallGifts", value: el.checked });
     if (el.dataset?.payjoin !== undefined) return void outcomeChange({ action: "set-pay-rule", key: "joinParts", value: el.checked });
     if (el.dataset?.requireRef !== undefined) return void outcomeChange({ action: "set-require-ref", on: el.checked });
     // Tick boxes: one work order, or all shown in a list. Only the lists are redrawn.

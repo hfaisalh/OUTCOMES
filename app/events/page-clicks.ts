@@ -59,6 +59,16 @@ function listClicks(target: HTMLElement, deps: PageClickDeps): unknown {
       .then(draw);
     return;
   }
+  // Needs attention: Yes to a whole listed group (DECISIONS 398). The pairs are the ones on the button, so nothing that appears later is answered.
+  const all = target.closest("[data-cont-all]") as HTMLElement | null;
+  if (all) {
+    const pairs = JSON.parse(all.dataset.contAll ?? "[]") as [string, string][];
+    if (!window.confirm(`Answer Yes to these ${pairs.length} questions? Each new plan carries on the earlier one.`)) return;
+    void outcomeChange({ action: "plan-continuation-many", pairs })
+      .then(() => { const said = state.message; return state.live() ? reloadLive().then(() => { state.message = said; }) : undefined; })
+      .then(draw);
+    return;
+  }
   // Needs attention: mark an entry reviewed or reopen it. Saved on the server.
   const attn = target.closest("[data-attn]") as HTMLElement | null;
   if (attn && attn.dataset.attn) {

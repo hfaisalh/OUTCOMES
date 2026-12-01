@@ -5,7 +5,7 @@
  * Who calls it: vitest. Depends on: continuation.ts.
  */
 import { describe, expect, it } from "vitest";
-import { answerContinuation, awaitingPlans, holdPlans, keepJoined, openContinuations } from "./continuation";
+import { answerContinuation, answerMany, awaitingPlans, holdPlans, keepJoined, openContinuations } from "./continuation";
 
 const pay = (key: string, sub: string, paid: string, over: Record<string, unknown> = {}) => ({ key, subscriptionId: sub, paidDate: paid, supporterId: "D1", supporterName: "Sample Donor", itemId: "ORP", itemName: "Orphan Sponsorship", amount: 30, status: "ready", planStatus: "active", ...over }) as never;
 const old = (over: Record<string, unknown> = {}) => pay("L1", "11", "2026-09-10", { planNextDue: "2026-10-10", ...over });
@@ -60,3 +60,13 @@ describe("a plan that may carry on under a new ID", () => {
     expect(answerContinuation(after, "2026-10-20", "11", "22", true)).toEqual({ error: "That question is no longer open. Refresh the page." });
   });
 });
+
+describe("answering a listed group (DECISIONS 398)", () => {
+  const other = (key: string, sub: string, paid: string, over: Record<string, unknown> = {}) => pay(key, sub, paid, { supporterId: "D2", ...over });
+  it("answers only the pairs given, and leaves one that is no longer open", () => {
+    const rows = [old({ planStatus: "cancelled" }), fresh(), other("L3", "33", "2026-09-10", { planStatus: "cancelled", planNextDue: "2026-10-10" }), other("L4", "44", "2026-10-12")];
+    const r = answerMany(rows, "2026-10-13", [["11", "22"], ["99", "98"]]);
+    expect([r.done, r.left, r.changed.map((w) => w.key)]).toEqual([[["11", "22"]], 1, ["L2"]]);
+  });
+});
+

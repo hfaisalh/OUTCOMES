@@ -38,7 +38,7 @@ import { outboxDemo } from "../communications/communications-demo";
 import { state } from "../state";
 import { view } from "../session/view";
 import { applySiteAction } from "../../modules/09-allocation/received";
-import { answerContinuation, dropNewPlan } from "../../modules/04b-commitments/continuation";
+import { answerContinuation, answerMany, dropNewPlan } from "../../modules/04b-commitments/continuation";
 import { chooseBenefit, clearBenefit } from "../../modules/04b-commitments/chosen-benefit";
 import { setLastError, outcomeChange } from "./outcome-change";
 
@@ -93,7 +93,7 @@ export function demoChange(body: Record<string, unknown>): void {
         case "asg-run": case "asg-confirm": case "asg-set": case "asg-unassign": case "asg-reset": { // Assignment (DECISIONS 170): the same pure rule the server uses.
           const wosA = view().workOrders;
           const namesA = new Map(wosA.map((w) => [w.itemId, w.itemName]));
-          const ctx = contextFrom({ payRules: state.payRules, urgent: prioritySet(state.priorityGifts), refused: refusedBy(state.confirmations.records), workOrders: wosA, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: new Date().toISOString().slice(0, 10), now: new Date().toISOString(), enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, namesA.get(itemId) ?? ""), itemUnits: state.itemUnits, stock: state.allocations.stock });
+          const ctx = contextFrom({ graceDays: state.graceDays, payRules: state.payRules, urgent: prioritySet(state.priorityGifts), refused: refusedBy(state.confirmations.records), workOrders: wosA, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: new Date().toISOString().slice(0, 10), now: new Date().toISOString(), enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, namesA.get(itemId) ?? ""), itemUnits: state.itemUnits, stock: state.allocations.stock });
           const r = applyAssignmentAction(ctx, state.assignments, body);
           if (!r) { error = "That request is not understood."; break; }
           if ("error" in r) { error = r.error; break; }
@@ -124,8 +124,20 @@ export function demoChange(body: Record<string, unknown>): void {
           if (r.message) state.message = r.message;
           break;
         }
+        case "plan-continuation-many": {
+          const r = answerMany(state.workOrders, new Date().toISOString().slice(0, 10), (body["pairs"] ?? []) as [string, string][], state.payRules);
+          const by = new Map(r.changed.map((w) => [w.key, w]));
+          state.workOrders = state.workOrders.map((w) => by.get(w.key) ?? w);
+          for (const [, gone] of r.done) {
+            state.assignments = { ...state.assignments, records: dropNewPlan(state.assignments.records, gone) };
+            state.confirmations = { ...state.confirmations, records: dropNewPlan(state.confirmations.records, gone) };
+            state.allocations = { ...state.allocations, records: dropNewPlan(state.allocations.records, gone) };
+          }
+          state.message = `Joined ${r.done.length} sponsorships.`;
+          break;
+        }
         case "plan-continuation": { // the same pure rule the server uses (DECISIONS 383)
-          const r = answerContinuation(state.workOrders, new Date().toISOString().slice(0, 10), String(body["oldSub"] ?? ""), String(body["newSub"] ?? ""), body["same"] === true);
+          const r = answerContinuation(state.workOrders, new Date().toISOString().slice(0, 10), String(body["oldSub"] ?? ""), String(body["newSub"] ?? ""), body["same"] === true, state.payRules);
           if ("error" in r) { error = r.error; break; }
           const changedBy = new Map(r.changed.map((w) => [w.key, w]));
           state.workOrders = state.workOrders.map((w) => changedBy.get(w.key) ?? w);

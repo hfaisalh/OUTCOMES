@@ -7,6 +7,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 
 | File | What it holds |
 |---|---|
+| attention-page.ts | draws Needs attention (Module 4): everything that needs a person, in one list |
 | benefits-page.ts | the Benefits page (DECISIONS 143), in Settings beside Workflows |
 | data-page.ts | the Data area (DECISIONS 92) |
 | mapping-controller.ts | runs the Other sources page inside the OUTCOMES shell (DECISIONS 93) |

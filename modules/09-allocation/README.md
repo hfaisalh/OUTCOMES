@@ -81,5 +81,6 @@ This module was called Placement. People and code now use the same words, so a d
 | pooling.ts | several gifts funding one outcome (DECISIONS 341) |
 | received.ts | adds up what one institute has received (DECISIONS 375): for each benefit and delivering partner, the people enrolled, the outcomes delivered there, the... |
 | shared-work.ts | a shared outcome is ONE piece of work (DECISIONS 342) |
+| stalled.ts | finds the stalled gifts: recurring plans whose payment is late by more than the grace days (DECISIONS 394, 399) |
 | stock.ts | parked outcomes (DECISIONS 209), also called stock |
 <!-- files:end -->

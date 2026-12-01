@@ -66,7 +66,7 @@ export async function outboxSend(c: OutCtx): Promise<HttpResponse> {
   if (!mailer) return fail("Sending is not ready: switch it on, fill in the server and user name, and put the password on the host under the setting name shown.");
   const want = Array.isArray(b["ids"]) ? new Set((b["ids"] as unknown[]).filter((x): x is string => typeof x === "string")) : null;
   const rows = S.outbox.records.filter((i) => i.status === "queued" && (want === null || want.has(i.id)));
-  if (rows.length === 0) return fail(want ? "Choose at least one queued message." : "There is nothing queued to send.");
+  if (rows.length === 0) return fail(want ? "Choose at least one message that is waiting." : "There is nothing waiting to send.");
   const planned = planSends({ box: S.outbox, rows, library: S.templates.records, extras: (await worldOf(c)).extras, emails: config.donorEmails });
   const { sent, left } = await sendPlanned(mailer, planned);
   const okIds = sent.filter((x) => x.ok).map((x) => x.id);
