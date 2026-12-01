@@ -33,7 +33,7 @@ export interface Claims {
 }
 
 export const MAX_LAUNCH_SECONDS = 120; // Rule: a launch token may live at most two minutes
-export const SESSION_SECONDS = 60 * 60; // Rule: a session lasts one hour, then the person opens OUTCOMES from the CRM again
+export const SESSION_SECONDS = 60 * 60; // Rule (DECISIONS 413): a session ends after one hour with no activity; each request renews it (session-renew.ts)
 const SKEW_SECONDS = 30; // allowed clock difference between the CRM and OUTCOMES
 
 const b64 = (x: string | Buffer) => Buffer.from(x).toString("base64url");

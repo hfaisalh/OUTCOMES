@@ -1623,3 +1623,9 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - River: a click on a name (how it is paid, a benefit, where it stands), on a band between two names, or on a benefit listed under Other benefits opens the Gifts list with only those gifts. It follows the measure on screen: by value, gifts with nothing paid in the main currency are not in the band, so they are not opened either.
 - Orders won each month: a click on a month's bar opens the gifts with an order (or payment, when Ongoing is on) that month; a click on a legend entry opens that benefit's gifts across the twelve months. The switches that are on decide which.
 - The Gifts list shows a chip naming what was clicked; removing the chip shows every gift again (as DECISIONS 312). The names are buttons and the months take the keyboard, so nothing needs a mouse.
+
+413. (01/12/26) Sign out only after an hour of inactivity, never in the middle of work (Faisal's request).
+- Before, a session ended one hour after signing in, however busy the person was.
+- Now every request from a signed-in person renews the session for another hour from that moment (at most once a minute). Who the person is, their organisation and permissions do not change, and an ended session is never revived.
+- Clicks and key presses also count: at most once every 5 minutes the page sends a light request, so long typing or reading on one screen keeps the session too. Nothing runs on a timer, so an untouched screen still signs out after an hour.
+- Sign in, sign out and switching organisation or partner view set their own session as before. The demo organisation refreshes itself every minute on two pages, so it stays signed in while open there; real organisations do not.

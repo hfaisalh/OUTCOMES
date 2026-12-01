@@ -24,6 +24,7 @@ import { apiReader, apiReporter, ConnectorError, type CrmReader, type CrmReporte
 import type { Deps, HttpRequest, HttpResponse } from "../modules/00-platform/handlers.js";
 import { refuseCrossSite } from "../modules/00-platform/guard.js";
 import { withConflictRetry } from "../modules/00-platform/http.js";
+import { renewedSessionCookie } from "../modules/00-platform/session-renew.js";
 import { mockFeed } from "../modules/01d-mock-crm/mock-crm.js";
 import { pgStore } from "../modules/00-platform/pg-store.js";
 import { memoryStore, type OrgConfig, type Store } from "../modules/00-platform/store.js";
@@ -117,7 +118,11 @@ export function node(handler: (req: HttpRequest, d: Deps) => Promise<HttpRespons
     const refused = refuseCrossSite(request); // Rule (DECISIONS 291)
     if (refused) return send(refused);
     try {
-      send(await withConflictRetry(handler, request, d)); // a clash with another person's save is retried on the fresh setup (DECISIONS 235)
+      const r = await withConflictRetry(handler, request, d); // a clash with another person's save is retried on the fresh setup (DECISIONS 235)
+      // Rule (DECISIONS 413): any request from a signed-in person renews the session, unless the answer sets its own (sign in, sign out, switching).
+      const keys = Object.keys(r.headers ?? {}).map((k) => k.toLowerCase());
+      const renewed = keys.includes("set-cookie") ? null : renewedSessionCookie(request.headers["cookie"], d.secrets.session, Math.floor(d.nowMs() / 1000));
+      send(renewed ? { ...r, headers: { ...r.headers, "set-cookie": renewed } } : r);
     } catch {
       send({ status: 500, body: { error: "Something went wrong on the server. Try again, and tell the developers if it keeps happening." } });
     }
