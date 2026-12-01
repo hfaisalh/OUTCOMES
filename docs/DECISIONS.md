@@ -1664,3 +1664,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - It sees each beneficiary or outcome its proposals pay for exactly as a donor's report shows it (the benefit, the beneficiary's first name or the outcome's reference, the steps done and due), kept up to date as the work moves through the workflow, for as long as it is allocated to the funder's gift.
 - It never sees a partner: no partner name, price request, partner price, actual costs or MWF's margin, and not the proposal's own log. As far as the funder is concerned, MWF implements; a partner's due diligence report can be given on request.
 - The funder approves or declines on its own screen; approving releases what is due, exactly as when MWF records the answer (which staff can still do for a funder who replies by email). A funder's sign-in reaches no staff page.
+
+418. (01/12/26) Staff can look at the app as a funder, for testing (as for partners, DECISIONS 255).
+- In the account menu, "Look at the app as a funder" lists the funders. A staff person who may change settings sees that funder's own screen at the administrator level (approve, its people) with "Testing as funder" and Back to staff. The view keeps the same expiry, so switching never extends a sign-in.
+- So the sandbox's sample funders (DECISIONS 415) can be tried at once, with no account made and no password set: Sample Supporter Foundation has a proposal waiting for its approval (SAMPLE-P2), one in delivery with beneficiaries and outcomes (SAMPLE-P1) and a closed one (SAMPLE-P4); Sample Supporter Trust Canada has only a draft, so its screen shows that nothing has been sent yet.
+- Real funder people still get their own accounts on Users (DECISIONS 417).

@@ -41,11 +41,11 @@ function proposalHtml(s: FunderScreen, p: FunderScreen["proposals"][number]): st
     ${lines ? `<div class="tablewrap"><table><thead><tr><th>Item</th><th class="num">Started</th><th class="num">Under way</th><th class="num">Complete</th></tr></thead><tbody>${lines}</tbody></table></div>` : ""}${versions}</section>`;
 }
 
-export function funderHomeHtml(s: FunderScreen, who: string, version: string): string {
+export function funderHomeHtml(s: FunderScreen, who: string, version: string, canReturn = false): string {
   const empty = s.proposals.length === 0 ? `<section class="card"><div class="empty">Nothing has been sent to you yet. When ${esc(s.orgName || "we")} send${s.orgName ? "s" : ""} you a proposal, it appears here for your approval.</div></section>` : "";
   return `<div class="phome">
     <header class="phome-bar"><div class="phome-brand"><img class="brand-mark" src="/brand/mark-light.svg" alt="" width="30" height="30"><span>OUTCOMES<small>${esc(s.funder.name)}</small></span></div>
-      <div class="phome-who"><span class="badge-demo">Funder</span><span class="ver">${esc(version)}</span><span>${esc(who)}</span><button data-action="sign-out">Sign out</button></div></header>
+      <div class="phome-who"><span class="badge-demo">${canReturn ? "Testing as funder" : "Funder"}</span><span class="ver">${esc(version)}</span><span>${esc(who)}</span>${canReturn ? `<button data-action="view-as" data-partner="">Back to staff</button>` : ""}<button data-action="sign-out">Sign out</button></div></header>
     <main class="phome-main">
       <h1>Welcome, ${esc(s.funder.name)}</h1><p class="sub">Your proposals${s.orgName ? ` with ${esc(s.orgName)}` : ""}, their progress, and what your support is doing. You see only your own.</p>
       ${funderUi.message ? `<div class="note" role="status">${esc(funderUi.message)}</div>` : ""}${funderUi.error ? `<p class="prp-error" role="alert">${esc(funderUi.error)}</p>` : ""}

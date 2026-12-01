@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { PERMISSIONS as P } from "../../app/menu";
 import { FUNDER_ROLE, funderPermsFor } from "../29-proposals/funder-access";
 import { handleOutcomes, handleWorkOrders, type Deps, type HttpRequest } from "./handlers";
+import { handleSignIn } from "./signin-handler";
 import { SESSION_COOKIE, signToken, type Claims } from "./launch-token";
 import { addLogin, sessionPartsFor } from "./logins";
 import { defaultConfig, memoryStore } from "./store";
@@ -73,6 +74,16 @@ describe("a funder's sign-in", () => {
   it("never reaches a staff page", async () => {
     const d = deps(); await ready(d);
     expect((await handleWorkOrders(get(funder("admin")), d)).status).toBe(403);
+  });
+  it("lets staff look at the app as a funder, at the administrator level, and come back (DECISIONS 418)", async () => {
+    const d = deps(); await ready(d);
+    const r = await handleSignIn(post(cookie(STAFF), { action: "view-as", funder: "FND-0001" }), d);
+    const asFunder = (r.headers?.["set-cookie"] ?? "").split(";")[0] as string;
+    const screen = (await handleOutcomes(get(asFunder), d)).body as { funder: { id: string }; canApprove: boolean; people?: unknown[] };
+    expect([screen.funder.id, screen.canApprove, Array.isArray(screen.people)]).toEqual(["FND-0001", true, true]);
+    const back = await handleSignIn(post(asFunder, { action: "view-as", partner: "" }), d);
+    expect(back.status).toBe(200);
+    expect((await handleSignIn(post(cookie([P.access, P.viewWorkOrders]), { action: "view-as", funder: "FND-0001" }), d)).status).toBe(403);
   });
   it("signs in with only the funder permissions of its level and its funder's id", () => {
     const parts = sessionPartsFor({ email: "a@b.example", name: "A", role: FUNDER_ROLE, funderId: "FND-0001", access: "viewer", hash: "x" });

@@ -40,6 +40,7 @@ export interface Me {
   upload?: boolean; // true when the organisation takes uploaded CRM export files
   partner?: string; // set when this is a partner's sign-in (DECISIONS 249)
   funder?: string; // set when this is a funder's sign-in (DECISIONS 417)
+  funders?: { id: string; name: string }[]; // the funders a staff person may look at the app as (DECISIONS 418)
   partners?: { id: string; name: string }[]; // the partners a person who may change settings can look at the app as (DECISIONS 255)
   platform?: boolean; // true for a platform administrator (DECISIONS 333)
   orgs?: string[]; // the organisations a platform administrator may switch to
@@ -115,6 +116,7 @@ export const userAction = (body: Record<string, unknown>) => call<{ ok: boolean 
 export const changePassword = (current: string, next: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "password-change", current, next } });
 export const switchOrg = (org: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "switch-org", org } });
 export const viewAs = (partner: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "view-as", partner } });
+export const viewAsFunder = (funder: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "view-as", funder } }); // DECISIONS 418
 export const signOut = () => call<{ ok: boolean }>("/api/logout", { method: "POST", body: {} });
 export const loadConfig = () => call<ServerConfig>("/api/config");
 export const saveConfig = (c: { categories: Category[]; itemMap: ItemMap; frameworks: FrameworkTemplate[]; itemFramework: Record<string, string>; reapply?: boolean }) => call<{ ok: boolean; routed: number; reapplied?: number }>("/api/config", { method: "PUT", body: c });

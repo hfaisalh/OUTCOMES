@@ -59,7 +59,7 @@ export function draw(): void {
   }
   if (state.gate !== "app") {
     const html = state.gate === "checking" ? checkingHtml() : state.gate === "partner" && state.partnerSlice && state.me ? partnerHomeHtml(state.partnerSlice, state.me.name, buildLabel(), partnerUi, state.me.canReturn === true)
-      : state.gate === "funder" && state.funderScreen && state.me ? funderHomeHtml(state.funderScreen, state.me.name, buildLabel()) // a funder's own screen (DECISIONS 417)
+      : state.gate === "funder" && state.funderScreen && state.me ? funderHomeHtml(state.funderScreen, state.me.name, buildLabel(), state.me.canReturn === true) // a funder's own screen (DECISIONS 417)
       : signinHtml(state.ownerNote, buildLabel());
     (document.getElementById("shell") as HTMLElement).innerHTML = html;
     if (state.gate === "partner") ensureVisibleHistories(); // a History on an open tab is read once (DECISIONS 354)

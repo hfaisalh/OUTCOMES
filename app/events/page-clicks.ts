@@ -6,6 +6,7 @@
  * Depends on: app/state.ts, app/session/, app/outcomes/outcome-change.ts, app/events/project-clicks.ts and app/events/setup-clicks.ts.
  */
 
+import { viewAsFunder } from "../shared/api";
 import { giftKeysOfPayments } from "../gifts/gifts-page";
 import { NO_CRITERIA, type Criteria } from "../../modules/01c-crm-connector/filter";
 import { acceptSuggestions, removeCategory } from "../../modules/02-project-rules/categories";
@@ -130,6 +131,7 @@ function sessionClicks(el: HTMLElement, action: string | undefined): unknown {
     if (k && k in NO_CRITERIA && scope === "main") state.criteria = { ...state.criteria, [k]: NO_CRITERIA[k] };
   }
   if (action === "view-as") return void switchView(el.dataset["partner"] ?? "");
+  if (action === "view-as-funder") return void viewAsFunder(el.dataset["funder"] ?? "").then(() => (globalThis as { location?: { assign(u: string): void } }).location?.assign("/app/")).catch((e: unknown) => (globalThis as { alert?: (m: string) => void }).alert?.(e instanceof Error ? e.message : "Could not switch the view."));
   if (action === "switch-org") return void switchOrg(el.dataset["org"] ?? "").then(() => (globalThis as { location?: { assign(u: string): void } }).location?.assign("/app/")).catch((e) => { state.message = e instanceof Error ? e.message : "Could not switch organisation."; draw(); });
   if (action?.startsWith("tr-")) return trendsAction(action, el, draw);
   if (action?.startsWith("ar-")) return void areasAction(action, el, outcomeChange, () => { draw(); renderAreasWindow(); });

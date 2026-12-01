@@ -6,6 +6,7 @@
  * Rules: an account signs in only to the organisation that holds it. A wrong email and a wrong password give the same answer. A plain form post gets redirects, a script gets JSON.
  */
 
+import { funderPermsFor } from "../29-proposals/funder-access.js";
 import { accountLimit, callerOf, signInLimit, tooMany } from "./guard.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
 import { addLogin, changeOwnPassword, findLogin, PLATFORM_ORG, removeLoginSafely, resetPassword, sessionPartsFor, setActive, updateLogin } from "./logins.js";
@@ -201,13 +202,20 @@ async function viewAs(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   const c = sessionOf(req, d);
   if (!c) return json(401, { error: "Please sign in first." });
   const want = typeof (req.body as { partner?: unknown } | undefined)?.partner === "string" ? ((req.body as { partner: string }).partner) : "";
+  const wantFunder = typeof (req.body as { funder?: unknown } | undefined)?.funder === "string" ? ((req.body as { funder: string }).funder) : "";
   const now = nowSeconds(d);
   let next: Claims;
-  if (want === "") {
+  if (wantFunder !== "") {
+    // Rule (DECISIONS 418): staff who may change settings can look at the app as a funder that exists, at the administrator level, to test it; one press brings them back.
+    if (c.partner !== undefined || c.funder !== undefined || !c.perms.includes(P.settings)) return json(403, { error: "Your account may not switch views." });
+    const config = (await d.store.getConfig(c.org)) ?? defaultConfig();
+    if (!((config.proposals?.funders ?? []) as { id: string }[]).some((f) => f.id === wantFunder)) return json(400, { error: "That funder was not found." });
+    next = { typ: "session", jti: d.newId(), sub: `view-${c.sub}`, name: c.name, org: c.org, perms: funderPermsFor("admin", P.access), funder: wantFunder, staff: { sub: c.sub, name: c.name, perms: c.perms, ...(c.platform ? { platform: true } : {}) }, iat: now, exp: c.exp };
+  } else if (want === "") {
     if (!c.staff) return json(400, { error: "You are already on the staff view." });
     next = { typ: "session", jti: d.newId(), sub: c.staff.sub, name: c.staff.name, org: c.org, perms: c.staff.perms, ...(c.staff.platform ? { platform: true } : {}), iat: now, exp: c.exp };
   } else {
-    if (c.partner !== undefined || !c.perms.includes(P.settings)) return json(403, { error: "Your account may not switch views." });
+    if (c.partner !== undefined || c.funder !== undefined || !c.perms.includes(P.settings)) return json(403, { error: "Your account may not switch views." });
     const config = (await d.store.getConfig(c.org)) ?? defaultConfig();
     if (!(config.projects ?? []).some((p) => p.id === want)) return json(400, { error: "That partner was not found." });
     next = { typ: "session", jti: d.newId(), sub: `view-${c.sub}`, name: c.name, org: c.org, perms: PARTNER_PERMISSIONS, partner: want, staff: { sub: c.sub, name: c.name, perms: c.perms, ...(c.platform ? { platform: true } : {}) }, iat: now, exp: c.exp };

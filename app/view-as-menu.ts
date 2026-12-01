@@ -8,8 +8,10 @@
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function viewAsMenu(partners: { id: string; name: string }[] | undefined): string {
-  if (!partners || partners.length === 0) return "";
+export function viewAsMenu(partners: { id: string; name: string }[] | undefined, funders: { id: string; name: string }[] = []): string {
+  // Rule (DECISIONS 418): funders too, so their screen can be tested without making an account.
+  const asFunder = funders.length ? `<details class="popdet"><summary>Look at the app as a funder<span class="pm-tag">testing</span></summary>${funders.map((f) => `<button class="item" data-action="view-as-funder" data-funder="${esc(f.id)}">${esc(f.name)}</button>`).join("")}</details>` : "";
+  if (!partners || partners.length === 0) return asFunder;
   // Layout: six or more partners would fill the menu, so they sit in a closed group that opens on demand.
-  return `<details class="popdet"><summary>Look at the app as a partner<span class="pm-tag">testing</span></summary>${partners.map((p) => `<button class="item" data-action="view-as" data-partner="${esc(p.id)}">${esc(p.name)}</button>`).join("")}</details>`;
+  return `<details class="popdet"><summary>Look at the app as a partner<span class="pm-tag">testing</span></summary>${partners.map((p) => `<button class="item" data-action="view-as" data-partner="${esc(p.id)}">${esc(p.name)}</button>`).join("")}</details>${asFunder}`;
 }
