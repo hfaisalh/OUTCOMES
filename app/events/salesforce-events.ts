@@ -12,12 +12,18 @@ import { reloadLive } from "../session/live";
 import { choose, loadSalesforce, readSalesforce, recompute, sfUi } from "../session/salesforce";
 import { state } from "../state";
 
-// Redraws with the same lists left open, so a tick does not close what the person is reading.
-function again(): void {
+// Redraws without moving the person: the same lists stay open, the donor list stays where it was scrolled to and the ticked box keeps the keyboard.
+export function again(): void {
   const open = [...document.querySelectorAll<HTMLDetailsElement>("details[data-sf-keep]")].filter((d) => d.open).map((d) => d.dataset.sfKeep);
+  const top = document.querySelector(".sf-donors")?.scrollTop ?? 0;
+  const donor = (document.activeElement as HTMLElement | null)?.dataset?.sfDonor;
   recompute();
   draw();
   for (const k of open) document.querySelector(`details[data-sf-keep="${k}"]`)?.setAttribute("open", "");
+  // The list is a new element after the redraw, so its place is put back once it is open again.
+  const list = document.querySelector(".sf-donors");
+  if (list) list.scrollTop = top;
+  if (donor !== undefined) document.querySelector<HTMLElement>(`[data-sf-donor="${donor}"]`)?.focus({ preventScroll: true });
 }
 
 export function installSalesforceEvents(): void {
