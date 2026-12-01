@@ -18,7 +18,7 @@ export function orgMenu(orgs: string[] | undefined, current: string): string {
 }
 
 // What the top bar says about how the person came in. Rule: say the truth, never "from the CRM" for someone who typed an email and password.
-export function signInLabel(me: { platform?: boolean; email?: string }): string {
-  if (me.platform) return "Platform administrator";
+export function signInLabel(me: { platform?: boolean; email?: string; org?: string }): string {
+  if (me.platform) return me.org ? `Platform administrator · ${me.org}` : "Platform administrator"; // which organisation, since two can carry the same name (DECISIONS 401)
   return me.email ? "Signed in with email and password" : "Signed in from the CRM";
 }

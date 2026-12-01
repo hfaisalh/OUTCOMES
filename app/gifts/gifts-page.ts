@@ -89,6 +89,15 @@ export function giftListHtml(v: View): string {
 
   const assignedCell = (g: GiftRow): string => { const a = where(g); return a.partner ? `<span title="Assigned to ${esc(a.partner)}">${esc(a.partner)}</span>` : `<span class="muted">\u2013</span>`; };
 
+  // Rule (DECISIONS 401): two gifts of one donor and item read the same in the list, so each of them also shows what one payment is.
+  const same = (g: GiftRow): string => `${g.supporterId}|${g.itemName}`;
+  const seen = new Map<string, number>();
+  for (const g of rows) seen.set(same(g), (seen.get(same(g)) ?? 0) + 1);
+  const eachAmount = (g: GiftRow): string => {
+    const w = g.payments[0];
+    return (seen.get(same(g)) ?? 0) > 1 && w ? ` <span class="muted">${money(lineValue(w), currencyOf(g))}</span>` : "";
+  };
+
   const row = (g: GiftRow): string => {
     const first = g.payments[0];
     const ticked = g.payments.length > 0 && g.payments.every((w) => picked.has(w.key));
@@ -100,7 +109,7 @@ export function giftListHtml(v: View): string {
       ["recid", `<td class="num muted">${g.kind === "recurring" ? esc(g.key) : ""}</td>`],
       ["site", `<td class="c">${siteChip(siteOf(g), g.payments[0]?.currency)}</td>`],
       ["donor", `<td class="clip" title="${esc(g.supporterName)} ${esc(g.supporterId)}">${esc(g.supporterName)} <span class="muted">${esc(g.supporterId)}</span></td>`],
-      ["item", `<td class="clip" title="${esc(g.itemName)}">${giftIcon(v, g)} ${esc(g.itemName)}${g.parts > 1 ? ` <span class="muted">\u00D7${g.parts}</span>` : ""}${g.unrouted && first ? ` ${workflowPicker(v, first.itemId)}` : ""}</td>`],
+      ["item", `<td class="clip" title="${esc(g.itemName)}">${giftIcon(v, g)} ${esc(g.itemName)}${g.parts > 1 ? ` <span class="muted">\u00D7${g.parts}</span>` : ""}${eachAmount(g)}${g.unrouted && first ? ` ${workflowPicker(v, first.itemId)}` : ""}</td>`],
       ["project", `<td class="clip" title="${esc([g.projectName, first?.cause ? `Cause: ${first.cause}` : ""].filter((x) => x !== "").join(". "))}">${projectCell(g.projectName, first?.cause ?? "")}</td>`],
       ["origin", `<td class="c">${carried(g) ? legacyIcon : ""}</td>`],
       ["plan", `<td class="num">${planCell(g)}</td>`],

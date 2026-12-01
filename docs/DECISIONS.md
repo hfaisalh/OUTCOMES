@@ -1578,3 +1578,8 @@ Builds decision 394. On the Rules page: "Stalled gifts and a reminder for every 
 400. (01/12/26) Windows and phone width: keyboard rules in one place, and fixes from a check of every page.
 Every page and window was run at 1440 and 390 wide on invented data. Fixed: focus now moves into a window when it opens and back to what opened it on closing; Esc closes the icon picker; the gift window is marked as a modal; partner contact and document boxes have names a screen reader reads; the Gifts filter row wraps on a phone instead of shrinking to bare arrows; sort buttons and fold-outs are at least 24px.
 
+401. (01/12/26) Telling look-alikes apart, and the undo wording.
+- Two gifts of one donor and item read the same in the Gifts list, so each of them now shows what one payment is (the Value column stays hidden by default, decision 215).
+- A platform administrator's top bar names the organisation, since MWF and MWF Rehearsal carry the same display name.
+- The Salesforce card's removal is headed "Undo the Salesforce upload" and says what stays.
+

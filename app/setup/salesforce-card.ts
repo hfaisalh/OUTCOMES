@@ -100,6 +100,6 @@ export function salesforceCard(ui: SfUi): string {
     ${ui.busy ? `<div class="progress" role="status"><span class="spinner"></span><span>${esc(ui.busy)}</span></div>` : ""}
     ${ui.note ? `<div class="note" role="status">${esc(ui.note)}</div>` : ""}
     ${ui.result ? preview(ui.result, ui) : ""}
-    ${ui.saved > 0 ? `<div class="sf-undo"><p class="muted">${n(ui.saved)} Salesforce gifts are saved.</p><button type="button" data-sf="remove"${ui.busy ? " disabled" : ""}>Remove the ones no work has started on</button></div>` : ""}
+    ${ui.saved > 0 ? `<div class="sf-undo"><h3>Undo the Salesforce upload</h3><p class="muted">${n(ui.saved)} Salesforce gifts are saved. This takes out those with no partner, beneficiary or progress yet. CRM gifts stay, and your benefit choices are remembered.</p><button type="button" data-sf="remove"${ui.busy ? " disabled" : ""}>Remove Salesforce gifts with no work started</button></div>` : ""}
   </div>`;
 }
