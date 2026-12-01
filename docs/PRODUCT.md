@@ -17,4 +17,4 @@
 
 **What it is not.** It is not a finance system, a CRM, or a payment processor.
 
-**Status.** In use with invented data and being prepared for real data. See `docs/ROADMAP.md`.
+**Status.** In use with invented data, and rehearsing on a copy of real CRM and Salesforce gifts. See `docs/ROADMAP.md`.

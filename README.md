@@ -12,7 +12,7 @@ It was built for Minhaj Welfare Foundation (MWF) and is **white-label**: every r
 
 | Step | What happens | Who |
 |---|---|---|
-| Gifts in | Donation lines, plans and payments are read from the CRM or uploaded files; the ones that need feedback become work orders. | Staff |
+| Gifts in | Donation lines, plans and payments are read from the CRM or uploaded files (including a Salesforce preset); the ones that need feedback become work orders. The numbers used to read payments are settings. | Staff |
 | Assign | Each gift goes to a partner that delivers the benefit, is in good standing and has room. Automatic or suggested, per workflow. | Staff, rules |
 | Confirm | The partner accepts or refuses each batch, with reasons. | Partner |
 | Allocate | The gift funds a beneficiary's place or creates an outcome, by an order the organisation sets (drag to reorder). | Staff, rules |
@@ -31,9 +31,10 @@ Partners have their own sign-in and see only their own beneficiaries, gifts and 
 
 ## For developers
 
-- Read `CLAUDE.md` (the brief and the standards), then `docs/CONVENTIONS.md` (where things live and what they are called), `docs/DECISIONS.md` (every decision, dated, with the reason) and `docs/ROADMAP.md`.
+- Read `CLAUDE.md` (the brief and the standards) and `docs/CODE-MAP.md` (where things are), then `docs/CONVENTIONS.md` (where things live and what they are called), `docs/DECISIONS.md` (every decision, dated, with the reason) and `docs/ROADMAP.md`.
 - `npm run dev` runs the app locally (the demo with invented data opens at `/app/?demo=1`).
 - Before every push: `npx tsc --noEmit`, `npx vitest run`, `npm run build`. Before a release: `npm run a11y`.
+- What Salesforce does today and how OUTCOMES should follow it: `docs/SALESFORCE-LEARNINGS.md`. What the real data showed: `docs/DATA-AUDIT-2026-12.md`.
 - Server setup and environment variables: `docs/SERVER-SETUP.md`. The CRM side: `docs/CRM-FEED-SPEC.md` and `docs/LAUNCH-SPEC.md`.
 - More about the product, for people deciding whether to use it: `docs/PRODUCT.md`. How it lines up with common standards: `docs/STANDARDS.md`.
 
