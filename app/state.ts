@@ -157,6 +157,7 @@ export const state = {
   timelineUi: newTimelineUi(), // the history shown for a gift, a beneficiary or an outcome (DECISIONS 353)
   winTabs: {} as Record<string, { subject: string; tab: string }>, // the tab chosen in a pop-up window (gift, beneficiary), kept only while that window is open (DECISIONS 354)
   templates: { records: [], counter: 0 } as import("../modules/22-templates/templates").Templates, tplUi: noTemplatesUi(), // the report templates and what the Templates page is showing (DECISIONS 350)
+  proposals: { funders: [], records: [], counter: 0, funderCounter: 0 } as import("../modules/29-proposals/types").Proposals, proposalReleased: 0, // funders, catalogues and proposals (DECISIONS 414); work orders the last change released
   agreements: { records: [], counter: 0 } as import("../modules/19-agreements/agreements").Agreements, agrEdit: "", agrBase: "", agrDraft: undefined as import("./partners/agreements-tab").AgreementDraft | undefined, agrError: "", // the agreements library (DECISIONS 343)
   renewalDays: 60,
   payRules: {} as import("../modules/04b-commitments/pay-rules").SavedPayRules, // the payment reading numbers (DECISIONS 395)

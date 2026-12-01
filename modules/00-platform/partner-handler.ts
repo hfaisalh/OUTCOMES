@@ -21,6 +21,9 @@ import { addMany, MAX_ROWS } from "../13-partner-portal/import.js";
 import { giftDetails } from "../13-partner-portal/gift-details.js";
 import { sharedFor, workAllocations, workProgress } from "../09-allocation/shared-work.js";
 import { applyAgreementAction } from "../19-agreements/actions.js";
+import { applyProposalAction } from "../29-proposals/actions.js";
+import { partnerRequests } from "../29-proposals/quotes.js";
+import { emptyProposals, type Proposals } from "../29-proposals/types.js";
 import { allocatable } from "../04b-commitments/commitments.js";
 import { perPeriodRule, DEFAULT_GRACE_DAYS } from "../05-outcomes/outcomes.js";
 import { behindByKey, partnerNotice } from "../09-allocation/missed-payment.js";
@@ -114,6 +117,16 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
     try { await d.store.addChanges(a.claims.org, changesBetween(config, next, a.claims.name, String(body["action"]), at)); } catch (e) { console.error("change log not written", e); }
     message = r.message;
     Object.assign(config, next);
+  } else if (req.method === "POST" && body["action"] === "prq-answer") {
+    // Rule (DECISIONS 414): a partner prices, or declines to price, a line MWF asked it about. Its own requests only. It is a price, never an order.
+    const r = applyProposalAction((config.proposals as Proposals | undefined) ?? emptyProposals(), body, { side: "partner", name: `${a.claims.name}`, partnerId: a.claims.partner as string }, at);
+    if (!r) return json(400, { error: "That request is not open to a partner." });
+    if ("error" in r) return json(400, { error: r.error });
+    const next = { ...config, proposals: r.value };
+    await d.store.putConfig(a.claims.org, next);
+    try { await d.store.addChanges(a.claims.org, changesBetween(config, next, a.claims.name, "prq-answer", at)); } catch (e) { console.error("change log not written", e); }
+    message = r.message;
+    Object.assign(config, next);
   } else if (req.method === "POST" && typeof body["action"] === "string" && body["action"].startsWith("cost-")) {
     // Rule (DECISIONS 280): a partner records, corrects and removes its own costs. Record only: nothing is paid or approved.
     const mineProjects = migrated.giftProjects.filter((g) => g.partnerIds.includes(a.claims.partner as string)).map((g) => g.id);
@@ -177,5 +190,7 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
     const found = slice && cut > 0 && id.length > 0 && id.length <= 120 && (kind === "gift" || kind === "beneficiary") ? partnerHistory(slice, kind as PartnerHistoryKind, id) : undefined;
     return found ? json(200, { history: { kind, id, events: found.events } }, { "cache-control": "no-store" }) : json(404, { error: "Not found." });
   }
-  return slice ? json(200, message ? { ...slice, features: resolvedFeatures(config.features), message, ...(upload ? { upload } : {}) } : { ...slice, features: resolvedFeatures(config.features) }, { "cache-control": "no-store" }) : json(404, { error: "This partner was not found." });
+  // Rule (DECISIONS 414): the price requests sent to this partner, without the funder or any price but its own.
+  const priceRequests = partnerRequests((config.proposals as Proposals | undefined) ?? emptyProposals(), a.claims.partner as string);
+  return slice ? json(200, message ? { ...slice, priceRequests, features: resolvedFeatures(config.features), message, ...(upload ? { upload } : {}) } : { ...slice, priceRequests, features: resolvedFeatures(config.features) }, { "cache-control": "no-store" }) : json(404, { error: "This partner was not found." });
 }

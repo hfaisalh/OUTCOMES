@@ -34,6 +34,7 @@ import { autoRulesOf, setAutoRule } from "../../modules/18-automation/rules";
 import { sweepRecords } from "../../modules/18-automation/run";
 import { applyKindAction, type SavedFeatures } from "../../modules/02-project-rules/kind-features";
 import { templatesDemo } from "../templates/templates-demo";
+import { proposalsDemo } from "../proposals/proposals-demo";
 import { outboxDemo } from "../communications/communications-demo";
 import { state } from "../state";
 import { view } from "../session/view";
@@ -50,6 +51,7 @@ function settleConfirmations(): void {
 
 // --- The demo switch: one request, one pure rule ---
 export function demoChange(body: Record<string, unknown>): void {
+      if (proposalsDemo(body)) return; // proposals (DECISIONS 414)
       if (outboxDemo(body)) return; // the communications outbox (DECISIONS 352)
       if (templatesDemo(body)) return; // the report templates (DECISIONS 350) are their own small subject
       const commitments = allocatable(state.workOrders, perPeriodRule(state.frameworks), new Date().toISOString().slice(0, 10));

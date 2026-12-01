@@ -23,6 +23,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | outbox.ts | the server side of the communications outbox (obx-*): build the instructions that are due, download them as a file, mark some sent or failed, apply a... |
 | progress.ts | Progress after allocation (prg-*) |
 | projects.ts | Projects (DECISIONS 65): the structure each project defines, and the beneficiaries in it |
+| proposals.ts | MWF's side of Proposals (prp-*, DECISIONS 414): funders and catalogues, proposals, amendments, payment terms, payments, price requests and close-out |
 | records.ts | Outcomes and the commitments allocated to them (the older outcomes list): add, active, remove, auto, move, allocate-in-*, legacy, approve-release and release |
 | release.ts | A manager's decision on a release after missed payments (rel-approve, rel-wait) |
 | run-automation.ts | runs the automatic work as a whole (DECISIONS 326): the sweep, Assign and Allocate, each only if its setting is on, then notes what was done |

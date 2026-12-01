@@ -27,8 +27,8 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | # | Step | Size | State |
 |---|---|---|---|
 | PR1 | Rules: funders and catalogues, proposals with add-only lines, versions and amendments, payment terms, payments and matching, price requests, release protocol, close-out | Large | Built 01/12/26 (modules/29-proposals) |
-| PR2 | Server: proposals saved with the setup; releases made into work orders by the import; partner answers price requests | Medium | To do |
-| PR3 | Assignment: the partner chosen on the proposal is offered first; one batch per release per partner | Medium | To do |
+| PR2 | Server: proposals saved with the setup; releases made into work orders by the import; partner answers price requests | Medium | Built 01/12/26 (also in the demo) |
+| PR3 | Assignment: the partner chosen on the proposal is offered first; one batch per release per partner | Medium | Built 01/12/26 |
 | PR4 | Proposals page and proposal window (Overview, Items, Quotes, Payments, Progress, Close-out, Log); Funders and catalogues | Large | To do |
 | PR5 | Partner screen: price requests ("not an order") | Medium | To do |
 | PR6 | Funder report: delivered against agreed, across partners | Medium | To do |

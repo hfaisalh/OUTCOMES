@@ -42,6 +42,7 @@ export interface Assignment {
   at: string; // ISO time
   batch?: number; // the partner's batch it belongs to (DECISIONS 203), given when it is assigned
   agreementId?: string; // the agreement in force with the partner on the day it was assigned (DECISIONS 343), kept whatever prices change later
+  group?: string; // a proposal's release ("P-0001/T1"), so it is batched on its own (DECISIONS 414). Absent for every other gift
 }
 export interface Assignments { records: Assignment[] }
 export const emptyAssignments = (): Assignments => ({ records: [] });
@@ -73,6 +74,7 @@ export interface Suggestion {
   blocked: "" | "not-offered" | "not-set-up" | "no-partner" | "none-delivers" | "full"; // why no one, in a word for counting: "" when a partner has room
   candidates: Candidate[]; // every partner considered, in order, with whether it has room
   urgent: boolean;
+  group?: string; // a proposal's release, carried to the assignment (DECISIONS 414)
 }
 type Result = { value: Assignments } | { error: string };
 // Rule: the project a gift belongs to, by the CRM name on the line. Blank and "Where Needed Most" mean none.
@@ -184,16 +186,28 @@ export function suggestAssignments(ctx: AssignContext, existing: Assignments): S
     const { gp, list: all, reason, blocked } = considered(ctx, w);
     const skip = new Set(ctx.refused?.[unit.key] ?? []); // Rule (DECISIONS 326): not back to a partner that refused it
     const list = all.filter((p) => !skip.has(p.id));
-    const candidates: Candidate[] = list.map((p) => ({ partnerId: p.id, name: p.name, ...roomFor(ctx, p, w.itemId, parts, running, gp?.id ?? "") }));
+    const candidates: Candidate[] = proposalCandidate(ctx, w) ?? list.map((p) => ({ partnerId: p.id, name: p.name, ...roomFor(ctx, p, w.itemId, parts, running, gp?.id ?? "") }));
     const first = candidates.find((c) => c.ok);
     if (first) running.push({ key: unit.key, partnerId: first.partnerId, giftProjectId: gp?.id ?? "", itemId: w.itemId, parts, how: "auto", at: ctx.now });
     out.push({
-      key: unit.key, projectId: gp?.id ?? "", itemId: w.itemId, parts, payments: unit.payments, mode: w.customAmount ? "suggest" : ctx.modeOf(w.frameworkId ?? ""), partnerId: first?.partnerId ?? "", urgent: (ctx.urgent.has(unit.key) || ctx.urgent.has(w.key)) && ctx.urgentOf(w.frameworkId ?? ""), candidates,
-      why: first ? `Goes to ${first.name} (${first.why})` : reason || (all.length > 0 && list.length === 0 ? "Every eligible partner has already refused it or did not answer in time." : "") || `Every eligible partner is full (${candidates.map((c) => c.name).join(", ")}).`,
+      key: unit.key, projectId: gp?.id ?? "", itemId: w.itemId, parts, payments: unit.payments, ...(groupOf(w) ? { group: groupOf(w) } : {}), mode: w.customAmount ? "suggest" : ctx.modeOf(w.frameworkId ?? ""), partnerId: first?.partnerId ?? "", urgent: (ctx.urgent.has(unit.key) || ctx.urgent.has(w.key)) && ctx.urgentOf(w.frameworkId ?? ""), candidates,
+      why: first ? `Goes to ${first.name} (${first.why})` : w.proposal?.partnerId ? `The partner chosen on proposal ${w.proposal.id} cannot take it: ${candidates[0]?.why}.` : reason || (all.length > 0 && list.length === 0 ? "Every eligible partner has already refused it or did not answer in time." : "") || `Every eligible partner is full (${candidates.map((c) => c.name).join(", ")}).`,
       blocked: first ? "" : blocked || "full",
     });
   }
   return out;
+}
+
+// Rule (DECISIONS 414): the release of a proposal a work order came from, so its assignment is batched on its own.
+export const groupOf = (w: WorkOrder): string | undefined => (w.proposal ? `${w.proposal.id}/${w.proposal.release}` : undefined);
+
+// Rule (DECISIONS 414): a work order made by a proposal goes to the partner chosen on the proposal for its line, and only to it. That partner agreed the quantity, so its room is not counted; it must still be active and approved and deliver the item.
+function proposalCandidate(ctx: AssignContext, w: WorkOrder): Candidate[] | null {
+  const chosen = w.proposal?.partnerId;
+  if (!chosen) return null;
+  const p = ctx.partners.find((x) => x.id === chosen);
+  const ok = !!p && eligiblePartners(ctx.partners, w.itemId, ctx.today).some((x) => x.id === chosen);
+  return [{ partnerId: chosen, name: p?.name ?? chosen, ok, why: ok ? `chosen on proposal ${w.proposal!.id}` : "the partner chosen on the proposal must be active, with its due diligence approved, and deliver this item" }];
 }
 
 // Rule (DECISIONS 203): every new assignment takes its partner's current batch, so the work can be tracked and invoiced in groups. Nothing waits for a batch to fill.
@@ -208,7 +222,7 @@ export function runAssignment(ctx: AssignContext, existing: Assignments): { valu
   let assigned = 0, suggested = 0, waiting = 0;
   for (const s of suggestAssignments(ctx, existing)) {
     if (s.partnerId === "") { waiting++; continue; }
-    if (s.mode === "auto") { records = [...records, { key: s.key, partnerId: s.partnerId, giftProjectId: s.projectId, itemId: s.itemId, parts: s.parts, how: "auto", at: ctx.now }]; assigned++; }
+    if (s.mode === "auto") { records = [...records, { key: s.key, partnerId: s.partnerId, giftProjectId: s.projectId, itemId: s.itemId, parts: s.parts, how: "auto", at: ctx.now, ...(s.group ? { group: s.group } : {}) }]; assigned++; }
     else suggested++;
   }
   return { value: { records: labelFor(ctx, records) }, assigned, suggested, waiting };
@@ -232,7 +246,7 @@ export function assignManual(ctx: AssignContext, existing: Assignments, key: str
   const room = roomFor(ctx, p, w.itemId, unit.parts, others, projectOfOrder(w, ctx.giftProjects)?.id ?? "");
   if (!room.ok) return { error: `${p.name} cannot take it: ${room.why}.` };
   const gp = projectOfOrder(w, ctx.giftProjects);
-  return { value: { records: labelFor(ctx, [...keep, { key, partnerId, giftProjectId: gp?.id ?? "", itemId: w.itemId, parts: unit.parts, how: "manual", at: ctx.now }]) } };
+  return { value: { records: labelFor(ctx, [...keep, { key, partnerId, giftProjectId: gp?.id ?? "", itemId: w.itemId, parts: unit.parts, how: "manual", at: ctx.now, ...(groupOf(w) ? { group: groupOf(w) } : {}) }]) } };
 }
 
 export function unassign(existing: Assignments, key: string): Result {

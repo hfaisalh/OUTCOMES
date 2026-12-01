@@ -137,6 +137,7 @@ export interface OutcomesReply {
   payRules?: import("../../modules/04b-commitments/pay-rules").SavedPayRules;
   renewalDays?: number;
   agreements?: import("../../modules/19-agreements/agreements").Agreements;
+  proposals?: import("../../modules/29-proposals/types").Proposals; // funders, catalogues and proposals (DECISIONS 414)
   agreementId?: string;
   templates?: import("../../modules/22-templates/templates").Templates;
   templateNote?: import("../templates/templates-reply").TemplateNote;

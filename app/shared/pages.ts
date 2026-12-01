@@ -59,6 +59,7 @@ export interface View {
   outbox?: import("../../modules/23-outbox/types").Outbox; obxUi?: import("../communications/communications-ui").ObxUi; timelineUi?: import("../timeline/timeline-ui").TimelineUi; winTabs?: Record<string, { subject: string; tab: string }>; templates?: import("../../modules/22-templates/templates").Templates; tplUi?: import("../templates/templates-ui").TemplatesUi; agreements?: import("../../modules/19-agreements/agreements").Agreements; // the report templates and the Templates page's screen state (DECISIONS 350), and the agreements library (DECISIONS 343)
   agrBase?: string; // the agreement a new one is a version of (DECISIONS 344). Absent: the latest
   agrEdit?: string; // "" none, "new" a new agreement, or the ID being corrected
+  proposals?: import("../../modules/29-proposals/types").Proposals; // funders, catalogues and proposals (DECISIONS 414)
   agrDraft?: { from: string; note: string; rates: import("../../modules/19-agreements/agreements").Rate[]; revises?: string; dropOk?: boolean }; // what was typed and not saved yet
   agrError?: string;
   canSendAgreements?: boolean; // false for a person who may not approve for MWF
