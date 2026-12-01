@@ -18,7 +18,7 @@ const stages = journey(counts);
 const data = (over: Partial<DashData> = {}): DashData => ({
   stages, score: fulfilmentScore(stages), counts, review: { under: 4, sentBack: 2, reviewed: 6, rejections: 2 }, value: "£88,187", recurringActive: 271, plansStopped: 27, needAttention: 54, unallocated: 40, beneficiaries: 300, enrolled: 300, waiting: 12, needDetails: 54,
   funding: [{ label: "Not funded yet", value: 148 }, { label: "Partly funded", value: 123 }, { label: "Fully funded", value: 29 }], fully: 29, unfunded: 148, partlyFunded: 123, partnersActive: 6, batchesWaiting: 4, costs: "GBP 10.00", costCount: 1,
-  benefits: [], river: flow([{ source: "Recurring", benefit: "Sample benefit", stage: "Not assigned yet" }], ["Not assigned yet"]), monthly: { months: ["2026-01"], series: [{ label: "Sample benefit", values: [2] }] },
+  benefits: [], river: flow([{ source: "Recurring", benefit: "Sample benefit", stage: "Not assigned yet" }], ["Not assigned yet"]), orders: [{ day: "2026-01-05", benefit: "Sample benefit", type: "oneoff", index: 0, gift: 0 }], today: "2026-02-10",
   splits: { funding: [{ label: "Not funded yet", value: 148 }, { label: "Partly funded", value: 123 }, { label: "Fully funded", value: 29 }], clusters: [{ label: "Lahore <home>", value: 20 }, { label: "Other", value: 3 }], ages: byAgeBand(["2016-01-01", ""], "2026-11-28"), where: [{ label: "Complete", value: 3 }], plans: [{ label: "Active", value: 5 }], partners: [] },
   ...over });
 

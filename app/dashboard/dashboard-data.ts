@@ -17,7 +17,8 @@ import { emptyEnrolments, itemRulesOf } from "../../modules/07-beneficiaries/enr
 import { missingFor } from "../../modules/07-beneficiaries/waiting";
 import type { SavedFeatures } from "../../modules/02-project-rules/kind-features";
 import { benefitShares, byAgeBand, fulfilmentScore, fundingLevels, journey, topParts, type BenefitShare, type JourneyCounts, type Part, type ReviewCounts, type Stage } from "../../modules/17-dashboard/facts";
-import { flow, monthStack, type Flow, type MonthStack } from "../../modules/17-dashboard/flow";
+import { flow, type Flow } from "../../modules/17-dashboard/flow";
+import { orderEntries, type OrderEntry } from "../../modules/17-dashboard/orders";
 import { totalText } from "../../modules/15-partner-costs/costs";
 import { isLate, rowsOf } from "../allocation/confirmation-rows";
 import { standingsOf } from "../allocation/progress-page";
@@ -51,7 +52,8 @@ export interface DashData {
   costCount: number;
   benefits: BenefitView[];
   river: Flow; // payment type, benefit, where each gift stands (DECISIONS 406)
-  monthly: MonthStack; // payments of the last twelve months by benefit
+  orders: OrderEntry[]; // every payment, marked as an order won or an ongoing payment (DECISIONS 409)
+  today: string;
   splits: { funding: Part[]; clusters: Part[]; ages: Part[]; where: Part[]; plans: Part[]; partners: Part[] };
 }
 
@@ -163,11 +165,14 @@ export function dashboardData(v: View): DashData {
     return rowByKey.get(key)?.st.state === "confirmed" ? "Confirmed, not allocated" : assignedKeys.has(key) ? "Waiting for the partner" : "Not assigned yet";
   };
   const river = flow(units.map((u) => ({ source: u.w.subscriptionId ? "Recurring" : "One payment", benefit: u.w.itemName || u.w.itemId, stage: standsAt(u.key) })), where.map((w) => w.label));
-  const monthly = monthStack(live.map((w) => ({ day: w.paidDate ?? "", benefit: w.itemName || w.itemId })), today);
+  const orders = orderEntries(grows.filter((g) => g.kind !== "excluded").map((g) => ({
+    recurring: g.kind === "recurring", oneOff: g.kind === "one_off",
+    payments: g.payments.map((w) => ({ day: (w.paidDate ?? "").slice(0, 10), benefit: w.itemName || w.itemId, source: w.source ?? "", carried: w.carriedOver === true || w.prior !== undefined, instalment: Number(w.instalmentNumber) > 0 ? Number(w.instalmentNumber) : null })),
+  })));
 
   const partnerCosts = v.partnerCosts ?? [];
   return {
-    river, monthly,
+    river, orders, today,
     stages, score: fulfilmentScore(stages), counts, review,
     value: valueByCurrency(live).text,
     recurringActive: planCount("active"), plansStopped: recurring.filter((g) => ["cancelled", "paused", "completed"].includes(g.planStatus)).length,

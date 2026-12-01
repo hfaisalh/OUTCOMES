@@ -27,5 +27,6 @@
 | age.ts | the "age against stage" measure of the Dashboard (DECISIONS 311, reworked in 316) |
 | facts.ts | the numbers behind the Dashboard (DECISIONS 301), worked out from counts the screens already hold: the journey of a gift from "in" to "complete" with how... |
 | flow.ts | the numbers behind the river chart (DECISIONS 406): how gifts to fulfil flow from the way they are paid, to the benefit, to where each stands now; and the... |
+| orders.ts | tells orders won from payments that merely arrive on orders already held, and sums up how the last month compares (DECISIONS 409) |
 | trends.ts | the monthly trends behind the Dashboard (DECISIONS 304): how the journey of a gift looked at the end of each month, how fast each step was taken, and what... |
 <!-- files:end -->

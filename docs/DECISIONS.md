@@ -1604,3 +1604,6 @@ The CRM's Donors export, filtered by site, lists only donors with a paid gift on
 
 408. (01/12/26) Borrowed ideas are drawn in the OUTCOMES look.
 Faisal found the new river and monthly charts too large and their text out of step with the rest. Rule from now on: take the idea from another product, and draw it with OUTCOMES' own type sizes, card shapes, spacing and soft colours. Chart text is ordinary page text and never stretches with the window; only shapes do. The two charts sit side by side as cards like the others, and stack on a narrow screen. A month is one straight bar whose colours fade into each other, and large areas of colour are softened. Screens must reflow for a phone from the same layout, with no separate phone screens.
+
+409. (01/12/26) The Dashboard counts orders won, apart from payments arriving on orders already held.
+Faisal: what matters for health is securing the first payment of a recurring gift, or a full one-off; once secured, the rest follows. The monthly chart becomes "Orders won each month" with three switches (new recurring, new one-off, ongoing payments; the first two on), the last complete month against the average of the three before it, and bars by benefit. A plan carried over, already past its first instalment, or first seen within 35 days of where its source's data begins is not counted as won.

@@ -11,7 +11,7 @@ import type { DashData } from "./dashboard-data";
 import { dashboardData } from "./dashboard-data";
 import { donutHtml, dashIcon, kpiHtml, paint, ringHtml, type Kpi } from "./dash-charts";
 import { rejectionRate, type Stage } from "../../modules/17-dashboard/facts";
-import { monthBars } from "./month-bars";
+import { ordersCard } from "./orders-card";
 import { riverChart } from "./river-chart";
 import { noTrendsView, trendsCard, type TrendsView } from "./trends-card";
 import { esc, type View } from "../shared/pages";
@@ -63,10 +63,10 @@ function benefitsHtml(d: DashData): string {
 }
 
 // --- The river and the months (DECISIONS 406) ---
-function flowHtml(d: DashData): string {
+function flowHtml(d: DashData, chosen?: readonly string[]): string {
   return `<section class="dash-group" aria-label="Flow and months"><h2 class="dash-h2">Where gifts come from and go</h2><div class="dash-flow">
     <section class="dash-card"><h3 class="dash-h">How gifts flow</h3>${riverChart(d.river, ["How it is paid", "Benefit", "Where it stands now"])}</section>
-    <section class="dash-card"><h3 class="dash-h">Payments each month</h3>${monthBars(d.monthly)}</section></div></section>`;
+    <section class="dash-card"><h3 class="dash-h">Orders won each month</h3>${ordersCard(d.orders, d.today, chosen)}</section></div></section>`;
 }
 
 // --- The figure tiles ---
@@ -117,10 +117,10 @@ function splitsHtml(d: DashData): string {
 }
 
 export function dashboardPage(v: View, trends: TrendsView = noTrendsView()): string {
-  return dashboardHtml(dashboardData(v), trendsCard(v, trends));
+  return dashboardHtml(dashboardData(v), trendsCard(v, trends), v.orderTypes);
 }
 
 // The page from its figures, so it can be tested and looked at with any numbers.
-export function dashboardHtml(d: DashData, trends = ""): string {
-  return `<h1>Dashboard</h1><p class="sub">The work at a glance: where gifts are on their way to an outcome, who and what is funded, and what needs a person.</p>${journeyCard(d)}${flowHtml(d)}${benefitsHtml(d)}${trends}${tilesHtml(d)}${splitsHtml(d)}`;
+export function dashboardHtml(d: DashData, trends = "", chosen?: readonly string[]): string {
+  return `<h1>Dashboard</h1><p class="sub">The work at a glance: where gifts are on their way to an outcome, who and what is funded, and what needs a person.</p>${journeyCard(d)}${flowHtml(d, chosen)}${benefitsHtml(d)}${trends}${tilesHtml(d)}${splitsHtml(d)}`;
 }

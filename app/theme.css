@@ -1187,3 +1187,9 @@ button.primary{background:linear-gradient(135deg,rgb(var(--primary-rgb)),#4a3ac0
 @container (max-width:520px){.flow-plot{height:440px}.flow-label{white-space:normal;max-width:28%;font-size:10.5px;line-height:1.15;padding:0 2px}.flow-label.c1{max-width:23%}.flow-label.c2{text-align:right}.flow-heads span{max-width:30%}.flow-heads span:last-child{text-align:right}}
 @media (max-width:600px){.mb{gap:3px}.mb-total{font-size:9px}.mb-month{font-size:9px}}
 @media (prefers-reduced-motion:reduce){.flow-band,.mb-track i{transition:none}.fx .flow-band,.fx .mb-track i{animation:none}}
+
+/* Orders won (DECISIONS 409): three switches and how the last month compares, in the card's own type sizes. */
+.ord-chips{margin-bottom:10px}.ord-chips button{font-size:12px}
+.ord-figs{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:flex-end;margin-bottom:10px}.ord-figs>div{display:grid;gap:0}.ord-figs b{font-size:20px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}.ord-figs span{font-size:12px;color:var(--muted)}
+.ord-change span{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--accent-bg);color:var(--text);font-weight:600}.ord-change.up span{background:var(--ok-bg);color:var(--ok)}.ord-change.down span{background:var(--bad-bg);color:var(--bad)}
+@media (pointer:coarse){.ord-chips button{min-height:44px}}

@@ -47,6 +47,7 @@ export interface View {
   criteria?: Criteria; // the Work orders filter boxes (DECISIONS 48)
   scopeCriteria?: Record<string, Criteria>; // the filter boxes inside each Needs attention entry, by list id
   selected?: string[]; // work order keys ticked for a bulk exclude or restore (DECISIONS 49)
+  orderTypes?: string[]; // the switches of the Dashboard orders card (DECISIONS 409)
   attnTab?: string; donorTab?: string; // the chips of Needs attention (DECISIONS 404)
   openAttn?: string[]; // Needs attention entries whose lines are open
   outcomes?: Outcome[]; // what gifts are allocated to (DECISIONS 61)
