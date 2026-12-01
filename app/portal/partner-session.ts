@@ -6,6 +6,7 @@
  * Data flow: a click carries the gift keys in data-keys, joined by "|". One key is a single answer, several are a batch. The server answers with the partner's fresh slice and a message.
  */
 
+import { answerPrice, priceBody } from "./partner-prices-session";
 import { agreementAction } from "./partner-agreement-session";
 import { costAction, costFocus } from "./partner-cost-session";
 import { profileAction, profileFocus } from "./partner-profile-session";
@@ -58,6 +59,8 @@ export async function handlePartnerAction(action: string, el: HTMLElement, curre
     await profileAction(action, current, apply);
   } else if (action.startsWith("pt-agr-")) {
     await agreementAction(action, el, apply);
+  } else if (action === "pt-prq-send" || action === "pt-prq-decline") {
+    await answerPrice(priceBody(action, el), apply); // a price request (DECISIONS 414)
   } else if (action.startsWith("pt-cost-")) {
     await costAction(action, el, current, apply);
   } else if (action.startsWith("pt-csv-")) {

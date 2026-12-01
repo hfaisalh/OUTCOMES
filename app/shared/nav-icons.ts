@@ -13,6 +13,7 @@ const p = (d: string): string => `<path d="${d}"/>`;
 const DRAW: Record<string, string> = {
   home: p("M3 11l9-8 9 8") + p("M5 10v10h14V10") + p("M10 20v-6h4v6"),
   "work-orders": p("M4 10h16v10H4z") + p("M2 7h20v3H2z") + p("M12 7v13") + p("M12 7C10.5 3.5 6.5 3.5 7.5 6S11.5 7.5 12 7z") + p("M12 7c1.5-3.5 5.5-3.5 4.5-1S12.5 7.5 12 7z"),
+  proposals: p("M7 3h7l5 5v13H7z") + p("M14 3v5h5") + p("M10 13h6M10 17h4"), // a document with lines: a proposal (DECISIONS 414)
   projects: p("M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"),
   partners: p("M4 21V6l8-3 8 3v15") + p("M9 21v-4h6v4") + p("M9 9h2M13 9h2M9 13h2M13 13h2"),
   beneficiaries: `<circle cx="9" cy="8" r="3"/>` + p("M3 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1") + p("M16 5.2a3 3 0 0 1 0 5.6") + p("M18 15.3a4 4 0 0 1 3 3.7v1"),

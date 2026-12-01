@@ -24,6 +24,8 @@ Where things are in this folder. Each file's own header says what it does, who c
 | partner-home.ts | the partner's own screen (DECISIONS 249, 250, 251) |
 | partner-inbox.ts | the partner's inbox (DECISIONS 326): a bell in the top bar that shows how many messages are unread, and the panel of messages it opens |
 | partner-outcomes.ts | the journey strip of the partner's screen ("How outcomes work", DECISIONS 251) and the small pieces the batch list shares with it: the screen state type,... |
+| partner-prices-session.ts | sends a partner's answer to a price request (DECISIONS 414): its price, or Decline |
+| partner-prices.ts | the "Price requests" card on the partner's own screen (DECISIONS 414): the lines MWF asked this partner to price, each with how many, how long and the... |
 | partner-profile-session.ts | what happens when a partner changes its profile (DECISIONS 281): Change opens the form from the current profile, Save sends it, a refusal keeps what was... |
 | partner-profile.ts | the partner's "Your profile" card and the pop-up form to change its own part of it (DECISIONS 281) |
 | partner-session.ts | what happens when a partner presses Accept, Refuse, Send or Cancel on its own screen (DECISIONS 254): it sends the answer to the server, shows the server's... |

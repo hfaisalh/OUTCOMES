@@ -14,6 +14,7 @@ export interface Feature { id: string; label: string; what: string; default: boo
 
 export const FEATURES: Feature[] = [
   { id: "users", label: "The Users page", what: "Add and manage the people of this organisation: roles, switching an account off, temporary passwords, last sign-in. Off: the older Sign-in accounts card on the Organisation page is the only way.", default: false },
+  { id: "proposals", label: "Proposals (B2B funding)", what: "The Proposals page: funders and their price lists, proposals with amendments, price requests to partners, payment terms, and work orders released when a funder pays. Off: the page is not in the menu.", default: true },
   { id: "home", label: "Home and the setup guide", what: "The Home page with its doors and the setup guide. Off: staff land on Gifts, as before.", default: true },
   { id: "partnerDashboard", label: "Partner dashboard and inbox", what: "The dashboard, quality score and bell on the partner's home screen. Off: the partner's screen is as it was before them.", default: true },
   { id: "templates", label: "Report templates", what: "Settings > Templates: the templates for the emails a donor receives (a progress report, a payment reminder, a feedback request), made from HTML pasted from any email tool, with a preview. Nothing is sent yet. Off: the page is not shown and the server refuses template changes.", default: false },

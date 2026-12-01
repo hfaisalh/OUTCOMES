@@ -22,10 +22,10 @@ export const PERMISSIONS = {
   approveRelease: "outcomes.approve_release", // a manager may approve releasing a sponsor's place after a missed payment (DECISIONS 74), and approve an agreement for MWF (DECISIONS 343)
 } as const;
 
-export type PageId = "home" | "users" | "workflows" | "benefits" | "templates" | "communications" | "data-feed" | "data-files" | "work-orders" | "attention" | "projects" | "partners" | "beneficiaries" | "outcome-records" | "outcome-list" | "assignment" | "confirmation" | "allocate" | "progress" | "audit" | "categories" | "dashboard" | "sources" | "settings" | "rules";
+export type PageId = "home" | "proposals" | "users" | "workflows" | "benefits" | "templates" | "communications" | "data-feed" | "data-files" | "work-orders" | "attention" | "projects" | "partners" | "beneficiaries" | "outcome-records" | "outcome-list" | "assignment" | "confirmation" | "allocate" | "progress" | "audit" | "categories" | "dashboard" | "sources" | "settings" | "rules";
 
 // Rule: the pages a link or a reload may open. Anything else (a mistyped or old address) is ignored and the usual first page is used.
-export const PAGE_IDS: readonly PageId[] = ["home", "users", "workflows", "benefits", "templates", "communications", "data-feed", "data-files", "work-orders", "attention", "projects", "partners", "beneficiaries", "outcome-records", "outcome-list", "assignment", "confirmation", "allocate", "progress", "audit", "categories", "dashboard", "sources", "settings", "rules"];
+export const PAGE_IDS: readonly PageId[] = ["home", "proposals", "users", "workflows", "benefits", "templates", "communications", "data-feed", "data-files", "work-orders", "attention", "projects", "partners", "beneficiaries", "outcome-records", "outcome-list", "assignment", "confirmation", "allocate", "progress", "audit", "categories", "dashboard", "sources", "settings", "rules"];
 export const isPageId = (x: string): x is PageId => (PAGE_IDS as readonly string[]).includes(x);
 
 export interface MenuItem {
@@ -59,6 +59,8 @@ export const MENU: MenuItem[] = [
   // Rule (DECISIONS 328): Home is first, so it is where a person lands: the doors into OUTCOMES.
   { id: "home", label: "Home", icon: "⌂", permission: PERMISSIONS.viewWorkOrders, section: "Work", feature: "home" },
   { id: "work-orders", label: "Gifts", icon: "☰", permission: PERMISSIONS.viewWorkOrders, section: "Work" },
+  // Rule (DECISIONS 414): B2B funding. A funder's proposal releases work orders into Gifts, so it sits right after Gifts.
+  { id: "proposals", label: "Proposals", icon: "❏", permission: PERMISSIONS.viewWorkOrders, section: "Work", feature: "proposals" },
   { id: "projects", label: "Projects", icon: "▥", permission: PERMISSIONS.viewWorkOrders, section: "Work" },
   { id: "partners", label: "Partners", icon: "▤", permission: PERMISSIONS.viewWorkOrders, section: "Work" },
   { id: "beneficiaries", label: "Beneficiaries", icon: "☺", permission: PERMISSIONS.viewWorkOrders, section: "Work" },

@@ -64,6 +64,7 @@ export interface PartnerSlice {
   costs?: PartnerCost[]; // only this partner's own recorded costs
   messages?: PartnerMessage[]; // only this partner's own messages, newest first
   agreements?: Agreement[]; // only this partner's own agreements that MWF has sent, newest first (DECISIONS 343)
+  priceRequests?: import("../29-proposals/quotes.js").PartnerRequest[]; // the price requests sent to this partner, added by the server (DECISIONS 414). Never the funder or its price
   features?: Record<string, boolean>; // which features are on for the organisation (DECISIONS 332)
 }
 

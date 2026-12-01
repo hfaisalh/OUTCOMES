@@ -8,6 +8,7 @@
 
 import { giftsPage } from "../gifts/gifts-page";
 import { partnersPage } from "../partners/partners-page";
+import { proposalsPage } from "../proposals/proposals-page";
 import { projectsPage } from "../projects/projects-page";
 import { beneficiariesPage } from "../beneficiaries/beneficiaries-page";
 import { registerPage } from "../beneficiaries/register-page";
@@ -62,6 +63,7 @@ export function pageBody(v: View, menuCount: number): string {
     : state.page === "rules" ? rulesPage(v)
     : state.page === "benefits" ? benefitsPage(v)
     : state.page === "attention" ? attentionPage(v)
+    : state.page === "proposals" ? proposalsPage(v)
     : state.page === "projects" ? projectsPage(v)
     : state.page === "partners" ? partnersPage(v)
     : state.page === "beneficiaries" ? registerPage(v)

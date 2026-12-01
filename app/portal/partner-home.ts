@@ -11,6 +11,8 @@ import type { PartnerSlice } from "../../modules/13-partner-portal/scope";
 import { batchesHtml } from "./partner-batches";
 import { beneficiariesCardHtml } from "./partner-beneficiaries";
 import { agreementsCardHtml } from "./partner-agreements";
+import { priceRequestsCardHtml } from "./partner-prices";
+import { prqUi } from "./partner-prices-session";
 import { costsCardHtml } from "./partner-costs";
 import { profileCardHtml } from "./partner-profile";
 import { journeyHtml, type PartnerUi } from "./partner-outcomes";
@@ -49,6 +51,7 @@ export function partnerHomeHtml(slice: PartnerSlice, who: string, version: strin
       <div class="phome-grid">
         <div class="phome-col">${batchesHtml(gifts, ui)}
           ${beneficiariesCardHtml(slice, ui)}
+          ${priceRequestsCardHtml(slice, prqUi.error)}
           ${agreementsCardHtml(slice, ui, today)}
           ${costsCardHtml(slice, ui, today)}</div>
         <aside class="phome-side">

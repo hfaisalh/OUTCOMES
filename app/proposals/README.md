@@ -7,5 +7,16 @@ Where things are in this folder. Each file's own header says what it does, who c
 
 | File | What it holds |
 |---|---|
+| funders-window.ts | the Funders and price lists window (DECISIONS 414) |
+| proposal-close.ts | the "Close and log" tab of a proposal (DECISIONS 414): closing it (each partner's actual cost and admin charge from its completion report, and what happens... |
+| proposal-items.ts | the Items tab of a proposal (DECISIONS 414): its lines (transactional, delivered once; or living, running monthly), what each is worth, how much is... |
+| proposal-overview.ts | the Overview tab of a proposal (DECISIONS 414): its name and dates, the funder's approval (send the version, then record the funder's answer, with the... |
+| proposal-partners.ts | the Partners tab of a proposal (DECISIONS 414): ask partners to price lines, see their prices side by side against the funder's price, and choose who... |
+| proposal-payments.ts | the Payments tab of a proposal (DECISIONS 414): what is agreed, received and still due; the payment terms (what each payment releases, and any milestone... |
+| proposal-progress.ts | the Progress tab of a proposal (DECISIONS 414): for each line, what is agreed, released and made into work orders, and which partner they are assigned to,... |
+| proposal-window.ts | the proposal window (DECISIONS 414) in six tabs: Overview, Items, Partners, Payments, Progress, and Close and log; and the small window that makes a new... |
 | proposals-demo.ts | Proposals in the demo (not signed in, DECISIONS 414): the same pure rules the server runs, applied to the shell state in the browser, including releasing... |
+| proposals-events.ts | puts the Proposals windows on the screen and handles their buttons and forms (DECISIONS 414): each one sends one prp-* request (server when signed in, the... |
+| proposals-page.ts | the Proposals page (DECISIONS 414): one row per proposal with its funder, where it stands, what is agreed and received, and the next step |
+| proposals-ui.ts | the screen state of Proposals (DECISIONS 414): which window is open (a proposal, the funders, or a new proposal), its tab, the funder being looked at, and... |
 <!-- files:end -->
