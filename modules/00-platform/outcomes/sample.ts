@@ -1,7 +1,7 @@
 /**
  * sample.ts
  *
- * What it does: The sample setup and the sample scenario: invented data loaded and removed as one, for test organisations. Answers: sample-load, sample-remove, sample-scenario-load and sample-scenario-remove.
+ * What it does: The sample setup and the sample scenario: invented data loaded and removed as one, for test organisations, including the funder scenarios of Proposals (DECISIONS 415). Answers: sample-load, sample-remove, sample-scenario-load and sample-scenario-remove.
  * Who calls it: the action table (table.ts), through outcomes-handler.ts. Depends on: context.ts (the request, the state and the helpers) and the pure rules of the module it hands requests to.
  * Data flow: the request body and the shared state (ctx.S) in, a response or a changed state out.
  */
@@ -18,6 +18,8 @@ import { stepsFor } from "../../12-progress/context.js";
 import { addMessages } from "../../18-automation/messages.js";
 import { type HttpResponse } from "../http.js";
 import { isSampleGift } from "./sample-gifts.js";
+import { buildSampleProposals, isSampleProposalId, withoutSampleFunders } from "../../29-proposals/sample-funders.js";
+import { saveReleases } from "./proposals.js";
 import type { OutCtx } from "./context.js";
 
 // --- Which records belong to the sample gifts ---
@@ -88,13 +90,23 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
     const r = loadSampleSetup({ items: [...seen.entries()].map(([id, name]) => ({ id, name })), realProjects: realProjectsFor(S.giftProjects, wos), demand: demandByItem(contextFrom({ payRules: config.payRules, urgent: prioritySet(config.priorityGifts), workOrders: wos, partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, today: at.slice(0, 10), now: at })), whole: wholeByItem(wos, fw, config.itemUnits), itemKinds: config.itemKinds ?? {}, kindFeatures: (config.kindFeatures ?? {}) as SavedFeatures, ...state, today: at.slice(0, 10) });
     if ("error" in r) return fail(r.error);
     next = r.value; message = sampleSummaryText(r.summary);
+    // Rule (DECISIONS 415): the funder scenarios come with the sample setup: sample funders, four proposals at four stages, and the work orders their payments released, which are sample gifts.
+    const samplePartners = next.partners.filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => p.id);
+    const f = buildSampleProposals(S.proposals, { items: [...seen.entries()].map(([id, name]) => ({ id, name })), partnerIds: samplePartners, today: at.slice(0, 10), at });
+    if ("error" in f) message += ` The funder scenarios were not made: ${f.error}`;
+    else { S.proposals = f.value; const made = await saveReleases(d, org, config, f.releases); message += ` Funders: 2 sample funders and 4 proposals at different stages, with ${made} work orders released by their payments.`; }
   } else {
     const r = removeSampleSetup(state);
     next = r.value; message = removedSummaryText(r);
+    // The sample funders and proposals go too, with the work orders their payments released. Real funders and proposals stay.
+    S.proposals = withoutSampleFunders(S.proposals);
+    const released = (await d.store.listWorkOrders(org)).filter((w) => w.proposal && isSampleProposalId(w.proposal.id)).map((w) => w.key);
+    if (released.length > 0) await d.store.deleteWorkOrders(org, released);
+    message += " The sample funders and proposals were removed.";
   }
   ({ partners: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, register: S.beneficiaries, enrolments: S.enrolments } = next);
   if (next.assignments) S.assignments = next.assignments;
   if (next.allocations) S.allocations = next.allocations;
-  await save({ ...config, projects: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, allocations: S.allocations });
+  await save({ ...config, projects: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, allocations: S.allocations, proposals: S.proposals });
   return reply({ warning: message });
 }

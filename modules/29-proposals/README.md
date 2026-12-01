@@ -30,6 +30,7 @@
 | proposals.ts | a proposal and its lines (DECISIONS 414): making one for a funder, adding lines from the funder's catalogue, and changing an approved proposal only through... |
 | quotes.ts | price requests to implementing partners and the choice of partner for each line (DECISIONS 414) |
 | release.ts | the release protocol (DECISIONS 414) |
+| sample-funders.ts | the invented funder scenarios of a sandbox (DECISIONS 415): two funders and four proposals at different stages, made with the same rules staff use, so a... |
 | sample.ts | an invented funder and proposal for the tests and examples of this module (DECISIONS 414) |
 | status.ts | where a proposal stands, in one word for the list and a line for its header (DECISIONS 414) |
 | terms.ts | the payment terms of a proposal (DECISIONS 414): its tranches (what each payment is expected to be, what must happen first, and what it releases), the... |

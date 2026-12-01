@@ -1,0 +1,109 @@
+/**
+ * sample-funders.ts
+ *
+ * What it does: the invented funder scenarios of a sandbox (DECISIONS 415): two funders and four proposals at different stages, made with the same rules staff use, so a tester can see every step of Proposals.
+ *   SAMPLE-P1 Water and care: approved, partners chosen by price, first payment received and released (pumps and sponsored children), second payment waiting for its milestone, an amendment in draft.
+ *   SAMPLE-P2 Medical camps: with the funder; partners asked for prices, one answered, one declined.
+ *   SAMPLE-P3 Annual agreement 2027: a sister entity in its own currency (CAD), still a draft.
+ *   SAMPLE-P4 Hifz pilot: delivered and closed, with leftover money moved to SAMPLE-P1.
+ * Who calls it: modules/00-platform/outcomes/sample.ts (load and remove). Depends on: actions.ts and types.ts. Pure: no database, no screen.
+ * Data flow: the items and the sample partners in; the proposals with the funders added, and the releases (to be made into work orders), out.
+ *
+ * Rules:
+ * - Rule: every sample funder's name starts with "Sample Supporter", so the work orders its proposals release are sample gifts: the sample scenario and the removal treat them like every other sample gift.
+ * - Rule: sample proposals have fixed ids (SAMPLE-P1...), so loading again replaces them instead of adding more, and removing finds them.
+ * - Rule: nothing here touches a real funder or proposal.
+ */
+
+import { applyProposalAction, type Who } from "./actions.js";
+import type { Release } from "./release.js";
+import type { Proposals } from "./types.js";
+
+export const SAMPLE_FUNDER_PREFIX = "Sample Supporter";
+export const isSampleProposalId = (id: string): boolean => id.startsWith("SAMPLE-P");
+
+// Takes every sample funder and sample proposal out, leaving the real ones exactly as they were.
+export function withoutSampleFunders(ps: Proposals): Proposals {
+  const funders = ps.funders.filter((f) => !f.name.startsWith(SAMPLE_FUNDER_PREFIX));
+  const kept = new Set(funders.map((f) => f.id));
+  return { ...ps, funders, records: ps.records.filter((p) => !isSampleProposalId(p.id) && kept.has(p.funderId)) };
+}
+
+// Finds a sample item by words in its name, so the scenario works with whatever items the sample gifts have.
+function pick(items: { id: string; name: string }[], words: string[], not: Set<string>): { id: string; name: string } | undefined {
+  const free = items.filter((i) => !not.has(i.id));
+  return free.find((i) => words.some((w) => i.name.toLowerCase().includes(w))) ?? free[0];
+}
+
+export function buildSampleProposals(start: Proposals, input: { items: { id: string; name: string }[]; partnerIds: string[]; today: string; at: string }): { value: Proposals; releases: Release[] } | { error: string } {
+  const staff: Who = { side: "org", name: "Sample data", canApprove: true };
+  const releases: Release[] = [];
+  let ps = withoutSampleFunders(start);
+  const used = new Set<string>();
+  const take = (words: string[]) => { const i = pick(input.items, words, used); if (i) used.add(i.id); return i; };
+  const pump = take(["pump", "well", "water"]), orphan = take(["orphan", "sponsor"]), camp = take(["camp", "medical", "health"]), hifz = take(["hifz", "school", "student"]);
+  if (!pump || !orphan || !camp || !hifz) return { error: "The sample needs at least four items on the sample gifts." };
+  const pA = input.partnerIds[0];
+  if (!pA) return { error: "Load the sample partners first." };
+  const pB = input.partnerIds[1] ?? pA, pC = input.partnerIds[2] ?? pB;
+  let error = "";
+  const go = (body: Record<string, unknown>, who: Who = staff): void => {
+    if (error) return;
+    const r = applyProposalAction(ps, body, who, input.at);
+    if (!r || "error" in r) { error = `${String(body["action"])}: ${r ? r.error : "not handled"}`; return; }
+    ps = r.value;
+    releases.push(...r.releases);
+  };
+  const partner = (id: string): Who => ({ side: "partner", name: "Sample partner", partnerId: id });
+  const fund = (n: number) => ps.funders.find((f) => f.name === [`${SAMPLE_FUNDER_PREFIX} Foundation`, `${SAMPLE_FUNDER_PREFIX} Trust Canada`][n])?.id ?? "";
+  const ago = (days: number) => new Date(Date.parse(`${input.today}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10);
+
+  // --- The funders and their price lists ---
+  go({ action: "prp-funder-add", name: `${SAMPLE_FUNDER_PREFIX} Foundation`, currency: "GBP" });
+  go({ action: "prp-funder-edit", funderId: fund(0), name: `${SAMPLE_FUNDER_PREFIX} Foundation`, currency: "GBP", contacts: `${SAMPLE_FUNDER_PREFIX} Foundation Finance Office` });
+  for (const [item, price] of [[pump, 150], [orphan, 30], [camp, 900], [hifz, 40]] as const) go({ action: "prp-cat-set", funderId: fund(0), itemId: item.id, itemName: item.name, price });
+  go({ action: "prp-funder-add", name: `${SAMPLE_FUNDER_PREFIX} Trust Canada`, currency: "CAD" });
+  for (const [item, price] of [[pump, 260], [orphan, 55]] as const) go({ action: "prp-cat-set", funderId: fund(1), itemId: item.id, itemName: item.name, price });
+
+  // --- SAMPLE-P1: in delivery, with an amendment in draft ---
+  go({ action: "prp-create", proposalId: "SAMPLE-P1", name: "Water and care, Sindh", funderId: fund(0), start: ago(60), end: ago(-300) });
+  go({ action: "prp-line-add", id: "SAMPLE-P1", itemId: pump.id, qty: 10, kind: "once" });
+  go({ action: "prp-line-add", id: "SAMPLE-P1", itemId: orphan.id, qty: 4, kind: "living", months: 12 });
+  go({ action: "prp-tranche-add", id: "SAMPLE-P1", label: "First payment", amount: 1470, trigger: "payment", releases: [{ lineId: "L1", qty: 5 }, { lineId: "L2", qty: 6 }] });
+  go({ action: "prp-tranche-add", id: "SAMPLE-P1", label: "Second payment", amount: 1470, trigger: "payment", milestone: "5 pumps installed", releases: [{ lineId: "L1", qty: 5 }, { lineId: "L2", qty: 6 }] });
+  go({ action: "prp-quote-ask", id: "SAMPLE-P1", lineIds: ["L1", "L2"], partnerIds: [...new Set([pA, pB])] });
+  go({ action: "prq-answer", id: "SAMPLE-P1", lineId: "L1", price: 120 }, partner(pA));
+  if (pB !== pA) go({ action: "prq-answer", id: "SAMPLE-P1", lineId: "L1", price: 135 }, partner(pB));
+  go({ action: "prq-answer", id: "SAMPLE-P1", lineId: "L2", price: 26 }, partner(pB));
+  go({ action: "prp-send", id: "SAMPLE-P1" });
+  go({ action: "prp-decide", id: "SAMPLE-P1", approve: true });
+  go({ action: "prp-choose", id: "SAMPLE-P1", lineId: "L1", partnerId: pA });
+  go({ action: "prp-choose", id: "SAMPLE-P1", lineId: "L2", partnerId: pB });
+  go({ action: "prp-pay", id: "SAMPLE-P1", date: ago(20), amount: 1470, ref: "Bank transfer 1", source: "manual" });
+  go({ action: "prp-line-add", id: "SAMPLE-P1", itemId: pump.id, qty: 5, kind: "once" });
+
+  // --- SAMPLE-P2: with the funder, prices coming in ---
+  go({ action: "prp-create", proposalId: "SAMPLE-P2", name: "Medical camps, Punjab", funderId: fund(0), start: ago(-30), end: ago(-120) });
+  go({ action: "prp-line-add", id: "SAMPLE-P2", itemId: camp.id, qty: 3, kind: "once" });
+  go({ action: "prp-tranche-add", id: "SAMPLE-P2", label: "Full payment", amount: 2700, trigger: "payment", releases: [{ lineId: "L1", qty: 3 }] });
+  go({ action: "prp-quote-ask", id: "SAMPLE-P2", lineIds: ["L1"], partnerIds: [...new Set([pA, pC])] });
+  go({ action: "prq-answer", id: "SAMPLE-P2", lineId: "L1", price: 980, note: "Includes medicines" }, partner(pC));
+  if (pC !== pA) go({ action: "prq-answer", id: "SAMPLE-P2", lineId: "L1", decline: true, note: "No doctors free in those months" }, partner(pA));
+  go({ action: "prp-send", id: "SAMPLE-P2" });
+
+  // --- SAMPLE-P3: a sister entity's yearly agreement, in its own currency ---
+  go({ action: "prp-create", proposalId: "SAMPLE-P3", name: "Annual agreement 2027", funderId: fund(1), start: `${input.today.slice(0, 4)}-01-01`, end: `${input.today.slice(0, 4)}-12-31` });
+  go({ action: "prp-line-add", id: "SAMPLE-P3", itemId: pump.id, qty: 8, kind: "once" });
+  go({ action: "prp-line-add", id: "SAMPLE-P3", itemId: orphan.id, qty: 6, kind: "living", months: 12 });
+
+  // --- SAMPLE-P4: delivered and closed, leftover moved to SAMPLE-P1 ---
+  go({ action: "prp-create", proposalId: "SAMPLE-P4", name: "Hifz pilot", funderId: fund(0), start: ago(200), end: ago(30) });
+  go({ action: "prp-line-add", id: "SAMPLE-P4", itemId: hifz.id, qty: 2, kind: "living", months: 3 });
+  go({ action: "prp-tranche-add", id: "SAMPLE-P4", label: "Single payment", amount: 240, trigger: "approval", releases: [{ lineId: "L1", qty: 3 }] });
+  go({ action: "prp-choose", id: "SAMPLE-P4", lineId: "L1", partnerId: pC });
+  go({ action: "prp-send", id: "SAMPLE-P4" });
+  go({ action: "prp-decide", id: "SAMPLE-P4", approve: true });
+  go({ action: "prp-pay", id: "SAMPLE-P4", date: ago(190), amount: 240, ref: "Bank transfer", source: "manual" });
+  go({ action: "prp-close", id: "SAMPLE-P4", underspend: "moved", amount: 30, movedTo: "SAMPLE-P1", note: "Agreed with the funder by email.", actuals: [{ partnerId: pC, cost: 200, admin: 10, note: "Completion report received" }] });
+  return error ? { error } : { value: ps, releases };
+}

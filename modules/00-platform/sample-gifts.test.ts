@@ -1,7 +1,7 @@
 /**
  * sample-gifts.test.ts
  *
- * What it does: tests that an empty sandbox loads its own sample gifts, workflows and setup in one request (DECISIONS 374), then the scenario, and that a production organisation gets nothing.
+ * What it does: tests that an empty sandbox loads its own sample gifts, workflows and setup in one request (DECISIONS 374), with the funder scenarios (DECISIONS 415), then the scenario, and that a production organisation gets nothing.
  * Who calls it: vitest. Depends on: the handlers and the memory store. Invented data throughout.
  */
 import { describe, expect, it } from "vitest";
@@ -43,6 +43,19 @@ describe("sample data in an empty sandbox", () => {
     await post("sample-remove");
     expect((await post("sample-load")).status).toBe(200);
     expect((await d.store.listWorkOrders("demo")).length).toBe(first);
+  });
+  it("brings the funder scenarios (DECISIONS 415): sample funders, four proposals and the gifts their payments released, and takes them away again", async () => {
+    const { d, post } = await empty("test");
+    const loaded = await post("sample-load");
+    expect((loaded.body as { warning: string }).warning).toMatch(/2 sample funders and 4 proposals/);
+    const ps = (await d.store.getConfig("demo"))!.proposals!;
+    expect(ps.records.map((p) => (p as { id: string }).id)).toEqual(["SAMPLE-P1", "SAMPLE-P2", "SAMPLE-P3", "SAMPLE-P4"]);
+    const released = (await d.store.listWorkOrders("demo")).filter((w) => w.proposal);
+    expect(released.length).toBe(3);
+    expect(released.every((w) => isSampleGift(w) && (w.frameworkId ?? "") !== "")).toBe(true);
+    await post("sample-remove");
+    expect((await d.store.getConfig("demo"))!.proposals!.records).toEqual([]);
+    expect((await d.store.listWorkOrders("demo")).some((w) => w.proposal)).toBe(false);
   });
   it("puts nothing in a production organisation", async () => {
     const { d, post } = await empty("production");
