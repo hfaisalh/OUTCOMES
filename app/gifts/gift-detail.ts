@@ -76,7 +76,7 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
   const tab = winTabOf(v.winTabs?.["gift"], giftKey, tabList);
   const tabs = tabList.length > 1 ? windowTabs("gift", giftKey, tabList, tab, "Sections of this gift") : "";
   const historyPanel = histKey !== "" ? `<div class="pf-body compact gw" ${winPanel("gift", "history", tab)}>${timelineCard(v, "gift", histKey)}</div>` : "";
-  return `<div class="pf-overlay" data-gift-close="overlay"><div class="pf-box" role="dialog" aria-label="Gift details">
+  return `<div class="pf-overlay" data-gift-close="overlay"><div class="pf-box" role="dialog" aria-modal="true" aria-label="Gift details">
     <header role="none" class="gw-head"><div><h2>${esc(g.supporterName)} <span class="muted">${esc(g.supporterId)}</span></h2><div class="gw-sub">${giftIcon(v, g)} ${esc(g.itemName)}${g.parts > 1 ? ` <span class="muted">\u00D7${g.parts}</span>` : ""} <span class="muted">${esc(kindName)}</span></div></div><span class="gw-acts">${(() => { const pk = giftAllocationKey(g); if (pk === "" || g.kind === "excluded") return ""; const on = (v.priorityGifts ?? []).includes(pk); return switchHtml({ label: "Priority", on, attrs: `data-gift-priority="${esc(pk)}"`, hint: "On: this gift is assigned and allocated before the others" }); })()}<button data-gift-close="x" aria-label="Close">Close</button></span></header>
     ${tabs}
     <div class="pf-body compact gw" ${winPanel("gift", "details", tab)}>${giftBenefitHtml(v.workOrders, firstReal?.key ?? "")}${manualBox}${catchUp}${partFix}

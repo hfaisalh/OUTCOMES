@@ -48,8 +48,8 @@ function entry(v: View, i: AttentionItem): string {
   const base = listBase(v, `a:${i.id}`);
   const open = (v.openAttn ?? []).includes(i.id);
   const jump = [
-    i.itemId !== undefined && i.kind === "unrouted" ? `<button data-view-item="${esc(i.itemId)}">Show in Work orders</button>` : "",
-    i.workOrderKey !== undefined ? `<button data-view-key="${esc(i.workOrderKey)}">Show in Work orders</button>` : "",
+    i.itemId !== undefined && i.kind === "unrouted" ? `<button data-view-item="${esc(i.itemId)}">Show in Gifts</button>` : "",
+    i.workOrderKey !== undefined ? `<button data-view-key="${esc(i.workOrderKey)}">Show in Gifts</button>` : "",
   ].join("");
   // Under an entry: the lines it is about, with the same filter boxes and bulk exclude or restore as the Work orders page (DECISIONS 48, 49).
   const lines = base.length === 0 ? (was ? `<div>${was}</div>` : "") : `<details data-attn-open="${esc(i.id)}"${open ? " open" : ""}><summary>Show the lines (${base.length})</summary>${was}<div data-lazy="${esc(`a:${i.id}`)}">${open ? listBlock(v, `a:${i.id}`) : ""}</div>${jump ? `<div class="actions">${jump}</div>` : ""}</details>`;

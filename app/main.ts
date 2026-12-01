@@ -46,6 +46,7 @@ import "./timeline/timeline-events";
 import { installGiftBenefitEvents } from "./events/gift-benefit-events";
 import { installSalesforceEvents } from "./events/salesforce-events";
 import "./portal/partner-history-load";
+import { installDialogFocus } from "./shared/dialog-focus";
 
 // --- Set-up that needs the shell's calls ---
 initStepOrder(() => state.allocationSteps, (steps) => void outcomeChange({ action: "alloc-steps", steps }));
@@ -54,6 +55,7 @@ initPlacePicker(searchPlaces);
 // --- Listeners, in the order they have always run ---
 // The changes a person makes to a gift's work order (app/gifts/gift-actions.ts).
 const { applyExclusion } = installGiftActions({ state, draw, reloadLive, deriveDemoParts });
+installDialogFocus();
 installGiftWindow();
 installPageClicks({ applyExclusion });
 installLoadGuard();

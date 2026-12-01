@@ -36,9 +36,9 @@ const area = (id: string, label: string, value = "") => `<label class="pf-field 
 const select = (id: string, label: string, options: { id: string; label: string }[], value: string) => `<label class="pf-field"><span>${esc(label)}</span><select id="${id}">${options.map((o) => `<option value="${esc(o.id)}"${o.id === value ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>`;
 
 const contactRow = (c: { name?: string; position?: string; phone?: string; mobile?: string; email?: string; handles?: string } = {}) => `<div class="pf-row pf-contact">
-  <input data-f="name" placeholder="Name" value="${esc(c.name ?? "")}" /><input data-f="position" placeholder="Position" value="${esc(c.position ?? "")}" /><input data-f="phone" placeholder="Phone" value="${esc(c.phone ?? "")}" />
-  <input data-f="mobile" placeholder="Mobile" value="${esc(c.mobile ?? "")}" /><input data-f="email" placeholder="Email" value="${esc(c.email ?? "")}" /><input data-f="handles" placeholder="Deals with, e.g. updates" value="${esc(c.handles ?? "")}" /></div>`;
-const docRow = (d: { title?: string; url?: string } = {}) => `<div class="pf-row pf-doc"><input data-f="title" list="pf-doctitles" placeholder="Document, for example Agreement" value="${esc(d.title ?? "")}" /><input data-f="url" placeholder="Link to the document" value="${esc(d.url ?? "")}" /></div>`;
+  <input data-f="name" aria-label="Name" placeholder="Name" value="${esc(c.name ?? "")}" /><input data-f="position" aria-label="Position" placeholder="Position" value="${esc(c.position ?? "")}" /><input data-f="phone" aria-label="Phone" placeholder="Phone" value="${esc(c.phone ?? "")}" />
+  <input data-f="mobile" aria-label="Mobile" placeholder="Mobile" value="${esc(c.mobile ?? "")}" /><input data-f="email" aria-label="Email" placeholder="Email" value="${esc(c.email ?? "")}" /><input data-f="handles" aria-label="Deals with" placeholder="Deals with, e.g. updates" value="${esc(c.handles ?? "")}" /></div>`;
+const docRow = (d: { title?: string; url?: string } = {}) => `<div class="pf-row pf-doc"><input data-f="title" list="pf-doctitles" aria-label="Document" placeholder="Document, for example Agreement" value="${esc(d.title ?? "")}" /><input data-f="url" aria-label="Link to the document" placeholder="Link to the document" value="${esc(d.url ?? "")}" /></div>`;
 export const NEW_CONTACT_ROW = contactRow();
 export const NEW_DOC_ROW = docRow();
 

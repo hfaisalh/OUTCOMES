@@ -1575,3 +1575,6 @@ Builds decision 394. On the Rules page: "Stalled gifts and a reminder for every 
 - A message that is made but not sent reads **Created** (it was "Queued"). The gift's History links to it.
 - Off by default: nothing changes in any organisation until it is switched on. Reminders also need the Communications outbox.
 
+400. (01/12/26) Windows and phone width: keyboard rules in one place, and fixes from a check of every page.
+Every page and window was run at 1440 and 390 wide on invented data. Fixed: focus now moves into a window when it opens and back to what opened it on closing; Esc closes the icon picker; the gift window is marked as a modal; partner contact and document boxes have names a screen reader reads; the Gifts filter row wraps on a phone instead of shrinking to bare arrows; sort buttons and fold-outs are at least 24px.
+

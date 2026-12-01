@@ -1125,3 +1125,9 @@ details.pe-more{margin-top:12px}details.pe-more>.pe-grid{padding-top:6px;margin-
 .attn-row{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.attn-text{flex:1 1 320px;min-width:0}.attn-action{flex:0 0 auto}
 @media (pointer:coarse){.cq-answer button,.cq-head button,.attn-action button{min-height:44px}}
 .hist-msg{margin-top:6px}.hist-msg summary{cursor:pointer;color:var(--accent);min-height:28px}
+
+/* Phone: the filter row wraps, so no box shrinks to a bare arrow (DECISIONS 400) */
+@media (max-width:700px){.filters{flex-wrap:wrap;overflow-x:visible}.filters .searchbox{flex:1 1 100%;min-width:0}.filters select,.filters input[type=date]{flex:1 1 calc(50% - 6px);max-width:none;width:auto;min-width:130px;min-height:40px}.filters button{min-height:40px}}
+/* Targets are at least 24px each way (WCAG 2.2) */
+.sortbtn{min-width:24px;justify-content:center}summary{padding-block:3px}
+.pf-box:focus,.wf-modal-box:focus{outline:none}
