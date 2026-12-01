@@ -8,7 +8,8 @@
  */
 
 import { PERMISSIONS as P } from "../../../app/menu.js";
-import { answerDonors, joinDonors, mergeMatches, type DonorAnswer, type DonorPair } from "../../28-salesforce-import/donor-join.js";
+import { payRulesOf } from "../../04b-commitments/pay-rules.js";
+import { answerDonors, autoJoin, joinDonors, mergeMatches, type DonorAnswer, type DonorPair } from "../../28-salesforce-import/donor-join.js";
 import type { DonorMatch, NameMatch } from "../../28-salesforce-import/donor-match.js";
 import type { HttpResponse } from "../http.js";
 import type { Store } from "../store.js";
@@ -26,7 +27,8 @@ export function readMatches(raw: unknown, known: Set<string>): DonorMatch[] {
     const m = (x ?? {}) as Record<string, unknown>;
     const donorNo = text(m["donorNo"], 24), crmId = text(m["crmId"], 40), name = NAMES.find((n) => n === m["name"]);
     if (!known.has(donorNo) || crmId === "" || !name) return [];
-    return [{ donorNo, crmId, name, sfName: text(m["sfName"], 120), crmName: text(m["crmName"], 120), orders: count(m["orders"]), oldOrders: count(m["oldOrders"]), others: count(m["others"]) }];
+    const seen = Object.fromEntries((["email", "phone", "postcode"] as const).flatMap((k) => (m[k] === "same" || m[k] === "different" ? [[k, m[k]]] : []))); // verdicts only, never the detail
+    return [{ ...seen, donorNo, crmId, name, sfName: text(m["sfName"], 120), crmName: text(m["crmName"], 120), orders: count(m["orders"]), oldOrders: count(m["oldOrders"]), others: count(m["others"]) }];
   });
 }
 
@@ -35,9 +37,13 @@ export async function donorMatchesSave(c: OutCtx): Promise<HttpResponse> {
   if (!a.claims.perms.includes(P.settings)) return fail("Only someone who may change settings can do this.");
   const known = new Set((await d.store.listWorkOrders(org)).filter((w) => w.source === "salesforce" && w.supporterId.startsWith("SF-")).map((w) => w.supporterId.slice(3)));
   const found = readMatches(b["matches"], known);
-  const donorMatches = mergeMatches(config.donorMatches ?? [], found);
-  await save({ ...config, donorMatches });
-  return reply({ warning: `${found.length} possible same donors are in Needs attention.` });
+  const merged = mergeMatches(config.donorMatches ?? [], found);
+  // Rule (DECISIONS 405): clear matches are joined straight away while the setting is on.
+  const auto = payRulesOf(config.payRules).autoDonors ? autoJoin(merged, await d.store.listWorkOrders(org), c.at) : { matches: merged, changed: [], joined: 0 };
+  await d.store.saveWorkOrders(org, auto.changed);
+  await save({ ...config, donorMatches: auto.matches });
+  const open = auto.matches.filter((m) => !m.answer).length;
+  return reply({ warning: `${auto.joined} clear match${auto.joined === 1 ? "" : "es"} joined. ${open} need${open === 1 ? "s" : ""} your answer.` });
 }
 
 export async function donorAnswerAction(c: OutCtx): Promise<HttpResponse> {

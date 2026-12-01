@@ -448,5 +448,6 @@ A recurring gift whose next payment is more than the grace days late, only while
 
 | Field | Where | Meaning |
 |---|---|---|
-| donorMatches | Organisation settings | One entry for each Salesforce donor number that may be a CRM donor: both names and numbers, shared orders (current and old website), how the names compare, other CRM donors the orders point to, and the answer (same or different) with its time |
+| donorMatches | Organisation settings | One entry for each Salesforce donor number that may be a CRM donor: both names and numbers, shared orders (current and old website), how the names compare, whether email, phone and postcode agree (never the details), other CRM donors pointed to, and the answer with its time, whether the rule made it, and whether a person undid it |
+| autoDonors | Payment rules | Join clear same-donor matches without asking. On unless switched off (DECISIONS 405) |
 | sfDonor | Work order | The Salesforce donor number, kept when the gift moved to the CRM donor, so the move can be undone |

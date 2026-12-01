@@ -9,11 +9,13 @@
  * - Rule: order evidence is the same order number, on the same country's site, with dates within the order days setting.
  * - Rule: dates are read the way each site writes them: the USA site month first, the others day first.
  * - Rule: with no order evidence, a name that belongs to exactly one CRM donor is suggested. "Anonymous" is never matched by name.
- * - Rule: nothing is joined without a person. Only an order number and the very same name together count as strong.
+ * - Rule: with contact files, email and phone also point to a CRM donor, and email, phone and postcode are compared (DECISIONS 405).
+ * - Rule: a match is clear when the name is the very same, nothing points to a second donor, and an order number, email, phone or postcode agrees too. Details that were compared and all disagree stop it being clear.
  */
 
 import { donorOf, norm, person } from "./matching.js";
 import type { SfRecord } from "./files.js";
+import { compare, type Contacts, type Verdict } from "./donor-contacts.js";
 
 export type NameMatch = "same" | "part" | "different" | "unknown";
 export interface DonorMatch {
@@ -22,11 +24,19 @@ export interface DonorMatch {
   oldOrders: number; // shared order numbers on the old site
   name: NameMatch;
   others: number; // other CRM donors the order numbers also point to
+  email?: Verdict; phone?: Verdict; postcode?: Verdict; // only the verdict is kept, never the detail
   answer?: "same" | "different";
   answeredAt?: string;
+  by?: "auto"; // joined by the rule, not by a person
+  noAuto?: boolean; // a person undid it, so the rule leaves it alone
 }
 
-export const isStrong = (m: DonorMatch): boolean => m.orders + m.oldOrders > 0 && m.others === 0 && m.name === "same";
+export function isClear(m: DonorMatch): boolean {
+  const compared = [m.email, m.phone, m.postcode].filter((v) => v !== undefined);
+  const agrees = compared.includes("same");
+  if (m.name !== "same" || m.others > 0 || (compared.length >= 2 && !agrees)) return false;
+  return m.orders + m.oldOrders > 0 || agrees;
+}
 
 // --- Reading orders ---
 type Orders = Map<string, { day: string; id: string }[]>;
@@ -64,9 +74,12 @@ export function nameMatch(sf: string, crm: string[]): NameMatch {
 
 const near = (a: string, b: string, days: number): boolean => Math.abs(Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) <= days * 86400000;
 
-export interface MatchInput { sf: SfRecord[]; crmLines: SfRecord[]; oldSite: SfRecord[]; wanted: Set<string>; days: number; crmNames?: Map<string, string> }
+export interface MatchInput { sf: SfRecord[]; crmLines: SfRecord[]; oldSite: SfRecord[]; wanted: Set<string>; days: number; crmNames?: Map<string, string>; sfDetails?: Contacts; crmDetails?: Contacts }
 
-export function findDonorMatches({ sf, crmLines, oldSite, wanted, days, crmNames }: MatchInput): DonorMatch[] {
+export function findDonorMatches({ sf, crmLines, oldSite, wanted, days, crmNames, sfDetails = new Map(), crmDetails = new Map() }: MatchInput): DonorMatch[] {
+  // Each email and phone to the CRM donors who use it.
+  const byDetail = new Map<string, Set<string>>();
+  for (const [id, c] of crmDetails) for (const key of [...c.emails, ...c.phones]) byDetail.set(key, (byDetail.get(key) ?? new Set()).add(id));
   const current = ordersOf(crmLines, "Order No", "Donor ID", ["Payment Date"]);
   const old = ordersOf(oldSite, "Source order no", "CRM donor ID", ["Paid date", "Order date"]);
 
@@ -102,22 +115,27 @@ export function findDonorMatches({ sf, crmLines, oldSite, wanted, days, crmNames
   const out: DonorMatch[] = [];
   for (const [donorNo, { name, ids }] of found) {
     const best = [...ids].sort((a, b) => b[1].now.size + b[1].old.size - (a[1].now.size + a[1].old.size) || a[0].localeCompare(b[0]))[0];
-    const only = byName.get(person(name));
-    const crmId = best?.[0] ?? (person(name) !== "anonymous" && only?.size === 1 ? [...only][0]! : "");
+    const named = person(name) === "anonymous" ? new Set<string>() : byName.get(person(name)) ?? new Set<string>();
+    const mine = sfDetails.get(donorNo);
+    const shares = new Set([...(mine?.emails ?? []), ...(mine?.phones ?? [])].flatMap((k) => [...(byDetail.get(k) ?? [])]));
+    // Without an order number: the donor with the same email or phone (the same name first), else the one donor with that name.
+    const preferred = [...shares].filter((id) => named.has(id));
+    const detail = preferred.length ? preferred : [...shares];
+    const crmId = best?.[0] ?? detail.sort()[0] ?? (named.size === 1 ? [...named][0]! : "");
     if (crmId === "") continue;
     const seen = [...(names.get(crmId) ?? [])];
-    out.push({ donorNo, sfName: name, crmId, crmName: seen.find((n) => person(n) === person(name)) ?? seen[0] ?? "", orders: best?.[1].now.size ?? 0, oldOrders: best?.[1].old.size ?? 0, name: nameMatch(name, seen), others: Math.max(0, ids.size - 1) });
+    out.push({ donorNo, sfName: name, crmId, crmName: seen.find((n) => person(n) === person(name)) ?? seen[0] ?? "", orders: best?.[1].now.size ?? 0, oldOrders: best?.[1].old.size ?? 0, name: nameMatch(name, seen), others: Math.max(0, (best ? ids.size : detail.length) - 1), ...compare(mine, crmDetails.get(crmId)) });
   }
-  return out.sort((a, b) => Number(isStrong(b)) - Number(isStrong(a)) || a.sfName.localeCompare(b.sfName));
+  return out.sort((a, b) => Number(isClear(b)) - Number(isClear(a)) || a.sfName.localeCompare(b.sfName));
 }
 
 // --- Recognising the CRM files by their headings ---
-export function recogniseCrmOrders(files: SfRecord[][]): { crmLines: SfRecord[]; oldSite: SfRecord[]; problems: string[] } {
+export function recogniseCrmOrders(files: SfRecord[][], others = 0): { crmLines: SfRecord[]; oldSite: SfRecord[]; problems: string[] } {
   const has = (f: SfRecord[], columns: string[]): boolean => columns.every((c) => c in (f[0] ?? {}));
   const lines = files.filter((f) => has(f, ["Order No", "Donor ID", "Payment Date", "Site"]));
   const old = files.filter((f) => has(f, ["Source order no", "CRM donor ID", "Site"]));
   const problems: string[] = [];
   if (lines.length === 0) problems.push("Choose the CRM Donation lines file, with Order No, Donor ID, Payment Date and Site.");
-  if (lines.length + old.length < files.length) problems.push("One file is not one of the two CRM exports. It was left out.");
+  if (lines.length + old.length + others < files.length) problems.push("One file is not one this screen reads. It was left out.");
   return { crmLines: lines.flat(), oldSite: old.flat(), problems };
 }
