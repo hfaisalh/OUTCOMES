@@ -85,6 +85,7 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
   const state = { partners: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, register: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, allocations: S.allocations };
   let message = "";
   let next: SampleState = state;
+  let sampleGiftsCleared: { gifts: number; keys: Set<string> } | null = null;
   if (b["action"] === "sample-load") {
     const wos = await d.store.listWorkOrders(org);
     const seen = new Map(wos.map((w) => [w.itemId, w.itemName]));
@@ -101,13 +102,31 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
     next = r.value; message = removedSummaryText(r);
     // The sample funders and proposals go too, with the work orders their payments released. Real funders and proposals stay.
     S.proposals = withoutSampleFunders(S.proposals);
-    const released = (await d.store.listWorkOrders(org)).filter((w) => w.proposal && isSampleProposalId(w.proposal.id)).map((w) => w.key);
+    const all = await d.store.listWorkOrders(org);
+    const released = all.filter((w) => w.proposal && isSampleProposalId(w.proposal.id)).map((w) => w.key);
     if (released.length > 0) await d.store.deleteWorkOrders(org, released);
     message += " The sample funders and proposals were removed.";
+    // Rule (DECISIONS 416): in a sandbox the sample is one set, so its gifts go too, with every record made from them (the scenario's assignments, answers, allocations and steps, priority marks and the sample partners' messages). Loading again brings a fresh set. Elsewhere the gifts are never deleted.
+    if (config.orgKind === "test") {
+      const gifts = all.filter(isSampleGift);
+      const mine = sampleKeysOf(gifts);
+      S.assignments = { records: (next.assignments ?? S.assignments).records.filter((x) => !mine.has(x.key)) };
+      S.allocations = { ...(next.allocations ?? S.allocations), records: (next.allocations ?? S.allocations).records.filter((x) => !mine.has(x.key)) };
+      S.confirmations = { records: S.confirmations.records.filter((x) => !mine.has(x.key)) };
+      S.progress = { records: S.progress.records.filter((x) => !mine.has(x.key)) };
+      next = { ...next, assignments: S.assignments, allocations: S.allocations };
+      const left = gifts.map((w) => w.key).filter((k) => !released.includes(k));
+      if (left.length > 0) await d.store.deleteWorkOrders(org, left);
+      sampleGiftsCleared = { gifts: gifts.length, keys: mine };
+      message += ` The ${gifts.length} sample gifts were removed too; Load sample setup brings a fresh set.`;
+    }
   }
   ({ partners: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, register: S.beneficiaries, enrolments: S.enrolments } = next);
   if (next.assignments) S.assignments = next.assignments;
   if (next.allocations) S.allocations = next.allocations;
-  await save({ ...config, projects: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, allocations: S.allocations, proposals: S.proposals });
+  const cleared = sampleGiftsCleared as { gifts: number; keys: Set<string> } | null;
+  const samplePartnerIds = new Set(state.partners.filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => p.id));
+  await save({ ...config, projects: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, allocations: S.allocations, proposals: S.proposals,
+    ...(cleared ? { confirmations: S.confirmations, progress: S.progress, priorityGifts: (config.priorityGifts ?? []).filter((k) => !cleared.keys.has(k)), partnerMessages: (config.partnerMessages ?? []).filter((m) => !samplePartnerIds.has(m.partnerId)) } : {}) });
   return reply({ warning: message });
 }

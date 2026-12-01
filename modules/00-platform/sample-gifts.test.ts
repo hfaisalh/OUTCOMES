@@ -57,6 +57,19 @@ describe("sample data in an empty sandbox", () => {
     expect((await d.store.getConfig("demo"))!.proposals!.records).toEqual([]);
     expect((await d.store.listWorkOrders("demo")).some((w) => w.proposal)).toBe(false);
   });
+  it("removes the sample gifts with the sample data, and every record made from them, then loads a fresh set (DECISIONS 416)", async () => {
+    const { d, post } = await empty("test");
+    await post("sample-load");
+    await post("sample-scenario-load");
+    const before = (await d.store.listWorkOrders("demo")).length;
+    const removed = await post("sample-remove");
+    expect((removed.body as { warning: string }).warning).toMatch(/sample gifts were removed too/);
+    expect(await d.store.listWorkOrders("demo")).toEqual([]);
+    const c = (await d.store.getConfig("demo"))!;
+    expect([c.assignments!.records.length, c.confirmations!.records.length, c.allocations!.records.length, c.progress!.records.length]).toEqual([0, 0, 0, 0]);
+    expect((await post("sample-load")).status).toBe(200);
+    expect((await d.store.listWorkOrders("demo")).length).toBe(before);
+  });
   it("puts nothing in a production organisation", async () => {
     const { d, post } = await empty("production");
     expect((await post("sample-load")).status).toBe(400);

@@ -1651,3 +1651,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Sample proposals have fixed ids, so loading again replaces them. Removing the sample removes the sample funders, proposals and released work orders only; real funders and proposals are never touched.
 - (same day) A living line's months are carried by the plan's paid count and next due date, not by "covers" (which means a late payment filling earlier months): each tranche keeps every beneficiary as a unit, its months move "paid" on, and the next due date is the first payment's day plus every month paid. Found by checking the sandbox scenario. The sample picks, for each line, partners that can deliver its item, and prefers Small Pump (Large Pump is left without a partner on purpose).
 - The tester guide has a module section for Proposals (tasks PR1 to PR13), five new words and a known gap, in both the web page and the Word file.
+
+416. (01/12/26) In a sandbox, Remove sample data also removes the sample gifts (Faisal's request).
+- The sample is invented data and one set: removing it now also deletes the sample gifts (donors named Sample Supporter) and every record made from them (the scenario's assignments, answers, allocations and steps, priority marks, and the sample partners' messages), with the sample partners, children, funders and proposals as before. Load sample setup then brings a fresh set, so new invented cases reach testers.
+- Only in a sandbox (an organisation marked test). Anywhere else, removing never deletes a gift. Real records are never touched.
+- The button asks to confirm first, and is open while anything sample is left, sample gifts from before included.
