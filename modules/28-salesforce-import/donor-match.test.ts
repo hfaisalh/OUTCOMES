@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { WorkOrder } from "../01c-crm-connector/work-orders.js";
-import { compare, crmContacts, phoneKey, sfContacts } from "./donor-contacts.js";
+import { compare, crmContacts, crmDonorNames, phoneKey, sfContacts } from "./donor-contacts.js";
 import { answerDonors, autoJoin, joinDonors, mergeMatches } from "./donor-join.js";
 import { dayOf, findDonorMatches, isClear, nameMatch } from "./donor-match.js";
 
@@ -118,5 +118,14 @@ describe("contact details (DECISIONS 405)", () => {
     expect(auto.matches[0]).toMatchObject({ answer: "same", by: "auto" });
     const undone = answerDonors(auto.matches, auto.changed, [["100001", "7"]], "undo", "t2");
     expect(autoJoin(mergeMatches(undone.matches, [m!]), gifts, "t3").joined).toBe(0);
+  });
+});
+
+describe("donors known only to the old website (DECISIONS 407)", () => {
+  const oldFile = [{ "CRM donor ID": "9", "CRM donor": "", "Donor name (as given)": "Test Person", "Email (as given)": "test@example.org", "Postcode (as given)": "AB1 2CD", "Source order no": "4001", Site: "UK", "Paid date": "05/03/2025" }];
+  it("names them and compares their email and postcode, and the Donors export wins for a donor in both", () => {
+    expect(crmDonorNames([oldFile]).get("9")).toBe("Test Person");
+    expect(crmContacts([oldFile]).get("9")?.emails.has("test@example.org")).toBe(true);
+    expect(crmDonorNames([oldFile, [{ "Donor ID": "9", "Donor name": "Current Name", Email: "x@example.org" }]]).get("9")).toBe("Current Name");
   });
 });

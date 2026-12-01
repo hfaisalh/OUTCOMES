@@ -6,7 +6,7 @@
 
 **Outputs:** feed rows, a count of every line (loaded or why not), the lines to check, the benefits and what each becomes, donors who may be the same person, and what an undo may remove.
 
-**Decisions:** DECISIONS 386. Only implementable lines. The same gift is the same CRM order number and a date within 7 days. Recurring plans are worked out from payments. Nothing doubtful loads by itself. DECISIONS 403: donors who may be the same are found from every CRM order and asked about in Needs attention (`donor-match.ts`, `donor-join.ts`). DECISIONS 405: email, phone and postcode are compared in the browser (`donor-contacts.ts`) and clear matches are joined by themselves. Not built: linking children from the sponsorship list.
+**Decisions:** DECISIONS 386. Only implementable lines. The same gift is the same CRM order number and a date within 7 days. Recurring plans are worked out from payments. Nothing doubtful loads by itself. DECISIONS 403: donors who may be the same are found from every CRM order and asked about in Needs attention (`donor-match.ts`, `donor-join.ts`). DECISIONS 407: donors only on the old website are named from the Legacy donations export with donor columns. DECISIONS 405: email, phone and postcode are compared in the browser (`donor-contacts.ts`) and clear matches are joined by themselves. Not built: linking children from the sponsorship list.
 
 **How to test:** `npx vitest run modules/28-salesforce-import`. Invented data only. Never commit a real export.
 

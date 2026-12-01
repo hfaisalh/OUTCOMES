@@ -1598,3 +1598,6 @@ Faisal checked a question by hand: the email was the same in both systems, so it
 
 406. (01/12/26) Colour blends, a river chart and monthly stacked bars.
 Faisal found OUTCOMES bland and asked for the charts and blends of the reviewed templates. Tiles, the page background, bars, main buttons and the Dashboard's journey card take colour blends; text stays in the text colours. The Dashboard gains a river chart (how a gift is paid, its benefit, where it stands now, one count for each gift to fulfil) and payments received each month stacked by benefit (a count, not money, because currencies differ). The categorical colours are replaced by a set checked for colour-blind readers; every chart has labels and a table.
+
+407. (01/12/26) Donors known only to the old website are named from the old orders.
+The CRM's Donors export, filtered by site, lists only donors with a paid gift on the new system, so a donor who only gave on the old website had no name or details to compare (found by Faisal). The finder now also reads the Legacy donations export when it carries donor name, email and postcode. The Donors export wins where a donor is in both. As before, details are compared in the browser and only the verdict is saved.

@@ -40,6 +40,9 @@ const SF_DONOR = "Gift Transaction: Donor: Legacy Donor Name";
 export const isSfContactFile = (f: SfRecord[]): boolean => has(f, SF_DONOR, "Gift Transaction: Donor: Email") || has(f, "Legacy Donor Name", "Billing Address");
 export const isCrmDonorFile = (f: SfRecord[]): boolean => has(f, "Donor ID") && (has(f, "Email") || has(f, "Postcode") || has(f, "Mobile")) && !has(f, "Order No");
 
+// The old website's orders with donor details: the only place a donor who never gave on the new system is named (DECISIONS 407).
+export const isOldDonorFile = (f: SfRecord[]): boolean => has(f, "CRM donor ID") && (has(f, "Email (as given)") || has(f, "Donor name (as given)") || has(f, "Postcode (as given)"));
+
 export function sfContacts(files: SfRecord[][]): Contacts {
   const all: Contacts = new Map();
   for (const file of files.filter(isSfContactFile)) {
@@ -53,12 +56,18 @@ export function crmContacts(files: SfRecord[][]): Contacts {
   for (const file of files.filter(isCrmDonorFile)) {
     for (const r of file) add(all, (r["Donor ID"] ?? "").trim(), [r["Email"] ?? ""], [r["Mobile"] ?? "", r["Phone"] ?? "", r["WhatsApp"] ?? ""], [r["Postcode"] ?? ""]);
   }
+  for (const file of files.filter(isOldDonorFile)) {
+    for (const r of file) { const id = (r["CRM donor ID"] ?? "").trim(); if (id !== "0") add(all, id, [r["Email (as given)"] ?? ""], [], [r["Postcode (as given)"] ?? ""]); }
+  }
   return all;
 }
 
 // The CRM's own name for each donor, from the Donors export.
+// Rule (DECISIONS 407): the Donors export wins; a donor it does not list takes the name on their old-website orders.
 export function crmDonorNames(files: SfRecord[][]): Map<string, string> {
-  return new Map(files.filter(isCrmDonorFile).flat().map((r) => [(r["Donor ID"] ?? "").trim(), (r["Donor name"] ?? "").trim()] as const).filter(([id, name]) => id !== "" && name !== ""));
+  const old = files.filter(isOldDonorFile).flat().map((r) => [(r["CRM donor ID"] ?? "").trim(), (r["CRM donor"] || r["Donor name (as given)"] || "").trim()] as const);
+  const current = files.filter(isCrmDonorFile).flat().map((r) => [(r["Donor ID"] ?? "").trim(), (r["Donor name"] ?? "").trim()] as const);
+  return new Map([...old, ...current].filter(([id, name]) => id !== "" && id !== "0" && name !== ""));
 }
 
 // --- Comparing two donors ---

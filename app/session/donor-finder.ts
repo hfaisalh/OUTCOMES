@@ -8,7 +8,7 @@
 
 import { parseCsv, toRecords } from "../../modules/01-data-mapping/csv";
 import { payRulesOf } from "../../modules/04b-commitments/pay-rules";
-import { crmContacts, crmDonorNames, isCrmDonorFile, isSfContactFile, sfContacts } from "../../modules/28-salesforce-import/donor-contacts";
+import { crmContacts, crmDonorNames, isCrmDonorFile, isOldDonorFile, isSfContactFile, sfContacts } from "../../modules/28-salesforce-import/donor-contacts";
 import { findDonorMatches, recogniseCrmOrders } from "../../modules/28-salesforce-import/donor-match";
 import { draw } from "../draw/draw";
 import { outcomeChange } from "../outcomes/outcome-change";
@@ -28,7 +28,7 @@ export async function findDonors(chosen: File[], sfGifts: Record<string, string>
     await paint();
     const parsed = [];
     for (const f of chosen) parsed.push(toRecords(parseCsv((await f.text()).replace(/^﻿/, ""))).records);
-    const contactFiles = parsed.filter((p) => isSfContactFile(p) || isCrmDonorFile(p));
+    const contactFiles = parsed.filter((p) => isSfContactFile(p) || isCrmDonorFile(p) || isOldDonorFile(p));
     const crm = recogniseCrmOrders(parsed, contactFiles.length);
     const sfDetails = sfContacts(parsed), crmDetails = crmContacts(parsed);
     finderUi.compared = sfDetails.size > 0 && crmDetails.size > 0;
