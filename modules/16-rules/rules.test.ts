@@ -12,7 +12,7 @@ const all = (s = { graceDays: 15, requireRef: false }) => automationRules(s);
 
 describe("the automation rules", () => {
   it("lists the sections in the order a gift travels", () => {
-    expect(all().map((x) => x.id)).toEqual(["register", "assign", "confirm", "allocate", "waiting", "release", "agreements", "lifecycle", "delivery", "reporting", "timing", "access", "costs", "automatic"]);
+    expect(all().map((x) => x.id)).toEqual(["register", "reading", "assign", "confirm", "allocate", "waiting", "release", "agreements", "lifecycle", "delivery", "reporting", "timing", "access", "costs", "automatic"]);
   });
   it("gives every rule its words and the decision it comes from", () => {
     for (const s of all()) for (const r of s.rules) { expect(r.text.length).toBeGreaterThan(20); expect(r.decision).toMatch(/^DECISIONS \d+/); }
@@ -25,6 +25,13 @@ describe("the automation rules", () => {
     expect(rules({ graceDays: 15, requireRef: false, batchSize: 25 } as never, "assign")).toContain("batches of 25");
     expect(rules({ graceDays: 15, requireRef: false }, "confirm")).toContain("3 days");
     expect(DEFAULT_GRACE_DAYS).toBe(15);
+  });
+  it("carries the payment reading numbers as the organisation set them", () => {
+    const text = (payRules?: object) => all({ graceDays: 15, requireRef: false, payRules } as never).find((x) => x.id === "reading")!.rules.map((r) => r.text).join(" ");
+    expect(text()).toContain("within 45 days of the newest payment");
+    expect(text({ activeDays: 60, holdDays: 10, joinParts: false })).toContain("within 60 days of the newest payment");
+    expect(text({ holdDays: 10, joinParts: false })).toContain("until 10 days after");
+    expect(text({ joinParts: false })).toContain("This is switched off.");
   });
   it("says whether an ID is needed, as the setting is now", () => {
     const text = (on: boolean) => all({ graceDays: 15, requireRef: on }).find((x) => x.id === "allocate")!.rules.map((r) => r.text).join(" ");

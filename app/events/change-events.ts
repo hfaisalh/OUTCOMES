@@ -26,6 +26,7 @@ export function installChangeEvents(): void {
     if (el.dataset?.giftPriority !== undefined) return void outcomeChange({ action: "gift-priority", key: el.dataset.giftPriority, on: el.checked }).then(() => { renderGiftWindow(); });
     if (el.dataset?.stockPriority !== undefined) return clusterRequestThen(el.checked ? "Marked as priority: gifts take it first." : "Priority taken away.", { action: "alc-stock-priority", id: el.dataset.stockPriority, priority: el.checked });
     // The setting that places gifts only on beneficiaries that have an ID (DECISIONS 75).
+    if (el.dataset?.payjoin !== undefined) return void outcomeChange({ action: "set-pay-rule", key: "joinParts", value: el.checked });
     if (el.dataset?.requireRef !== undefined) return void outcomeChange({ action: "set-require-ref", on: el.checked });
     // Tick boxes: one work order, or all shown in a list. Only the lists are redrawn.
     if (el.dataset?.sel !== undefined) {
@@ -52,7 +53,7 @@ export function installChangeEvents(): void {
     }
     // Rule: only a field the page knows about causes a redraw. Any other field (the sign-in box, for example)
     // must be left alone, because a redraw would wipe what was typed and replace the button the person is about to press.
-    const known = t.id === "role" || t.dataset.assign !== undefined || !!t.dataset.rename || !!t.dataset.tpl || !!t.dataset.fwrename || t.dataset.catfw !== undefined || t.dataset.itemfw !== undefined || !!t.dataset.keywords || t.dataset.pjOpen !== undefined || t.dataset.levelParent !== undefined || t.dataset.placeSelect !== undefined || t.dataset.grace !== undefined || t.dataset.ref !== undefined || t.dataset.crmProject !== undefined || t.dataset.setPlace !== undefined || t.dataset.setGroup !== undefined || t.dataset.benf !== undefined;
+    const known = t.id === "role" || t.dataset.assign !== undefined || !!t.dataset.rename || !!t.dataset.tpl || !!t.dataset.fwrename || t.dataset.catfw !== undefined || t.dataset.itemfw !== undefined || !!t.dataset.keywords || t.dataset.pjOpen !== undefined || t.dataset.levelParent !== undefined || t.dataset.placeSelect !== undefined || t.dataset.grace !== undefined || t.dataset.payrule !== undefined || t.dataset.ref !== undefined || t.dataset.crmProject !== undefined || t.dataset.setPlace !== undefined || t.dataset.setGroup !== undefined || t.dataset.benf !== undefined;
     if (!known) return;
     // A level moved under another, or to the top (DECISIONS 71).
     if (t.dataset.levelParent !== undefined) return void outcomeChange({ action: "move-level", projectId: state.openProject, levelId: t.dataset.levelParent, parentId: t.value });
@@ -61,6 +62,7 @@ export function installChangeEvents(): void {
       else if (t.value !== "") void outcomeChange({ action: "allocate-in-node", commitmentKey: t.dataset.placeSelect, nodeId: t.value });
       return;
     }
+    if (t.dataset.payrule !== undefined) return void outcomeChange({ action: "set-pay-rule", key: t.dataset.payrule, value: t.value === "" ? null : Number(t.value) });
     if (t.dataset.grace !== undefined) return void outcomeChange({ action: "set-grace", days: Number(t.value) });
     if (t.dataset.renewal !== undefined) return void outcomeChange({ action: "set-renewal", days: Number(t.value) });
     if (t.dataset.ref !== undefined) return void outcomeChange({ action: "set-ref", outcomeId: t.dataset.ref, ref: t.value });

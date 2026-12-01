@@ -5,7 +5,7 @@
  * Who calls it: adapter.ts. Depends on: files.ts and the work order type only. Pure.
  *
  * Rules:
- * - Rule: the same gift is the same CRM order number AND a date within 7 days. A number alone is not enough.
+ * - Rule: the same gift is the same CRM order number AND a date within 7 days (a setting, DECISIONS 395). A number alone is not enough.
  * - Rule: a donor of a matched order is that CRM donor, for all their other Salesforce gifts too.
  * - Rule: donors with the same name are only suggested. A person decides; names are never joined by themselves.
  * - Rule: without an order number, a gift that pairs with a CRM gift (same item, same unit price, within 3 days, same donor or same name) is held as probably the same gift. Each CRM gift pairs once (DECISIONS 388).
@@ -13,6 +13,7 @@
  * - Rule: with a catalogue, an unmatched benefit waits for a person to choose. Without one it is a new item.
  */
 
+import { USUAL } from "../04b-commitments/pay-rules.js";
 import type { WorkOrder } from "../01c-crm-connector/work-orders.js";
 import type { SfRecord } from "./files.js";
 
@@ -46,17 +47,17 @@ export function crmByOrder(existing: Existing[]): Map<string, Existing[]> {
   return out;
 }
 
-export function sameGift(line: SfRecord, byOrder: Map<string, Existing[]>): Existing | undefined {
+export function sameGift(line: SfRecord, byOrder: Map<string, Existing[]>, days = USUAL.orderDays): Existing | undefined {
   const day = isoDay(line["Donation Date"] ?? "");
-  return day === "" ? undefined : byOrder.get((line["Website Order Id"] ?? "").trim())?.find((w) => w.paidDate !== "" && daysApart(w.paidDate, day) <= 7);
+  return day === "" ? undefined : byOrder.get((line["Website Order Id"] ?? "").trim())?.find((w) => w.paidDate !== "" && daysApart(w.paidDate, day) <= days);
 }
 
 // Salesforce donor number to CRM donor, learnt from the orders both hold. A number that points at two CRM donors is left unlinked.
-export function linkDonors(gifts: SfRecord[], byOrder: Map<string, Existing[]>): Map<string, { id: string; name: string }> {
+export function linkDonors(gifts: SfRecord[], byOrder: Map<string, Existing[]>, days = USUAL.orderDays): Map<string, { id: string; name: string }> {
   const seen = new Map<string, Map<string, string>>();
   for (const g of gifts) {
     const { no } = donorOf(g["Legacy Donor Name"] ?? "");
-    const w = no === "" ? undefined : sameGift(g, byOrder);
+    const w = no === "" ? undefined : sameGift(g, byOrder, days);
     if (w && w.supporterId !== "") seen.set(no, new Map([...(seen.get(no) ?? []), [w.supporterId, w.supporterName]]));
   }
   return new Map([...seen].filter(([, ids]) => ids.size === 1).map(([no, ids]) => { const [id, name] = [...ids][0]!; return [no, { id, name }]; }));

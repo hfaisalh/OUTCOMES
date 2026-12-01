@@ -134,6 +134,7 @@ export interface OutcomesReply {
   giftProjects?: GiftProject[];
   nodes?: Node[];
   graceDays?: number;
+  payRules?: import("../../modules/04b-commitments/pay-rules").SavedPayRules;
   renewalDays?: number;
   agreements?: import("../../modules/19-agreements/agreements").Agreements;
   agreementId?: string;

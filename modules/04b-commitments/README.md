@@ -38,5 +38,6 @@ The saved work orders (excluded ones are left out).
 | continuation.ts | notices that a new recurring plan may be an old one carried on, for example after a donor changed their Direct Debit details, and applies a person's answer... |
 | gifts.ts | turns work orders (one per paid line) into gifts for one list (DECISIONS 77) |
 | parts.ts | the parts of a gift, and the gifts that need a person (DECISIONS 129) |
+| pay-rules.ts | the numbers OUTCOMES uses to read payments, which an organisation can change on the Rules page (DECISIONS 391, 395) |
 | stage.ts | works out which stage of its workflow a gift is in now (DECISIONS 141, 142), from what is known about it: whether it has a workflow, whether it is funded,... |
 <!-- files:end -->

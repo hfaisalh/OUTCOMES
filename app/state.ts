@@ -156,6 +156,7 @@ export const state = {
   templates: { records: [], counter: 0 } as import("../modules/22-templates/templates").Templates, tplUi: noTemplatesUi(), // the report templates and what the Templates page is showing (DECISIONS 350)
   agreements: { records: [], counter: 0 } as import("../modules/19-agreements/agreements").Agreements, agrEdit: "", agrBase: "", agrDraft: undefined as import("./partners/agreements-tab").AgreementDraft | undefined, agrError: "", // the agreements library (DECISIONS 343)
   renewalDays: 60,
+  payRules: {} as import("../modules/04b-commitments/pay-rules").SavedPayRules, // the payment reading numbers (DECISIONS 395)
   graceDays: 15, // days a payment may be unpaid before the place may be released (DECISIONS 74)
   openProject: "", // the project open on the Projects page
   message: "",

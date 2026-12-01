@@ -14,13 +14,11 @@
  * - Rule: a sponsorship payment outside every plan is held when its donor has a plan for the same benefit, or it is worth three months or more (DECISIONS 389).
  */
 
+import { USUAL, type PayRules } from "../04b-commitments/pay-rules.js";
 import type { SfRecord } from "./files.js";
 import { donorOf, isoDay, norm, slug } from "./matching.js";
 
-export const ACTIVE_DAYS = 45;
-export const MIN_GAP = 20;
-export const MAX_GAP = 95;
-export const MONTHS_HELD = 3;
+// The numbers are the usual ones unless an organisation changed them on the Rules page (DECISIONS 395).
 export interface PlanFacts { id: string; number: number; status: "active" | "cancelled"; nextDue: string; paid: number }
 export type Unsure = "mayBelongToPlan" | "severalMonths";
 
@@ -35,7 +33,8 @@ const dayOf = (g: SfRecord): string => isoDay(g["Donation Date"] ?? "");
 const known = (g: SfRecord): { no: string; joinable: boolean } => { const d = donorOf(g["Legacy Donor Name"] ?? ""); return { no: d.no, joinable: d.no !== "" && norm(d.name) !== "anonymous" }; };
 
 // The plan facts of each line that belongs to a plan, by the line's name. `newest` is the newest payment day in the whole file.
-export function plansOf(lines: SfRecord[], newest: string, sponsorship: (g: SfRecord) => boolean): Map<string, PlanFacts> {
+export function plansOf(lines: SfRecord[], newest: string, sponsorship: (g: SfRecord) => boolean, rules: PayRules = USUAL): Map<string, PlanFacts> {
+  const { minGap, maxGap, activeDays } = rules;
   // Lines that may be joined, by donor, activity, amount and which one of that day they are.
   const sameDay = new Map<string, number>();
   const groups = new Map<string, SfRecord[]>();
@@ -55,12 +54,12 @@ export function plansOf(lines: SfRecord[], newest: string, sponsorship: (g: SfRe
     for (const g of list) {
       const open = mine[mine.length - 1];
       const since = open ? gap(dayOf(open[open.length - 1]!), dayOf(g)) : 0;
-      if (open && since <= MAX_GAP && (since >= MIN_GAP || (flagged(g) && flagged(open[open.length - 1]!)))) open.push(g);
+      if (open && since <= maxGap && (since >= minGap || (flagged(g) && flagged(open[open.length - 1]!)))) open.push(g);
       else mine.push([g]);
     }
     mine.filter((c) => c.length > 1 || c.some(flagged)).forEach((c, i) => chains.push({ id: i === 0 ? key : `${key}~${i + 1}`, lines: c }));
   }
-  const cutoff = new Date(Date.parse(`${newest}T00:00:00Z`) - ACTIVE_DAYS * 86400000).toISOString().slice(0, 10);
+  const cutoff = new Date(Date.parse(`${newest}T00:00:00Z`) - activeDays * 86400000).toISOString().slice(0, 10);
   const out = new Map<string, PlanFacts>();
   for (const { id, lines: list } of chains) {
     const last = dayOf(list[list.length - 1]!);
@@ -82,7 +81,7 @@ function usualUnits(lines: SfRecord[]): Map<string, number> {
 }
 
 // The sponsorship payments outside every plan that a person must look at, by the line's name.
-export function unsureLines(lines: SfRecord[], plans: Map<string, PlanFacts>, sponsorship: (g: SfRecord) => boolean): Map<string, Unsure> {
+export function unsureLines(lines: SfRecord[], plans: Map<string, PlanFacts>, sponsorship: (g: SfRecord) => boolean, rules: PayRules = USUAL): Map<string, Unsure> {
   const mine = lines.filter(sponsorship);
   const planned = new Set(mine.filter((g) => plans.has(g["Name"] ?? "")).map((g) => `${known(g).no}|${g[BENEFIT]}`));
   const usual = usualUnits(mine);
@@ -91,7 +90,7 @@ export function unsureLines(lines: SfRecord[], plans: Map<string, PlanFacts>, sp
     const donor = known(g);
     if (plans.has(g["Name"] ?? "") || !donor.joinable) continue;
     if (planned.has(`${donor.no}|${g[BENEFIT]}`)) out.set(g["Name"] ?? "", "mayBelongToPlan");
-    else if (total(g) >= MONTHS_HELD * (usual.get(g[BENEFIT] ?? "") ?? Infinity)) out.set(g["Name"] ?? "", "severalMonths");
+    else if (total(g) >= rules.monthsHeld * (usual.get(g[BENEFIT] ?? "") ?? Infinity)) out.set(g["Name"] ?? "", "severalMonths");
   }
   return out;
 }

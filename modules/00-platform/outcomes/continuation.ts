@@ -14,7 +14,7 @@ export async function continuationAction(c: OutCtx): Promise<HttpResponse> {
   const { d, org, config, b, str, at, S, fail, save, reply } = c;
   const newSub = str("newSub");
   const same = b["same"] === true;
-  const r = answerContinuation(await d.store.listWorkOrders(org), at.slice(0, 10), str("oldSub"), newSub, same);
+  const r = answerContinuation(await d.store.listWorkOrders(org), at.slice(0, 10), str("oldSub"), newSub, same, config.payRules);
   if ("error" in r) return fail(r.error);
   await d.store.saveWorkOrders(org, r.changed);
   if (same) {

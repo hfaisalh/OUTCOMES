@@ -66,7 +66,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
     const answer = await actionFor(c.b["action"])(c);
     if (answer) return answer;
     settleIds(S, config);
-    await c.save({ ...config, outcomes: S.outcomes, outcomeAllocations: S.outcomeAllocations, projects: S.projects, giftProjects: S.giftProjects, nodes: S.nodes, graceDays: S.graceDays, renewalDays: S.renewalDays, releaseLog: S.releaseLog, requireRef: S.requireRef, partnerTypes: S.partnerTypes, partnerFields: S.partnerFields, outcomeTypes: S.outcomeTypes, idCounters: S.idCounters, ...(S.poolTouched ? { beneficiaries: S.beneficiaries, enrolments: S.enrolments } : {}) });
+    await c.save({ ...config, outcomes: S.outcomes, outcomeAllocations: S.outcomeAllocations, projects: S.projects, giftProjects: S.giftProjects, nodes: S.nodes, graceDays: S.graceDays, payRules: S.payRules, renewalDays: S.renewalDays, releaseLog: S.releaseLog, requireRef: S.requireRef, partnerTypes: S.partnerTypes, partnerFields: S.partnerFields, outcomeTypes: S.outcomeTypes, idCounters: S.idCounters, ...(S.poolTouched ? { beneficiaries: S.beneficiaries, enrolments: S.enrolments } : {}) });
   } else if (settleIds(S, config)) {
     await d.store.putConfig(org, { ...config, outcomes: S.outcomes, outcomeAllocations: S.outcomeAllocations, outcomeTypes: S.outcomeTypes, idCounters: S.idCounters }); // a read that only gives older records their IDs: not one of the logged parts
   }

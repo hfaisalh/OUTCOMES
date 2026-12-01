@@ -7,6 +7,8 @@
  */
 
 import { normaliseSteps } from "../../modules/09-allocation/order";
+import { NUMBER_RULES, payRulesOf, USUAL } from "../../modules/04b-commitments/pay-rules";
+import { featureOn } from "../../modules/20-platform/features";
 import { stepsHtml } from "./rules-steps";
 import { switchHtml } from "../shared/switch";
 import { CYCLE_LABELS, FULFILLED_LABELS, type Cycle, type Fulfilled } from "../../modules/02-project-rules/categories";
@@ -34,6 +36,15 @@ export function assignSettings(v: View): string {
     <p class="muted">A batch is ${batchSizeOf(undefined)} gifts unless a partner has its own size${own.length ? ` (${own.map((p) => `${esc(p.name)} ${p.batchSize}`).join(", ")})` : ""}. Set a partner's on its page.</p>`;
 }
 export const confirmSettings = (): string => `<p class="muted">The days to confirm are set for each workflow, in the table under Assigning a gift to a partner.</p>`;
+
+// --- Reading payments (DECISIONS 395) ---
+export function payRuleSettings(v: View): string {
+  const r = payRulesOf(v.payRules);
+  const field = (x: (typeof NUMBER_RULES)[number]): string => `<label class="wf-field"><span>${esc(x.label)} (usually ${USUAL[x.key]})</span><input type="number" min="${x.min}" max="${x.max}" step="1" data-payrule="${x.key}" value="${r[x.key]}"></label>`;
+  const group = (g: "upload" | "carry"): string => NUMBER_RULES.filter((x) => x.group === g).map(field).join("");
+  const upload = featureOn(v.features, "salesforceImport") ? `<h3>When a file is uploaded</h3><p class="muted">Used at the next upload. Gifts already saved stay as they are.</p>${group("upload")}<div class="ot-check">${switchHtml({ label: "Add together parts collected on one day", on: r.joinParts, attrs: 'data-payjoin="1"' })}</div>` : "";
+  return `<h3>A plan carried on under a new number</h3>${group("carry")}${upload}`;
+}
 
 // --- Allocating, waiting, releasing ---
 export const allocateSettings = (v: View): string => `${stepsHtml(v.allocationSteps ?? normaliseSteps(undefined))}<h3>Setting</h3>${switchHtml({ label: "Allocate only to beneficiaries that have an ID", on: v.requireRef === true, attrs: 'data-require-ref="1"' })}`;

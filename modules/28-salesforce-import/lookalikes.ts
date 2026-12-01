@@ -11,12 +11,13 @@
  * - Rule: a CRM gift already recognised by its order number is not paired again.
  */
 
+import { USUAL } from "../04b-commitments/pay-rules.js";
 import { daysApart, person, type Existing } from "./matching.js";
 
-export const NEAR_DAYS = 3;
+export const NEAR_DAYS = USUAL.alikeDays; // a setting (DECISIONS 395)
 export interface Candidate { id: string; donorId: string; donorName: string; itemId: string; unit: number; day: string }
 
-export function lookalikes(candidates: Candidate[], existing: Existing[], taken: Set<string>): Set<string> {
+export function lookalikes(candidates: Candidate[], existing: Existing[], taken: Set<string>, nearDays = NEAR_DAYS): Set<string> {
   const free = new Map<string, Existing[]>();
   const at = (itemId: string, unit: number): string => `${itemId}|${Math.round(unit * 100)}`;
   for (const w of existing) if (!w.source && !taken.has(w.key) && w.paidDate !== "") free.set(at(w.itemId, w.amount), [...(free.get(at(w.itemId, w.amount)) ?? []), w]);
@@ -27,7 +28,7 @@ export function lookalikes(candidates: Candidate[], existing: Existing[], taken:
       if (out.has(c.id)) continue;
       const name = person(c.donorName);
       const match = (free.get(at(c.itemId, c.unit)) ?? [])
-        .filter((w) => !used.has(w.key) && daysApart(w.paidDate, c.day) <= NEAR_DAYS && (sameDonor ? w.supporterId === c.donorId : name !== "anonymous" && name !== "" && person(w.supporterName) === name))
+        .filter((w) => !used.has(w.key) && daysApart(w.paidDate, c.day) <= nearDays && (sameDonor ? w.supporterId === c.donorId : name !== "anonymous" && name !== "" && person(w.supporterName) === name))
         .sort((a, b) => daysApart(a.paidDate, c.day) - daysApart(b.paidDate, c.day))[0];
       if (match) { used.add(match.key); out.add(c.id); }
     }

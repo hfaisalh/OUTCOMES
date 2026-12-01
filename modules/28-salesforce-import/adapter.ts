@@ -21,8 +21,8 @@ import { crmByOrder, crmItems, donorOf, isoDay, likelySameDonors, linkDonors, no
 import { lookalikes } from "./lookalikes.js";
 import { plansOf, unsureLines } from "./plans.js";
 import { joinParts } from "./split-parts.js";
+import { payRulesOf, type SavedPayRules } from "../04b-commitments/pay-rules.js";
 
-export const MAX_QUANTITY = 24;
 
 export interface SfOptions {
   today: string; // yyyy-mm-dd
@@ -33,12 +33,13 @@ export interface SfOptions {
   catalogue?: ItemChoice[]; // the CRM's whole catalogue, when kept (DECISIONS 387)
   includeLookalikes?: boolean; // load gifts that look like CRM gifts anyway (DECISIONS 388)
   includeUnsure?: boolean; // load unsure sponsorship payments as one-off gifts anyway (DECISIONS 389)
+  rules?: SavedPayRules; // the numbers the organisation changed on the Rules page (DECISIONS 395)
 }
 
 export type LeftOut = "notImplementable" | "beforeFrom" | "notPaid" | "futureDate" | "noDonor" | "badQuantity" | "fromCrm" | "looksFromCrm" | "websiteNotInCrm" | "mayBelongToPlan" | "severalMonths" | "joinedPart";
 export const LEFT_OUT_WORDS: Record<LeftOut, string> = {
   notImplementable: "Not tagged implementable", beforeFrom: "Dated before your start date", notPaid: "Not paid (unpaid, refunded or written off)", futureDate: "Dated in the future or no date",
-  noDonor: "No donor number", badQuantity: "A share of one, or an unusually large quantity", fromCrm: "Already brought in by the CRM files", looksFromCrm: "Looks like a gift the CRM files already brought", websiteNotInCrm: "Website gift your CRM files do not have", mayBelongToPlan: "Single sponsorship payment from a donor who also has a plan for it", severalMonths: "Sponsorship payment worth three months or more", joinedPart: "Part of one payment recorded in two lines (added to the other line)",
+  noDonor: "No donor number", badQuantity: "A share of one, or an unusually large quantity", fromCrm: "Already brought in by the CRM files", looksFromCrm: "Looks like a gift the CRM files already brought", websiteNotInCrm: "Website gift your CRM files do not have", mayBelongToPlan: "Single sponsorship payment from a donor who also has a plan for it", severalMonths: "Sponsorship payment worth several months", joinedPart: "Part of one payment recorded in two lines (added to the other line)",
 };
 export interface HeldLine { reason: LeftOut; ref: string; date: string; donor: string; benefit: string; quantity: string }
 export interface BenefitRow { benefit: string; lines: number; recurring: number; itemId: string; itemName: string; chosen: string }
@@ -66,7 +67,8 @@ const SPONSORSHIP_NAME = /sponsor|scholarship/i;
 export function adaptSalesforce(files: SfFiles, existing: Existing[], options: SfOptions): SfResult {
   const tagged = new Set(files.tags.filter((t) => t["Is Implementable?"] === "1").map((t) => t["Gift Transaction Designation Name"]));
   const byOrder = crmByOrder(existing);
-  const links = linkDonors(files.gifts, byOrder);
+  const rules = payRulesOf(options.rules);
+  const links = linkDonors(files.gifts, byOrder, rules.orderDays);
   const catalogue = options.catalogue ?? [];
   const items = crmItems(existing, catalogue);
   const saved = new Set(existing.map((w) => w.key));
@@ -90,14 +92,14 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
     else if (norm(g["Status"] ?? "") !== "paid") skip("notPaid", g);
     else if (day === "" || day > options.today) skip("futureDate", g);
     else if (donor.no === "") skip("noDonor", g);
-    else if (sameGift(g, byOrder)) { recognised.add(sameGift(g, byOrder)!.key); skip("fromCrm", g, false); }
+    else if (sameGift(g, byOrder, rules.orderDays)) { recognised.add(sameGift(g, byOrder, rules.orderDays)!.key); skip("fromCrm", g, false); }
     else if (/^\d+$/.test(website) && norm(g["Channel"] ?? "") === "website" && !options.includeWebsite) skip("websiteNotInCrm", g);
-    else if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) skip("badQuantity", g);
+    else if (!Number.isInteger(quantity) || quantity < 1 || quantity > rules.maxQuantity) skip("badQuantity", g);
     else keep.push({ g, day, no: donor.no, name: donor.name, quantity });
   }
 
   // Rule (DECISIONS 392): a monthly payment recorded as parts on one day is one payment again.
-  const parts = joinParts(keep.map((k) => k.g));
+  const parts = rules.joinParts ? joinParts(keep.map((k) => k.g), rules.maxGap) : { joined: new Map<string, SfRecord>(), absorbed: new Set<string>() };
   leftOut.joinedPart = parts.absorbed.size;
   keep = keep.filter((k) => !parts.absorbed.has(k.g["Name"] ?? "")).map((k) => ({ ...k, g: parts.joined.get(k.g["Name"] ?? "") ?? k.g }));
 
@@ -123,7 +125,7 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
   const amountOf = (g: SfRecord): number => Number((g["Converted Original Amount"] ?? "").replace(/,/g, "")) || 0;
   const alike = lookalikes(keep.filter((k) => !saved.has(`SF-${k.g["Name"]}`)).map((k) => ({
     id: k.g["Name"] ?? "", donorId: (links.get(k.no) ?? confirmed.get(k.no))?.id ?? `SF-${k.no}`, donorName: k.name, itemId: chosenItem(k.g[BENEFIT] ?? "")?.id ?? "", unit: amountOf(k.g) / k.quantity, day: k.day,
-  })), existing, recognised);
+  })), existing, recognised, rules.alikeDays);
   if (!options.includeLookalikes) {
     for (const k of keep) if (alike.has(k.g["Name"] ?? "")) { itemFor(k.g[BENEFIT] ?? ""); skip("looksFromCrm", k.g); }
     keep = keep.filter((k) => !alike.has(k.g["Name"] ?? ""));
@@ -132,8 +134,8 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
   const tagged1 = new Set(files.tags.filter((t) => t["Is Sponsorship Item?"] === "1").map((t) => t["Gift Transaction Designation Name"]));
   const sponsorship = (g: SfRecord): boolean => tagged1.has(g["Name"] ?? "") || SPONSORSHIP_NAME.test(g[BENEFIT] ?? "");
   const newest = keep.reduce((m, k) => (k.day > m ? k.day : m), "");
-  const plans = newest === "" ? new Map() : plansOf(keep.map((k) => k.g), newest, sponsorship);
-  const unsure = unsureLines(keep.map((k) => k.g), plans, sponsorship);
+  const plans = newest === "" ? new Map() : plansOf(keep.map((k) => k.g), newest, sponsorship, rules);
+  const unsure = unsureLines(keep.map((k) => k.g), plans, sponsorship, rules);
   const stillSaved = (g: SfRecord): boolean => saved.has(`SF-${g["Name"]}`);
   if (!options.includeUnsure) {
     for (const k of keep) { const why = unsure.get(k.g["Name"] ?? ""); if (why && !stillSaved(k.g)) { itemFor(k.g[BENEFIT] ?? ""); skip(why, k.g); } }

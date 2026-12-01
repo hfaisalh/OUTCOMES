@@ -23,7 +23,7 @@ import { projectAction } from "./projects.js";
 import { activeAction, addOutcome, adoptLegacyAction, allocateInNodeAction, allocateInPartnerAction, approveRelease, autoAllocateAction, clearLegacyAction, moveOne, releaseOne, removeMany, removeOne } from "./records.js";
 import { releaseDecision } from "./release.js";
 import { sampleScenarioLoad, sampleScenarioRemove, sampleSetup } from "./sample.js";
-import { setGrace, setRenewal, setRequireRef } from "./settings.js";
+import { setGrace, setPayRuleAction, setRenewal, setRequireRef } from "./settings.js";
 import { templateAction } from "./templates.js";
 import { outboxAction } from "./outbox.js";
 import { emailSave, emailTest, outboxSend } from "./outbox-send.js";
@@ -43,7 +43,7 @@ const EXACT = new Map<string, Action>([
   ["obx-email-save", emailSave], ["obx-email-test", emailTest], ["obx-send", outboxSend],
   ["add", addOutcome], ["active", activeAction], ["remove-many", removeMany], ["remove", removeOne], ["auto", autoAllocateAction], ["move", moveOne],
   ["allocate-in-node", allocateInNodeAction], ["allocate-in-partner", allocateInPartnerAction], ["adopt-legacy", adoptLegacyAction], ["clear-legacy", clearLegacyAction],
-  ["set-require-ref", setRequireRef], ["set-renewal", setRenewal], ["set-grace", setGrace], ["approve-release", approveRelease], ["release", releaseOne],
+  ["set-require-ref", setRequireRef], ["set-renewal", setRenewal], ["set-grace", setGrace], ["set-pay-rule", setPayRuleAction], ["approve-release", approveRelease], ["release", releaseOne],
 ]);
 
 // --- Prefixes, in the order they are tried ---

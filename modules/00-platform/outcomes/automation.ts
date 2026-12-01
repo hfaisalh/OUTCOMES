@@ -44,7 +44,7 @@ export async function autoNote(c: OutCtx): Promise<HttpResponse> {
 // --- autoSweep ---
 export async function autoSweep(c: OutCtx): Promise<HttpResponse> {
   const { d, org, config, fw, at, S, save, reply } = c;
-  const r = sweepRecords({ itemUnits: config.itemUnits ?? {}, workOrders: await d.store.listWorkOrders(org), partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, assignments: S.assignments, confirmations: S.confirmations, allocations: S.allocations, progress: S.progress, messages: config.partnerMessages ?? [], ...(config.priorityGifts ? { priorityGifts: config.priorityGifts } : {}), ...(config.autoRules ? { rules: config.autoRules } : {}) }, at);
+  const r = sweepRecords({ payRules: config.payRules, itemUnits: config.itemUnits ?? {}, workOrders: await d.store.listWorkOrders(org), partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, assignments: S.assignments, confirmations: S.confirmations, allocations: S.allocations, progress: S.progress, messages: config.partnerMessages ?? [], ...(config.priorityGifts ? { priorityGifts: config.priorityGifts } : {}), ...(config.autoRules ? { rules: config.autoRules } : {}) }, at);
   S.confirmations = r.confirmations; S.assignments = r.assignments;
   await save({ ...config, confirmations: S.confirmations, assignments: S.assignments, partnerMessages: r.messages });
   return reply({ warning: `${r.reminded} reminder${r.reminded === 1 ? "" : "s"} left, ${r.moved} gift${r.moved === 1 ? "" : "s"} moved` });

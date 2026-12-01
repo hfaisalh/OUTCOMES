@@ -25,6 +25,7 @@
  * - Nothing is changed in place: every function returns a new value.
  */
 
+import type { SavedPayRules } from "../04b-commitments/pay-rules.js";
 import { partsOf, type WorkOrder } from "../01c-crm-connector/work-orders.js";
 import type { FrameworkTemplate } from "../02-project-rules/categories.js";
 import { unitsOfItem } from "../02-project-rules/benefits.js";
@@ -62,7 +63,7 @@ export interface AssignContext {
   derived?: (p: Project, itemId: string, giftProjectId: string) => number | undefined; // the units a partner's own enrolled children give for a benefit, undefined when the benefit is not one where the beneficiary comes first (DECISIONS 183)
   urgent: Set<string>; // the gifts marked Priority (DECISIONS 284): assignment keys, or work order keys
   urgentOf: (frameworkId: string) => boolean; // the workflow's "Urgent first" switch: when off, priority changes nothing for its gifts
-  today: string; // YYYY-MM-DD
+  today: string; payRules?: SavedPayRules; // YYYY-MM-DD, and the numbers for a plan carried on (DECISIONS 395)
   now: string; // ISO time
   refused?: Record<string, string[]>; // the partners that refused each gift or did not answer in time, by assignment key: not suggested for it again (DECISIONS 326)
 }
@@ -83,7 +84,7 @@ export interface Suggestion {
 }
 type Result = { value: Assignments } | { error: string };
 // Builds the context from what the callers hold: each workflow gives its Assignment setting (automatic or suggest) and its Reassign switch.
-export function contextFrom(a: { workOrders: WorkOrder[]; partners: Project[]; giftProjects: GiftProject[]; frameworks: FrameworkTemplate[]; outcomeTypes: OutcomeType[]; urgent?: Set<string>; refused?: Record<string, string[]>; today: string; now: string; enrolments?: Enrolment[]; beneficiaries?: Beneficiary[]; rulesOf?: (itemId: string) => ItemRules | undefined; itemUnits?: Record<string, number>; stock?: StockItem[] }): AssignContext {
+export function contextFrom(a: { payRules?: SavedPayRules | undefined; workOrders: WorkOrder[]; partners: Project[]; giftProjects: GiftProject[]; frameworks: FrameworkTemplate[]; outcomeTypes: OutcomeType[]; urgent?: Set<string>; refused?: Record<string, string[]>; today: string; now: string; enrolments?: Enrolment[]; beneficiaries?: Beneficiary[]; rulesOf?: (itemId: string) => ItemRules | undefined; itemUnits?: Record<string, number>; stock?: StockItem[] }): AssignContext {
   const fw = (id: string): FrameworkTemplate | undefined => a.frameworks.find((f) => f.id === id);
   // Rule (DECISIONS 183): the units a partner's own children give for a benefit. One whole child is the units of its workflow (3 for an orphan, 1 for a scholarship).
   const itemFramework: Record<string, string> = {};
@@ -109,7 +110,7 @@ export function contextFrom(a: { workOrders: WorkOrder[]; partners: Project[]; g
     }).length * whole;
   } : undefined;
   return {
-    workOrders: holdPlans(a.workOrders, a.today), partners: a.partners, giftProjects: a.giftProjects, urgent: a.urgent ?? new Set(), ...(a.refused ? { refused: a.refused } : {}), today: a.today, now: a.now, ...(derived ? { derived } : {}),
+    payRules: a.payRules, workOrders: holdPlans(a.workOrders, a.today, a.payRules), partners: a.partners, giftProjects: a.giftProjects, urgent: a.urgent ?? new Set(), ...(a.refused ? { refused: a.refused } : {}), today: a.today, now: a.now, ...(derived ? { derived } : {}),
     modeOf: (id) => { const f = fw(id); return f ? assignOf(f, typeForFramework(a.outcomeTypes, id)) : "suggest"; },
     reassignOf: (id) => { const f = fw(id); return f ? flagOf(f, "reassign") : true; },
     urgentOf: (id) => { const f = fw(id); return f ? flagOf(f, "urgent") : true; },
@@ -168,7 +169,7 @@ export function demandByItem(ctx: AssignContext): Record<string, number> {
 }
 
 export function toAssign(ctx: AssignContext, existing: Assignments): Assignable[] {
-  const done = new Set(existing.records.map((a) => a.key)), waiting = awaitingPlans(ctx.workOrders, ctx.today); // still needing a partner; a new plan waiting for its answer is left (DECISIONS 383)
+  const done = new Set(existing.records.map((a) => a.key)), waiting = awaitingPlans(ctx.workOrders, ctx.today, ctx.payRules); // still needing a partner; a new plan waiting for its answer is left (DECISIONS 383)
   return assignables(ctx).filter((x) => !done.has(x.key) && !waiting.has(x.key));
 }
 

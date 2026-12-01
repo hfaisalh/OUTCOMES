@@ -11,7 +11,7 @@ import { introHtml } from "../shared/intro";
 import { normaliseSteps } from "../../modules/09-allocation/order";
 import { automationRules, type RuleSection } from "../../modules/16-rules/rules";
 import { confirmDaysOf, flagOf, assignOf, reportLoopOf, unitModeOf } from "../../modules/02-project-rules/workflows";
-import { allocateSettings, assignSettings, automaticSettings, confirmSettings, DEFAULT_GRACE, DEFAULT_RENEWAL, deliverySettings, lifecycleSettings, releaseSettings, reportingSettings, timingSettings, waitingSettings } from "./rules-settings";
+import { allocateSettings, assignSettings, automaticSettings, confirmSettings, DEFAULT_GRACE, DEFAULT_RENEWAL, deliverySettings, lifecycleSettings, payRuleSettings, releaseSettings, reportingSettings, timingSettings, waitingSettings } from "./rules-settings";
 import { esc, type View } from "../shared/pages";
 
 // What the system does not do by itself yet, so nobody expects it to. Each is a candidate for a rule of its own.
@@ -47,9 +47,9 @@ function section(s: RuleSection, n: number, side: string): string {
 }
 
 export function rulesPage(v: View): string {
-  const sections = automationRules({ graceDays: v.graceDays ?? DEFAULT_GRACE, renewalDays: v.renewalDays ?? DEFAULT_RENEWAL, requireRef: v.requireRef === true, steps: v.allocationSteps ?? normaliseSteps(undefined) });
+  const sections = automationRules({ graceDays: v.graceDays ?? DEFAULT_GRACE, renewalDays: v.renewalDays ?? DEFAULT_RENEWAL, requireRef: v.requireRef === true, payRules: v.payRules, steps: v.allocationSteps ?? normaliseSteps(undefined) });
   const side: Record<RuleSection["id"], string> = {
-    assign: assignSettings(v), confirm: confirmSettings(), allocate: allocateSettings(v), waiting: waitingSettings(v), release: releaseSettings(v), agreements: "", register: "", access: "", costs: "", lifecycle: lifecycleSettings(v),
+    reading: payRuleSettings(v), assign: assignSettings(v), confirm: confirmSettings(), allocate: allocateSettings(v), waiting: waitingSettings(v), release: releaseSettings(v), agreements: "", register: "", access: "", costs: "", lifecycle: lifecycleSettings(v),
     delivery: deliverySettings(v), reporting: reportingSettings(v), timing: timingSettings(v), automatic: automaticSettings(v),
   };
   const nav = `<nav class="ru-nav" aria-label="Groups of rules"><ol>${sections.map((s, i) => `<li><a href="#ru-${s.id}"><span class="ru-num sm" aria-hidden="true">${i + 1}</span>${esc(s.title)}</a></li>`).join("")}<li><a href="#ru-notyet"><span class="ru-num sm off" aria-hidden="true">!</span>Not automatic yet</a></li></ol></nav>`;

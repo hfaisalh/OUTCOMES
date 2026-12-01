@@ -27,7 +27,7 @@ export function dashboardWorkOrders(orders: WorkOrder[]): WorkOrder[] {
 export const dashboardReview = (review: ReviewItem[]): ReviewItem[] => review.map((r) => ({ key: r.key, reason: r.reason, message: "" }));
 
 // The parts of the outcomes reply the Dashboard counts from. Everything else is left out.
-const KEPT = ["giftProjects", "enrolments", "assignments", "locations", "priorityGifts", "allocationSteps", "itemUnits", "itemTimelines", "itemIcons", "itemKinds", "kindFeatures", "outcomeTypes", "partnerTypes", "features", "behind", "graceDays", "renewalDays", "idCounters", "autoRules"];
+const KEPT = ["giftProjects", "enrolments", "assignments", "locations", "priorityGifts", "allocationSteps", "itemUnits", "itemTimelines", "itemIcons", "itemKinds", "kindFeatures", "outcomeTypes", "partnerTypes", "features", "behind", "graceDays", "payRules", "renewalDays", "idCounters", "autoRules"];
 const PARTNER_PRIVATE = ["contacts", "notes", "documents", "custom", "reportVia", "reportContact", "safeguardingLead", "safeguardingContact", "registrationNumber", "legalStatus", "fundingMethod", "fundingNote", "ddReference", "capacityNote", "benefitTerms"];
 
 export function dashboardOutcomes(body: Row): Row {

@@ -65,7 +65,7 @@ export function dashboardData(v: View): DashData {
   const people = (v.beneficiaries ?? emptyRegister()).records;
 
   // --- The journey ---
-  const actx = contextFrom({ urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners, giftProjects: gps, frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today, now });
+  const actx = contextFrom({ payRules: v.payRules, urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners, giftProjects: gps, frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today, now });
   const units = assignables(actx);
   const unitKeys = new Set(units.map((u) => u.key));
   const mine = assignments.filter((a) => unitKeys.has(a.key));
@@ -105,7 +105,7 @@ export function dashboardData(v: View): DashData {
   // --- Beneficiaries and how funded they are ---
   const names = new Map(v.workOrders.map((w) => [w.itemId, w.itemName]));
   const rec = v.allocations ?? emptyAllocations();
-  const fctx = allocateContext({ steps: v.allocationSteps ?? normaliseSteps(undefined), urgent: prioritySet(v.priorityGifts), assignments: mine, assignables: units, workOrders: v.workOrders, enrolments, beneficiaries: people, giftProjects: gps, frameworks: v.frameworks ?? [], rulesOf: (i) => itemRulesOf(v.itemKinds ?? {}, (v.kindFeatures ?? {}) as SavedFeatures, i, names.get(i) ?? ""), now, itemUnits: v.itemUnits });
+  const fctx = allocateContext({ payRules: v.payRules, steps: v.allocationSteps ?? normaliseSteps(undefined), urgent: prioritySet(v.priorityGifts), assignments: mine, assignables: units, workOrders: v.workOrders, enrolments, beneficiaries: people, giftProjects: gps, frameworks: v.frameworks ?? [], rulesOf: (i) => itemRulesOf(v.itemKinds ?? {}, (v.kindFeatures ?? {}) as SavedFeatures, i, names.get(i) ?? ""), now, itemUnits: v.itemUnits });
   const activeHolders = new Set(enrolments.filter((e) => e.status === "active" && e.role === "").map((e) => e.id));
   const fillList = fills(fctx, rec).filter((f) => activeHolders.has(f.enrolmentId));
   const funding = fundingLevels(fillList);

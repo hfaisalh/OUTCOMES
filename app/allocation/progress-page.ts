@@ -22,7 +22,7 @@ export type ProgressFilter = "all" | "partner" | "late" | "review" | "complete";
 
 // The assignable gifts by key (what each gift is, who paid, the units), for the page and the window.
 export function giftUnitsOf(v: View): Map<string, ReturnType<typeof assignables>[number]> {
-  const ctx = contextFrom({ urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners: v.projects ?? [], giftProjects: v.giftProjects ?? [], frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today: v.today ?? "2026-01-01", now: `${v.today ?? "2026-01-01"}T00:00:00Z` });
+  const ctx = contextFrom({ payRules: v.payRules, urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners: v.projects ?? [], giftProjects: v.giftProjects ?? [], frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today: v.today ?? "2026-01-01", now: `${v.today ?? "2026-01-01"}T00:00:00Z` });
   return new Map(assignables(ctx).map((u) => [u.key, u]));
 }
 
@@ -33,7 +33,7 @@ function sharedOfView(v: View, fwOf: Map<string, string>) {
 }
 function fwMapOf(v: View): Map<string, string> {
   const today = v.today ?? "2026-01-01";
-  const ctx = contextFrom({ urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners: v.projects ?? [], giftProjects: v.giftProjects ?? [], frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today, now: `${today}T00:00:00Z` });
+  const ctx = contextFrom({ payRules: v.payRules, urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners: v.projects ?? [], giftProjects: v.giftProjects ?? [], frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today, now: `${today}T00:00:00Z` });
   return new Map(assignables(ctx).map((u) => [u.key, u.w.frameworkId ?? ""]));
 }
 export function standingsOf(v: View): GiftStanding[] {

@@ -18,7 +18,7 @@ export function applyLiveReply(r: Awaited<ReturnType<typeof changeOutcomes>>, bo
       state.projects = r.projects ?? state.projects;
       state.giftProjects = r.giftProjects ?? state.giftProjects;
       state.nodes = r.nodes ?? state.nodes;
-      state.graceDays = r.graceDays ?? state.graceDays; state.renewalDays = r.renewalDays ?? state.renewalDays; state.agreements = r.agreements ?? state.agreements;
+      state.graceDays = r.graceDays ?? state.graceDays; state.payRules = r.payRules ?? state.payRules; state.renewalDays = r.renewalDays ?? state.renewalDays; state.agreements = r.agreements ?? state.agreements;
       if (r.templates) { if (String(body["action"] ?? "").startsWith("tpl-")) applyTemplateReply(r.templates, body, r.templateNote ?? { id: "", message: "", warnings: [] }); else state.templates = r.templates; } // the report templates (DECISIONS 350)
       if (r.outbox) applyOutboxReply(r.outbox, r.outboxNote, r.outboxFile); // the communications outbox (DECISIONS 352)
       forgetHistory(); // what a history read from the change log is out of date after any change (DECISIONS 353)

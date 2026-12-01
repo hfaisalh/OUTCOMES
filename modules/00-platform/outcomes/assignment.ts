@@ -24,7 +24,7 @@ export async function assignmentAction(c: OutCtx): Promise<HttpResponse> {
   const { d, org, config, b, fw, at, S, fail, save, reply, settleConfirmations } = c;
   const wosA = await d.store.listWorkOrders(org);
   const namesA = new Map(wosA.map((w) => [w.itemId, w.itemName]));
-  const ctx = contextFrom({ urgent: prioritySet(config.priorityGifts), refused: refusedBy(S.confirmations.records), workOrders: wosA, partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, today: at.slice(0, 10), now: at, enrolments: S.enrolments.records, beneficiaries: S.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, namesA.get(itemId) ?? ""), itemUnits: config.itemUnits, stock: S.allocations.stock });
+  const ctx = contextFrom({ payRules: config.payRules, urgent: prioritySet(config.priorityGifts), refused: refusedBy(S.confirmations.records), workOrders: wosA, partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, today: at.slice(0, 10), now: at, enrolments: S.enrolments.records, beneficiaries: S.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, namesA.get(itemId) ?? ""), itemUnits: config.itemUnits, stock: S.allocations.stock });
   const r = applyAssignmentAction(ctx, S.assignments, b);
   if (!r) return fail("That request is not understood.");
   if ("error" in r) return fail(r.error);

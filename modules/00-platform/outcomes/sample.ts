@@ -50,14 +50,14 @@ export async function sampleScenarioLoad(c: OutCtx): Promise<HttpResponse> {
   if (fw.length === 0 || !wosS.some((w) => (w.frameworkId ?? "") !== "")) return fail("Set up the workflows first: on Workflows, add the standard workflows, suggest them from the item names, and apply them to the gifts.");
   const today = at.slice(0, 10);
   const namesS = new Map(wosS.map((w) => [w.itemId, w.itemName]));
-  const ctxAt = (now: string) => contextFrom({ urgent: new Set<string>(), workOrders: wosS, partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, today: now.slice(0, 10), now, enrolments: S.enrolments.records, beneficiaries: S.beneficiaries.records, rulesOf: (itemId: string) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, namesS.get(itemId) ?? ""), itemUnits: config.itemUnits });
+  const ctxAt = (now: string) => contextFrom({ payRules: config.payRules, urgent: new Set<string>(), workOrders: wosS, partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, today: now.slice(0, 10), now, enrolments: S.enrolments.records, beneficiaries: S.beneficiaries.records, rulesOf: (itemId: string) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, namesS.get(itemId) ?? ""), itemUnits: config.itemUnits });
   const units = assignables(ctxAt(at));
   const base = { ...emptyAllocations(), counter: S.allocations.counter }; // new outcome IDs carry on from the real ones, so none repeats
   const made = buildScenario({
     today, units: units.map((u) => ({ key: u.key, itemName: u.w.itemName, frameworkId: u.w.frameworkId ?? "" })),
     assign: (now) => runAssignment(ctxAt(now), emptyAssignments()).value,
     allocate: (given, now) => {
-      const ctx = allocateContext({ steps: normaliseSteps(config.allocationSteps), urgent: new Set<string>(), assignments: given.records, assignables: assignables(ctxAt(now)), workOrders: wosS, enrolments: S.enrolments.records, beneficiaries: S.beneficiaries.records, giftProjects: S.giftProjects, frameworks: fw, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, namesS.get(itemId) ?? ""), now, ...(config.itemUnits ? { itemUnits: config.itemUnits } : {}) });
+      const ctx = allocateContext({ payRules: config.payRules, steps: normaliseSteps(config.allocationSteps), urgent: new Set<string>(), assignments: given.records, assignables: assignables(ctxAt(now)), workOrders: wosS, enrolments: S.enrolments.records, beneficiaries: S.beneficiaries.records, giftProjects: S.giftProjects, frameworks: fw, rulesOf: (itemId) => itemRulesOf(config.itemKinds ?? {}, (config.kindFeatures ?? {}) as SavedFeatures, itemId, namesS.get(itemId) ?? ""), now, ...(config.itemUnits ? { itemUnits: config.itemUnits } : {}) });
       const r = applyAllocationAction(ctx, base, { action: "alc-run" });
       return r && "value" in r ? r.value : base;
     },
@@ -85,7 +85,7 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
   if (b["action"] === "sample-load") {
     const wos = await d.store.listWorkOrders(org);
     const seen = new Map(wos.map((w) => [w.itemId, w.itemName]));
-    const r = loadSampleSetup({ items: [...seen.entries()].map(([id, name]) => ({ id, name })), realProjects: realProjectsFor(S.giftProjects, wos), demand: demandByItem(contextFrom({ urgent: prioritySet(config.priorityGifts), workOrders: wos, partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, today: at.slice(0, 10), now: at })), whole: wholeByItem(wos, fw, config.itemUnits), itemKinds: config.itemKinds ?? {}, kindFeatures: (config.kindFeatures ?? {}) as SavedFeatures, ...state, today: at.slice(0, 10) });
+    const r = loadSampleSetup({ items: [...seen.entries()].map(([id, name]) => ({ id, name })), realProjects: realProjectsFor(S.giftProjects, wos), demand: demandByItem(contextFrom({ payRules: config.payRules, urgent: prioritySet(config.priorityGifts), workOrders: wos, partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, today: at.slice(0, 10), now: at })), whole: wholeByItem(wos, fw, config.itemUnits), itemKinds: config.itemKinds ?? {}, kindFeatures: (config.kindFeatures ?? {}) as SavedFeatures, ...state, today: at.slice(0, 10) });
     if ("error" in r) return fail(r.error);
     next = r.value; message = sampleSummaryText(r.summary);
   } else {

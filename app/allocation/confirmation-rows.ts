@@ -19,7 +19,7 @@ export interface Row { key: string; gift: string; site: string; currency: string
 export function rowsOf(v: View): Row[] {
   const today = v.today ?? "2026-01-01";
   const partners = v.projects ?? [];
-  const ctx = contextFrom({ urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners, giftProjects: v.giftProjects ?? [], frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today, now: `${today}T00:00:00Z` });
+  const ctx = contextFrom({ payRules: v.payRules, urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners, giftProjects: v.giftProjects ?? [], frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today, now: `${today}T00:00:00Z` });
   const units = new Map(assignables(ctx).map((u) => [u.key, u]));
   const answers = v.confirmations?.records ?? [];
   return liveRecords(ctx, (v.assignments ?? emptyAssignments()).records).map((a) => {

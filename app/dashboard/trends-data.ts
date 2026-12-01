@@ -21,7 +21,7 @@ export interface TrendsData { points: MonthPoint[]; improvements: Improvement[];
 
 export function trendsData(v: View, itemId = "", months = 12, partnerId = ""): TrendsData {
   const today = v.today ?? new Date().toISOString().slice(0, 10);
-  const ctx = contextFrom({ urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners: v.projects ?? [], giftProjects: v.giftProjects ?? [], frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today, now: `${today}T00:00:00Z` });
+  const ctx = contextFrom({ payRules: v.payRules, urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners: v.projects ?? [], giftProjects: v.giftProjects ?? [], frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today, now: `${today}T00:00:00Z` });
   const all = assignables(ctx);
   const benefits = [...new Map(all.map((u) => [u.w.itemId, u.w.itemName || u.w.itemId])).entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
   const units = itemId === "" ? all : all.filter((u) => u.w.itemId === itemId);

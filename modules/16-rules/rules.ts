@@ -12,15 +12,17 @@ import { DEFAULT_STEPS, orderText, type Step } from "../09-allocation/order.js";
 import { DEFAULT_BATCH_SIZE } from "../08-assignment/batches.js";
 import { DEFAULT_CONFIRM_DAYS } from "../11-confirmation/confirmation.js";
 import { DEFAULT_GRACE_DAYS } from "../05-outcomes/outcomes.js";
+import { payRulesOf, type SavedPayRules } from "../04b-commitments/pay-rules.js";
 
 // --- Types ---
 export interface Rule { text: string; decision: string } // decision: where the rule comes from, for example "DECISIONS 183"
-export interface RuleSection { code: string[]; id: "register" | "access" | "costs" | "assign" | "confirm" | "allocate" | "waiting" | "release" | "agreements" | "lifecycle" | "delivery" | "reporting" | "timing" | "automatic"; title: string; intro: string; rules: Rule[] }
-export interface LiveSettings { graceDays: number; renewalDays?: number; requireRef: boolean; batchSize?: number; steps?: Step[] }
+export interface RuleSection { code: string[]; id: "register" | "reading" | "access" | "costs" | "assign" | "confirm" | "allocate" | "waiting" | "release" | "agreements" | "lifecycle" | "delivery" | "reporting" | "timing" | "automatic"; title: string; intro: string; rules: Rule[] }
+export interface LiveSettings { graceDays: number; renewalDays?: number; requireRef: boolean; batchSize?: number; steps?: Step[]; payRules?: SavedPayRules }
 
 // --- The rules, in the order a gift travels ---
 export function automationRules(s: LiveSettings): RuleSection[] {
   const batch = s.batchSize ?? DEFAULT_BATCH_SIZE;
+  const pay = payRulesOf(s.payRules);
   return [
     { code: ["modules/07-beneficiaries"], id: "register", title: "Beneficiaries and who they are", intro: "The people and households that receive what gifts deliver, kept so the same child is never entered twice.", rules: [
       { text: "Every beneficiary has one permanent ID with its kind's prefix (PRS-0001 for a person, HH-0001 for a household). A number is never used twice, even after a record is removed.", decision: "DECISIONS 163" },
@@ -28,12 +30,14 @@ export function automationRules(s: LiveSettings): RuleSection[] {
       { text: "A person who belongs to a household cannot be removed until taken out of it, and a beneficiary who is enrolled cannot be removed, only made inactive.", decision: "DECISIONS 163" },
       { text: "Contact details are never kept here: they stay in the CRM or with the partner. Child data is sensitive, so only a name, date of birth, guardian's name and area are held.", decision: "DECISIONS 163, 164" },
     ] },
+    { code: ["modules/04b-commitments", "modules/28-salesforce-import"], id: "reading", title: "Reading payments", intro: "How OUTCOMES makes sense of payments before a gift travels. The numbers can be changed beside these rules.", rules: [
+      { text: `Gifts uploaded from Salesforce files: only lines tagged implementable. A gift the CRM files already brought (same order number, date within ${pay.orderDays} days) is left out, and one that looks the same without a number (same item and price within ${pay.alikeDays} days, same donor or name) is held for a person. Unpaid, future dated, part shares, quantities above ${pay.maxQuantity} and donors with no number are not loaded.`, decision: "DECISIONS 386, 388, 395" },
+      { text: `A recurring sponsorship from Salesforce is worked out from its payments: same donor, activity and amount ${pay.minGap} to ${pay.maxGap} days apart is one plan, active if paid within ${pay.activeDays} days of the newest payment in the file. A single payment that may belong to a plan, or covers ${pay.monthsHeld} months or more, is held for a person.`, decision: "DECISIONS 386, 389, 395" },
+      { text: pay.joinParts ? "A Salesforce monthly payment recorded as two or more lines on one day is one payment, when the parts are different amounts, none of them is paid on any other day, and together they equal another month's payment. This is switched on." : "Lines paid on one day are never added together. This is switched off.", decision: "DECISIONS 392, 395" },
+      { text: `A cancelled recurring plan keeps its place until ${pay.holdDays} days after its next expected payment. A new plan from the same donor for the same benefit, first paid within ${pay.matchDays} days of the expected date, is asked about: until answered the place is kept and the new plan is given none.`, decision: "DECISIONS 383, 395" },
+    ] },
     { code: ["modules/08-assignment", "modules/28-salesforce-import"], id: "assign", title: "Assigning a gift to a partner", intro: "A released gift is handed to a partner. A workflow set to Automatic does it at once; one set to Suggest only shows the suggestion and a person confirms it.", rules: [
-      { text: "Gifts uploaded from Salesforce files: only lines tagged implementable. A gift the CRM files already brought (same order number, date within 7 days) is left out, and one that looks the same without a number (same item, price and date within 3 days, same donor or name) is held for a person. Unpaid, future dated, part shares and donors with no number are not loaded.", decision: "DECISIONS 386, 388" },
-      { text: "A recurring sponsorship from Salesforce is worked out from its payments: same donor, activity and amount about a month apart is one plan, active if paid within 45 days of the newest payment in the file. A single payment that may belong to a plan, or covers three months or more, is held for a person.", decision: "DECISIONS 386, 389" },
-      { text: "A Salesforce monthly payment recorded as two or more lines on one day is one payment, when the parts are different amounts, none of them is paid on any other day, and together they equal another month's payment.", decision: "DECISIONS 392" },
       { text: "A gift whose CRM item cannot say what is owed (no workflow, or a custom amount) can be given a benefit by hand, for that gift or its whole plan, until a partner accepts it.", decision: "DECISIONS 384" },
-      { text: "A cancelled recurring plan keeps its place until 7 days after its next expected payment. A similar new plan from the same donor is asked about: until answered the place is kept and the new plan is given none.", decision: "DECISIONS 383" },
       { text: "Which gifts: those routed to a workflow, not excluded, not a custom amount (those are done by hand) and not assigned already. A recurring gift is one assignment however many payments it has, and all its payments go to the same partner.", decision: "DECISIONS 172" },
       { text: "A plan that is paused, cancelled or completed is parked: it is not assigned, and an assignment it had stops using the partner's room until the plan runs again.", decision: "DECISIONS 185" },
       { text: "Which partners: a gift for a project goes to that project's partners, in the project's order, and the project must offer the benefit. A gift with no project goes to any partner that delivers the item.", decision: "DECISIONS 154" },

@@ -36,11 +36,11 @@ export function allocatePage(v: View): string {
   const recorded = v.allocations ?? emptyAllocations(); // all of it, history included
   const enrolments = (v.enrolments ?? emptyEnrolments()).records;
   const people = (v.beneficiaries ?? emptyRegister()).records;
-  const actx = contextFrom({ urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners, giftProjects: gps, frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today, now });
+  const actx = contextFrom({ payRules: v.payRules, urgent: prioritySet(v.priorityGifts), workOrders: v.workOrders, partners, giftProjects: gps, frameworks: v.frameworks ?? [], outcomeTypes: v.outcomeTypes ?? [], today, now });
   const units = assignables(actx);
   const unitOf = new Map(units.map((u) => [u.key, u]));
   const names = new Map(v.workOrders.map((w) => [w.itemId, w.itemName]));
-  const ctx = allocateContext({ steps: v.allocationSteps ?? normaliseSteps(undefined), urgent: prioritySet(v.priorityGifts), assignments, assignables: units, workOrders: v.workOrders, enrolments, beneficiaries: people, giftProjects: gps, frameworks: v.frameworks ?? [], rulesOf: (i) => itemRulesOf(v.itemKinds ?? {}, (v.kindFeatures ?? {}) as SavedFeatures, i, names.get(i) ?? ""), now, itemUnits: v.itemUnits, behind: v.behind ?? {}, graceDays: v.graceDays ?? 15, renewalDays: v.renewalDays ?? 60 });
+  const ctx = allocateContext({ payRules: v.payRules, steps: v.allocationSteps ?? normaliseSteps(undefined), urgent: prioritySet(v.priorityGifts), assignments, assignables: units, workOrders: v.workOrders, enrolments, beneficiaries: people, giftProjects: gps, frameworks: v.frameworks ?? [], rulesOf: (i) => itemRulesOf(v.itemKinds ?? {}, (v.kindFeatures ?? {}) as SavedFeatures, i, names.get(i) ?? ""), now, itemUnits: v.itemUnits, behind: v.behind ?? {}, graceDays: v.graceDays ?? 15, renewalDays: v.renewalDays ?? 60 });
   // Rule (DECISIONS 187): the page shows the true state now. An allocation of a gift whose plan has been parked, whose child has left, or whose assignment was withdrawn is shown as ended even before a run records it.
   const synced = syncAllocations(ctx, recorded);
   const allocations = synced.value;

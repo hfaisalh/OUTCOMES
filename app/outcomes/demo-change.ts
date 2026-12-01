@@ -6,6 +6,7 @@
  * Depends on: app/state.ts, app/session/view.ts and the pure rules in modules/ (outcomes, projects, assignment, allocation, confirmation, progress, beneficiaries, enrolments, automation).
  */
 
+import { setPayRule } from "../../modules/04b-commitments/pay-rules";
 import { prioritySet, setManyPriority } from "../../modules/08-assignment/priority-gifts";
 import { normaliseSteps, orderText } from "../../modules/09-allocation/order";
 import { adoptLegacy, allocOptions, applyProjectAction, clearLegacy, allocateInNode, allocateInPartner } from "../../modules/06-projects/projects";
@@ -92,7 +93,7 @@ export function demoChange(body: Record<string, unknown>): void {
         case "asg-run": case "asg-confirm": case "asg-set": case "asg-unassign": case "asg-reset": { // Assignment (DECISIONS 170): the same pure rule the server uses.
           const wosA = view().workOrders;
           const namesA = new Map(wosA.map((w) => [w.itemId, w.itemName]));
-          const ctx = contextFrom({ urgent: prioritySet(state.priorityGifts), refused: refusedBy(state.confirmations.records), workOrders: wosA, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: new Date().toISOString().slice(0, 10), now: new Date().toISOString(), enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, namesA.get(itemId) ?? ""), itemUnits: state.itemUnits, stock: state.allocations.stock });
+          const ctx = contextFrom({ payRules: state.payRules, urgent: prioritySet(state.priorityGifts), refused: refusedBy(state.confirmations.records), workOrders: wosA, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: new Date().toISOString().slice(0, 10), now: new Date().toISOString(), enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, namesA.get(itemId) ?? ""), itemUnits: state.itemUnits, stock: state.allocations.stock });
           const r = applyAssignmentAction(ctx, state.assignments, body);
           if (!r) { error = "That request is not understood."; break; }
           if ("error" in r) { error = r.error; break; }
@@ -105,7 +106,7 @@ export function demoChange(body: Record<string, unknown>): void {
         case "prg-next": case "prg-reject": case "prg-undo": case "prg-close-batch": case "prg-open-batch": case "prg-reset": { // Progress after allocation (DECISIONS 232): the same pure rule the server uses.
           const wosP = view().workOrders;
           const namesP = new Map(wosP.map((w) => [w.itemId, w.itemName]));
-          const actxP = contextFrom({ urgent: prioritySet(state.priorityGifts), workOrders: wosP, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: at.slice(0, 10), now: at, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, namesP.get(itemId) ?? ""), itemUnits: state.itemUnits, stock: state.allocations.stock });
+          const actxP = contextFrom({ payRules: state.payRules, urgent: prioritySet(state.priorityGifts), workOrders: wosP, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: at.slice(0, 10), now: at, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, namesP.get(itemId) ?? ""), itemUnits: state.itemUnits, stock: state.allocations.stock });
           const fwOf = new Map(assignables(actxP).map((u) => [u.key, u.w.frameworkId ?? ""]));
           const pctx = progressContext({ shared: sharedFor({ allocations: state.allocations.records, frameworks: state.frameworks, frameworkOf: (k) => fwOf.get(k) ?? "", itemUnits: state.itemUnits }), assignments: state.assignments.records, allocations: state.allocations.records, frameworkOf: (k) => fwOf.get(k) ?? "", frameworks: state.frameworks, sizeOf: (id) => batchSizeOf(state.projects.find((x) => x.id === id)), today: at.slice(0, 10) });
           const r = applyProgressAction(pctx, state.progress, body, "Demo administrator", at);
@@ -148,8 +149,8 @@ export function demoChange(body: Record<string, unknown>): void {
           const wos = view().workOrders;
           const names2 = new Map(wos.map((w) => [w.itemId, w.itemName]));
           const nowIso = new Date().toISOString();
-          const actx = contextFrom({ urgent: prioritySet(state.priorityGifts), workOrders: wos, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: nowIso.slice(0, 10), now: nowIso, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, names2.get(itemId) ?? ""), itemUnits: state.itemUnits, stock: state.allocations.stock });
-          const pctx = allocateContext({ steps: state.allocationSteps, urgent: prioritySet(state.priorityGifts), assignments: state.assignments.records, assignables: assignables(actx), workOrders: wos, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, giftProjects: state.giftProjects, frameworks: state.frameworks, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, names2.get(itemId) ?? ""), now: nowIso, itemUnits: state.itemUnits, behind: state.behind, graceDays: state.graceDays, renewalDays: state.renewalDays });
+          const actx = contextFrom({ payRules: state.payRules, urgent: prioritySet(state.priorityGifts), workOrders: wos, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: nowIso.slice(0, 10), now: nowIso, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, names2.get(itemId) ?? ""), itemUnits: state.itemUnits, stock: state.allocations.stock });
+          const pctx = allocateContext({ payRules: state.payRules, steps: state.allocationSteps, urgent: prioritySet(state.priorityGifts), assignments: state.assignments.records, assignables: assignables(actx), workOrders: wos, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, giftProjects: state.giftProjects, frameworks: state.frameworks, rulesOf: (itemId) => itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, itemId, names2.get(itemId) ?? ""), now: nowIso, itemUnits: state.itemUnits, behind: state.behind, graceDays: state.graceDays, renewalDays: state.renewalDays });
           const r = applySiteAction(state.giftProjects, state.allocations, body) ?? applyAllocationAction(pctx, state.allocations, body);
           if (!r) { error = "That request is not understood."; break; }
           if ("error" in r) { error = r.error; break; }
@@ -162,7 +163,7 @@ export function demoChange(body: Record<string, unknown>): void {
           const cur = { partners: state.projects, giftProjects: state.giftProjects, partnerTypes: state.partnerTypes, register: state.beneficiaries, enrolments: state.enrolments, assignments: state.assignments, allocations: state.allocations };
           let next: SampleState = cur;
           if (body["action"] === "sample-load") {
-            const r = loadSampleSetup({ items: view().flaggedItems.map((i) => ({ id: i.id, name: i.name })), realProjects: realProjectsFor(state.giftProjects, state.workOrders), whole: wholeByItem(view().workOrders, state.frameworks, state.itemUnits), demand: demandByItem(contextFrom({ urgent: prioritySet(state.priorityGifts), workOrders: view().workOrders, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: new Date().toISOString().slice(0, 10), now: new Date().toISOString() })), itemKinds: state.itemKinds, kindFeatures: state.kindFeatures as SavedFeatures, ...cur, today: new Date().toISOString().slice(0, 10) });
+            const r = loadSampleSetup({ items: view().flaggedItems.map((i) => ({ id: i.id, name: i.name })), realProjects: realProjectsFor(state.giftProjects, state.workOrders), whole: wholeByItem(view().workOrders, state.frameworks, state.itemUnits), demand: demandByItem(contextFrom({ payRules: state.payRules, urgent: prioritySet(state.priorityGifts), workOrders: view().workOrders, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, today: new Date().toISOString().slice(0, 10), now: new Date().toISOString() })), itemKinds: state.itemKinds, kindFeatures: state.kindFeatures as SavedFeatures, ...cur, today: new Date().toISOString().slice(0, 10) });
             if ("error" in r) { error = r.error; break; }
             next = r.value; state.message = sampleSummaryText(r.summary);
           } else {
@@ -173,6 +174,7 @@ export function demoChange(body: Record<string, unknown>): void {
           break;
         }
         case "set-require-ref": state.requireRef = body["on"] === true; break;
+        case "set-pay-rule": { const r = setPayRule(state.payRules, str("key"), body["value"]); if ("error" in r) error = r.error; else state.payRules = r.value; break; }
         case "set-renewal": { const n = Number(body["days"]); if (!Number.isInteger(n) || n < 0 || n > 365) error = "The renewal period is a whole number of days, from 0 to 365."; else state.renewalDays = n; break; }
         case "set-grace": { const n = Number(body["days"]); if (!Number.isInteger(n) || n < 0 || n > 90) error = "The grace period is a whole number of days, from 0 to 90."; else state.graceDays = n; break; }
         case "approve-release": { const due = releaseApprovals(state.outcomeAllocations, commitments, state.frameworks, allocOptions(state.projects, state.graceDays, at.slice(0, 10), state.requireRef, state.giftProjects).policy).find((x) => x.commitmentKey === str("commitmentKey")); if (!due) error = "That release is not due."; else state.outcomeAllocations = releaseAllocation(state.outcomeAllocations, due.commitmentKey); break; }
@@ -183,7 +185,7 @@ export function demoChange(body: Record<string, unknown>): void {
         case "auto-rule": { const r = setAutoRule(state.autoRules, body["key"], body["value"]); if ("error" in r) error = r.error; else state.autoRules = r.value; break; }
         case "auto-note": state.autoLast = { at, by: "Demo administrator", text: str("text") }; break;
         case "auto-sweep": {
-          const r = sweepRecords({ itemUnits: state.itemUnits, workOrders: view().workOrders, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, assignments: state.assignments, confirmations: state.confirmations, allocations: state.allocations, progress: state.progress, messages: state.partnerMessages, priorityGifts: state.priorityGifts, rules: state.autoRules }, at);
+          const r = sweepRecords({ payRules: state.payRules, itemUnits: state.itemUnits, workOrders: view().workOrders, partners: state.projects, giftProjects: state.giftProjects, frameworks: state.frameworks, outcomeTypes: state.outcomeTypes, assignments: state.assignments, confirmations: state.confirmations, allocations: state.allocations, progress: state.progress, messages: state.partnerMessages, priorityGifts: state.priorityGifts, rules: state.autoRules }, at);
           state.assignments = r.assignments; state.confirmations = r.confirmations; state.partnerMessages = r.messages;
           state.message = `${r.reminded} reminder${r.reminded === 1 ? "" : "s"} left, ${r.moved} gift${r.moved === 1 ? "" : "s"} moved`;
           break;

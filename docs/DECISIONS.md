@@ -1539,3 +1539,23 @@ Faisal: two Direct Debit lines of 20 and 30 on 15/01 add up to the 50 collected 
 - Strict on purpose: equal or recurring amounts stay separate plans (two children). One case in the files of 30/11/26; its saved rehearsal gift was corrected.
 - To become a setting with the other payment rules (391).
 
+393. (30/11/26) Saving up: Faisal's answers. Not built.
+- Each donor's own money saves up, never mixed between donors.
+- Some of these pumps may already be delivered. The tracking on the project management spreadsheet decides: a pump found there must not be made again. Its pump code tabs hold one row per pump (donor name, donation date, status, batch, report date) and no donor number column was seen, so matching is by name and needs a person to confirm.
+- Catalogue prices may have changed, so today's price cannot be assumed for past money.
+- Money left over does not go to a person to decide. A donor reminded and reminded again who still has not resumed makes a stalled gift: it is left out of assignment and allocation.
+- Open: which price applies after a change, and how OUTCOMES knows the reminders were sent.
+
+394. (30/11/26) Pump prices, stalled gifts and reminders in a gift's history. Not built.
+- The price of a saved-up outcome is the one in force on the date of the first payment towards it. Nobody knows of a past change (the catalogue began with this year's new site), so today's catalogue price applies to all past money until a change with its date is entered.
+- A gift stalls at the limit already used for releasing a place: the grace days, 15, after a missed payment. A stalled gift is left out of assignment and allocation.
+- The reminder templates exist but email is not set up. Until it is, the reminder should show in the gift's History.
+- Found: History shows a reminder only when the Communications switch is on, the gift is assigned and its workflow is paid period by period. Gifts with no partner yet, and pumps paid month by month, get none.
+
+395. (01/12/26) Step 1 built: the numbers used to read payments are settings on the Rules page.
+Faisal: rules must not be fixed in code, and can change as the data becomes clearer.
+- A new group, Reading payments: how a plan carried on is recognised (45 days, place held 7), and, where Salesforce upload is on, how uploaded files are read (7 and 3 days for copies, 20 to 95 days for a monthly plan, active 45, several months 3, quantity 24, joining same-day parts).
+- Only what an organisation changed is saved. The usual values are the ones in use before, so nothing changes until someone changes it. Upload numbers apply to the next upload only.
+- For step 2 (reminders): the History entry says the reminder is "Created" and links to the message. Later it says "Sent".
+- Not yet settings: what an amount off the catalogue price means (it comes with saving up).
+

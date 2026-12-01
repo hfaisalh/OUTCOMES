@@ -28,7 +28,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | salesforce.ts | takes uploaded Salesforce gifts out again (DECISIONS 386): sf-remove |
 | sample-gifts.ts | gives a sandbox its invented gifts before the sample setup is built from them (DECISIONS 374), so nobody has to upload files: it adds the standard workflows... |
 | sample.ts | The sample setup and the sample scenario: invented data loaded and removed as one, for test organisations |
-| settings.ts | Three organisation settings: whether an outcome needs a reference, the renewal days and the grace days |
+| settings.ts | Organisation settings: whether an outcome needs a reference, the renewal days, the grace days and the payment reading numbers |
 | state.ts | the records one outcomes request reads and may change, kept together in one object (S), the answer every request sends back (the whole picture), and the... |
 | table.ts | the list of outcomes actions |
 | templates.ts | the server side of the report and feedback templates (tpl-*): save, remove, add the starters and reset one (DECISIONS 350) |

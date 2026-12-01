@@ -14,9 +14,11 @@
  */
 
 import type { WorkOrder } from "../01c-crm-connector/work-orders.js";
+import { payRulesOf, USUAL, type SavedPayRules } from "./pay-rules.js";
 
-export const HOLD_DAYS = 7;
-export const MATCH_DAYS = 45;
+// The usual numbers. An organisation can change both on the Rules page (DECISIONS 395).
+export const HOLD_DAYS = USUAL.holdDays;
+export const MATCH_DAYS = USUAL.matchDays;
 
 export interface Continuation { oldSub: string; newSub: string; supporterName: string; itemName: string; oldAmount: number; newAmount: number; currency: string; expected: string; holdUntil: string; newFirstPaid: string }
 
@@ -40,7 +42,8 @@ function plansOf(orders: WorkOrder[]): Plan[] {
 }
 
 // Every question still waiting for an answer. Each old plan and each new plan appears in at most one.
-export function openContinuations(orders: WorkOrder[], today: string): Continuation[] {
+export function openContinuations(orders: WorkOrder[], today: string, rules?: SavedPayRules): Continuation[] {
+  const { matchDays, holdDays } = payRulesOf(rules);
   const plans = plansOf(orders);
   const out: Continuation[] = [];
   const used = new Set<string>();
@@ -49,25 +52,26 @@ export function openContinuations(orders: WorkOrder[], today: string): Continuat
     const match = plans
       .filter((n) => n.sub !== old.sub && !used.has(n.sub) && !n.refused.has(old.sub) && n.status !== "cancelled" && n.status !== "completed")
       .filter((n) => n.first.supporterId !== "" && n.first.supporterId === old.last.supporterId && n.first.itemId === old.last.itemId)
-      .filter((n) => day(n.first.paidDate) > day(old.last.paidDate) && day(n.first.paidDate) <= addDays(old.expected, MATCH_DAYS))
+      .filter((n) => day(n.first.paidDate) > day(old.last.paidDate) && day(n.first.paidDate) <= addDays(old.expected, matchDays))
       .sort((a, b) => a.first.paidDate.localeCompare(b.first.paidDate) || a.sub.localeCompare(b.sub))[0];
     if (!match) continue;
     used.add(match.sub);
     used.add(old.sub);
-    out.push({ oldSub: old.sub, newSub: match.sub, supporterName: old.last.supporterName, itemName: old.last.itemName, oldAmount: old.last.amount, newAmount: match.first.amount, currency: match.first.currency ?? "", expected: old.expected, holdUntil: addDays(old.expected, HOLD_DAYS), newFirstPaid: day(match.first.paidDate) });
+    out.push({ oldSub: old.sub, newSub: match.sub, supporterName: old.last.supporterName, itemName: old.last.itemName, oldAmount: old.last.amount, newAmount: match.first.amount, currency: match.first.currency ?? "", expected: old.expected, holdUntil: addDays(old.expected, holdDays), newFirstPaid: day(match.first.paidDate) });
   }
   return out;
 }
 
 // The work orders as assignment and allocation should see them: a cancelled plan still inside its 7 days, or with a question open, counts as running, so it keeps its place.
-export function holdPlans(orders: WorkOrder[], today: string): WorkOrder[] {
-  const asked = new Set(openContinuations(orders, today).map((c) => c.oldSub));
-  const held = new Set(plansOf(orders).filter((p) => p.status === "cancelled" && (asked.has(p.sub) || today <= addDays(p.expected, HOLD_DAYS))).map((p) => p.sub));
+export function holdPlans(orders: WorkOrder[], today: string, rules?: SavedPayRules): WorkOrder[] {
+  const asked = new Set(openContinuations(orders, today, rules).map((c) => c.oldSub));
+  const { holdDays } = payRulesOf(rules);
+  const held = new Set(plansOf(orders).filter((p) => p.status === "cancelled" && (asked.has(p.sub) || today <= addDays(p.expected, holdDays))).map((p) => p.sub));
   return held.size === 0 ? orders : orders.map((w) => (held.has(w.subscriptionId) && w.planStatus === "cancelled" ? { ...w, planStatus: "active" } : w));
 }
 
 // The new plans waiting for an answer: they are not given a place meanwhile.
-export const awaitingPlans = (orders: WorkOrder[], today: string): Set<string> => new Set(openContinuations(orders, today).map((c) => `sub:${c.newSub}`));
+export const awaitingPlans = (orders: WorkOrder[], today: string, rules?: SavedPayRules): Set<string> => new Set(openContinuations(orders, today, rules).map((c) => `sub:${c.newSub}`));
 
 // Later imports carry the CRM's own plan ID. A joined plan is read as the old one.
 export function keepJoined<T extends { subscriptionId: string }>(lines: T[], saved: WorkOrder[]): T[] {
@@ -77,8 +81,8 @@ export function keepJoined<T extends { subscriptionId: string }>(lines: T[], sav
 
 // A person's answer. Returns only the work orders that changed.
 // Rule: each payment keeps the plan ID the CRM gave it, even when the plan it was joined to is joined again, so a later import still recognises it.
-export function answerContinuation(orders: WorkOrder[], today: string, oldSub: string, newSub: string, same: boolean): { changed: WorkOrder[] } | { error: string } {
-  if (!openContinuations(orders, today).some((c) => c.oldSub === oldSub && c.newSub === newSub)) return { error: "That question is no longer open. Refresh the page." };
+export function answerContinuation(orders: WorkOrder[], today: string, oldSub: string, newSub: string, same: boolean, rules?: SavedPayRules): { changed: WorkOrder[] } | { error: string } {
+  if (!openContinuations(orders, today, rules).some((c) => c.oldSub === oldSub && c.newSub === newSub)) return { error: "That question is no longer open. Refresh the page." };
   const mine = orders.filter((w) => w.subscriptionId === newSub);
   return { changed: mine.map((w) => (same ? { ...w, subscriptionId: oldSub, crmSubscriptionId: w.crmSubscriptionId || w.subscriptionId } : { ...w, notContinuing: [...new Set([...(w.notContinuing ?? []), oldSub])] })) };
 }

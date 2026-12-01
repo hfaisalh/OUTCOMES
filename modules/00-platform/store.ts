@@ -82,6 +82,7 @@ export interface OrgConfig {
   templates?: { records: unknown[]; counter: number }; // the templates for donor reports and feedback requests (DECISIONS 350). Typed in modules/22-templates
   releaseHolds?: { key: string; until: string; by: string; at: string }[]; // gifts a manager chose to keep waiting before a release is asked for again (DECISIONS 339)
   renewalDays?: number; // days a completed plan's beneficiary is kept for its sponsor's renewal, default 60 (DECISIONS 340)
+  payRules?: import("../04b-commitments/pay-rules.js").SavedPayRules; // the payment reading numbers this organisation changed (DECISIONS 395)
   graceDays?: number; // days a payment may be unpaid after it was due before the place may be released, default 15 (DECISIONS 74)
   projects?: Project[]; // the projects, each with the structure it defines (DECISIONS 65)
   nodes?: Node[]; // the places in those structures
