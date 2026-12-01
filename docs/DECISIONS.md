@@ -1583,3 +1583,6 @@ Every page and window was run at 1440 and 390 wide on invented data. Fixed: focu
 - A platform administrator's top bar names the organisation, since MWF and MWF Rehearsal carry the same display name.
 - The Salesforce card's removal is headed "Undo the Salesforce upload" and says what stays.
 
+402. (01/12/26) Files split by subject, and a code map.
+For developers taking over: `modules/06-projects/projects.ts` (968 lines) is now one file for each of eight subjects, re-exported by the same file so nothing else changed. The Categories, Organisation and Audit pages have their own files in `app/setup/`. The assignment context has its own file. docs/CODE-MAP.md says where things are.
+

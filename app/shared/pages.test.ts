@@ -13,7 +13,9 @@ import { suggestAll } from "../../modules/02-project-rules/categories";
 import { giftDetailHtml, giftsPage } from "../gifts/gifts-page";
 import { giftRows } from "../../modules/04b-commitments/gifts";
 import { attentionPage } from "../setup/attention-page";
-import { signinNote, auditPage, esc, categoriesPage, type View } from "./pages";
+import { auditPage } from "../setup/audit-page";
+import { categoriesPage } from "../setup/categories-page";
+import { signinNote, esc, type View } from "./pages";
 
 const lines = readFeed(demoFeedRows(), MWF_CRM_CONFIG).lines;
 const MAP = { I10: "sponsorship", I11: "transactional", I13: "sponsorship" }; // the item "I14" is left unsorted on purpose

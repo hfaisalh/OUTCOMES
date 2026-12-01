@@ -55,9 +55,17 @@ The screens are `app/projects/projects-page.ts` and `app/projects/project-form.t
 
 | File | What it holds |
 |---|---|
+| allocation-summary.ts | the older allocation summary, placing a gift by hand, and records made before partners existed |
 | clusters.ts | the clusters of a project (DECISIONS 152, 158, 161) |
+| gift-projects.ts | projects a donor chooses: their CRM names, the partners that deliver them, and making them from gifts |
 | institutes.ts | names an institute (a home, a school, a Hifz centre) across projects (DECISIONS 375) |
+| model.ts | the shapes of a partner, its levels and places, and the small helpers the project files share |
+| partner-profile.ts | a partner's profile: saving it, whether it can take work, its capacity and the sample profile |
+| places.ts | the older beneficiary types, the places in a partner's structure, and the numbered records kept in them |
+| placing.ts | putting a record in a place or group afterwards, its own ID, and the roll-up of how full each place is |
 | projects.ts | projects, the structure each one defines for itself (levels such as Branch, Block, Class), the places in that structure (nodes), the types of beneficiary... |
 | readiness.ts | checks that each gift item is connected end to end before Assignment is built on top (DECISIONS 156): it has a workflow, a type, at least one partner that... |
+| requests.ts | the one function that applies a request about projects and partners, and removing a partner |
 | runner.ts | says which partner runs the place a beneficiary is enrolled in (DECISIONS 373) |
+| structure.ts | a partner's own structure: adding partners, matching a CRM name, and its levels |
 <!-- files:end -->

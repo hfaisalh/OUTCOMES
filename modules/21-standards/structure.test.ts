@@ -20,12 +20,10 @@ const CEILING = 300;
 
 // --- Files over the ceiling when this test was written (29/11/26). To be split by subject when next worked on; they may only shrink ---
 const OVER: Record<string, number> = {
-  "app/shared/pages.ts": 378,
   "modules/01e-crm-export-adapter/export-adapter.ts": 385,
   "modules/02-project-rules/categories.ts": 359,
   "modules/02-project-rules/workflows.ts": 339,
   "modules/05-outcomes/outcomes.ts": 366,
-  "modules/06-projects/projects.ts": 968,
   "modules/07-beneficiaries/sample-setup.ts": 412,
   "modules/09-allocation/allocation.ts": 324,
 };

@@ -1,0 +1,56 @@
+# Code map: where things are
+
+For a developer new to the code. Each folder has a README with its purpose and a table of its files; every file starts with a header saying what it does.
+
+## How a request travels
+
+`app/` draws screens and handles clicks → `app/shared/api.ts` calls the server → `api/` (the host's functions) → `modules/00-platform/` checks who is asking → the pure rules in `modules/NN-*/` → the store.
+
+The same pure rules run in the browser in demo mode (`app/outcomes/demo-change.ts`), so a rule is written once.
+
+## Business rules (`modules/`): no database, no screen
+
+| Folder | Subject |
+|---|---|
+| 00-platform | Server: sign-in, storage, requests. `outcomes/` has one file for each action |
+| 01 to 01f | Reading data in: mapping, CRM connector, pretend CRM, CRM export files, batch audit |
+| 02-project-rules | Categories, workflows and benefits |
+| 04-triage | Needs attention |
+| 04b-commitments | Payments grouped into gifts and plans: units, catch-ups, plans carried on, **payment rules** (`pay-rules.ts`) |
+| 05-outcomes | What a gift is for and how full it is |
+| 06-projects | Partners and projects (`projects.ts` re-exports one file per subject) |
+| 07-beneficiaries | The register and enrolments |
+| 08-assignment | Giving a gift to a partner |
+| 09-allocation | Giving a gift its place, missed payments, **stalled gifts** |
+| 10 to 12 | Outcome records, partner confirmation, progress |
+| 13 to 15 | Partner portal, locations, partner costs |
+| 16-rules | The plain-English rule list shown on the Rules page |
+| 17-dashboard, 18-automation | Figures, and the daily run |
+| 19-agreements | Cost agreements |
+| 20-platform, 21-standards | Features and organisations; the tests that keep the code tidy |
+| 22 to 27 | Templates, outbox, history, report page, senders, email |
+| 28-salesforce-import | The Salesforce preset. Salesforce names belong here, not in the core |
+
+## Screens (`app/`)
+
+| Folder | Subject |
+|---|---|
+| shared | Pieces every page uses: the View, lists, switch, dialog focus, styles helpers |
+| draw, events, session, windows | Drawing the shell, click and change handlers, loading data, pop-up windows |
+| setup | Settings pages: Needs attention, Rules, Workflows, Benefits, Categories, Organisation, Audit, Salesforce upload card |
+| gifts, partners, projects, beneficiaries, allocation, dashboard | One folder per area of work |
+| communications, templates, timeline, portal, platform, users, home | The same |
+
+## Where to change common things
+
+| To change | Look at |
+|---|---|
+| A number used to read payments | `modules/04b-commitments/pay-rules.ts` and `app/setup/rules-settings.ts` |
+| The words of a rule | `modules/16-rules/rules.ts` (name the decision) |
+| How a Salesforce line is read | `modules/28-salesforce-import/` |
+| A new server action | one function in `modules/00-platform/outcomes/`, one line in `table.ts` |
+| A new feature switch | `modules/20-platform/features.ts` |
+
+## Rules the tests enforce
+
+Every file has a header and is listed in its folder README (`npm run readmes`); no file over 300 lines without being listed in `modules/21-standards/structure.test.ts`; every rule on the Rules page names a decision in `docs/DECISIONS.md`.

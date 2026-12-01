@@ -17,7 +17,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | list-frames.ts | gives every list in a page the same frame (DECISIONS 208): the heading row stays in view while the rows scroll inside a framed box, and the box is a white... |
 | nav-icons.ts | the icons of the side menu and the Settings menu (DECISIONS 349) |
 | page-tabs.ts | Purpose: tabs inside a page (Assignment, Allocate), so one table is on screen at a time and nobody scrolls past the others. |
-| pages.ts | turns the app state into the HTML of each page (work orders, dashboard, categories, other sources, settings) |
+| pages.ts | what the pages share: the View they are given, escaping, small pieces (pickers, metrics), the gift line list with its filters, and a few Data cards |
 | place-picker.ts | the Area field with place suggestions (DECISIONS 274) |
 | popover.ts | the one drop-down panel the lists use for "filter this column by its values" and "choose the columns" (DECISIONS 229) |
 | site-chip.ts | the small country code chip (GB, US, NO) that shows where a gift came from (DECISIONS 261), so the flow of a gift can be followed by country |

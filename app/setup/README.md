@@ -8,10 +8,13 @@ Where things are in this folder. Each file's own header says what it does, who c
 | File | What it holds |
 |---|---|
 | attention-page.ts | draws Needs attention (Module 4): everything that needs a person, in one list |
+| audit-page.ts | draws the Audit page: what each import found compared with what was saved (DECISIONS 21, 43) |
 | benefits-page.ts | the Benefits page (DECISIONS 143), in Settings beside Workflows |
+| categories-page.ts | draws the Categories page: the items to sort and the categories they go into (DECISIONS 59) |
 | data-page.ts | the Data area (DECISIONS 92) |
 | mapping-controller.ts | runs the Other sources page inside the OUTCOMES shell (DECISIONS 93) |
 | mapping-page.ts | the page for Other sources (DECISIONS 93), in the look of the rest of OUTCOMES |
+| organisation-page.ts | draws the Organisation page: the connector settings, sign-in accounts, sample data and the feature switches |
 | outcome-types-card.ts | the Outcome types card on the Categories and frameworks page (DECISIONS 103) |
 | rules-page.ts | draws the Rules page (DECISIONS 283, 325): the rules OUTCOMES follows from a gift's payment to its report, in the order a gift travels, in plain English... |
 | rules-settings.ts | the controls that sit beside each group of rules on the Rules page (DECISIONS 283, 325) |

@@ -1,21 +1,18 @@
 /**
  * pages.ts
  *
- * What it does: turns the app state into the HTML of each page (work orders, dashboard,
- * categories, other sources, settings). It has no events and no business rules: the rules are in
- * modules/01c-crm-connector, and main.ts handles clicks.
- * Who calls it: main.ts.
+ * What it does: what the pages share: the View they are given, escaping, small pieces (pickers, metrics), the gift line list with its filters, and a few Data cards.
+ * It has no events and no business rules. Each page of its own is in a file of its own.
+ * Who calls it: the page files and app/draw/page-body.ts.
  * Depends on: the connector types, menu.ts and demo-data.ts (categories list).
  */
 
 import type { Step } from "../../modules/09-allocation/order"; import { introHtml } from "./intro";
 import type { PartnerCost } from "../../modules/15-partner-costs/costs";
 import type { Place } from "../../modules/14-locations/locations";
-import { accountsCard } from "../accounts-card";
+
 import type { AttentionItem } from "../../modules/04-triage/triage";
-import { hasSample } from "../../modules/07-beneficiaries/sample-setup";
-import { FEATURES, featureOn } from "../../modules/20-platform/features";
-import { switchHtml } from "./switch";
+
 import type { BeneficiaryFilter, Register } from "../../modules/07-beneficiaries/beneficiaries";
 import type { Enrolments } from "../../modules/07-beneficiaries/enrolments";
 import type { Assignments } from "../../modules/08-assignment/assignment";
@@ -37,7 +34,7 @@ import type { AuditRecord } from "../../modules/01f-batch-audit/audit";
 import type { MWF_CRM_CONFIG } from "../../modules/01c-crm-connector/feed";
 import type { ReviewItem, WorkOrder } from "../../modules/01c-crm-connector/work-orders";
 import type { RunInfo } from "../../modules/00-platform/store";
-import { groupItems, type Category, type FrameworkTemplate, type ItemInfo } from "../../modules/02-project-rules/categories";
+import { type Category, type FrameworkTemplate } from "../../modules/02-project-rules/categories";
 
 export type Filter = "all" | "ready" | "unrouted" | "review" | "look" | "manual" | "excluded" | "waiting" | "stopped" | "attention"; // waiting, stopped and attention are the quick filters the Gifts tiles give (DECISIONS 216)
 
@@ -273,106 +270,4 @@ export function listHtml(v: View, id: string): string {
           )
           .join("")}</tbody></table>`
   }`;
-}
-
-
-// One item as a draggable chip. A suggested category is shown as a hint, never applied on its own.
-const chip = (i: ItemInfo, v: View, hint = "") =>
-  `<span class="chip${v.selectedItem === i.id ? " sel" : ""}" draggable="true" data-item="${esc(i.id)}">${esc(i.name)} <small>${esc(i.id)}</small>${hint ? ` <em class="sug">suggested: ${esc(hint)}</em>` : ""}</span>`;
-
-const field = (label: string, control: string) => `<label class="fld"><span>${label}</span>${control}</label>`;
-
-// A framework template: defined once, used by any number of categories and items (DECISIONS 59).
-export function categoriesPage(v: View): string {
-  const items: ItemInfo[] = v.flaggedItems.map((i) => ({ id: i.id, name: i.name }));
-  const { unsorted, byCategory } = groupItems(items, v.itemCategories, v.categories);
-  const nSuggest = Object.keys(v.suggestions).length;
-  const frameworks = v.frameworks ?? [];
-  const itemFw = v.itemFramework ?? {};
-  const fwName = (id: string) => frameworks.find((f) => f.id === id)?.name ?? "";
-  const fwOptions = (cur: string, blank: string) => `<option value="">${esc(blank)}</option>${frameworks.map((f) => `<option value="${esc(f.id)}"${f.id === cur ? " selected" : ""}>${esc(f.name)}</option>`).join("")}`;
-  // A category tile: name, how many items, the drop zone. Its default framework is chosen under "Edit". An item can have its own framework.
-  const card = (c: Category) => {
-    const list = byCategory[c.id] ?? [];
-    const own = list.filter((i) => itemFw[i.id] !== undefined).length;
-    return `<div class="card fw"><div class="fwname"><b>${esc(c.name)}</b> <span class="muted">(${list.length})</span>${c.frameworkId === "" ? ` <span class="pill unrouted">choose a workflow</span>` : ` <span class="muted">· ${esc(fwName(c.frameworkId))}</span>`}</div>
-      <div class="zone" data-drop="${c.id}">${list.map((i) => chip(i, v) + (itemFw[i.id] !== undefined ? ` <small class="muted">${esc(fwName(itemFw[i.id] as string))}</small>` : "")).join("") || `<span class="muted">Drop items here</span>`}</div>
-      <details><summary>Edit${own ? ` <span class="muted">(${own} item${own === 1 ? "" : "s"} with its own workflow)</span>` : ""}</summary>
-        <div class="fwhead"><input class="title" data-rename="${c.id}" value="${esc(c.name)}" /><button data-remove="${c.id}" title="Remove this category (its items go back to unsorted)">Remove</button></div>
-        ${field("Words that suggest this category", `<input data-keywords="${c.id}" value="${esc(c.keywords.join(", "))}" />`)}
-        ${field("Default workflow for items in this category (optional)", `<select data-catfw="${c.id}">${fwOptions(c.frameworkId, "Choose...")}</select>`)}
-        ${list.length ? `<h4 class="fwtitle">Items that differ from the category</h4><p class="muted">An item follows the category's workflow unless you choose another here.</p>
-        <table class="inner"><tbody>${list.map((i) => `<tr><td>${esc(i.name)} <span class="muted">${esc(i.id)}</span></td><td><select data-itemfw="${esc(i.id)}">${fwOptions(itemFw[i.id] ?? "", `Same as category${c.frameworkId ? ` (${fwName(c.frameworkId)})` : ""}`)}</select></td></tr>`).join("")}</tbody></table>` : ""}
-      </details></div>`;
-  };
-  return `
-    <h1>Categories</h1>
-    ${introHtml(`The CRM says which items need feedback. Drag each item into its category (or tap an item, then tap a category). A category is only a label for reporting. What happens to a gift is decided by its item's workflow, set on the Workflows page. Categories and frameworks are kept in OUTCOMES, not in the CRM.`)}
-    ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
-    <div class="actions"><button class="primary" data-action="accept-suggestions"${nSuggest ? "" : " disabled"}>Accept ${nSuggest} suggestion${nSuggest === 1 ? "" : "s"}</button>
-      <input id="newcat" placeholder="New category name" /><button data-action="add-category">Add category</button></div>
-    <div class="board"><div class="unsorted"><div class="card"><h2>Unsorted items <span class="muted">(${unsorted.length})</span></h2><p class="muted">Work orders for these stay unrouted. Nothing is lost.</p>
-      <div class="zone" data-drop="">${unsorted.map((i) => chip(i, v, v.suggestions[i.id] ? categoryName(v.categories, v.suggestions[i.id] as string) : "")).join("") || `<span class="muted">Everything is sorted.</span>`}</div></div></div>
-      <div>${v.categories.length ? `<div class="fwgrid">${v.categories.map(card).join("")}</div>` : `<div class="card empty">No categories yet. Add one.</div>`}</div></div>`;
-}
-
-
-export const settingsPage = (v: View): string => `
-    <h1>Settings</h1><p class="sub">Connector settings for this organisation. Roles and who may sign in are not set here: they come from the CRM (DECISIONS 32).</p>
-    <div class="card"><h2>CRM connector (MWF CRM)</h2><table><tbody>
-      <tr><td>Trigger column (item needs feedback)</td><td><code>${esc(v.config.triggerColumn)}</code></td></tr>
-      <tr><td>Values that mean yes</td><td>${v.config.yesValues.map((x) => `<code>${esc(x)}</code>`).join(" ")}</td></tr>
-      <tr><td>Values that mean paid</td><td>${v.config.paidValues.map((x) => `<code>${esc(x)}</code>`).join(" ")}</td></tr>
-      <tr><td>How the feed is read</td><td>Database view or API (chosen per organisation)</td></tr></tbody></table>
-    <p class="muted">${v.live ? "These settings are read-only here. Gifts come from the CRM exports or the feed you loaded." : "In this demo the settings are read-only and the feed is the invented sample."}</p></div>
-    ${accountsCard(v)}
-    ${sampleCard(v)}
-    ${scenarioCard(v)}
-    ${featuresCard(v)}`;
-
-// The feature switches card (DECISIONS 332): which features are on for this organisation. There is one version of OUTCOMES for every organisation, so a new feature is built off and switched on here, for the test organisation first. Only on a live organisation, since the choice is saved.
-function featuresCard(v: View): string {
-  if (!v.live) return "";
-  const rows = FEATURES.map((f) => `<div class="ot-check">${switchHtml({ label: f.label, on: featureOn(v.features, f.id), attrs: `data-feature="${esc(f.id)}"` })}<p class="muted">${esc(f.what)}</p></div>`).join("");
-  return `<div class="card"><h2>Features</h2>
-    <p class="muted">Every organisation runs the same version of OUTCOMES, so a new feature reaches all of them at once. A feature is switched here instead: build it off, switch it on in the sandbox, and on for the real one when you are happy. Switching a feature off hides it and changes none of your data.</p>${rows}</div>`;
-}
-
-// The sample scenario card (DECISIONS 329): the records of a working organisation, dated back from today, on top of the sample world and the sample setup. Only on a live organisation, since it works on the saved gifts.
-function scenarioCard(v: View): string {
-  if (!v.live || v.testOrg === false) return "";
-  const ready = hasSample({ giftProjects: v.giftProjects ?? [], register: v.beneficiaries ?? { records: [], counters: {} } });
-  return `<div class="card"><h2>Sample scenario</h2>
-    <p class="muted">Makes the records of a working organisation from the sample gifts, dated back from today, so every part can be tried: gifts assigned long ago and just now, answers on time, late, refused and missing, allocations, partner steps on time and late, work waiting for review and sent back, a repeating report, messages in a partner's inbox and a Priority gift. It touches only the sample gifts (donors named Sample Supporter): your real gifts, records, workflows, benefit connections and settings are left exactly as they are, and Remove clears only the scenario's own records.</p>
-    <p class="muted">First load the sample setup above.</p>
-    <div class="actions"><button class="primary" data-sample="scenario"${ready ? "" : " disabled"}>Load sample scenario</button><button data-sample="scenario-remove">Remove sample scenario</button></div>
-    <p class="muted">${ready ? "The sample setup is loaded, so the scenario can be made." : "Load the sample setup first."}</p></div>`;
-}
-
-// The sample setup card (DECISIONS 168): one button loads invented partners, projects, clusters, beneficiaries and enrolments so the whole chain can be tried, and one removes exactly those.
-function sampleCard(v: View): string { if (v.testOrg === false) return ""; // sample data belongs in a test organisation only (DECISIONS 363)
-  const loaded = hasSample({ giftProjects: v.giftProjects ?? [], register: v.beneficiaries ?? { records: [], counters: {} } });
-  return `<div class="card"><h2>Sample setup</h2>
-    ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
-    <p class="muted">Loads invented gifts, partners, projects with clusters, beneficiaries and households, and enrolments, so the whole journey can be tried without real data. It also adds any standard workflow that is missing. Nothing needs uploading. Everything it makes is marked as sample, and Remove takes away exactly that and nothing else (the sample gifts stay). Real beneficiary data is never loaded this way.</p>
-    <div class="actions"><button class="primary" data-sample="load"${loaded ? " disabled" : ""}>Load sample setup</button><button data-sample="remove"${loaded ? "" : " disabled"}>Remove sample data</button></div>
-    <p class="muted">${loaded ? "The sample setup is loaded." : "The sample setup is not loaded."}</p></div>`;
-}
-
-const kindWord: Record<string, string> = { added: "New", changed: "Changed", moved: "Moved to another item", no_longer_needs_feedback: "No longer needs feedback", removed: "No longer in the CRM" };
-
-// The batch audit (DECISIONS 21, 43): what each import found compared with what was saved. It only reports.
-export function auditPage(v: View): string {
-  const audits = v.audits ?? [];
-  const latest = audits[0];
-  const row = (a: AuditRecord) => `<tr><td>${esc(shortDateTime(a.at))}</td><td>${esc(a.source)}</td><td>${a.lines}</td>
-    <td>${a.coverage.from ? esc(shortDate(a.coverage.from)) + " to " + esc(shortDate(a.coverage.to)) : ""}</td>
-    <td>${a.counts.added}</td><td>${a.counts.changed}</td><td>${a.counts.moved}</td><td>${a.counts.no_longer_needs_feedback}</td><td>${a.complete ? a.counts.removed : "not judged"}</td></tr>`;
-  return `
-    <h1>Audit</h1>
-    <p class="sub">Every import is compared with what is already saved, line by line. The audit only reports. Nothing is changed or deleted by it.</p>
-    ${v.live ? "" : `<div class="empty">Sign in as the owner to keep an audit history.</div>`}
-    ${latest ? `<div class="metrics">${metric(latest.counts.added, "New lines")}${metric(latest.counts.changed + latest.counts.moved, "Changed or moved", latest.counts.changed + latest.counts.moved ? "warn" : "")}${metric(latest.counts.no_longer_needs_feedback, "No longer need feedback")}${metric(latest.complete ? latest.counts.removed : 0, "No longer in the CRM", latest.counts.removed ? "warn" : "")}</div>` : ""}
-    <div class="card"><h2>Imports</h2>${audits.length === 0 ? `<div class="empty">No imports yet.</div>` : `<table><thead><tr><th>When</th><th>Source</th><th>Lines</th><th>Dates covered</th><th>New</th><th>Changed</th><th>Moved</th><th>Not flagged</th><th>Removed</th></tr></thead><tbody>${audits.map(row).join("")}</tbody></table>`}</div>
-    ${latest && latest.findings.length ? `<div class="card"><h2>Latest import: to look at</h2><p class="muted">Work orders already made were kept. A person decides what to do with each.</p><table><tbody>${latest.findings.slice(0, 100).map((f) => `<tr><td>${esc(f.key)}</td><td><span class="pill review">${esc(kindWord[f.kind] ?? f.kind)}</span></td><td>${esc(f.message)}</td></tr>`).join("")}</tbody></table>${latest.findings.length > 100 ? `<p class="muted">Showing 100 of ${latest.findings.length}.</p>` : ""}</div>` : ""}`;
 }
