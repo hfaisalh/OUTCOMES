@@ -96,6 +96,10 @@ export const loadPartner = () => call<PartnerSlice>("/api/outcomes");
 // The History of one gift or beneficiary of the partner's own, built on the server from its own slice (DECISIONS 354).
 export const partnerHistoryRead = (kind: string, id: string) => call<{ history: { events: import("../../modules/24-timeline/types").TimelineEvent[] } }>(`/api/outcomes?history=${encodeURIComponent(`${kind}:${id}`)}`);
 export const partnerAnswer = (body: Record<string, unknown>) => call<PartnerSlice & { message?: string }>("/api/outcomes", { method: "POST", body });
+// A funder's own screen (DECISIONS 417): its slice, and its answers (approve, decline, its own people). Each answer returns the fresh slice with a message.
+export type FunderScreen = import("../../modules/29-proposals/funder-view").FunderSlice & { orgName: string; canApprove: boolean; people?: { email: string; name: string; access?: string; active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; message?: string };
+export const loadFunder = () => call<FunderScreen>("/api/outcomes");
+export const funderAnswer = (body: Record<string, unknown>) => call<FunderScreen>("/api/outcomes", { method: "POST", body });
 // Switch between the staff view and a partner's view, for testing (DECISIONS 255). An empty id goes back to staff.
 export interface PlatformOrg { id: string; name: string; kind: "production" | "test"; gifts: number; users: number; partners: number; features: Record<string, boolean>; lastPickup: string; lastRun: string }
 export interface PlatformLogEntry { at: string; by: string; action: string; org: string; note: string }

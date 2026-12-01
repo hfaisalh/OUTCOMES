@@ -6,6 +6,7 @@
  * Depends on: app/state.ts, app/session/ and app/windows/.
  */
 
+import { funderHomeHtml } from "../funder/funder-home";
 import { enhanceTables } from "../shared/table-tools"; import { toastFor } from "../shared/toast";
 import { placePopover } from "../shared/list-events";
 import { flowChartOf } from "../setup/workflows-page";
@@ -57,7 +58,9 @@ export function draw(): void {
     return;
   }
   if (state.gate !== "app") {
-    const html = state.gate === "checking" ? checkingHtml() : state.gate === "partner" && state.partnerSlice && state.me ? partnerHomeHtml(state.partnerSlice, state.me.name, buildLabel(), partnerUi, state.me.canReturn === true) : signinHtml(state.ownerNote, buildLabel());
+    const html = state.gate === "checking" ? checkingHtml() : state.gate === "partner" && state.partnerSlice && state.me ? partnerHomeHtml(state.partnerSlice, state.me.name, buildLabel(), partnerUi, state.me.canReturn === true)
+      : state.gate === "funder" && state.funderScreen && state.me ? funderHomeHtml(state.funderScreen, state.me.name, buildLabel()) // a funder's own screen (DECISIONS 417)
+      : signinHtml(state.ownerNote, buildLabel());
     (document.getElementById("shell") as HTMLElement).innerHTML = html;
     if (state.gate === "partner") ensureVisibleHistories(); // a History on an open tab is read once (DECISIONS 354)
     return;

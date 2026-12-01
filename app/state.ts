@@ -170,7 +170,8 @@ export const state = {
   donorMatches: [] as import("../modules/28-salesforce-import/donor-match").DonorMatch[], // possible same donors (DECISIONS 403)
   attention: [] as AttentionItem[], // Needs attention, from the server when live (Module 4)
   topMenu: "" as "" | "settings" | "user", // which icon menu in the top bar is open
-  gate: "app" as "app" | "checking" | "signin" | "partner" | "platform" | "password", // before anything starts (DECISIONS 91): checking the session, the sign-in screen, or the app
+  funderScreen: null as import("./shared/api").FunderScreen | null, // a funder's own screen (DECISIONS 417)
+  gate: "app" as "app" | "checking" | "signin" | "partner" | "funder" | "platform" | "password", // before anything starts (DECISIONS 91): checking the session, the sign-in screen, or the app
   ownerNote: "", // what the last owner sign-in attempt said
   loading: "", // what the load is doing right now, "" when idle (shows a spinner)
   partnerSlice: null as PartnerSlice | null, // a partner's own data, set only for a partner's sign-in (DECISIONS 249)

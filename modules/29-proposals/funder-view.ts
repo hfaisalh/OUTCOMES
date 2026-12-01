@@ -21,7 +21,7 @@ import type { Proposals } from "./types.js";
 // What a donor's report knows about one gift, and no more.
 export interface DonorFacts { key: string; benefit: string; beneficiaryFirst: string; outcomeRef: string; progressText: string; percent: string; living: boolean; allocatedOn: string; completedOn: string; phases: { label: string; state: "done" | "due" | "later"; when: string }[] }
 export interface FunderGift extends DonorFacts { proposalId: string; lineId: string; stage: string }
-export interface FunderLine { id: string; item: string; kind: "once" | "living"; qty: number; months?: number; released: number; gifts: number; underway: number; complete: number; closed: boolean }
+export interface FunderLine { id: string; item: string; kind: "once" | "living"; qty: number; months?: number; released: number; gifts: number; underway: number; complete: number; closed: boolean; pending: boolean } // pending: only in the version waiting for the funder
 export interface FunderProposal {
   id: string; name: string; status: string; start: string; end: string; currency: string;
   agreed: number; received: number; due: number;
@@ -61,7 +61,7 @@ export function funderSlice(ps: Proposals, funderId: string, gifts: { key: strin
     const seen = p.lines.filter((l) => isApproved(p, l) || (latest(p).status === "sent" && l.version === latest(p).n));
     const lines: FunderLine[] = seen.map((l) => {
       const g = shown.filter((x) => x.proposalId === p.id && x.lineId === l.id);
-      return { id: l.id, item: l.itemName, kind: l.kind, qty: l.qty, ...(l.months ? { months: l.months } : {}), released: releasedOf(p, l.id), gifts: g.length, underway: g.filter((x) => x.stage === "In progress" || x.stage === "Supported now").length, complete: g.filter((x) => x.stage === "Complete").length, closed: !!l.closed };
+      return { id: l.id, item: l.itemName, kind: l.kind, qty: l.qty, ...(l.months ? { months: l.months } : {}), released: releasedOf(p, l.id), gifts: g.length, underway: g.filter((x) => x.stage === "In progress" || x.stage === "Supported now").length, complete: g.filter((x) => x.stage === "Complete").length, closed: !!l.closed, pending: !isApproved(p, l) };
     });
     const versions = p.versions.filter((v) => v.status !== "draft").map((v) => ({ name: v.n === 1 ? "The proposal" : `Amendment ${v.n - 1}`, status: VERSION[v.status], changes: v.changes, when: (v.decidedAt ?? v.sentAt ?? "").slice(0, 10) }));
     const c = p.closeOut;

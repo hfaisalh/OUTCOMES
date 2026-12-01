@@ -1232,3 +1232,8 @@ button.flow-label{font:inherit;font-size:12px;color:inherit;border:0;margin:0;te
 .prp-box{min-width:0}.prp-box > .pf-body,.prp-tabs > [role=tabpanel],.prp-split > *{min-width:0}.prp-tabs .win-tabs{overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
 .prp-fpick.on{color:var(--text)}
 .prp-form [hidden]{display:none!important}
+/* --- A funder's own screen (DECISIONS 417): approval first, then proposals, beneficiaries and outcomes, people --- */
+.fw-card{border-left:3px solid var(--accent)}.fw-item h3{margin:0 0 6px}
+.fg-list .fg-item summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:32px}
+.fg-steps{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:13px}.fg-steps li.done span[aria-hidden]{color:var(--ok)}.fg-steps li.due{font-weight:500}
+.fu-row{display:grid;gap:6px}.fu-row .actions{flex-wrap:wrap}

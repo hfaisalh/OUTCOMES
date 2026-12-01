@@ -20,14 +20,14 @@ export function overviewTab(p: Proposal, funderName: string, canApprove: boolean
   const v = latest(p);
   const name = v.n === 1 ? "The proposal" : `Amendment ${v.n - 1}`;
   const funderStep = p.closeOut ? "" : v.status === "sent"
-    ? `<section class="prp-step"><h3>${name} is with the funder</h3><p>Record the funder's answer when it comes.</p>
+    ? `<section class="prp-step"><h3>${name} is with the funder</h3><p>The funder can approve it on their own screen. If they answer another way, record it here.</p>
         ${canApprove ? `<form class="prp-form" data-prp-form="decide" data-id="${esc(p.id)}"><label>Note <span class="muted">(needed when declined: what to put right)</span><input name="note" autocomplete="off"></label>
           <div class="actions"><button type="submit" class="primary" name="approve" value="1">Funder approved</button><button type="submit" name="approve" value="0">Funder declined</button></div></form>` : `<p class="muted">Only a manager can record the funder's answer.</p>`}
         <details><summary>The notice sent</summary><pre class="prp-notice">${esc(noticeText(p, funderName))}</pre></details></section>`
     : v.status === "approved" ? "" : v.changes.length === 0 ? "" : `<section class="prp-step"><h3>${name} is ready to send to the funder</h3>
         <pre class="prp-notice" id="prp-notice">${esc(noticeText(p, funderName))}</pre>
-        <div class="actions"><button type="button" class="primary" data-prp="send" data-id="${esc(p.id)}">Mark as sent to the funder</button><button type="button" data-prp="copy-notice">Copy the notice</button></div>
-        <p class="muted">Send the notice to the funder your usual way. Nothing can change while it is with them.</p></section>`;
+        <div class="actions"><button type="button" class="primary" data-prp="send" data-id="${esc(p.id)}">Send to the funder</button><button type="button" data-prp="copy-notice">Copy the notice</button></div>
+        <p class="muted">The funder's people see it on their own screen and approve or decline it there. For a funder without an account, send the notice your usual way and record their answer here. Nothing can change while it is with them.</p></section>`;
   const versions = p.versions.map((x) => `<tr><td>${x.n === 1 ? "Proposal" : `Amendment ${x.n - 1}`}</td><td><span class="pill ${x.status === "approved" ? "ready" : x.status === "declined" ? "review" : x.status === "sent" ? "blue" : "unrouted"}">${VERSION_WORDS[x.status]}</span></td><td>${x.changes.length ? `<ul class="prp-changes">${x.changes.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : '<span class="muted">No change yet</span>'}</td><td>${x.decidedAt ? shortDate(x.decidedAt) : x.sentAt ? `Sent ${shortDate(x.sentAt)}` : ""}${x.note ? `<div class="muted">${esc(x.note)}</div>` : ""}</td></tr>`).join("");
   return `<p class="prp-next"><b>Next:</b> ${esc(nextStep(p)) || "Nothing: the proposal is closed."}</p>
     ${funderStep}

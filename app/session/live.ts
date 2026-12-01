@@ -13,7 +13,7 @@ import { markCustomAmounts } from "../../modules/04b-commitments/parts";
 import { planWorkOrders } from "../../modules/01c-crm-connector/work-orders";
 import { assignItem, frameworkByItem, type Setup } from "../../modules/02-project-rules/categories";
 import { type AttentionItem } from "../../modules/04-triage/triage";
-import { loadOutcomes, loadAttention, loadAudits, loadConfig, loadPartner, loadWorkOrders, runPickupNow, saveConfig, type Me } from "../shared/api";
+import { loadOutcomes, loadAttention, loadAudits, loadConfig, loadPartner, loadWorkOrders, runPickupNow, saveConfig, type Me, loadFunder } from "../shared/api";
 import { DEMO_ROLES } from "../demo-data";
 import { featureOn as featureOnIn } from "../../modules/20-platform/features";
 import { state } from "../state";
@@ -93,6 +93,13 @@ export function afterConfig(rerun = true): void {
 export async function enterPartner(me: Me): Promise<void> {
   state.me = me;
   try { state.partnerSlice = await loadPartner(); state.gate = "partner"; } catch { state.gate = "signin"; state.ownerNote = "Your partner account could not be loaded. Try signing in again."; }
+  draw();
+}
+
+// Rule (DECISIONS 417): a funder's sign-in opens the funder's own screen, never the staff app.
+export async function enterFunder(me: Me): Promise<void> {
+  state.me = me;
+  try { state.funderScreen = await loadFunder(); state.gate = "funder"; } catch { state.gate = "signin"; state.ownerNote = "Your funder account could not be loaded. Try signing in again."; }
   draw();
 }
 

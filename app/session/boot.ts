@@ -10,7 +10,7 @@ import { fetchMe } from "../shared/api";
 import { loadPlatform } from "../platform/platform-events";
 import { signinNote } from "../shared/pages";
 import { state } from "../state";
-import { refresh, enterPartner, enterLive } from "./live";
+import { refresh, enterPartner, enterFunder, enterLive } from "./live";
 import { draw } from "../draw/draw";
 
 export function boot(): void {
@@ -30,6 +30,7 @@ export function boot(): void {
   void fetchMe().then((me) => {
     if (me?.mustChange) { state.me = me; state.gate = "password"; draw(); return undefined; } // a temporary password must be changed before anything else (DECISIONS 338)
     if (me?.partner) return enterPartner(me);
+    if (me?.funder) return enterFunder(me);
     if (me?.platform && me.org === "_platform") { state.me = me; state.gate = "platform"; draw(); return void loadPlatform(); } // the platform console (DECISIONS 336)
     if (me) { state.gate = "app"; return enterLive(me); }
     if (state.gate === "checking") { state.gate = "signin"; draw(); }
