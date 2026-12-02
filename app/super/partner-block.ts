@@ -1,7 +1,7 @@
 /**
  * partner-block.ts
  *
- * What it does: the Super partner switch at the top of a partner's window, and the popup it opens (DECISIONS 437, 444). Off: an ordinary partner; switching it on opens the popup with the two ways to make it a super partner: give it its own organisation (its name, and the person who will run it when the partner has no administrator yet, DECISIONS 445), or ask one it already has by its short code. On a new partner the same switch is there, and the popup's buttons save the partner first. Orange: asked, pending the approval of that organisation's administrator. Green: approved, it is a super partner.
+ * What it does: the Super partner switch at the top of a partner's window, and the popup it opens (DECISIONS 437, 444). Off: an ordinary partner; switching it on opens the popup with the two ways to make it a super partner: give it its own organisation (its name, and the person who will run it when the partner has no administrator yet, DECISIONS 445), or ask one it already has by its organisation code. On a new partner the same switch is there, and the popup's buttons save the partner first. Orange: asked, pending the approval of that organisation's administrator. Green: approved, it is a super partner.
  * Who calls it: app/partners/partner-window.ts, in the window's heading. Depends on: the organisation's super partner links as the server sent them (View.superLinks), the shared switch and esc. Pure: the links and the partner in, HTML out.
  * Data flow: the switch and the popup's buttons are handled in app/super/super-events.ts, which asks the server and reads everything again, so the switch is redrawn orange or green.
  *
@@ -49,7 +49,7 @@ export function superPopup(links: View["superLinks"], partnerId: string, admins:
       <p class="muted">This is approved at once, and cannot be undone from here.</p>
       <button type="button" class="primary" data-sup-org="make" data-partner="${id}">${save ? `${save}give` : "Give"} it its own organisation</button></details>
     <details class="sup-way" name="sup-way-${id}"><summary>It already has an organisation</summary>
-      ${field("code", "Its short code, given by the partner's administrator")}
+      ${field("code", "Its organisation code, from the OUTCOMES administrator")}
       <p class="muted">It stays pending until that organisation's administrator accepts.</p>
       <button type="button" data-sup-org="request" data-partner="${id}">${save ? `${save}ask` : "Ask"} it to accept</button></details>
     <p class="note warnnote" id="sup-pop-err-${id}" role="alert" hidden></p>

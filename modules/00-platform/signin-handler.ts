@@ -25,6 +25,7 @@ import { deleteOrgApi, linkedSandboxes } from "./org-delete-handler.js";
 import { worldApi } from "./world-handler.js";
 import { addedIdsOf } from "../30-privileges/role-sets.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
+import { orgCode } from "../20-platform/org-code.js";
 
 const isForm = (req: HttpRequest): boolean => (req.headers["content-type"] ?? "").includes("application/x-www-form-urlencoded");
 const back = (to: string): HttpResponse => ({ status: 302, headers: { location: to, "cache-control": "no-store" } });
@@ -210,11 +211,12 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     return json(200, { ok: true, orgs: await summaries() });
   }
   if (b["action"] === "platform-create-org") {
-    const id = typeof b["id"] === "string" ? b["id"].trim().toLowerCase() : "";
     const name = typeof b["name"] === "string" ? b["name"].trim().replace(/\s+/g, " ").slice(0, 80) : "";
-    if (!ORG_ID.test(id)) return json(400, { error: "The short code is 2 to 30 letters, numbers or dashes, starting with a letter or number." });
     if (name === "") return json(400, { error: "Give the organisation a name." });
-    if ((await d.store.listOrgs()).includes(id)) return json(400, { error: "That short code is already used." });
+    // Rule (DECISIONS 448): the short code is made from the name, short and free. One may still be given (a script, a test), and is then checked.
+    const taken = [...(await d.store.listOrgs()), PLATFORM_ORG], id = typeof b["id"] === "string" && b["id"].trim() !== "" ? b["id"].trim().toLowerCase() : orgCode(name, taken);
+    if (!ORG_ID.test(id)) return json(400, { error: "The short code is 2 to 30 letters, numbers or dashes, starting with a letter or number." });
+    if (taken.includes(id)) return json(400, { error: "That short code is already used." });
     const kind = b["kind"] === "test" ? "test" : "production";
     const pw = typeof b["adminPassword"] === "string" ? b["adminPassword"] : "";
     if (pw.length < 12) return json(400, { error: "The first administrator's password needs at least 12 characters." });

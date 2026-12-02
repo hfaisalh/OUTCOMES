@@ -52,11 +52,11 @@ describe("making a partner a super partner, from its profile", () => {
   it("gives the partner its own organisation, run by its own administrator, with the funding organisation as its funder", async () => {
     const r = await make();
     expect(r.status).toBe(200);
-    const made = await d.store.getConfig("beta-relief");
+    const made = await d.store.getConfig("bere");
     expect(made).toMatchObject({ orgName: "Beta Relief", orgKind: "test", crm: { kind: "upload" } });
     expect(made?.logins?.map((l) => [l.email, l.role])).toEqual([["bea@beta.org", "admin"]]);
     expect((made?.proposals as { funders: { name: string }[] }).funders.map((f) => f.name)).toEqual(["Alpha Trust"]);
-    expect((await read(await signIn("ada@alpha.org"))).links?.partners).toEqual([{ partnerId: "p1", org: "beta-relief", name: "Beta Relief", pending: false }]);
+    expect((await read(await signIn("ada@alpha.org"))).links?.partners).toEqual([{ partnerId: "p1", org: "bere", name: "Beta Relief", pending: false }]);
     expect((await d.store.listChanges("alpha", 5)).some((e) => String((e.record as { note?: string }).note).includes("is now a super partner"))).toBe(true);
   });
   it("needs the partner to have an administrator, and refuses a second time and anyone who may not change settings", async () => {
@@ -71,12 +71,12 @@ describe("making a partner a super partner, from its profile", () => {
     // A short password, or an email that already has an account, is refused and nothing is made.
     expect((await org(ada, { action: "super-make", partnerId: "p2", admin: { ...who, password: "short" } })).status).toBe(400);
     expect((await org(ada, { action: "super-make", partnerId: "p2", admin: { ...who, email: "bea@beta.org" } })).status).toBe(400);
-    expect(await d.store.getConfig("care-network")).toBeNull();
+    expect(await d.store.getConfig("cane")).toBeNull();
     expect((await org(ada, { action: "super-make", partnerId: "p2", orgName: "Care Network", admin: who })).status).toBe(200);
     // The person is the partner's administrator in the funding organisation, and the administrator of the new one, with a password to change at the first sign-in.
     const mine = (await d.store.getConfig("alpha"))?.logins?.find((l) => l.email === "cy@care.org");
     expect(mine).toMatchObject({ name: "Cy Carer", role: "partner", partnerId: "p2", access: "admin", mustChange: true });
-    const made = await d.store.getConfig("care-network");
+    const made = await d.store.getConfig("cane");
     expect(made?.orgName).toBe("Care Network");
     expect(made?.logins?.map((l) => [l.email, l.role, l.mustChange])).toEqual([["cy@care.org", "admin", true]]);
   });
@@ -120,7 +120,7 @@ describe("the super partner chooses to deliver or to delegate", () => {
     await make();
     const { partner } = await sides();
     expect((await act(partner, { action: "cnf-confirm", key: "a1" })).status).toBe(200);
-    expect(await d.store.listWorkOrders("beta-relief")).toEqual([]);
+    expect(await d.store.listWorkOrders("bere")).toEqual([]);
     expect((await d.store.getConfig("alpha"))?.confirmations?.records[0]).toMatchObject({ key: "a1", answer: "confirmed" });
     expect((await d.store.getConfig("alpha"))?.confirmations?.records[0]).not.toHaveProperty("delegated");
   });
@@ -130,7 +130,7 @@ describe("the super partner chooses to deliver or to delegate", () => {
     const r = await act(partner, { action: "cnf-delegate", keys: ["a1"] });
     expect(r.status).toBe(200);
     expect((r.body as { message: string }).message).toContain("Delegated. 1 work order added to your organisation's Gifts, with the setup of 1 item copied from Alpha Trust.");
-    const mine = await d.store.listWorkOrders("beta-relief");
+    const mine = await d.store.listWorkOrders("bere");
     expect(mine[0]).toMatchObject({ key: "L1:a1", supporterName: "Alpha Trust", categoryId: "water", tribute: "For an invented well", upstream: { link: "L1", org: "alpha", gift: "a1", key: "a1" } });
     expect(JSON.stringify(mine)).not.toMatch(/Sample Supporter|D-77/);
     expect((await d.store.getConfig("alpha"))?.confirmations?.records[0]).toMatchObject({ key: "a1", answer: "confirmed", delegated: "L1" });
@@ -145,7 +145,7 @@ describe("the super partner chooses to deliver or to delegate", () => {
     expect(JSON.stringify((await read(own)).incoming)).not.toMatch(/Sample Supporter|D-77/);
     expect((await act(own, { action: "sup-accept", link: "L1", keys: ["a1"] })).status).toBe(200);
     expect((await act(own, { action: "sup-accept", link: "L1", keys: ["a1"] })).status).toBe(400);
-    expect((await d.store.listWorkOrders("beta-relief")).length).toBe(1);
+    expect((await d.store.listWorkOrders("bere")).length).toBe(1);
     expect((await act(own, { action: "sup-refuse", link: "L1", keys: ["a2"] })).status).toBe(400); // a reason is needed
     expect((await act(own, { action: "sup-refuse", link: "L1", keys: ["a2"], reason: "No capacity in that district" })).status).toBe(200);
     expect((await d.store.getConfig("alpha"))?.confirmations?.records.find((c) => c.key === "a2")).toMatchObject({ answer: "rejected", reason: "No capacity in that district" });
@@ -170,7 +170,7 @@ describe("one sign-in, two views", () => {
     const here = await me(first);
     expect(here.otherSide).toBe(here.org === "alpha" ? "Beta Relief: your organisation" : "Partner view for Alpha Trust");
     const other = cookieOf(await org(first, { action: "switch-side" }));
-    expect((await me(other)).org).toBe(here.org === "alpha" ? "beta-relief" : "alpha");
+    expect((await me(other)).org).toBe(here.org === "alpha" ? "bere" : "alpha");
     expect((await me(cookieOf(await org(other, { action: "switch-side" })))).org).toBe(here.org);
     expect((await org(await signIn("ada@alpha.org"), { action: "switch-side" })).status).toBe(400);
   });
@@ -181,8 +181,8 @@ describe("the platform administrator watches the links", () => {
     await make();
     const pf = await platform();
     const list = (await org(pf, { action: "platform-links" })).body as { links: { id: string; upOrg: string; downOrg: string }[]; orgs: { id: string; name: string }[] };
-    expect(list.links).toEqual([expect.objectContaining({ id: "L1", upOrg: "alpha", downOrg: "beta-relief", seePartners: false })]);
-    expect(list.orgs.find((o) => o.id === "beta-relief")?.name).toBe("Beta Relief");
+    expect(list.links).toEqual([expect.objectContaining({ id: "L1", upOrg: "alpha", downOrg: "bere", seePartners: false })]);
+    expect(list.orgs.find((o) => o.id === "bere")?.name).toBe("Beta Relief");
     expect((await org(pf, { action: "platform-link-remove", id: "L1" })).status).toBe(200);
     expect((await read(await signIn("ada@alpha.org"))).links).toBeUndefined();
     expect((await org(await signIn("ada@alpha.org"), { action: "platform-links" })).status).toBe(403);

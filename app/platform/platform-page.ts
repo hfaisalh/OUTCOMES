@@ -27,7 +27,8 @@ export interface PlatformUi { kind?: "all" | "production" | "test"; /* the Organ
 export const noPlatformUi = (): PlatformUi => ({ world: [], worldBusy: false, tab: "orgs", orgs: [], message: "", error: "", creating: false, invite: null, loaded: false, detail: null, log: [], admins: [] });
 
 const when = (iso: string): string => (iso === "" ? '<span class="muted">Never</span>' : esc(shortDateTime(iso)));
-const names = (o: PlatformOrg): string => `<b>${esc(o.name)}</b>${o.name === o.id ? "" : `<div class="muted">${esc(o.id)}</div>`}`;
+// Rule (DECISIONS 448): the short code is a backend key, so the list shows the name only. It is in the details, for linking a super partner.
+const names = (o: PlatformOrg): string => `<b>${esc(o.name)}</b>`;
 
 // Rule (DECISIONS 441): one row an organisation, in one table: what it is, its figures, when it was last used, and its buttons. The last automatic run is in its details.
 const row = (o: PlatformOrg, open: boolean): string => `<tr${open ? ' class="on"' : ""}><th scope="row">${names(o)} ${o.kind === "test" ? '<span class="pill review">Sandbox</span>' : '<span class="pill ready">Production</span>'}</th>
@@ -36,32 +37,32 @@ const row = (o: PlatformOrg, open: boolean): string => `<tr${open ? ' class="on"
 
 function detail(o: PlatformOrg, d: Detail): string {
   const people = !d.loaded ? '<div class="muted">Loading.</div>' : d.people.length === 0 ? '<div class="muted">No one has an account here yet.</div>' : `<table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>${d.people.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.email)}</td><td>${esc(p.role)}</td></tr>`).join("")}</tbody></table>`;
-  return `<section class="card pf-detail" aria-labelledby="pf-dh"><div class="pf-head"><h2 id="pf-dh">${esc(o.name)} <span class="muted">${esc(o.id)}</span></h2><button type="button" data-plat="close">Close</button></div>
+  return `<section class="card pf-detail" aria-labelledby="pf-dh"><div class="pf-head"><h2 id="pf-dh">${esc(o.name)}</h2><button type="button" data-plat="close">Close</button></div>
     <div class="pf-two"><div><h3>Name and kind</h3>
       <label class="wf-field"><span>Name</span><input id="plat-dname" value="${esc(o.name)}" autocomplete="off"></label>
       <label class="wf-field"><span>Kind</span><select id="plat-dkind"><option value="production"${o.kind === "production" ? " selected" : ""}>Production: real data</option><option value="test"${o.kind === "test" ? " selected" : ""}>Sandbox: invented data only</option></select></label>
       <p class="muted">Sample data can only be loaded in a sandbox.</p>
       <p class="muted">Last automatic run: ${when(o.lastRun)}</p>
+      <p class="muted" title="Only needed when another organisation asks this one to be its super partner: they type this code in the Super partner popup.">Organisation code: <b>${esc(o.id)}</b></p>
       <div class="actions"><button class="primary" type="button" data-plat="save" data-org="${esc(o.id)}">Save</button></div></div>
       <div><h3>Features</h3><div class="pf-feats">${FEATURES.map((f) => `<div>${switchHtml({ label: f.label, on: o.features[f.id] === true, attrs: `data-plat-feature="${esc(o.id)}|${esc(f.id)}"`, hint: f.what })}</div>`).join("")}</div>
         <p class="muted">A feature switched off is hidden from this organisation and changes none of its data.</p></div></div>
     <h3>People with an account</h3>${people}${removal(o, d.delError)}</section>`;
 }
 
-// Rule (DECISIONS 440): only a sandbox can be deleted here, with its short code typed again. A test world goes in one step: the sandboxes that are its super partners can go with it.
+// Rule (DECISIONS 440): only a sandbox can be deleted here, with the word DELETE typed. A test world goes in one step: the sandboxes that are its super partners can go with it.
 function removal(o: PlatformOrg, refused?: string): string {
   if (o.kind !== "test") return `<h3>Delete</h3><p class="muted">A production organisation cannot be deleted here. To remove a sandbox, it must be marked as a sandbox above.</p>`;
   const linked = o.linked ?? [];
   return `<div class="pf-danger"><h3>Delete this sandbox</h3>
     <p class="muted">Removes <b>${esc(o.name)}</b> with everything in it: its gifts, records, people and history. It cannot be undone.</p>
     ${linked.length ? `<label class="pf-check"><input type="checkbox" id="plat-del-linked" checked> Also delete the sandbox${linked.length === 1 ? "" : "es"} that ${linked.length === 1 ? "is its super partner" : "are its super partners"}: ${linked.map((x) => esc(x.name)).join(", ")}</label>` : ""}
-    <div class="pf-del"><label class="wf-field"><span>Type its short code, <b>${esc(o.id)}</b>, to confirm</span><input id="plat-del" autocomplete="off"></label><button type="button" class="danger" data-plat="delete" data-org="${esc(o.id)}">Delete the sandbox</button></div>${refused ? `<div class="note warnnote" role="alert">${esc(refused)}</div>` : ""}</div>`;
+    <div class="pf-del"><label class="wf-field"><span>Type <b>DELETE</b> to confirm</span><input id="plat-del" autocomplete="off"></label><button type="button" class="danger" data-plat="delete" data-org="${esc(o.id)}">Delete the sandbox</button></div>${refused ? `<div class="note warnnote" role="alert">${esc(refused)}</div>` : ""}</div>`;
 }
 
 const form = (): string => `<form class="card pf-form" data-plat="create-form" aria-labelledby="pf-ch"><h2 id="pf-ch">Make an organisation</h2>
   <p class="muted">It starts empty, with its first administrator. Give the administrator a temporary password (12 or more characters) and tell them to keep it private.</p>
   <div class="pf-grid">
-    <label class="wf-field"><span>Short code</span><input id="plat-id" autocomplete="off" placeholder="for example alpha" required></label>
     <label class="wf-field"><span>Name</span><input id="plat-name" autocomplete="off" placeholder="Alpha Welfare Trust" required></label>
     <label class="wf-field"><span>Kind</span><select id="plat-kind"><option value="production">Production: real data</option><option value="test">Sandbox: invented data only</option></select></label>
     <label class="wf-field"><span>First administrator's name</span><input id="plat-aname" autocomplete="off" required></label>

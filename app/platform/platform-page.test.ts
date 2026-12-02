@@ -130,3 +130,15 @@ describe("the kind filter on the Organisations list (decision 447)", () => {
     expect(boxes).not.toContain('data-org="live-one"');
   });
 });
+
+describe("the short code stays out of sight (decision 448)", () => {
+  const org = { id: "awt", name: "Alpha Welfare Trust", kind: "test", gifts: 0, users: 0, partners: 0, features: {}, lastPickup: "", lastRun: "" };
+  it("is not in the list, is not asked for when making an organisation, and deleting asks for the word DELETE", () => {
+    const list = platformPage({ ...noPlatformUi(), loaded: true, creating: true, orgs: [org] as never });
+    expect(list.slice(list.indexOf("pf-table"))).not.toContain(">awt<");
+    expect(list).not.toContain('id="plat-id"');
+    const open = platformPage({ ...noPlatformUi(), loaded: true, orgs: [org] as never, detail: { id: "awt", loaded: true, people: [] } });
+    expect(open).toContain("Type <b>DELETE</b> to confirm");
+    expect(open).toContain("Organisation code: <b>awt</b>"); // kept in the details only, for linking a super partner
+  });
+});

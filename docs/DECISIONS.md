@@ -1850,3 +1850,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The total tiles above are unchanged: they count production organisations only, whatever the list shows.
 - The choice lasts while the console is open. It is not saved.
 
+448. (02/12/26) The short code is a backend key: it is made short, and kept out of sight (Faisal: we do not need to show the user the short code; do not make it from the whole organisation name).
+- A new organisation's short code is made by OUTCOMES from a few characters of its name, never the whole name: one word gives its first four characters, two words the first two of each, three or more their first letters (four at most). "Alpha Welfare Trust" gives `awt`. A taken code gets the next free number (`awt2`). The rule is a pure function, `modules/20-platform/org-code.ts`.
+- **Make an organisation** no longer asks for a short code. A super partner's new organisation gets its code the same way.
+- The platform's Organisations list and the Details heading show the name only.
+- Deleting a sandbox asks for the word **DELETE**, not the short code. The server is still told which organisation is meant and still refuses production, `mwf` and the platform's records.
+- Where the code is still seen: one line in an organisation's Details on the platform console ("Organisation code"), because asking an organisation that already exists to be a super partner needs something to name it by. The popup now says "Its organisation code, from the OUTCOMES administrator".
+- Existing organisations keep the codes they have. A code is never changed once made.
+

@@ -64,7 +64,9 @@ document.addEventListener("click", (e) => {
   }
   else if (what === "delete") {
     const id = b.dataset.org ?? "";
-    void platformDeleteOrg(id, value("plat-del").trim(), (document.getElementById("plat-del-linked") as HTMLInputElement | null)?.checked === true)
+    // Rule (DECISIONS 448): the person types the word DELETE. The server is still told which organisation is meant, and checks it.
+    if (value("plat-del").trim().toUpperCase() !== "DELETE") { if (platformUi.detail) platformUi.detail.delError = "Type DELETE to confirm. Deleting cannot be undone."; return shell.draw(); }
+    void platformDeleteOrg(id, id, (document.getElementById("plat-del-linked") as HTMLInputElement | null)?.checked === true)
       .then(async (r) => { platformUi.orgs = r.orgs; platformUi.detail = null; platformUi.message = r.deleted.length === 1 ? "The sandbox was deleted." : `${r.deleted.length} sandboxes were deleted.`; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch((e: unknown) => { if (platformUi.detail) platformUi.detail.delError = e instanceof Error ? e.message : "That did not work."; shell.draw(); }); // Rule: a refusal shows beside the Delete button, where the person is looking
   }
   else if (what === "save") {
@@ -76,7 +78,7 @@ document.addEventListener("click", (e) => {
   else if (what === "invite-done") { platformUi.invite = null; shell.draw(); }
   else if (what === "create") {
     const who = { name: value("plat-aname").trim(), email: value("plat-aemail").trim().toLowerCase() };
-    void platformCreateOrg({ id: value("plat-id"), name: value("plat-name"), kind: value("plat-kind"), adminName: value("plat-aname"), adminEmail: value("plat-aemail"), adminPassword: value("plat-apass") })
+    void platformCreateOrg({ name: value("plat-name"), kind: value("plat-kind"), adminName: value("plat-aname"), adminEmail: value("plat-aemail"), adminPassword: value("plat-apass") })
       .then(async (r) => { platformUi.orgs = r.orgs; platformUi.creating = false; platformUi.invite = who; platformUi.message = "The organisation was made."; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
   }
 });

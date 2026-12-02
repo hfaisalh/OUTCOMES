@@ -27,6 +27,7 @@ import { addLogin, isActive, normEmail, PARTNER_ROLE, PLATFORM_ORG, sessionParts
 import type { OutCtx } from "./outcomes/context.js";
 import { saveReleases } from "./outcomes/proposals.js";
 import { defaultConfig, type OrgConfig } from "./store.js";
+import { orgCode } from "../20-platform/org-code.js";
 
 const platformOf = async (d: Deps): Promise<OrgConfig> => (await d.store.getConfig(PLATFORM_ORG)) ?? defaultConfig();
 const linksOf = async (d: Deps): Promise<Links> => (await platformOf(d)).links ?? emptyLinks();
@@ -68,7 +69,6 @@ export async function linksApi(b: Record<string, unknown>, d: Deps, log: (org: s
 
 // --- A funding organisation's administrator: make a partner a super partner; and the other organisation's administrator: answer a request ---
 const ORG_ID = /^[a-z0-9][a-z0-9-]{1,29}$/;
-const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 26) || "partner";
 export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   const a = need(req, d, P.settings);
   if ("response" in a) return a.response;
@@ -85,7 +85,7 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
     if (b["action"] === "super-request") {
       // Rule: the organisation is named by its short code, which its administrator gives. The list of organisations is never shown.
       const code = typeof b["code"] === "string" ? b["code"].trim().toLowerCase() : "";
-      if (!ORG_ID.test(code) || code === PLATFORM_ORG || !orgs.includes(code)) return json(400, { error: "No organisation has that short code. Ask the partner's administrator for it." });
+      if (!ORG_ID.test(code) || code === PLATFORM_ORG || !orgs.includes(code)) return json(400, { error: "No organisation has that code. Ask the OUTCOMES administrator for the organisation's code." });
       const r = addLink(links, { upOrg: c.org, partnerId: partner.id, downOrg: code, funderId: "" }, c.name, at, true);
       if ("error" in r) return json(400, { error: r.error });
       await saveLinks(d, r.value);
@@ -105,10 +105,9 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
       withAdmin = added.value.map((l) => (l.email === normEmail(who.email) ? { ...l, mustChange: true } : l));
       admins = withAdmin.filter((l) => l.email === normEmail(who.email));
     }
-    // The new organisation takes the name given, or the partner's own. Its short code comes from that name.
+    // The new organisation takes the name given, or the partner's own.
     const orgName = typeof b["orgName"] === "string" && b["orgName"].trim() !== "" ? b["orgName"].trim().replace(/\s+/g, " ").slice(0, 100) : partner.name;
-    let id = slug(orgName);
-    for (let n = 2; orgs.includes(id) || id === PLATFORM_ORG; n++) id = `${slug(orgName)}-${n}`;
+    const id = orgCode(orgName, [...orgs, PLATFORM_ORG]); // Rule (DECISIONS 448): a short code from the name, never the whole name
     const logins: Login[] = admins.map((l) => ({ email: l.email, name: l.name, role: "admin", hash: l.hash, ...(l.mustChange ? { mustChange: true } : {}) }));
     // Rule (DECISIONS 439): the new organisation starts with the same features switched on or off as the organisation that funds it, so it has the same pages to work with.
     const fresh: OrgConfig = { ...defaultConfig(), orgName, orgKind: config.orgKind ?? "production", crm: { kind: "upload" }, logins, ...(config.features ? { features: config.features } : {}) };
