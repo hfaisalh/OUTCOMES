@@ -1341,3 +1341,8 @@ button.ru-tile{font:inherit;text-align:left;cursor:pointer}
 .sup-ask{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.sup-ask .wf-field{margin:0;flex:1 1 240px;max-width:360px}
 /* The steps of a test world as they finish (DECISIONS 438) */
 .pf-world{margin:10px 0;padding:10px 14px 10px 32px;background:var(--accent-bg);border-radius:10px;font-size:12.5px}.pf-world li{margin:3px 0}
+/* Deleting a sandbox from the platform console (DECISIONS 440) */
+.pf-danger{margin-top:16px;padding:12px 14px;border:1px solid #e3b4b4;border-radius:10px;background:rgba(210,59,59,.04)}.pf-danger h3{margin:0 0 4px;color:#b02a2a}
+.pf-del{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:8px}.pf-del .wf-field{margin:0;flex:1 1 260px;max-width:360px}
+.pf-del .danger{border-color:#d23b3b;color:#b02a2a;background:none}.pf-del .danger:hover{background:rgba(210,59,59,.1)}
+.pf-check{display:flex;gap:8px;align-items:flex-start;margin:6px 0}

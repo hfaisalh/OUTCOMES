@@ -131,6 +131,7 @@ export interface Store {
   redactChanges(org: string, beneficiaryId: string, enrolmentIds: string[]): Promise<void>; // blanks the logged records of an erased beneficiary and their enrolments (DECISIONS 240), keeping that something happened
   listChanges(org: string, limit: number, key?: string): Promise<ChangeEntry[]>; // newest first, optionally only one gift or record
   listOrgs(): Promise<string[]>; // organisations that have a setup, for the scheduled pick-up
+  deleteOrg(org: string): Promise<void>; // removes one organisation completely: its setup, gifts, records, audits and change log (DECISIONS 440). Cannot be undone. The caller decides whether it may
   useLaunchId(jti: string, expiresAtSeconds: number, nowSeconds: number): Promise<boolean>; // true the first time only
 }
 
@@ -199,6 +200,7 @@ export function memoryStore(): Store {
     },
     async listChanges(org, limit, key) { return structuredClone((changes.get(org) ?? []).filter((e) => key === undefined || e.key === key).reverse().slice(0, limit)); },
     async listOrgs() { return [...configs.keys()]; },
+    async deleteOrg(org) { for (const m of [configs, orders, reviews, runs, audits, triage, changes]) m.delete(org); },
     async useLaunchId(jti, expiresAt, now) {
       for (const [id, exp] of launchIds) if (exp <= now) launchIds.delete(id); // forget old ones
       if (launchIds.has(jti)) return false;

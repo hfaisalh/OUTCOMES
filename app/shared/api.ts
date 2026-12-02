@@ -105,7 +105,7 @@ export type FunderScreen = import("../../modules/29-proposals/funder-view").Fund
 export const loadFunder = () => call<FunderScreen>("/api/outcomes");
 export const funderAnswer = (body: Record<string, unknown>) => call<FunderScreen>("/api/outcomes", { method: "POST", body });
 // Switch between the staff view and a partner's view, for testing (DECISIONS 255). An empty id goes back to staff.
-export interface PlatformOrg { id: string; name: string; kind: "production" | "test"; gifts: number; users: number; partners: number; features: Record<string, boolean>; lastPickup: string; lastRun: string; metrics?: import("../../modules/20-platform/org-metrics").OrgMetrics }
+export interface PlatformOrg { linked?: { id: string; name: string }[]; id: string; name: string; kind: "production" | "test"; gifts: number; users: number; partners: number; features: Record<string, boolean>; lastPickup: string; lastRun: string; metrics?: import("../../modules/20-platform/org-metrics").OrgMetrics }
 export interface PlatformLogEntry { at: string; by: string; action: string; org: string; note: string }
 const platformCall = <T>(body: Record<string, unknown>) => call<T>("/api/owner-login", { method: "POST", body });
 export const platformOrgs = () => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-orgs" });
@@ -127,6 +127,8 @@ export const switchSide = () => platformCall<{ ok: boolean }>({ action: "switch-
 // A test world (DECISIONS 438): made one step at a time, each answer naming the next step.
 export const platformWorldStep = (step: string, world?: number) => platformCall<{ world: number; done: string; words: string; next?: string }>({ action: "platform-world-step", step, ...(world ? { world } : {}) });
 export const platformLinkChange = (body: Record<string, unknown>) => platformCall<PlatformLinks>(body);
+// Deletes a sandbox for good (DECISIONS 440): the short code typed again, and whether the sandboxes that are its super partners go too.
+export const platformDeleteOrg = (org: string, confirm: string, linked: boolean) => platformCall<{ orgs: PlatformOrg[]; deleted: string[] }>({ action: "platform-delete-org", org, confirm, linked });
 export const platformFeature = (org: string, id: string, on: boolean) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-feature", org, id, on });
 export const userAction = (body: Record<string, unknown>) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body });
 export const changePassword = (current: string, next: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "password-change", current, next } });

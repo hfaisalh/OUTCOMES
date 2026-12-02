@@ -118,6 +118,11 @@ export function pgStore(query: Query): Store {
     async listOrgs() {
       return (await query("SELECT org FROM org_config ORDER BY org", [])).map((r) => r["org"] as string);
     },
+    // Rule (DECISIONS 440): every table that holds the organisation, its setup last, so a deletion that stops half way still shows the organisation and can be done again.
+    async deleteOrg(org) {
+      for (const t of ["work_orders", "review", "runs", "audits", "triage", "change_log", ...TABLES, "org_config"]) await query(`DELETE FROM ${t} WHERE org = $1`, [org]);
+      seen.delete(org);
+    },
     async useLaunchId(jti, expiresAt, now) {
       await query("DELETE FROM used_launch WHERE expires_at <= $1", [now]);
       const rows = await query("INSERT INTO used_launch (jti, expires_at) VALUES ($1, $2) ON CONFLICT (jti) DO NOTHING RETURNING jti", [jti, expiresAt]);

@@ -21,6 +21,7 @@ import { DEMO_ORG, OWNER_ORG } from "./handlers.js";
 import { resolvedFeatures, setFeature } from "../20-platform/features.js";
 import { layersOf, orgPrivilegesApi, privilegesApi, withException } from "./privileges-handler.js";
 import { linksApi, superOrgApi, switchSide } from "./super-handler.js";
+import { deleteOrgApi, linkedSandboxes } from "./org-delete-handler.js";
 import { worldApi } from "./world-handler.js";
 import { addedIdsOf } from "../30-privileges/role-sets.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
@@ -172,19 +173,20 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   // Rule: a platform change is written to the organisation it concerns, and to the platform's own log, so both can be read.
   const log = async (org: string, action: string, note: string): Promise<void> => { for (const where of org === PLATFORM_ORG ? [PLATFORM_ORG] : [org, PLATFORM_ORG]) try { await d.store.addChanges(where, [{ at, by: `${c.name} (platform)`, action, section: "platform", key: org, change: "added", record: { note: where === PLATFORM_ORG && org !== PLATFORM_ORG ? `${org}: ${note}` : note } }]); } catch (e) { console.error("platform change not logged", e); } };
   const summaries = async () => {
-    const out = [];
+    const out = [], linked = await linkedSandboxes(d); // the sandboxes that are super partners of each organisation (DECISIONS 440)
     for (const org of (await d.store.listOrgs()).filter((o) => o !== PLATFORM_ORG)) {
       const cfg = await d.store.getConfig(org);
       const run = await d.store.getRun(org).catch(() => undefined);
       const wos = await d.store.listWorkOrders(org);
       // Rule (DECISIONS 423): the OUTCOMES administrator's dashboard: counts and dates only, never a person or an amount.
       const metrics = orgMetrics({ workOrders: wos, ...(cfg?.assignments ? { assignments: cfg.assignments } : {}), ...(cfg?.progress ? { progress: cfg.progress as never } : {}), projects: cfg?.projects ?? [], ...(cfg?.beneficiaries ? { beneficiaries: cfg.beneficiaries } : {}), ...(cfg?.proposals ? { proposals: cfg.proposals } : {}), logins: cfg?.logins ?? [] });
-      out.push({ id: org, name: cfg?.orgName ?? org, kind: cfg?.orgKind ?? "production", gifts: wos.length, users: (cfg?.logins ?? []).length, partners: (cfg?.projects ?? []).length, features: resolvedFeatures(cfg?.features), lastPickup: run?.lastSuccessAt ?? "", lastRun: cfg?.autoLast?.at ?? "", metrics });
+      out.push({ ...(linked[org] ? { linked: linked[org] } : {}), id: org, name: cfg?.orgName ?? org, kind: cfg?.orgKind ?? "production", gifts: wos.length, users: (cfg?.logins ?? []).length, partners: (cfg?.projects ?? []).length, features: resolvedFeatures(cfg?.features), lastPickup: run?.lastSuccessAt ?? "", lastRun: cfg?.autoLast?.at ?? "", metrics });
     }
     return out;
   };
   if (b["action"] === "platform-orgs") return json(200, { orgs: await summaries() });
   if (typeof b["action"] === "string" && b["action"].startsWith("platform-link")) return linksApi(b, d, log);
+  if (b["action"] === "platform-delete-org") { const r = await deleteOrgApi(b, d, log); return "deleted" in r ? json(200, { ok: true, deleted: r.deleted, orgs: await summaries() }) : r; } // a sandbox, with everything in it (DECISIONS 440)
   if (b["action"] === "platform-world-step") return worldApi(b, d, log); // a test world, one step at a time (DECISIONS 438)
   if (typeof b["action"] === "string" && b["action"].startsWith("platform-privilege")) return privilegesApi(b, d, (note) => log(PLATFORM_ORG, "platform-privileges", note));
   // The platform's own activity, newest first, and the platform administrators (names and emails only, never a password or hash).

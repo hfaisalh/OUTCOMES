@@ -87,3 +87,33 @@ describe("a test world", () => {
     expect((cfg.progress?.records ?? []).some((p) => keys.has(p.key) && p.id === "complete")).toBe(true); // the first is taken to complete
   });
 });
+
+describe("deleting a sandbox from the platform console (decision 440)", () => {
+  const pf = async () => { const pat = cookieOf(await handleSignIn(post({ email: "pat@platform.org", password: "a-long-invented-password" }), d)); return cookieOf(await handleSignIn(post({ action: "switch-org", org: "_platform" }, pat), d)); };
+  const del = async (body: Record<string, unknown>) => handleSignIn(post({ action: "platform-delete-org", ...body }, await pf()), d);
+  it("refuses a production organisation, a wrong confirmation, the owner's organisation and the platform's own place", async () => {
+    await d.store.putConfig("live-org", { ...defaultConfig(), orgName: "Live", orgKind: "production" } as never);
+    expect((await del({ org: "live-org", confirm: "live-org" })).status).toBe(400);
+    expect((await del({ org: funder, confirm: "wrong" })).status).toBe(400);
+    expect((await del({ org: "mwf", confirm: "mwf" })).status).toBe(400);
+    expect((await del({ org: "_platform", confirm: "_platform" })).status).toBe(400);
+    expect(await d.store.listOrgs()).toEqual(expect.arrayContaining([funder, own, "live-org"]));
+  });
+  it("tells the organisations list which sandboxes are its super partners", async () => {
+    const orgs = ((await handleSignIn(post({ action: "platform-orgs" }, await pf()), d)).body as { orgs: { id: string; linked?: { id: string }[] }[] }).orgs;
+    expect(orgs.find((o) => o.id === funder)?.linked?.map((x) => x.id)).toEqual([own]);
+  });
+  it("deletes a whole test world in one step: both sandboxes, everything in them, and their link", async () => {
+    const r = await del({ org: funder, confirm: funder, linked: true });
+    expect(r.status).toBe(200);
+    expect((r.body as { deleted: string[] }).deleted).toEqual([funder, own]);
+    expect(await d.store.listOrgs()).not.toEqual(expect.arrayContaining([funder]));
+    expect(await d.store.getConfig(own)).toBeNull();
+    expect(await d.store.listWorkOrders(funder)).toEqual([]);
+    expect(await d.store.listWorkOrders(own)).toEqual([]);
+    expect((await d.store.getConfig("_platform"))?.links?.records).toEqual([]);
+    expect((await d.store.listChanges("_platform", 5)).some((e) => String((e.record as { note?: string }).note).includes("Deleted 2 sandboxes"))).toBe(true);
+    expect(await d.store.listOrgs()).toContain("live-org"); // nothing else was touched
+  });
+});
+

@@ -1798,3 +1798,16 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - A test world's funding sandbox had no staff to try roles with. It now has one sample person for each staff role.
 - Still open, found in the same pass: the footer says "Live data from your CRM" in a sandbox that has no CRM; the super partner's sandbox holds a sample partner with the super partner's own name, because both use the same sample set; delegated gifts are not marked in the super partner's Gifts list; a test world cannot be removed from the console.
 
+440. (02/12/26) A sandbox can be deleted from the platform console (Faisal: test worlds cannot stay parked in the Organisations list forever, and a customer's sandbox will be made and deleted as the customer decides).
+- **Delete this sandbox** is at the foot of an organisation's Details on the platform console. It removes the organisation with everything in it: its setup, gifts, records, people and history.
+- Rule: only a sandbox can be deleted. A production organisation is never offered Delete and the server refuses it, as it refuses `mwf` and the platform's own records. Removing a production organisation stays a developer's job, with a backup first.
+- Rule: the short code must be typed to confirm, and the server checks it again.
+- A sandbox that is the super partner of the one being deleted can go in the same step (ticked by default), so a whole test world is removed at once. A production organisation linked the same way is never touched. Every super partner link into or out of a deleted sandbox is removed.
+- The deletion is written to the platform's Activity with who did it. It cannot be undone.
+- Tested by the server tests and by a click-through on this machine over a throwaway store. Not yet run on the live database.
+
+441. (02/12/26) One Organisations table on the platform console (Faisal: can these two tables not be merged in one).
+- The figures table (Across organisations) and the list of organisations were two tables with the same rows. They are now one: the organisation with its Sandbox or Production mark, Gifts, Assigned, Complete, Partners, Beneficiaries, Proposals, People, Last sign-in, Last CRM pick-up, then Details and Open.
+- The eight total tiles stay above it. Sandboxes are still left out of the totals; the explanation is on the small "i" beside the heading.
+- "Last automatic run" moved into an organisation's Details, to keep the table to one screen width.
+

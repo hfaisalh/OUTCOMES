@@ -5,7 +5,7 @@
  * Who calls it: app/main.ts, when the session is in the platform place. Depends on: the feature registry (modules/20-platform/features.ts), the switch component and the types in app/shared/api.ts. Pure: it takes the screen state and returns HTML.
  * Data flow: the buttons are handled in app/platform/platform-events.ts, which asks the server and draws again from its answer.
  * Rule: its buttons are marked data-plat and its fields plat-, never pf-, which belongs to the partner window and reacts to clicks anywhere on the page (DECISIONS 376).
- * UX: one table of the organisations, a test organisation marked in words as well as colour, every feature switch with its name beside it, and one panel at a time for details or for making an organisation.
+ * UX: one table of the organisations with their figures (DECISIONS 441), the totals as short tiles above it, a test organisation marked in words as well as colour, every feature switch with its name beside it, and one panel at a time for details or for making an organisation.
  */
 
 import { introHtml } from "../shared/intro";
@@ -15,7 +15,7 @@ import { shortDateTime } from "../shared/dates";
 import { inviteCardHtml, type Invite } from "../users/invite";
 import { signInLink } from "../users/users-page";
 import { switchHtml } from "../shared/switch";
-import { platformDashboardHtml } from "./platform-dashboard";
+import { FIGURE_HEADS, figureCells, platformTilesHtml, TOTALS_NOTE } from "./platform-dashboard";
 import { linksHtml } from "./links-page";
 import { linksUi } from "./links-ui";
 import { privilegesHtml } from "./privileges-page";
@@ -29,10 +29,9 @@ export const noPlatformUi = (): PlatformUi => ({ world: [], worldBusy: false, ta
 const when = (iso: string): string => (iso === "" ? '<span class="muted">Never</span>' : esc(shortDateTime(iso)));
 const names = (o: PlatformOrg): string => `<b>${esc(o.name)}</b>${o.name === o.id ? "" : `<div class="muted">${esc(o.id)}</div>`}`;
 
-const row = (o: PlatformOrg, open: boolean): string => `<tr${open ? ' class="on"' : ""}><th scope="row">${names(o)}</th>
-  <td>${o.kind === "test" ? '<span class="pill review">Sandbox</span>' : '<span class="pill ready">Production</span>'}</td>
-  <td class="num">${o.gifts}</td><td class="num">${o.users}</td><td class="num">${o.partners}</td>
-  <td>${when(o.lastPickup)}</td><td>${when(o.lastRun)}</td>
+// Rule (DECISIONS 441): one row an organisation, in one table: what it is, its figures, when it was last used, and its buttons. The last automatic run is in its details.
+const row = (o: PlatformOrg, open: boolean): string => `<tr${open ? ' class="on"' : ""}><th scope="row">${names(o)} ${o.kind === "test" ? '<span class="pill review">Sandbox</span>' : '<span class="pill ready">Production</span>'}</th>
+  ${figureCells(o)}<td>${when(o.lastPickup)}</td>
   <td class="pf-btns"><button type="button" data-plat="details" data-org="${esc(o.id)}" aria-expanded="${open}">Details</button> <button type="button" class="primary" data-action="switch-org" data-org="${esc(o.id)}">Open</button></td></tr>`;
 
 function detail(o: PlatformOrg, d: Detail): string {
@@ -42,10 +41,21 @@ function detail(o: PlatformOrg, d: Detail): string {
       <label class="wf-field"><span>Name</span><input id="plat-dname" value="${esc(o.name)}" autocomplete="off"></label>
       <label class="wf-field"><span>Kind</span><select id="plat-dkind"><option value="production"${o.kind === "production" ? " selected" : ""}>Production: real data</option><option value="test"${o.kind === "test" ? " selected" : ""}>Sandbox: invented data only</option></select></label>
       <p class="muted">Sample data can only be loaded in a sandbox.</p>
+      <p class="muted">Last automatic run: ${when(o.lastRun)}</p>
       <div class="actions"><button class="primary" type="button" data-plat="save" data-org="${esc(o.id)}">Save</button></div></div>
       <div><h3>Features</h3><div class="pf-feats">${FEATURES.map((f) => `<div>${switchHtml({ label: f.label, on: o.features[f.id] === true, attrs: `data-plat-feature="${esc(o.id)}|${esc(f.id)}"`, hint: f.what })}</div>`).join("")}</div>
         <p class="muted">A feature switched off is hidden from this organisation and changes none of its data.</p></div></div>
-    <h3>People with an account</h3>${people}</section>`;
+    <h3>People with an account</h3>${people}${removal(o)}</section>`;
+}
+
+// Rule (DECISIONS 440): only a sandbox can be deleted here, with its short code typed again. A test world goes in one step: the sandboxes that are its super partners can go with it.
+function removal(o: PlatformOrg): string {
+  if (o.kind !== "test") return `<h3>Delete</h3><p class="muted">A production organisation cannot be deleted here. To remove a sandbox, it must be marked as a sandbox above.</p>`;
+  const linked = o.linked ?? [];
+  return `<div class="pf-danger"><h3>Delete this sandbox</h3>
+    <p class="muted">Removes <b>${esc(o.name)}</b> with everything in it: its gifts, records, people and history. It cannot be undone.</p>
+    ${linked.length ? `<label class="pf-check"><input type="checkbox" id="plat-del-linked" checked> Also delete the sandbox${linked.length === 1 ? "" : "es"} that ${linked.length === 1 ? "is its super partner" : "are its super partners"}: ${linked.map((x) => esc(x.name)).join(", ")}</label>` : ""}
+    <div class="pf-del"><label class="wf-field"><span>Type its short code, <b>${esc(o.id)}</b>, to confirm</span><input id="plat-del" autocomplete="off"></label><button type="button" class="danger" data-plat="delete" data-org="${esc(o.id)}">Delete the sandbox</button></div></div>`;
 }
 
 const form = (): string => `<form class="card pf-form" data-plat="create-form" aria-labelledby="pf-ch"><h2 id="pf-ch">Make an organisation</h2>
@@ -76,9 +86,9 @@ export function platformPage(ui: PlatformUi): string {
   return `${head}
     ${ui.message ? `<div class="note" role="status">${esc(ui.message)}</div>` : ""}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
     ${ui.invite ? inviteCardHtml(ui.invite, signInLink(), "data-plat") : ""}
-    ${ui.loaded ? platformDashboardHtml(ui.orgs) : ""}
-    <div class="card"><div class="pf-head"><h2>Organisations <span class="muted">(${ui.orgs.length})</span></h2><span class="actions"><button type="button" data-plat="world"${ui.worldBusy ? " disabled" : ""} title="Two sandboxes filled with invented data: a funding organisation and its super partner, with gifts at every stage">${ui.worldBusy ? "Making the test world…" : "Make a test world"}</button><button class="primary" type="button" data-plat="new">Make an organisation</button></span></div>
+    <div class="card pfd"><div class="pf-head"><h2 title="${TOTALS_NOTE}">Organisations <span class="muted">(${ui.orgs.length})</span> <span class="pv-i" aria-hidden="true">i</span><span class="sr-only">${TOTALS_NOTE}</span></h2><span class="actions"><button type="button" data-plat="world"${ui.worldBusy ? " disabled" : ""} title="Two sandboxes filled with invented data: a funding organisation and its super partner, with gifts at every stage">${ui.worldBusy ? "Making the test world…" : "Make a test world"}</button><button class="primary" type="button" data-plat="new">Make an organisation</button></span></div>
       ${ui.world.length ? `<ol class="pf-world" aria-live="polite">${ui.world.map((w) => `<li>${esc(w)}</li>`).join("")}</ol>` : ""}
-      ${!ui.loaded ? '<div class="empty">Loading the organisations.</div>' : ui.orgs.length === 0 ? '<div class="empty">No organisation yet.</div>' : `<div class="tablewrap"><table class="pf-table"><thead><tr><th>Organisation</th><th>Kind</th><th class="num">Gifts</th><th class="num">People</th><th class="num">Partners</th><th>Last CRM pick-up</th><th>Last automatic run</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${ui.orgs.map((o) => row(o, o.id === ui.detail?.id)).join("")}</tbody></table></div>`}</div>
+      ${ui.loaded ? platformTilesHtml(ui.orgs) : ""}
+      ${!ui.loaded ? '<div class="empty">Loading the organisations.</div>' : ui.orgs.length === 0 ? '<div class="empty">No organisation yet.</div>' : `<div class="tablewrap"><table class="pf-table"><thead><tr><th>Organisation</th>${FIGURE_HEADS}<th>Last CRM pick-up</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${ui.orgs.map((o) => row(o, o.id === ui.detail?.id)).join("")}</tbody></table></div>`}</div>
     ${ui.detail && open ? detail(open, ui.detail) : ""}${ui.creating ? form() : ""}`;
 }

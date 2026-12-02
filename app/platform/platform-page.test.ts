@@ -12,7 +12,8 @@ describe("the platform console", () => {
     expect(html).toContain("Alpha Trust");
     expect(html).toContain('<span class="pill review">Sandbox</span>');
     expect(html).toContain("Last CRM pick-up");
-    expect(html).toContain('<span class="muted">Never</span>'); // the automatic run has not happened
+    expect(html.match(/<table/g)?.length).toBe(1); // one table of organisations, figures and all (decision 441)
+    expect(html).toContain('<span class="pill ready">Production</span>');
     expect(html).toContain('data-plat="details" data-org="alpha"');
     expect(html).toContain('data-action="switch-org" data-org="beta-test"');
     expect(html).toContain("shows no gifts, beneficiaries or donors");
@@ -75,5 +76,23 @@ describe("the invitation for a new organisation's administrator (decision 377)",
     const busy = platformPage(loaded({ worldBusy: true, world: ["Funding sandbox made.", "Its gifts were taken through."] }));
     expect(busy).toMatch(/data-plat="world" disabled[^>]*>Making the test world/);
     expect(busy).toContain("<li>Funding sandbox made.</li><li>Its gifts were taken through.</li>");
+  });
+  it("lets a sandbox be deleted with its short code typed again, a test world in one step, and never a production organisation (decision 440)", () => {
+    const sandbox = platformPage(loaded({ orgs: [org({ id: "world1", name: "Test world 1: Funding organisation", kind: "test", linked: [{ id: "sample-care-partners", name: "Test world 1: Sample Care Partners (super partner)" }] })], detail: { id: "world1", loaded: true, people: [] } }));
+    expect(sandbox).toContain("Delete this sandbox");
+    expect(sandbox).toContain('id="plat-del"');
+    expect(sandbox).toContain('data-plat="delete" data-org="world1"');
+    expect(sandbox).toContain('id="plat-del-linked" checked');
+    expect(sandbox).toContain("Test world 1: Sample Care Partners (super partner)");
+    const live = platformPage(loaded({ orgs: [org()], detail: { id: "alpha", loaded: true, people: [] } }));
+    expect(live).toContain("A production organisation cannot be deleted here.");
+    expect(live).not.toContain('data-plat="delete"');
+  });
+  it("shows each organisation's figures in the same row as its buttons, and its last automatic run in its details (decision 441)", () => {
+    const m = { gifts: 32, recurring: 20, assigned: 25, complete: 3, partners: 6, activePartners: 5, served: 83, funders: 2, proposals: 4, people: { organisation: 1, partner: 6, funder: 6 }, lastSignIn: "2026-12-01T21:29:00Z" };
+    const html = platformPage(loaded({ orgs: [org({ metrics: m })], detail: { id: "alpha", loaded: true, people: [] } }));
+    expect(html).toContain('<td class="num">32</td><td class="num">78%</td><td class="num">9%</td><td class="num">5 of 6</td><td class="num">83</td><td class="num">4</td><td class="num">1 / 6 / 6</td>');
+    expect(html).toContain("Last automatic run:");
+    expect(html).toContain("The totals leave sandboxes out.");
   });
 });

@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { platformDashboardHtml } from "../../app/platform/platform-dashboard";
+import { platformTilesHtml } from "../../app/platform/platform-dashboard";
 import { orgMetrics, totalsOf } from "./org-metrics";
 
 const m = orgMetrics({
@@ -33,10 +33,10 @@ describe("an organisation's figures", () => {
 });
 
 describe("the dashboard", () => {
-  it("leaves sandboxes out of the totals and says so", () => {
-    const html = platformDashboardHtml([{ id: "a", name: "Live Org", kind: "production", metrics: m } as never, { id: "b", name: "Test Org", kind: "test", metrics: m } as never]);
+  it("leaves sandboxes out of the totals and says so, on tiles of one or two words (decisions 432, 441)", () => {
+    const html = platformTilesHtml([{ id: "a", name: "Live Org", kind: "production", metrics: m } as never, { id: "b", name: "Test Org", kind: "test", metrics: m } as never]);
     expect(html).toContain("1 sandbox not counted");
-    expect(html).toContain('Test Org</b> <span class="pill unrouted">Sandbox</span>');
-    expect(html).toMatch(/title="Gifts to fulfil, [^"]*"><b>2<\/b><span>Gifts<\/span>/); // one or two words on the tile, the detail on hover (decision 432)
+    expect(html).toMatch(/title="Gifts to fulfil, [^"]*"><b>2<\/b><span>Gifts<\/span>/);
+    expect(html).not.toContain("<table"); // the organisations themselves are one table, on the page
   });
 });

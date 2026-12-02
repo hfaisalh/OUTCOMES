@@ -6,7 +6,7 @@
  * Data flow: a click asks the server, which answers with the fresh list of organisations; the list is kept in `platformUi` and the page is drawn again. Nothing is kept in the browser.
  */
 
-import { platformAdmins, platformCreateOrg, platformFeature, platformLog, platformOrgs, platformPeople, platformUpdateOrg, platformWorldStep } from "./../shared/api";
+import { platformAdmins, platformCreateOrg, platformDeleteOrg, platformFeature, platformLog, platformOrgs, platformPeople, platformUpdateOrg, platformWorldStep } from "./../shared/api";
 import { shell } from "../shell";
 import { noPlatformUi } from "./platform-page";
 import { loadLinks } from "./links-events";
@@ -59,6 +59,11 @@ document.addEventListener("click", (e) => {
     if (platformUi.detail?.id === id) { platformUi.detail = null; return shell.draw(); }
     platformUi.detail = { id, people: [], loaded: false }; platformUi.creating = false; shell.draw();
     void platformPeople(id).then((r) => { if (platformUi.detail?.id === id) { platformUi.detail = { id, people: r.people, loaded: true }; shell.draw(); } }).catch(fail);
+  }
+  else if (what === "delete") {
+    const id = b.dataset.org ?? "";
+    void platformDeleteOrg(id, value("plat-del").trim(), (document.getElementById("plat-del-linked") as HTMLInputElement | null)?.checked === true)
+      .then(async (r) => { platformUi.orgs = r.orgs; platformUi.detail = null; platformUi.message = r.deleted.length === 1 ? "The sandbox was deleted." : `${r.deleted.length} sandboxes were deleted.`; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
   }
   else if (what === "save") {
     const id = b.dataset.org ?? "";
