@@ -80,6 +80,18 @@ describe("making a partner a super partner, from its profile", () => {
     expect(made?.orgName).toBe("Care Network");
     expect(made?.logins?.map((l) => [l.email, l.role, l.mustChange])).toEqual([["cy@care.org", "admin", true]]);
   });
+  it("lets the organisation that asked withdraw while it is pending, and never once it is accepted (decision 446)", async () => {
+    const ada = await signIn("ada@alpha.org");
+    await org(ada, { action: "super-request", partnerId: "p2", code: "gamma" });
+    expect((await org(await signIn("gus@gamma.org"), { action: "super-withdraw", partnerId: "p2" })).status).toBe(400); // not the one that asked
+    expect((await org(ada, { action: "super-withdraw", partnerId: "p2" })).status).toBe(200);
+    expect((await read(ada)).links?.partners ?? []).toEqual([]);
+    expect((await read(await signIn("gus@gamma.org"))).links?.requests ?? []).toEqual([]);
+    expect((await d.store.listChanges("gamma", 5)).some((e) => String((e.record as { note?: string }).note).includes("withdrew its request"))).toBe(true);
+    // An accepted link (its own organisation is approved at once) cannot be withdrawn here.
+    await make();
+    expect((await org(ada, { action: "super-withdraw", partnerId: "p1" })).status).toBe(400);
+  });
   it("asks an organisation that exists by its short code, which becomes a super partner only once its administrator accepts", async () => {
     const ada = await signIn("ada@alpha.org");
     expect((await org(ada, { action: "super-request", partnerId: "p2", code: "nowhere" })).status).toBe(400);

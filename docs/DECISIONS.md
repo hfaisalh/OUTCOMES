@@ -1831,7 +1831,7 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Orange, "Pending approval" with the organisation's name: an existing organisation was asked and its administrator has not accepted yet.
 - Green, "Approved" with the organisation's name: it is a super partner. Giving a partner its own organisation is approved at once, since no one else has to accept.
 - Rule: the state is said by position, colour and words together, never colour alone. A refusal (a wrong short code) is said inside the popup, which stays open.
-- Rule, unchanged: the organisation cannot remove a link, so an orange or green switch is locked and says that the OUTCOMES administrator removes it on Platform settings, Links. Withdrawing a pending request from here is not built.
+- Rule, unchanged: the organisation cannot remove a link, so an orange or green switch is locked and says that the OUTCOMES administrator removes it on Platform settings, Links. Withdrawing a pending request came with decision 446.
 
 445. (02/12/26) A super partner is made in one place, the new partner's screen included (Faisal: the switch should be on the new partner screen, and "Give it its own organisation" should ask for what the organisation needs: its name and its user).
 - The popup's "It has no organisation yet" now asks for the **organisation's name** (empty means the partner's own name). Its short code comes from that name.
@@ -1839,4 +1839,9 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The **Super partner switch is on the New partner screen** too. There the popup's buttons read "Save the partner and ..." and do both: the partner is saved first, then made a super partner. If the save is refused, nothing else happens.
 - Rule: what was typed in the popup for a new partner is kept only between the click and the answer to the save, then dropped, so a temporary password is never held longer.
 - Rule, as on Users: OUTCOMES does not email the person; the administrator passes the temporary password on.
+
+446. (02/12/26) A pending super partner request can be withdrawn (Faisal: one side says pending, the other says withdraw, with an "are you sure" popup).
+- While the switch is orange, **Withdraw** is beside "Pending approval". It opens a popup that asks first: **Keep it** or **Yes, withdraw**.
+- Withdrawing removes the request: the switch goes off, the request leaves the other organisation's screen, and both organisations' histories say so. The partner can be asked again later.
+- Rule: only the organisation that asked can withdraw, and only while pending. An approved (green) link stays locked: only the OUTCOMES administrator removes it, on Platform settings, Links.
 

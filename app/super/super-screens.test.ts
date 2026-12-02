@@ -82,6 +82,12 @@ describe("the Super partner switch in a partner's window, and its popup (decisio
     expect(sw).toContain('class="sup-sw pending"');
     expect(sw).toContain("Pending approval: Beta Relief");
     expect(sw).toMatch(/checked disabled/);
+    // Withdraw is beside it, and asks first (decision 446).
+    expect(sw).toContain('data-sup-org="withdraw-open" data-partner="p1"');
+    const sure = superPopup(asked, "p1", []);
+    expect(sure).toContain("Withdraw the request?");
+    expect(sure).toContain('data-sup-org="withdraw" data-partner="p1">Yes, withdraw</button>');
+    expect(sure).toContain(">Keep it</button>");
   });
   it("is on and green, in words Approved, once it is a super partner, with no popup and nothing left to press", () => {
     const sw = superSwitch(approved, "p1");
@@ -89,7 +95,6 @@ describe("the Super partner switch in a partner's window, and its popup (decisio
     expect(sw).toContain("Approved: Beta Relief");
     expect(sw).not.toContain("data-sup-org");
     expect(superPopup(approved, "p1", [])).toBe("");
-    expect(superPopup(asked, "p1", [])).toBe("");
   });
 });
 

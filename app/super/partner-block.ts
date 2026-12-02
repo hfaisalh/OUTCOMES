@@ -5,7 +5,7 @@
  * Who calls it: app/partners/partner-window.ts, in the window's heading. Depends on: the organisation's super partner links as the server sent them (View.superLinks), the shared switch and esc. Pure: the links and the partner in, HTML out.
  * Data flow: the switch and the popup's buttons are handled in app/super/super-events.ts, which asks the server and reads everything again, so the switch is redrawn orange or green.
  *
- * UX: one switch says the state by position, colour and words together (never colour alone); the details are asked in a popup only when wanted, so the profile stays short; the popup is a native dialog, so focus is kept inside it and Escape closes it; a link cannot be removed by the organisation, so an orange or green switch is locked and says who can remove it.
+ * UX: one switch says the state by position, colour and words together (never colour alone); the details are asked in a popup only when wanted, so the profile stays short; the popup is a native dialog, so focus is kept inside it and Escape closes it; an approved link cannot be removed by the organisation, so a green switch is locked and says who can remove it; a pending one has Withdraw beside it, which asks first (DECISIONS 446).
  */
 
 import type { View } from "../shared/pages";
@@ -22,7 +22,7 @@ export function superSwitch(links: View["superLinks"], partnerId: string): strin
   const mine = mineOf(links, partnerId);
   if (!mine) return `<span class="sup-sw">${switchHtml({ label: "Super partner", on: false, attrs: `data-sup-org="open" data-partner="${esc(partnerId)}" aria-haspopup="dialog"`, hint: "Switch on to make this partner a super partner: a partner that runs its own organisation on OUTCOMES" })}</span>`;
   const pending = mine.pending === true;
-  return `<span class="sup-sw ${pending ? "pending" : "approved"}">${switchHtml({ label: "Super partner", on: true, disabled: true, hint: LOCKED })}<span class="pill ${pending ? "unrouted" : "ready"}" title="${pending ? `${esc(mine.name)} has been asked. It is a super partner once that organisation's administrator accepts.` : `Runs its own organisation, ${esc(mine.name)}. For each batch it chooses to deliver the work itself or to delegate it to its own partners.`}">${pending ? "Pending approval" : "Approved"}: ${esc(mine.name)}</span></span>`;
+  return `<span class="sup-sw ${pending ? "pending" : "approved"}">${switchHtml({ label: "Super partner", on: true, disabled: true, hint: LOCKED })}<span class="pill ${pending ? "unrouted" : "ready"}" title="${pending ? `${esc(mine.name)} has been asked. It is a super partner once that organisation's administrator accepts.` : `Runs its own organisation, ${esc(mine.name)}. For each batch it chooses to deliver the work itself or to delegate it to its own partners.`}">${pending ? "Pending approval" : "Approved"}: ${esc(mine.name)}</span>${pending ? `<button type="button" class="linkbtn" data-sup-org="withdraw-open" data-partner="${esc(partnerId)}" aria-haspopup="dialog">Withdraw</button>` : ""}</span>`;
 }
 
 // --- The popup the switch opens ---
@@ -30,7 +30,13 @@ export function superSwitch(links: View["superLinks"], partnerId: string): strin
 // `admins` are the names of the partner's administrators. `partnerId` is NEW_PARTNER while the partner is still being made: the buttons then save the partner first.
 export const NEW_PARTNER = "new";
 export function superPopup(links: View["superLinks"], partnerId: string, admins: string[]): string {
-  if (mineOf(links, partnerId)) return "";
+  const asked = mineOf(links, partnerId);
+  // Rule (DECISIONS 446): a pending request can be withdrawn by the organisation that made it, after it says it is sure.
+  if (asked?.pending) return `<dialog class="sup-pop" id="sup-pop-${esc(partnerId)}" aria-labelledby="sup-pop-h-${esc(partnerId)}"><h3 id="sup-pop-h-${esc(partnerId)}">Withdraw the request?</h3>
+    <p class="muted"><b>${esc(asked.name)}</b> has not accepted yet. Withdrawing takes the request off its screen and switches Super partner off for this partner. You can ask again later.</p>
+    <p class="note warnnote" id="sup-pop-err-${esc(partnerId)}" role="alert" hidden></p>
+    <div class="actions"><button type="button" data-sup-org="close" data-partner="${esc(partnerId)}">Keep it</button><button type="button" class="danger" data-sup-org="withdraw" data-partner="${esc(partnerId)}">Yes, withdraw</button></div></dialog>`;
+  if (asked) return "";
   const id = esc(partnerId), fresh = partnerId === NEW_PARTNER, save = fresh ? "Save the partner and " : "";
   const field = (key: string, label: string, extra = ""): string => `<label class="wf-field"><span>${label}</span><input id="sup-${key}-${id}" autocomplete="off"${extra}></label>`;
   const who = admins.length ? `<p class="muted">Run by its administrator${admins.length === 1 ? "" : "s"}: <b>${admins.map(esc).join(", ")}</b>, with the same sign-in.</p>`

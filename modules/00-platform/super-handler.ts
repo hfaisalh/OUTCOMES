@@ -124,6 +124,18 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
     return json(200, { ok: true, message: `${partner.name} now has its own organisation. Its administrator signs in as before and can switch between the two.` });
   }
 
+  // Rule (DECISIONS 446): the organisation that asked can withdraw its request while it is still pending. Once accepted, only the platform administrator removes the link.
+  if (b["action"] === "super-withdraw") {
+    const mine = linkOfPartner(links, c.org, typeof b["partnerId"] === "string" ? b["partnerId"] : "");
+    if (!mine) return json(400, { error: "That request was not found." });
+    if (mine.status !== "pending") return json(400, { error: "It has already been accepted, so it cannot be withdrawn here. Ask the OUTCOMES administrator." });
+    await saveLinks(d, removeLink(links, mine.id));
+    const partnerName = (config.projects ?? []).find((p) => p.id === mine.partnerId)?.name ?? "A partner";
+    await note(d, c.org, c.name, "super-withdraw", mine.id, `${partnerName}: the request to its organisation (${mine.downOrg}) was withdrawn`);
+    await note(d, mine.downOrg, `${c.name} (${nameOf(config, c.org)})`, "super-withdraw", mine.id, `${nameOf(config, c.org)} withdrew its request to fund this organisation as its super partner`);
+    return json(200, { ok: true, message: "The request was withdrawn." });
+  }
+
   // The other organisation's administrator answers a request (super-accept, super-decline).
   const asked = requestsFor(links, c.org).find((l) => l.id === b["id"]);
   if (!asked) return json(400, { error: "That request was not found." });
