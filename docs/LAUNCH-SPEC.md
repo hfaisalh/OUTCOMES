@@ -28,6 +28,7 @@ A CRM that wants finer roles can send area permissions as well. As soon as a tok
 |---|---|
 | `outcomes.area.<area>.view` | See the pages of that area |
 | `outcomes.area.<area>.edit` | Make changes in that area (send the `view` one too) |
+| `outcomes.area.<area>.delete` | Remove or erase records in that area (send `view` and `edit` too, DECISIONS 435) |
 
 `<area>` is one of `gifts`, `assignment`, `progress`, `beneficiaries`, `partners`, `proposals`, `setup`. Keep sending `outcomes.view_work_orders` when the person views any area and `outcomes.map_frameworks` when they edit any, since the older checks still read them. The list and what each area covers is in `modules/30-privileges/areas.ts`.
 

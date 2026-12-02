@@ -19,7 +19,7 @@ import { ROLES, roleById } from "../00-platform/roles.js";
 import { PARTNER_ACCESS, partnerAccessOf, partnerPermsFor } from "../13-partner-portal/partner-access.js";
 import { FUNDER_ACCESS, funderAccessOf, funderPermsFor } from "../29-proposals/funder-access.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
-import { fromLegacy, withLegacy } from "./areas.js";
+import { fromLegacy, STEPS, withLegacy } from "./areas.js";
 import { ALWAYS, privilegesOfType, type AccountType } from "./catalogue.js";
 
 // --- Types ---
@@ -47,11 +47,11 @@ const ADMIN = "admin";
 export const isAddedId = (x: unknown): x is string => typeof x === "string" && /^[op]-[a-z0-9-]{1,48}$/.test(x);
 
 // --- The built-in roles of each type ---
-// Rule (DECISIONS 433): a set written before the areas of the work holds the two broad permissions; each is read as the area privileges it stood for. Edit includes View.
+// Rule (DECISIONS 433): a set written before the areas of the work holds the two broad permissions; each is read as the area privileges it stood for. A higher step brings the lower ones: Delete includes Edit, and Edit includes View.
 export function inOrder(type: AccountType, ids: string[]): string[] {
   const all = privilegesOfType(type);
   const wide = new Set(ids.flatMap(fromLegacy));
-  for (const p of all) if (p.ladder?.step === "edit" && wide.has(p.id)) { const view = all.find((v) => v.ladder?.subject === p.ladder?.subject && v.ladder?.step === "view"); if (view) wide.add(view.id); }
+  for (const p of all) if (p.ladder && wide.has(p.id)) for (const lower of all) if (lower.ladder?.subject === p.ladder.subject && STEPS.indexOf(lower.ladder.step) < STEPS.indexOf(p.ladder.step)) wide.add(lower.id);
   return all.map((p) => p.id).filter((id) => wide.has(id));
 }
 function builtIn(type: AccountType): { id: string; name: string; usual: string[] }[] {

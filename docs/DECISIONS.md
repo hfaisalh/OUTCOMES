@@ -1753,3 +1753,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Complete: "Reported to the donor" once a report has gone to the donor. A living sponsorship that carries on round after round is complete once its first report is sent, whatever round it is in.
 - Every gift is counted once in each of the five columns. Names (benefits, partners) show the largest and fold the rest; the last two columns are steps, least done first, in one hue from light to dark. A click on any name or band still opens exactly those gifts.
 - On a narrow screen the chart keeps its width and scrolls sideways inside its card, since five columns do not fit a phone.
+
+435. (02/12/26) A separate Delete level, shown with icons (Faisal: "I think we should have this", and icons for view, edit and delete with the text floating).
+- An area of the work now has four levels: None, View, Edit and Delete. Each includes the ones before it. This replaces "no separate Delete level" in decision 433.
+- A change that takes a record away needs Delete of its area. It is known by its name: one that holds the word remove, erase, delete or clear (`isDeleteAction` in `modules/30-privileges/areas.ts`). Excluding a gift is not a deletion, since nothing is removed.
+- Nothing changes until a role is changed: a role that could change could also remove, so every existing role with Edit holds Delete too. A role changed between decisions 433 and 435 keeps Edit without Delete until someone gives it Delete.
+- On the role screen the level is three icons, an eye, a pencil and a bin, lit up to the level held. Pressing an icon sets that level; pressing the icon of the level already held steps one down, so the eye of a view-only area switches the area off. What each allows in that area floats on hover or keyboard focus and is read out. The Administrator's icons are lit and cannot be pressed.
+- A person's Access panel shows each area as one line: the role's level as icons, a choice for this person (as the role, None, View only, Edit, Edit and delete) and the result. An area set for a person counts as one exception.
+- A page of an area a person only views says "View only" at the top. Its buttons are still shown and the server refuses them; hiding each button is page by page work for later.
+- A partner's screen names the role the person really holds and what it gives now, a changed or added role included.
+- A hover text never changes the pointer. Only something that can be pressed shows the hand. The question-mark cursor is gone from the platform tiles and everywhere else.
+

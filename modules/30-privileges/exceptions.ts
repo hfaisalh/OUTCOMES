@@ -11,7 +11,7 @@
  * - Rule: an exception is kept as the person chose it, even where the role says the same today, so it still holds if the role changes later. It is always shown as "set for this person".
  */
 
-import { fromLegacy } from "./areas.js";
+import { fromLegacy, LEVEL_WORDS, STEPS, type AreaLevel, type AreaStep } from "./areas.js";
 import { privilegesOfType, type AccountType, type Privilege } from "./catalogue.js";
 import { inOrder, roleIdOf, roleSetsOf, sessionPerms, type RoleSet, type SavedPrivileges } from "./role-sets.js";
 
@@ -36,7 +36,11 @@ export function accessRows(type: AccountType, role: unknown, ex: Exceptions | un
   return { role: set, rows };
 }
 // How many exceptions a person has that count (of their own type, and not on an Administrator).
-export const exceptionCount = (type: AccountType, role: unknown, ex: Exceptions | undefined, ...layers: Layer[]): number => accessRows(type, role, ex, ...layers).rows.filter((r) => r.state !== "role").length;
+// An area of the work set for the person counts once, whatever its level.
+export function exceptionCount(type: AccountType, role: unknown, ex: Exceptions | undefined, ...layers: Layer[]): number {
+  const { rows } = accessRows(type, role, ex, ...layers);
+  return rows.filter((r) => !r.privilege.ladder && r.state !== "role").length + areaAccess(rows).filter((a) => a.set).length;
+}
 
 // --- What the person signs in with ---
 export function permsForPerson(type: AccountType, role: unknown, ex: Exceptions | undefined, ...layers: Layer[]): string[] {
@@ -56,3 +60,26 @@ export function setException(type: AccountType, role: unknown, ex: Exceptions | 
   if (state === "off") deny.push(p.id);
   return { value: { ...(grant.length ? { grant } : {}), ...(deny.length ? { deny } : {}) }, note: `"${p.name}" ${state === "role" ? "follows the role again" : state === "on" ? "always on for this person" : "always off for this person"}` };
 }
+
+// --- One area of the work for one person: a level, not three separate lines (DECISIONS 435) ---
+export interface AreaAccess { subject: string; name: string; fromRole: AreaLevel; set: boolean; level: AreaLevel } // set: the person has their own level; level: what they hold in the end
+const levelFrom = (rows: AccessRow[], on: (r: AccessRow) => boolean): AreaLevel => [...STEPS].reverse().find((st) => rows.some((r) => r.privilege.ladder?.step === st && on(r))) ?? "none";
+export function areaAccess(rows: AccessRow[]): AreaAccess[] {
+  const subjects = [...new Set(rows.filter((r) => r.privilege.ladder).map((r) => r.privilege.ladder!.subject))];
+  return subjects.map((subject) => {
+    const mine = rows.filter((r) => r.privilege.ladder?.subject === subject);
+    return { subject, name: mine[0]!.privilege.ladder!.name, fromRole: levelFrom(mine, (r) => r.fromRole), set: mine.some((r) => r.state !== "role"), level: levelFrom(mine, (r) => r.on) };
+  });
+}
+// Sets one person's own level for an area, or puts them back on their role ("role"). Every step up to the level is always on for them, and every step above it always off.
+export function setAreaException(type: AccountType, role: unknown, ex: Exceptions | undefined, subject: unknown, level: unknown, ...layers: Layer[]): { value: Exceptions; note: string } | { error: string } {
+  if (roleOf(type, role, layers)?.locked) return { error: "An Administrator always holds every privilege, so it has no exceptions." };
+  const steps = privilegesOfType(type).filter((p) => p.ladder?.subject === subject);
+  if (steps.length === 0) return { error: "That area was not found." };
+  if (level !== "role" && level !== "none" && !STEPS.includes(level as AreaStep)) return { error: "Choose: as the role, None, View, Edit or Delete." };
+  const ids = steps.map((p) => p.id), upTo = STEPS.indexOf(level as AreaStep);
+  const grant = list(ex?.grant).filter((id) => !ids.includes(id)), deny = list(ex?.deny).filter((id) => !ids.includes(id));
+  if (level !== "role") for (const p of steps) (STEPS.indexOf(p.ladder!.step) <= upTo ? grant : deny).push(p.id);
+  return { value: { ...(grant.length ? { grant } : {}), ...(deny.length ? { deny } : {}) }, note: `${steps[0]!.ladder!.name} ${level === "role" ? "follows the role again" : `set to ${LEVEL_WORDS[level as AreaLevel]} for this person`}` };
+}
+

@@ -13,6 +13,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | dialog-focus.ts | the keyboard rules every window shares, in one place (DECISIONS 400): when a window opens, the keyboard moves into it; when it is redrawn and the keyboard... |
 | icons.ts | the icon set for items and outcomes (DECISIONS 107): an orphan, a student, a Hifz student, an Aalim, a university student, a small pump, a large pump, a... |
 | intro.ts | the line under a page's title (DECISIONS 363) |
+| level-icons.ts | shows a level of an area of the work (None, View, Edit, Delete; DECISIONS 435) as three small icons, an eye, a pencil and a bin, lit up to the level held,... |
 | list-controls.ts | the controls shared by the lists (DECISIONS 214, 215, 217): sorting by a column heading, the funnel that filters a column by its values, the column chooser... |
 | list-events.ts | the clicks, changes and keys of the lists' shared tools (DECISIONS 222, 224, 226, 229, 231, 232): sort by a heading, filter by value, choose columns, the... |
 | list-frames.ts | gives every list in a page the same frame (DECISIONS 208): the heading row stays in view while the rows scroll inside a framed box, and the box is a white... |

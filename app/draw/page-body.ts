@@ -46,10 +46,22 @@ import { homePage } from "../home/home-page";
 import { state } from "../state";
 import { readOnlyDashboard } from "../dashboard/dashboard-readonly";
 import { permissions } from "../session/live";
-import { PERMISSIONS } from "../menu";
+import { MENU, PERMISSIONS } from "../menu";
+import { areaName, levelOf } from "../../modules/30-privileges/areas";
 import { mapping } from "./mapping";
 
+// Rule (DECISIONS 435): a page of an area the person may view but not edit says so at the top, so a refused change is no surprise. Its buttons are still shown; the server refuses them.
+function viewOnlyNote(): string {
+  const area = MENU.find((m) => m.id === state.page)?.area;
+  if (!area || levelOf(permissions(), area) !== "view") return "";
+  return `<div class="note viewonly" role="note"><b>View only.</b> Your role lets you see ${areaName(area)} and not change it. Ask your administrator if you need to.</div>`;
+}
+
 export function pageBody(v: View, menuCount: number): string {
+  return viewOnlyNote() + pageOf(v, menuCount);
+}
+
+function pageOf(v: View, menuCount: number): string {
   return menuCount === 0
     ? `<h1>No access</h1><p class="sub">Your CRM role has no OUTCOMES permission. In the live product you would not have been shown the OUTCOMES button.</p>`
     : state.page === "home" ? homePage(v, state.home)

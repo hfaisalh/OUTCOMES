@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { PERMISSIONS as P, visibleMenu } from "../../app/menu";
 import { applyPrivilegeAction } from "./actions";
-import { areaOfAction, areaPerm, AREAS, canArea, levelOf, withoutHiddenAreas } from "./areas";
+import { areaOfAction, areaPerm, AREAS, canArea, isDeleteAction, levelOf, withoutHiddenAreas } from "./areas";
 import { permsForPerson } from "./exceptions";
 import { permsFor, roleSetsOf, type SavedPrivileges } from "./role-sets";
 
@@ -28,7 +28,7 @@ describe("the levels of an area", () => {
     const viewer = [P.access, P.viewWorkOrders], editor = [P.access, P.viewWorkOrders, P.mapFrameworks];
     expect(levelOf(viewer, "gifts")).toBe("view");
     expect(levelOf(viewer, "setup")).toBe("none"); // Setup was only ever open to "map frameworks"
-    for (const a of AREAS) expect(levelOf(editor, a.id)).toBe("edit");
+    for (const a of AREAS) expect(levelOf(editor, a.id)).toBe("delete"); // whoever could change could also remove
     expect(levelOf([P.access, P.dashboards], "gifts")).toBe("none");
   });
 });
@@ -53,7 +53,7 @@ describe("setting a role's level", () => {
   });
   it("refuses an unknown area or level, and the Administrator", () => {
     expect("error" in applyPrivilegeAction(undefined, { op: "level", type: "organisation", role: "agent", subject: "payroll", level: "edit" })).toBe(true);
-    expect("error" in applyPrivilegeAction(undefined, { op: "level", type: "organisation", role: "agent", subject: "gifts", level: "delete" })).toBe(true);
+    expect("error" in applyPrivilegeAction(undefined, { op: "level", type: "organisation", role: "agent", subject: "gifts", level: "shred" })).toBe(true);
     expect("error" in applyPrivilegeAction(undefined, { op: "level", type: "organisation", role: "admin", subject: "gifts", level: "none" })).toBe(true);
   });
   it("reads a role saved before the areas as the areas it stood for", () => {
@@ -61,7 +61,7 @@ describe("setting a role's level", () => {
     const set = roleSetsOf("organisation", old).find((r) => r.id === "viewer");
     expect(set?.privileges).toContain(areaPerm("gifts", "view"));
     expect(set?.privileges).not.toContain(areaPerm("setup", "view"));
-    expect(levelOf(permsFor("organisation", "manager", { roles: { organisation: { manager: [P.mapFrameworks] } } }), "setup")).toBe("edit");
+    expect(levelOf(permsFor("organisation", "manager", { roles: { organisation: { manager: [P.mapFrameworks] } } }), "setup")).toBe("delete");
   });
   it("lets one person be given Edit of an area by exception, which brings View with it", () => {
     const perms = permsForPerson("organisation", "viewer", { grant: [areaPerm("proposals", "edit")] });
@@ -104,3 +104,26 @@ describe("what an area's level does", () => {
     expect(withoutHiddenAreas(body, [P.access, P.viewWorkOrders])).toEqual(body); // an older sign-in sees everything, as before
   });
 });
+
+describe("the Delete level (decision 435)", () => {
+  it("includes Edit and View, and Edit alone does not delete", () => {
+    const perms = [P.access, areaPerm("beneficiaries", "delete"), areaPerm("gifts", "edit")];
+    expect(levelOf(perms, "beneficiaries")).toBe("delete");
+    expect(canArea(perms, "beneficiaries", "edit")).toBe(true);
+    expect(canArea(perms, "gifts", "edit")).toBe(true);
+    expect(canArea(perms, "gifts", "delete")).toBe(false);
+  });
+  it("sets a role to Edit without Delete, and to Delete, which brings the lower steps", () => {
+    const edit = level(undefined, "gifts", "beneficiaries", "edit"); // the Gifts officer could delete; now it edits only
+    const perms = permsFor("organisation", "gifts", edit);
+    expect(levelOf(perms, "beneficiaries")).toBe("edit");
+    expect(levelOf(perms, "gifts")).toBe("delete");
+    const up = level(undefined, "agent", "proposals", "delete");
+    expect(roleSetsOf("organisation", up).find((r) => r.id === "agent")?.privileges).toEqual(expect.arrayContaining([areaPerm("proposals", "view"), areaPerm("proposals", "edit"), areaPerm("proposals", "delete")]));
+  });
+  it("knows a change that takes a record away by a word in its name", () => {
+    for (const a of ["remove", "remove-many", "ben-erase", "ben-remove", "tpl-remove", "prp-line-remove", "sample-remove", "sample-scenario-remove", "clear-legacy", "cluster-remove"]) expect(isDeleteAction(a)).toBe(true);
+    for (const a of ["ben-add", "asg-assign", "prg-phase", "gift-benefit", "removed-note", "auto-sweep", undefined]) expect(isDeleteAction(a)).toBe(false);
+  });
+});
+

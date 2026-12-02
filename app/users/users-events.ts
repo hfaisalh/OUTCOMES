@@ -39,6 +39,8 @@ document.addEventListener("change", (e) => {
   if (t.dataset?.userType !== undefined) { usersUi.addType = t.value as AccountType; return shell.draw(); }
   if (t.id === "us-org") { for (const el of document.querySelectorAll<HTMLElement>(".us-new")) el.hidden = t.value !== "new"; return; }
   // Rule (DECISIONS 431): one privilege for one person: as the role, always on or always off.
+  const lvl = t.dataset?.userLevel;
+  if (lvl !== undefined) { const [who, subject] = lvl.split("|"); return void run({ action: "user-exception", email: who, subject, level: t.value }, "Saved. It applies the next time they sign in."); }
   const exc = t.dataset?.userExc;
   if (exc !== undefined) { const [who, privilege] = exc.split("|"); return void run({ action: "user-exception", email: who, privilege, state: t.value }, "Saved. It applies the next time they sign in."); }
   const email = t.dataset?.userRole;

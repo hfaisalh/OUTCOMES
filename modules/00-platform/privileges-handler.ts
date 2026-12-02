@@ -16,7 +16,7 @@
 import { PERMISSIONS as P } from "../../app/menu.js";
 import { applyPrivilegeAction } from "../30-privileges/actions.js";
 import type { AccountType } from "../30-privileges/catalogue.js";
-import { setException } from "../30-privileges/exceptions.js";
+import { setAreaException, setException } from "../30-privileges/exceptions.js";
 import type { SavedPrivileges } from "../30-privileges/role-sets.js";
 import { json, need, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { FUNDER_ROLE } from "../29-proposals/funder-access.js";
@@ -69,7 +69,9 @@ export function withException(logins: Login[], b: Record<string, unknown>, layer
   const cur = logins.find((l) => l.email === normEmail(b["email"]));
   if (!cur) return { error: "That account was not found." };
   const type: AccountType = cur.role === PARTNER_ROLE ? "partner" : cur.role === FUNDER_ROLE ? "funder" : "organisation";
-  const r = setException(type, type === "organisation" ? cur.role : cur.access, cur, b["privilege"], b["state"], ...layers);
+  const role = type === "organisation" ? cur.role : cur.access;
+  // An area of the work is set as one level; any other privilege as on, off or as the role.
+  const r = b["subject"] !== undefined ? setAreaException(type, role, cur, b["subject"], b["level"], ...layers) : setException(type, role, cur, b["privilege"], b["state"], ...layers);
   if ("error" in r) return r;
   const { grant: _g, deny: _d, ...rest } = cur;
   return { value: logins.map((l) => (l === cur ? { ...rest, ...r.value } : l)), note: `${cur.name}: ${r.note}` };

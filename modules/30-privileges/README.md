@@ -20,7 +20,7 @@
 
 **A person's exceptions (DECISIONS 431):** `exceptions.ts` applies one person's own exceptions on top of their role (`grant` and `deny` on the account), and gives the rows of the Access panel with where each privilege comes from. An Administrator has none.
 
-**Areas of the work (DECISIONS 433):** `areas.ts` names the seven areas, each with a level (None, View only, Edit), says which area every server change belongs to, and reads an older sign-in by the two broad permissions. Edit is checked on the server for every change; View decides the menu, and for Beneficiaries and Proposals what is sent.
+**Areas of the work (DECISIONS 433):** `areas.ts` names the seven areas, each with a level (None, View, Edit, Delete; DECISIONS 435), says which area every server change belongs to, and reads an older sign-in by the two broad permissions. Edit is checked on the server for every change, and Delete for one that removes a record (a name holding remove, erase, delete or clear); View decides the menu, and for Beneficiaries and Proposals what is sent.
 
 **How to add a change to an area:** a new action name goes in `EXACT` or `PREFIXED` in `areas.ts`; one that is not listed belongs to Partners and projects.
 
@@ -34,7 +34,7 @@
 | File | What it holds |
 |---|---|
 | actions.ts | the changes that can be made to roles (DECISIONS 428, 430, 433): switch one privilege on or off for a role, set the level of one area of the work (None,... |
-| areas.ts | the areas of the work and the level a role holds in each (DECISIONS 433): None, View only or Edit |
+| areas.ts | the areas of the work and the level a role holds in each (DECISIONS 433, Delete from DECISIONS 435): None, View, Edit or Delete |
 | catalogue.ts | the list of privileges OUTCOMES knows (DECISIONS 428): for each account type (organisation, partner, funder) what a role can be allowed to do, the area of... |
 | exceptions.ts | one person's own exceptions to their role (DECISIONS 431) |
 | role-sets.ts | a role as a set of privileges (DECISIONS 428, 430) |

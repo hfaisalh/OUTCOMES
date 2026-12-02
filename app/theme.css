@@ -213,7 +213,7 @@ td.bad{color:#d23b3b;font-weight:600}
 .pill.blue{background:rgba(59,111,212,.15);color:#2a55b8}
 details.mo{display:inline-block;position:relative;margin-left:6px;vertical-align:middle}details.mo>summary{list-style:none}details.mo>summary::-webkit-details-marker{display:none}
 .mo-pop{position:absolute;right:0;top:calc(100% + 6px);display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:70}.mo-pop select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
-.inf{font-size:1.15em;line-height:1;cursor:help}
+.inf{font-size:1.15em;line-height:1}
 .subtable.pay td,.subtable td,.subtable th{white-space:nowrap}.dotok{display:inline-block;width:12px;height:12px;border-radius:50%;background:#1f8a4c;vertical-align:middle}
 .iconact.sm{width:28px;height:28px}.iconact.sm svg{width:16px;height:16px}.legacyico{display:inline-flex;vertical-align:middle;color:var(--warn,#b26a00)}.legacyico svg{width:16px;height:16px}
 .subtable td.c,.subtable th{text-align:left}.subtable td.c{text-align:center}
@@ -1261,7 +1261,7 @@ button.flow-label{font:inherit;font-size:12px;color:inherit;border:0;margin:0;te
 .flow-heads{position:relative;display:block;height:18px}.flow-heads span{position:absolute;top:0;white-space:nowrap}
 /* --- The OUTCOMES administrator's dashboard (DECISIONS 423) --- */
 .pfd-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:10px 0 14px}
-.pfd-tile{display:grid;gap:0;padding:8px 12px;cursor:help;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.pfd-tile{display:grid;gap:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .pfd-tile b{font-size:20px;font-variant-numeric:tabular-nums}.pfd-tile span{font-size:12px;color:var(--muted)}.pfd-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.pfd h2 .pv-i{display:inline-block;vertical-align:2px;margin-left:4px;font-weight:600}
 /* DECISIONS 424: the Rules index chooses the one group shown */
 .ru-nav button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:7px 8px;border:0;border-radius:8px;background:none;color:var(--text);font-size:13px;line-height:1.3;min-height:32px}
@@ -1293,7 +1293,7 @@ button.ru-tile{font:inherit;text-align:left;cursor:pointer}
 .pv-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
 .pv-area{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.pv-area h3{font-size:12px;font-weight:600;color:var(--muted);margin:0}
 .pv-line{position:relative;display:flex;align-items:center;gap:8px}.pv-line .tg{flex:1;min-width:0}
-.pv-i{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:600;line-height:16px;text-align:center;cursor:help}
+.pv-i{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:600;line-height:16px;text-align:center}
 /* The explanation of a privilege: shown under its line on hover, and on keyboard focus or a tap of its switch */
 .pv-what{display:none;position:absolute;left:0;right:0;top:calc(100% - 4px);z-index:20;background:var(--text);color:#fff;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;box-shadow:0 6px 18px rgba(20,40,100,.25)}
 .pv-line:hover .pv-what,.pv-line:focus-within .pv-what{display:block}
@@ -1318,3 +1318,18 @@ button.ru-tile{font:inherit;text-align:left;cursor:pointer}
 /* The river in five phases (DECISIONS 434): on a narrow screen it keeps its width and scrolls sideways inside its card, so five columns stay readable */
 .flow-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @container (max-width:760px){.flow{min-width:760px}.flow-plot{height:300px}.flow-label,button.flow-label{white-space:nowrap;max-width:none;font-size:11px}.flow-label.c2,button.flow-label.c2{text-align:left}.flow-heads span{max-width:none}}
+/* Roles: an area's level as three icons, view, edit and delete, lit up to the level held (DECISIONS 435). The words float on hover or focus */
+.pv-level{gap:10px}.pv-lname{flex:1;min-width:0}.pv-lword{font-size:12px;white-space:nowrap}
+.pv-icons{display:inline-flex;gap:4px;flex:none}
+.pv-ic{position:relative;display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:#8d96a8;cursor:pointer}
+.pv-ic.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}.pv-ic.on.del{border-color:#d23b3b;background:rgba(210,59,59,.1);color:#b02a2a}
+.pv-ic:hover{border-color:var(--muted)}.pv-ic:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pv-ic[aria-disabled="true"]{cursor:default}
+.pv-ic::after{content:attr(data-tip);display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:max-content;max-width:min(280px,70vw);text-align:left;white-space:normal;background:var(--text);color:#fff;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;font-weight:400;box-shadow:0 6px 18px rgba(20,40,100,.25);pointer-events:none}
+.pv-ic:hover::after,.pv-ic:focus-visible::after{display:block}
+/* A level shown as three small icons, lit up to the level held (DECISIONS 435): not pressable */
+.lv-icons{display:inline-flex;gap:3px;vertical-align:middle}.lv-ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;color:var(--muted);opacity:.35}.lv-ic svg{width:15px;height:15px}
+.lv-ic.on{opacity:1;background:var(--accent-bg);color:var(--accent)}.lv-ic.on.del{background:rgba(210,59,59,.1);color:#b02a2a}
+/* Rule (DECISIONS 435): a hover text never changes the pointer; only something that can be pressed shows the hand */
+/* A view-only page says so (DECISIONS 435) */
+.note.viewonly{background:var(--warn-bg);color:var(--text)}.note.viewonly b{color:var(--warn)}

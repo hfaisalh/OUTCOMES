@@ -168,3 +168,19 @@ describe("the levels of an area on the server (decision 433)", () => {
     expect(body.proposals).toMatchObject({ funders: [], records: [] });
   });
 });
+
+describe("the Delete level on the server (decision 435)", () => {
+  const org = (cookie: string, body: Record<string, unknown>) => handleSignIn(post({ action: "org-privilege-change", ...body }, cookie), d);
+  const outcomes = (cookie: string, body: unknown) => handleOutcomes({ method: "POST", query: {}, headers: { cookie }, body }, d);
+  it("refuses a removal to a person who edits but does not delete, and says so", async () => {
+    const owner = await signIn("owner@alpha.org");
+    await org(owner, { op: "level", type: "organisation", role: "agent", subject: "beneficiaries", level: "edit" });
+    const agent = await signIn("agent@alpha.org");
+    const r = await outcomes(agent, { action: "ben-erase", id: "PRS-0001" });
+    expect(r.status).toBe(403);
+    expect((r.body as { error: string }).error).toBe("Your role does not let you delete in Beneficiaries. Ask your administrator.");
+    await org(owner, { op: "level", type: "organisation", role: "agent", subject: "beneficiaries", level: "delete" });
+    expect((await outcomes(await signIn("agent@alpha.org"), { action: "ben-erase", id: "PRS-0001" })).status).not.toBe(403);
+  });
+});
+

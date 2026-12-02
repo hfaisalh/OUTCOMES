@@ -1,7 +1,7 @@
 /**
  * actions.ts
  *
- * What it does: the changes that can be made to roles (DECISIONS 428, 430, 433): switch one privilege on or off for a role, set the level of one area of the work (None, View only, Edit), put a role back to its usual set, add a role (empty, or starting from another role's privileges), rename and remove a role that was added. Each answer carries a plain sentence for the change log.
+ * What it does: the changes that can be made to roles (DECISIONS 428, 430, 433): switch one privilege on or off for a role, set the level of one area of the work (None, View, Edit, Delete), put a role back to its usual set, add a role (empty, or starting from another role's privileges), rename and remove a role that was added. Each answer carries a plain sentence for the change log.
  * Who calls it: the server (modules/00-platform/privileges-handler.ts), for the platform administrator's layer and for an organisation administrator's own layer, and the tests. Depends on: catalogue.ts and role-sets.ts. Pure: the layer being edited, the request and what surrounds it in; the new layer and the sentence, or a refusal, out.
  *
  * Rules:
@@ -13,6 +13,7 @@
  * - Rule: a role's name is used once in its account type, so two roles are never confused.
  */
 
+import { LEVEL_WORDS, STEPS, type AreaLevel, type AreaStep } from "./areas.js";
 import { ACCOUNT_TYPES, isAccountType, privilegesOfType, type AccountType } from "./catalogue.js";
 import { roleSetsOf, type AddedRole, type SavedPrivileges } from "./role-sets.js";
 
@@ -89,16 +90,16 @@ export function applyPrivilegeAction(saved: SavedPrivileges | undefined, raw: Re
     return { value: withSet(now, type, role.id, null), note: `${label}: put back to its usual privileges` };
   }
 
-  // --- Set the level of one subject: none, view only or edit (DECISIONS 433) ---
+  // --- Set the level of one subject: none, view, edit or delete (DECISIONS 433, 435) ---
   if (raw["op"] === "level") {
     const steps = privilegesOfType(type).filter((p) => p.ladder?.subject === raw["subject"]);
     const level = raw["level"];
     if (steps.length === 0) return { error: "That area was not found." };
-    if (level !== "none" && level !== "view" && level !== "edit") return { error: "Choose None, View only or Edit." };
-    const on = (step: string): boolean => level === "edit" || (level === "view" && step === "view");
-    const wanted = privilegesOfType(type).map((p) => p.id).filter((id) => { const step = steps.find((x) => x.id === id); return step ? on(step.ladder!.step) : role.privileges.includes(id); });
+    if (level !== "none" && !STEPS.includes(level as AreaStep)) return { error: "Choose None, View, Edit or Delete." };
+    const upTo = STEPS.indexOf(level as AreaStep); // -1 for none
+    const wanted = privilegesOfType(type).map((p) => p.id).filter((id) => { const step = steps.find((x) => x.id === id); return step ? STEPS.indexOf(step.ladder!.step) <= upTo : role.privileges.includes(id); });
     const usual = wanted.join("|") === role.usual.join("|");
-    return { value: withSet(now, type, role.id, usual ? null : wanted), note: `${label}: ${steps[0]!.ladder!.name} set to ${level === "none" ? "None" : level === "view" ? "View only" : "Edit"}` };
+    return { value: withSet(now, type, role.id, usual ? null : wanted), note: `${label}: ${steps[0]!.ladder!.name} set to ${LEVEL_WORDS[level as AreaLevel]}` };
   }
 
   // --- Switch one privilege ---

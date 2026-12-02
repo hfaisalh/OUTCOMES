@@ -18,7 +18,7 @@ import { handleFunder } from "./funder-handler.js";
 import { handlePlaces } from "./places-handler.js";
 import { handleReport } from "./report-handler.js";
 import { needEdit, needView, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
-import { areaOfAction, withoutHiddenAreas } from "../30-privileges/areas.js";
+import { areaOfAction, isDeleteAction, withoutHiddenAreas } from "../30-privileges/areas.js";
 import { defaultConfig, setupOf } from "./store.js";
 import { writeContext } from "./outcomes/context.js";
 import { newState, replier, settleIds } from "./outcomes/state.js";
@@ -46,8 +46,9 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   // Rule (DECISIONS 417): a funder's sign-in gets its own slice from the same address, and can do nothing else here.
   if (sessionOf(req, d)?.funder !== undefined) return handleFunder(req, d);
   // Rule (DECISIONS 379): a dashboard-only account may read, trimmed. It may not change anything or read histories.
-  // Rule (DECISIONS 433): a change needs Edit of the area it belongs to.
-  const a = write ? needEdit(req, d, areaOfAction((req.body as { action?: unknown } | undefined)?.action)) : needView(req, d);
+  // Rule (DECISIONS 433, 435): a change needs Edit of the area it belongs to, and one that removes a record needs Delete.
+  const asked = (req.body as { action?: unknown } | undefined)?.action;
+  const a = write ? needEdit(req, d, areaOfAction(asked), isDeleteAction(asked) ? "delete" : "edit") : needView(req, d);
   if ("response" in a) return a.response;
   const org = a.claims.org;
   const dashboardOnly = "dashboardOnly" in a && a.dashboardOnly === true;

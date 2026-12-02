@@ -27,7 +27,7 @@ describe("the catalogue of privileges", () => {
     const ids = privilegesOfType("organisation").map((p) => p.id);
     for (const p of [P.dashboards, P.otherSources, P.settings, P.approveRelease]) expect(ids).toContain(p);
     expect(ids).not.toContain(P.viewWorkOrders);
-    expect(ids.filter((id) => id.startsWith("outcomes.area.")).length).toBe(14);
+    expect(ids.filter((id) => id.startsWith("outcomes.area.")).length).toBe(21); // seven areas, each view, edit and delete
   });
   it("lists a type's areas once each, in order", () => {
     expect(areasOf("organisation")).toEqual(["The work", "Dashboard", "Data", "Administration", "Approvals"]);
@@ -45,7 +45,7 @@ describe("what a person signs in with, when nothing was changed", () => {
     }
     expect(levelOf(permsFor("organisation", "agent"), "gifts")).toBe("view");
     expect(levelOf(permsFor("organisation", "agent"), "setup")).toBe("none"); // a view-only role never saw the Setup pages
-    expect(levelOf(permsFor("organisation", "gifts"), "setup")).toBe("edit");
+    expect(levelOf(permsFor("organisation", "gifts"), "setup")).toBe("delete"); // a role that could change could also remove
     expect(levelOf(permsFor("organisation", "viewer"), "gifts")).toBe("none");
     for (const id of ["admin", "field", "viewer"]) expect(permsFor("partner", id)).toEqual(partnerPermsFor(id));
     for (const id of ["admin", "programmes", "manager", "compliance"]) expect(permsFor("funder", id)).toEqual(funderPermsFor(id, P.access));

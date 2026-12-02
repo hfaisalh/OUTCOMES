@@ -9,7 +9,8 @@ import { describe, expect, it } from "vitest";
 import { PERMISSIONS as P } from "../../app/menu";
 import { PARTNER_FIELD, partnerPermsFor } from "../13-partner-portal/partner-access";
 import { FUNDER_APPROVE, FUNDER_USERS } from "../29-proposals/funder-access";
-import { accessRows, exceptionCount, permsForPerson, setException, type Exceptions } from "./exceptions";
+import { areaPerm, levelOf } from "./areas";
+import { accessRows, areaAccess, exceptionCount, permsForPerson, setAreaException, setException, type Exceptions } from "./exceptions";
 import { permsFor } from "./role-sets";
 
 const set = (type: "organisation" | "partner" | "funder", role: string, ex: Exceptions | undefined, privilege: string, state: string): Exceptions => { const r = setException(type, role, ex, privilege, state); if ("error" in r) throw new Error(r.error); return r.value; };
@@ -64,3 +65,32 @@ describe("what an exception cannot do", () => {
     expect("error" in setException("funder", "manager", undefined, FUNDER_APPROVE, "maybe")).toBe(true);
   });
 });
+
+describe("one person's level for an area (decision 435)", () => {
+  const area = (role: string, ex: Exceptions | undefined, subject: string, level: string): Exceptions => { const r = setAreaException("organisation", role, ex, subject, level); if ("error" in r) throw new Error(r.error); return r.value; };
+  it("gives a person more than their role in one area, and counts it once", () => {
+    const ex = area("agent", undefined, "proposals", "edit"); // the agent views; this person edits proposals, without deleting
+    const perms = permsForPerson("organisation", "agent", ex);
+    expect(levelOf(perms, "proposals")).toBe("edit");
+    expect(levelOf(perms, "gifts")).toBe("view");
+    expect(ex.deny).toEqual([areaPerm("proposals", "delete")]);
+    expect(exceptionCount("organisation", "agent", ex)).toBe(1);
+  });
+  it("gives a person less than their role, down to none", () => {
+    const perms = permsForPerson("organisation", "gifts", area("gifts", undefined, "beneficiaries", "none"));
+    expect(levelOf(perms, "beneficiaries")).toBe("none");
+    expect(levelOf(perms, "gifts")).toBe("delete");
+  });
+  it("says for each area what the role gives, whether the person has their own level, and the result", () => {
+    const rows = accessRows("organisation", "agent", area("agent", undefined, "proposals", "delete")).rows;
+    expect(areaAccess(rows).find((a) => a.subject === "proposals")).toEqual({ subject: "proposals", name: "Proposals", fromRole: "view", set: true, level: "delete" });
+    expect(areaAccess(rows).find((a) => a.subject === "gifts")).toMatchObject({ fromRole: "view", set: false, level: "view" });
+  });
+  it("puts the person back on their role, and refuses an Administrator, an unknown area and an unknown level", () => {
+    expect(area("agent", area("agent", undefined, "proposals", "edit"), "proposals", "role")).toEqual({});
+    expect("error" in setAreaException("organisation", "admin", undefined, "gifts", "none")).toBe(true);
+    expect("error" in setAreaException("organisation", "agent", undefined, "payroll", "edit")).toBe(true);
+    expect("error" in setAreaException("organisation", "agent", undefined, "gifts", "shred")).toBe(true);
+  });
+});
+

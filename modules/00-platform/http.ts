@@ -60,11 +60,11 @@ export function needView(req: HttpRequest, d: Deps): { claims: Claims; dashboard
   return "response" in dash ? full : { claims: dash.claims, dashboardOnly: true };
 }
 
-// Rule (DECISIONS 433): a change needs Edit of the area of the work it belongs to. An older sign-in with the broad "map frameworks" permission edits every area (areas.ts).
-export function needEdit(req: HttpRequest, d: Deps, area: AreaId): { claims: Claims } | { response: HttpResponse } {
+// Rule (DECISIONS 433, 435): a change needs Edit of the area of the work it belongs to, and one that removes a record needs Delete. An older sign-in with the broad "map frameworks" permission edits and deletes in every area (areas.ts).
+export function needEdit(req: HttpRequest, d: Deps, area: AreaId, level: "edit" | "delete" = "edit"): { claims: Claims } | { response: HttpResponse } {
   const a = need(req, d, P.mapFrameworks);
-  if ("response" in a || canArea(a.claims.perms, area, "edit")) return a;
-  return { response: json(403, { error: `Your role does not let you change ${areaName(area)}. Ask your administrator.` }) };
+  if ("response" in a || canArea(a.claims.perms, area, level)) return a;
+  return { response: json(403, { error: `Your role does not let you ${level === "delete" ? "delete in" : "change"} ${areaName(area)}. Ask your administrator.` }) };
 }
 
 // Rule: no session is 401, a session without the permission is 403.

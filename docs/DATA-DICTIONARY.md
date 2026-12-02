@@ -21,7 +21,7 @@ What each field means. Names are generic and say what a thing means (DECISIONS 2
 | Payment term (tranche) | One expected payment of a proposal and exactly what it releases (units, or months of a living line) | Instalment of a grant |
 | Account type | Organisation, Partner or Funder: who a person signs in for. Each type has its own roles (DECISIONS 421) | User type |
 | Privilege | One thing a person may be allowed to do, always a permission the server checks. It belongs to one account type (DECISIONS 428) | Permission |
-| Area (of the work) | One of seven parts of the work a role has a level in: Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, Setup. The level is None, View only or Edit (DECISIONS 433) | Object permission |
+| Area (of the work) | One of seven parts of the work a role has a level in: Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, Setup. The level is None, View, Edit or Delete, each including the ones before it (DECISIONS 433, 435) | Object permission |
 | Role | A named set of privileges of one account type. The OUTCOMES administrator can change what a role holds; the Administrator always holds everything (DECISIONS 428) | Permission set |
 
 ## Transaction fields

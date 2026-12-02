@@ -9,7 +9,7 @@
 import { NEEDS_WORDS, PARTNER_FIELD, PARTNER_USERS, partnerActionNeeds } from "../13-partner-portal/partner-access.js";
 import { applyPartnerUserAction, partnerPeople } from "./partner-users.js";
 import { layersOf } from "./privileges-handler.js";
-import { addedIdsOf, roleChoices } from "../30-privileges/role-sets.js";
+import { addedIdsOf, roleChoices, roleIdOf } from "../30-privileges/role-sets.js";
 import { migrateGiftProjects } from "../06-projects/projects.js";
 import { emptyRegister, type Register } from "../07-beneficiaries/beneficiaries.js";
 import { emptyEnrolments, itemRulesOf } from "../07-beneficiaries/enrolments.js";
@@ -212,6 +212,10 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
   // Rule (DECISIONS 414): the price requests sent to this partner, without the funder or any price but its own.
   const priceRequests = partnerRequests((config.proposals as Proposals | undefined) ?? emptyProposals(), a.claims.partner as string);
   // Rule (DECISIONS 421): the role of the person signed in, so the screen shows only what it may do; and, for the administrator, the partner's people.
-  const mine = { role: a.claims.perms.includes(PARTNER_USERS) ? "admin" : a.claims.perms.includes(PARTNER_FIELD) ? "field" : "viewer", ...(a.claims.perms.includes(PARTNER_USERS) ? { people: partnerPeople(config.logins ?? [], a.claims.partner as string), roles: roleChoices("partner", ...(await layersOf(d, config))) } : {}) }; // the roles its people can be given, added ones included (DECISIONS 430)
+  // Rule (DECISIONS 435): the screen names the role the person really holds and what it gives now, a changed or added role included. A member of staff looking as the partner has no account here, so none is named.
+  const layers = await layersOf(d, config), me = (config.logins ?? []).find((l) => `login-${l.email}` === a.claims.sub);
+  const choice = me ? roleChoices("partner", ...layers).find((r) => r.id === roleIdOf("partner", me.access, ...layers)) : undefined;
+  const held = choice ? { roleName: choice.name, roleWhat: choice.what } : {};
+  const mine = { ...held, role: a.claims.perms.includes(PARTNER_USERS) ? "admin" : a.claims.perms.includes(PARTNER_FIELD) ? "field" : "viewer", ...(a.claims.perms.includes(PARTNER_USERS) ? { people: partnerPeople(config.logins ?? [], a.claims.partner as string), roles: roleChoices("partner", ...(await layersOf(d, config))) } : {}) }; // the roles its people can be given, added ones included (DECISIONS 430)
   return slice ? json(200, message ? { ...slice, priceRequests, ...mine, features: resolvedFeatures(config.features), message, ...(upload ? { upload } : {}) } : { ...slice, priceRequests, ...mine, features: resolvedFeatures(config.features) }, { "cache-control": "no-store" }) : json(404, { error: "This partner was not found." });
 }

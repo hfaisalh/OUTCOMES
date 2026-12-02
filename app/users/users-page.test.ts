@@ -103,3 +103,20 @@ describe("a person's Access panel (decision 431)", () => {
     expect(html).not.toContain("data-user-exc");
   });
 });
+
+describe("areas in a person's Access panel (decision 435)", () => {
+  const people = [{ email: "ada@a.org", name: "Ada", role: "admin" }, { email: "ben@a.org", name: "Ben", role: "agent", grant: ["outcomes.area.proposals.view", "outcomes.area.proposals.edit"], deny: ["outcomes.area.proposals.delete"] }];
+  const html = usersPage(view({ privileges: { platform: {}, org: {} }, logins: people } as never), { ...noUsersUi(), accessFor: "ben@a.org" }, "ada@a.org");
+  it("shows each area as one line with a level for this person, not three", () => {
+    expect(html).toMatch(/data-user-level="ben@a\.org\|proposals"[^>]*><option value="role">As the role<\/option><option value="none">None<\/option><option value="view">View only<\/option><option value="edit" selected>Edit<\/option>/);
+    expect(html).toMatch(/data-user-level="ben@a\.org\|gifts"[^>]*><option value="role" selected>/);
+    expect(html).not.toContain('data-user-exc="ben@a.org|outcomes.area.');
+    expect(html).toContain('data-user-exc="ben@a.org|outcomes.dashboards"'); // the other privileges stay on or off
+  });
+  it("shows a level as three icons with its words for a screen reader, and counts the area once", () => {
+    expect(html).toContain('<span class="lv-icons" role="img" aria-label="Edit" title="Edit">');
+    expect(html).toContain('<span class="lv-icons" role="img" aria-label="View only" title="View only">');
+    expect(html).toContain("1 for this person");
+  });
+});
+

@@ -43,16 +43,21 @@ async function change(body: Record<string, unknown>, done: string, focusId = "")
 
 document.addEventListener("change", (e) => {
   const t = e.target as HTMLInputElement | null;
-  // Rule (DECISIONS 433): an area of the work is set as one level: none, view only or edit.
-  const lv = t?.dataset?.privLevel;
-  if (t && lv !== undefined) { const [r, subject] = lv.split("|"); return void change({ op: "level", role: r, subject, level: t.value }, SAVED, t.id); }
   const set = t?.dataset?.privSet;
   if (!t || set === undefined) return;
   const [role, privilege] = set.split("|");
   void change({ op: "set", role, privilege, on: t.checked }, SAVED, t.id);
 });
 
+// Rule (DECISIONS 435): an icon sets the level to its own (view, edit or delete). Pressing the icon of the level already held steps one level down, so the eye of a view-only area switches the area off.
+const STEP_DOWN: Record<string, string> = { view: "none", edit: "view", delete: "edit" };
 document.addEventListener("click", (e) => {
+  const lv = (e.target as HTMLElement).closest?.("[data-priv-level]") as HTMLElement | null;
+  if (lv) {
+    if (lv.getAttribute("aria-disabled") === "true") return;
+    const [r, subject, step] = (lv.dataset.privLevel ?? "").split("|") as [string, string, string];
+    return void change({ op: "level", role: r, subject, level: lv.dataset.now === step ? STEP_DOWN[step] : step }, SAVED, lv.id);
+  }
   const b = (e.target as HTMLElement).closest?.("[data-priv]") as HTMLElement | null;
   if (!b) return;
   const what = b.dataset.priv, role = b.dataset.role ?? "";

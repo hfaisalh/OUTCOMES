@@ -142,7 +142,7 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
   <tr><td>Release approval</td><td>A decision to free a sponsored place when payments are late.</td></tr>
   <tr><td>Role</td><td>A named set of things a person may do, such as Fulfilment manager or Field officer.</td></tr>
   <tr><td>Area</td><td>One part of the work a role has a level in: Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, Setup.</td></tr>
-  <tr><td>Level</td><td>What a role may do in an area: <b>None</b>, <b>View only</b> or <b>Edit</b>.</td></tr>
+  <tr><td>Level</td><td>What a role may do in an area, shown as three icons: an eye (<b>View</b>), a pencil (<b>Edit</b>) and a bin (<b>Delete</b>). Each includes the ones before it. None lit means <b>None</b>.</td></tr>
   <tr><td>Access</td><td>What one person can do: their role, plus anything set for them alone.</td></tr>
   <tr><td>History</td><td>What happened to a gift or beneficiary, newest first.</td></tr>
   <tr><td>Created</td><td>A message that has been made but not sent.</td></tr>
@@ -177,18 +177,19 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
 <p>For the administrator. A role decides what a person can do. You can change a role, add your own, and give one person more or less than their role. <b>A change applies the next time that person signs in</b>, so use a private browser window to sign in as them after each change.</p>
 <div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
   <tr><td>R1</td><td><b>Users</b>, <b>Roles</b> tab. Click Organisation, Partner and Funder on the left.</td><td>One row for each role, with a summary under each column. The Administrator of each type says <b>Always everything</b>.</td></tr>
-  <tr><td>R2</td><td>Click <b>Fulfilment agent</b> to open it. Hover over the small <b>i</b> beside an area.</td><td>Each area of the work with one choice: None, View only or Edit, and a box saying what View only and Edit allow.</td></tr>
-  <tr><td>R3</td><td>Set the agent's <b>Beneficiaries</b> to <b>None</b>. Sign in as a Fulfilment agent in a private window (add one in A2 if you have none).</td><td>The role is marked <b>Changed</b>. The agent has no Beneficiaries page in the menu.</td></tr>
-  <tr><td>R4</td><td>Set the agent's <b>Gifts</b> to <b>Edit</b> and Beneficiaries back to <b>View only</b>. Sign in as the agent again, then try to add a beneficiary.</td><td>It is refused: <b>Your role does not let you change Beneficiaries. Ask your administrator.</b> Changes on Gifts now work.</td></tr>
-  <tr><td>R5</td><td>Press <b>Put back to its usual privileges</b> on the agent.</td><td>The <b>Changed</b> mark goes.</td></tr>
+  <tr><td>R2</td><td>Click <b>Fulfilment agent</b> to open it. Hover over the eye, the pencil and the bin beside an area.</td><td>Each area of the work with three icons, lit up to the level the role holds. A floating box says what View, Edit and Delete each allow in that area.</td></tr>
+  <tr><td>R3</td><td>Press the lit eye beside the agent's <b>Beneficiaries</b>, so no icon is lit (None). Sign in as a Fulfilment agent in a private window (add one in A2 if you have none).</td><td>The role is marked <b>Changed</b>. The agent has no Beneficiaries page in the menu.</td></tr>
+  <tr><td>R4</td><td>Press the pencil beside the agent's <b>Gifts</b> (Edit) and the eye beside Beneficiaries (View). Sign in as the agent again, open Beneficiaries, then try to add a beneficiary.</td><td>The page says <b>View only</b> at the top. Adding is refused: <b>Your role does not let you change Beneficiaries. Ask your administrator.</b> Changes on Gifts now work.</td></tr>
+  <tr><td>R5</td><td>Open <b>Gifts officer</b> and press the lit bin beside <b>Beneficiaries</b>, so only the eye and pencil stay lit. Sign in as a Gifts officer and try to erase a beneficiary.</td><td>Editing still works. Erasing is refused: <b>Your role does not let you delete in Beneficiaries. Ask your administrator.</b></td></tr>
+  <tr><td>R5b</td><td>Press <b>Put back to its usual privileges</b> on each role you changed.</td><td>The <b>Changed</b> mark goes.</td></tr>
   <tr><td>R6</td><td>Open <b>Organisation administrator</b> and try to move a switch.</td><td>Nothing moves. It says the Administrator always holds every privilege, so nobody can be locked out.</td></tr>
   <tr><td>R7</td><td>Press <b>Add a role</b>. Name it <b>Finance reviewer</b> and start from <b>The privileges of Dashboard viewer</b>.</td><td>The role in the list marked <b>Added here</b>. Open it to set what it can do.</td></tr>
   <tr><td>R8</td><td>On the <b>Organisation</b> tab, give a person the Finance reviewer role. Go back to Roles and try <b>Remove this role</b>.</td><td>The role is offered in the person's role list. Removing is refused while a person holds it, with the number of people.</td></tr>
   <tr><td>R9</td><td>Give that person another role, then remove Finance reviewer.</td><td><b>The role was removed.</b></td></tr>
   <tr><td>R10</td><td>On the Roles tab choose <b>Partner</b> and add a role, for example <b>Monitor</b>. Then look at the app as a partner and open <b>Your people</b>, <b>Add a person</b>.</td><td>The partner's administrator is offered your new role for its own people.</td></tr>
-  <tr><td>R11</td><td>On the <b>Organisation</b> tab press <b>Access</b> beside a person who is not an administrator.</td><td>Every privilege with: whether the role gives it, a choice for this person, and the result with where it comes from.</td></tr>
-  <tr><td>R12</td><td>Set <b>Approve</b> to <b>Always on</b> for that person. Sign in as them.</td><td>Beside their role: <b>1 for this person</b>. The line reads <b>Set for this person</b>. They can now approve.</td></tr>
-  <tr><td>R13</td><td>Set it back to <b>As the role</b>. Then press <b>Access</b> on your own row.</td><td>The count goes. Your own access is shown but cannot be changed by you.</td></tr>
+  <tr><td>R11</td><td>On the <b>Organisation</b> tab press <b>Access</b> beside a person who is not an administrator.</td><td>One line for each area, with the role's level as icons, a choice for this person, and the result with where it comes from. Then the other privileges, each on or off.</td></tr>
+  <tr><td>R12</td><td>Set <b>Approve</b> to <b>Always on</b> and <b>Proposals</b> to <b>Edit</b> for that person. Sign in as them.</td><td>Beside their role: <b>2 for this person</b>. Both lines read <b>Set for this person</b>. They can now approve, and change proposals without deleting from them.</td></tr>
+  <tr><td>R13</td><td>Set both back to <b>As the role</b>. Then press <b>Access</b> on your own row.</td><td>The count goes. Your own access is shown but cannot be changed by you.</td></tr>
 </tbody></table></div>
 <p>Tell us especially: a role your real team needs that you could not build, and any explanation you had to read twice.</p>
 </section>
@@ -273,7 +274,7 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
   <tr><td>P11</td><td>Read your home screen's dashboard, score and bell (if shown).</td><td>Figures that match your own work. Say so if you cannot tell what the score means.</td></tr>
   <tr><td>P12</td><td>As the Administrator: <b>Your people</b>, <b>Add a person</b> as a <b>Field officer</b>, with a temporary password.</td><td>The person in your list. You cannot pause or remove yourself while you are the only administrator.</td></tr>
   <tr><td>P13</td><td>Sign in as that Field officer. Add a beneficiary, then try to accept a batch.</td><td>The beneficiary is saved. Accepting is not offered, or is refused: <b>Only your administrator can answer this. Ask them.</b></td></tr>
-  <tr><td>P14</td><td>As the Administrator, change that person to <b>Viewer</b>. Sign in as them and try to add a beneficiary.</td><td>They can read everything of yours and change nothing: <b>Your role only views. Ask your administrator.</b></td></tr>
+  <tr><td>P14</td><td>As the Administrator, change that person to <b>Viewer</b>. Sign in as them and try to add a beneficiary.</td><td>The top of their screen names their role and what it gives. They can read everything of yours and change nothing: <b>Your role only views. Ask your administrator.</b></td></tr>
 </tbody></table></div>
 </section>
 
@@ -341,7 +342,7 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
   <tr><td>A plan is paused</td><td>The place is freed at once.</td></tr>
   <tr><td>A gift has a custom amount</td><td>It can be assigned only after a person sets its units, and is only suggested.</td></tr>
   <tr><td>A role or a person's access is changed</td><td>It applies the next time that person signs in. Someone already signed in keeps what they had until they sign out.</td></tr>
-  <tr><td>A role is set to Edit for an area</td><td>It can also view that area. Edit includes View.</td></tr>
+  <tr><td>A role is given Edit or Delete for an area</td><td>Each level includes the ones before it: Delete includes Edit, and Edit includes View. Removing or erasing a record needs Delete.</td></tr>
   <tr><td>A role has None for Beneficiaries or Proposals</td><td>Those records are not sent to that person at all, and the Dashboard counts none of them for that person.</td></tr>
   <tr><td>An Administrator</td><td>Always holds everything, and cannot be changed or given exceptions, so nobody can be locked out.</td></tr>
   <tr><td>A living sponsorship carries on round after round</td><td>It counts as Complete on the chart once its first report has gone to the donor.</td></tr>
@@ -354,10 +355,8 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
 <ul>
   <li>Proposals are not connected to the CRM yet: funders, price lists and payments are entered in OUTCOMES.</li>
   <li>No emails are sent. There is no <b>Forgot password</b> link: ask your administrator.</li>
-  <li>A person with <b>View only</b> for an area still sees that area's buttons, and is told why when they press one.</li>
-  <li>A person's <b>Access</b> lists each area as two lines (view only, and edit), not as one choice.</li>
+  <li>A person with <b>View only</b> for an area is told so at the top of its pages, but still sees the buttons, and is told why when they press one.</li>
   <li>On the chart, <b>Delivered</b> uses today's stages and review. What a partner must complete, and how your staff approve it, is still being agreed.</li>
-  <li>A partner's <b>You are signed in as</b> line describes the standard role, even if your administrator changed it.</li>
   <li>The Workflows page is long, and the Gifts filters are busy.</li>
   <li>The same child can still be enrolled for one benefit in two projects.</li>
   <li>A partner cannot yet say a child <b>also needs</b> another benefit.</li>
