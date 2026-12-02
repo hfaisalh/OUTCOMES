@@ -13,7 +13,7 @@
  * - Rule: a role's name is used once in its account type, so two roles are never confused.
  */
 
-import { LEVEL_WORDS, STEPS, type AreaLevel, type AreaStep } from "./areas.js";
+import { AREAS_NOW, fromSeven, isOlderSet, LEVEL_WORDS, STEPS, type AreaLevel, type AreaStep } from "./areas.js";
 import { ACCOUNT_TYPES, isAccountType, privilegesOfType, type AccountType } from "./catalogue.js";
 import { roleSetsOf, type AddedRole, type SavedPrivileges } from "./role-sets.js";
 
@@ -31,7 +31,7 @@ function tidy(roles: SavedPrivileges["roles"], added: SavedPrivileges["added"]):
   const out: SavedPrivileges = {};
   const r = Object.fromEntries(Object.entries(roles ?? {}).filter(([, v]) => v && Object.keys(v).length > 0));
   const a = Object.fromEntries(Object.entries(added ?? {}).filter(([, v]) => v && v.length > 0));
-  if (Object.keys(r).length > 0) out.roles = r;
+  if (Object.keys(r).length > 0) { out.roles = r; out.areas = AREAS_NOW; } // saved sets say how many areas they were written with (DECISIONS 453)
   if (Object.keys(a).length > 0) out.added = a;
   return out;
 }
@@ -41,10 +41,16 @@ function withSet(saved: SavedPrivileges, type: AccountType, role: string, privil
   if (privileges === null) delete ofType[role]; else ofType[role] = privileges;
   return tidy({ ...(saved.roles ?? {}), [type]: ofType }, saved.added);
 }
+// Rule (DECISIONS 453): a layer saved while there were seven areas is brought up to date before it is changed, so its sets keep for Donor communications what they held for Setup.
+function current(saved: SavedPrivileges): SavedPrivileges {
+  if (!saved.roles || !isOlderSet(saved.areas)) return saved;
+  const roles = Object.fromEntries(Object.entries(saved.roles).map(([type, sets]) => [type, Object.fromEntries(Object.entries(sets ?? {}).map(([role, ids]) => [role, fromSeven(ids)]))]));
+  return { ...saved, roles, areas: AREAS_NOW };
+}
 const withAdded = (saved: SavedPrivileges, type: AccountType, list: AddedRole[]): SavedPrivileges => tidy(saved.roles, { ...(saved.added ?? {}), [type]: list });
 
 export function applyPrivilegeAction(saved: SavedPrivileges | undefined, raw: Record<string, unknown>, around: Around = {}): PrivilegeResult {
-  const now = saved ?? {};
+  const now = current(saved ?? {});
   const type = raw["type"];
   if (!isAccountType(type)) return { error: "Choose the account type." };
   const sets = roleSetsOf(type, around.below, now);

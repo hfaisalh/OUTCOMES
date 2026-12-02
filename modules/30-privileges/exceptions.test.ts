@@ -22,7 +22,7 @@ describe("a person's exceptions to their role", () => {
   });
   it("adds a privilege the role lacks and removes one it has, for this person only", () => {
     const ex = set("organisation", "agent", set("organisation", "agent", undefined, P.approveRelease, "on"), P.dashboards, "off");
-    expect(ex).toEqual({ grant: [P.approveRelease], deny: [P.dashboards] });
+    expect(ex).toEqual({ grant: [P.approveRelease], deny: [P.dashboards], exAreas: 8 });
     const perms = permsForPerson("organisation", "agent", ex);
     expect(perms).toContain(P.approveRelease);
     expect(perms).not.toContain(P.dashboards);
@@ -37,7 +37,7 @@ describe("a person's exceptions to their role", () => {
   });
   it("clears an exception, so the person follows the role again", () => {
     expect(set("funder", "manager", { deny: [FUNDER_APPROVE] }, FUNDER_APPROVE, "role")).toEqual({});
-    expect(set("funder", "manager", { deny: [FUNDER_APPROVE] }, FUNDER_APPROVE, "on")).toEqual({ grant: [FUNDER_APPROVE] });
+    expect(set("funder", "manager", { deny: [FUNDER_APPROVE] }, FUNDER_APPROVE, "on")).toEqual({ grant: [FUNDER_APPROVE], exAreas: 8 });
   });
   it("lets a person with a role that holds nothing open OUTCOMES once given one privilege", () => {
     expect(permsForPerson("organisation", "none", { grant: [P.dashboards] })).toEqual([P.access, P.dashboards]);

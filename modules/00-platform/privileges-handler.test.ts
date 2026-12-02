@@ -41,7 +41,7 @@ describe("the Privileges screen's server actions", () => {
   it("switches a privilege off for a role, keeps it in the platform's own place, and logs it", async () => {
     const r = await change(await platform(), { op: "set", type: "funder", role: "manager", privilege: FUNDER_APPROVE, on: false });
     expect(r.status).toBe(200);
-    expect((await d.store.getConfig("_platform"))?.privileges).toEqual({ roles: { funder: { manager: [] } } });
+    expect((await d.store.getConfig("_platform"))?.privileges).toEqual({ roles: { funder: { manager: [] } }, areas: 8 });
     expect((await d.store.getConfig("mwf"))?.privileges).toBeUndefined();
     const log = await d.store.listChanges("_platform", 10);
     expect(log.some((e) => e.action === "platform-privileges" && String((e.record as { note?: string }).note).includes('"Approve proposals" switched off'))).toBe(true);

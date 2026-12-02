@@ -20,7 +20,7 @@
 
 **A person's exceptions (DECISIONS 431):** `exceptions.ts` applies one person's own exceptions on top of their role (`grant` and `deny` on the account), and gives the rows of the Access panel with where each privilege comes from. An Administrator has none.
 
-**Areas of the work (DECISIONS 433):** `areas.ts` names the seven areas, each with a level (None, View, Edit, Delete; DECISIONS 435), says which area every server change belongs to, and reads an older sign-in by the two broad permissions. Edit is checked on the server for every change, and Delete for one that removes a record (a name holding remove, erase, delete or clear); View decides the menu, and for Beneficiaries and Proposals what is sent.
+**Areas of the work (DECISIONS 433, 453):** `areas.ts` names the eight areas (Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, Donor communications, Setup), each with a level (None, View, Edit, Delete; DECISIONS 435), says which area every server change belongs to, and reads an older sign-in by the two broad permissions. Edit is checked on the server for every change, and Delete for one that removes a record (a name holding remove, erase, delete or clear); View decides the menu, and for Beneficiaries and Proposals what is sent, and for Donor communications whether the outbox is sent. Donor communications was part of Setup: a set saved with seven areas keeps for it what it held for Setup (`fromSeven`), and is brought up to date at its next change.
 
 **How to add a change to an area:** a new action name goes in `EXACT` or `PREFIXED` in `areas.ts`; one that is not listed belongs to Partners and projects.
 

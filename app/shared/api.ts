@@ -52,7 +52,7 @@ export interface Me {
   email?: string; // set for a person who signs in with an email and password here (not from the CRM)
   mustChange?: boolean; // the password was set by someone else: it must be changed first (DECISIONS 338)
   privileges?: { platform: SavedPrivileges; org: SavedPrivileges }; // the saved roles, the platform's and this organisation's own, for a person who may change settings (DECISIONS 430)
-  logins?: { email: string; name: string; role: string; partnerId?: string; funderId?: string; access?: string; grant?: string[]; deny?: string[];  active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; // the test accounts, for a person who may change settings (DECISIONS 250)
+  logins?: { email: string; name: string; role: string; partnerId?: string; funderId?: string; access?: string; grant?: string[]; deny?: string[]; exAreas?: number;  active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; // the test accounts, for a person who may change settings (DECISIONS 250)
 }
 export interface ServerConfig {
   categories: Category[];

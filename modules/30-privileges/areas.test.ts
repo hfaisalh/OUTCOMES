@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { PERMISSIONS as P, visibleMenu } from "../../app/menu";
 import { applyPrivilegeAction } from "./actions";
-import { areaOfAction, areaPerm, AREAS, canArea, isDeleteAction, levelOf, withoutHiddenAreas } from "./areas";
+import { areaOfAction, areaPerm, AREAS, canArea, fromSeven, isDeleteAction, isOlderSet, levelOf, withoutHiddenAreas } from "./areas";
 import { permsForPerson } from "./exceptions";
 import { permsFor, roleSetsOf, type SavedPrivileges } from "./role-sets";
 
@@ -16,8 +16,8 @@ const level = (saved: SavedPrivileges | undefined, role: string, subject: string
 const pages = (perms: string[]) => visibleMenu(perms).map((m) => m.id);
 
 describe("the levels of an area", () => {
-  it("has seven areas, and Edit includes View", () => {
-    expect(AREAS.map((a) => a.id)).toEqual(["gifts", "assignment", "progress", "beneficiaries", "partners", "proposals", "setup"]);
+  it("has eight areas, and Edit includes View", () => {
+    expect(AREAS.map((a) => a.id)).toEqual(["gifts", "assignment", "progress", "beneficiaries", "partners", "proposals", "communications", "setup"]);
     const perms = [P.access, areaPerm("gifts", "edit"), areaPerm("progress", "view")];
     expect(levelOf(perms, "gifts")).toBe("edit");
     expect(canArea(perms, "gifts", "view")).toBe(true);
@@ -88,7 +88,9 @@ describe("what an area's level does", () => {
     expect(areaOfAction("enr-add")).toBe("beneficiaries");
     expect(areaOfAction("prp-add")).toBe("proposals");
     expect(areaOfAction("gift-benefit")).toBe("gifts");
-    expect(areaOfAction("tpl-save")).toBe("setup");
+    expect(areaOfAction("tpl-save")).toBe("communications"); // what donors are told is its own area (DECISIONS 453)
+    expect(areaOfAction("obx-build")).toBe("communications");
+    expect(areaOfAction("profile-set")).toBe("setup");
     expect(areaOfAction("sample-load")).toBe("setup");
     expect(areaOfAction("agr-add")).toBe("partners");
     expect(areaOfAction("something-new")).toBe("partners"); // the projects handler answers it
@@ -127,3 +129,31 @@ describe("the Delete level (decision 435)", () => {
   });
 });
 
+describe("Donor communications, once part of Setup (DECISIONS 453)", () => {
+  const setup = (step: "view" | "edit" | "delete") => areaPerm("setup", step), comms = (step: "view" | "edit" | "delete") => areaPerm("communications", step);
+  it("gives a set saved with seven areas the same level in Donor communications as it had in Setup", () => {
+    expect(fromSeven([areaPerm("gifts", "view"), setup("view"), setup("edit")])).toEqual([areaPerm("gifts", "view"), setup("view"), setup("edit"), comms("view"), comms("edit")]);
+    expect(fromSeven([areaPerm("gifts", "edit")])).toEqual([areaPerm("gifts", "edit")]);
+    expect([isOlderSet(undefined), isOlderSet(7), isOlderSet(8)]).toEqual([true, true, false]);
+  });
+  it("keeps an older role's reach, and lets a role saved since hold Setup without Donor communications", () => {
+    const older = { roles: { organisation: { agent: [setup("view")] } } };
+    expect(roleSetsOf("organisation", older).find((r) => r.id === "agent")?.privileges).toEqual([comms("view"), setup("view")]);
+    const since = { ...older, areas: 8 };
+    expect(roleSetsOf("organisation", since).find((r) => r.id === "agent")?.privileges).toEqual([setup("view")]);
+  });
+  it("brings an older layer up to date at its next change, so nothing is lost when one level is then changed", () => {
+    const older = { roles: { organisation: { agent: [setup("view"), setup("edit")] } } };
+    const r = applyPrivilegeAction(older, { type: "organisation", role: "agent", op: "level", subject: "gifts", level: "view" });
+    if ("error" in r) throw new Error(r.error);
+    expect(r.value.areas).toBe(8);
+    expect(r.value.roles?.organisation?.["agent"]).toEqual([areaPerm("gifts", "view"), comms("view"), comms("edit"), setup("view"), setup("edit")]);
+  });
+  it("reads a person's older exception for Setup as one for Donor communications too, and a newer one on its own", () => {
+    const on = (ex: object) => permsForPerson("organisation", "viewer", ex).includes(comms("view"));
+    expect([on({ grant: [setup("view")] }), on({ grant: [setup("view")], exAreas: 8 })]).toEqual([true, false]);
+  });
+  it("lets an older sign-in with the broad edit permission into both, and one with only the broad view into neither", () => {
+    expect([canArea([P.access, P.mapFrameworks], "communications", "edit"), canArea([P.access, P.viewWorkOrders], "communications", "view"), canArea([P.access, P.viewWorkOrders], "setup", "view")]).toEqual([true, false, false]);
+  });
+});

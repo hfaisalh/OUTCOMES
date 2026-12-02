@@ -9,7 +9,6 @@
 import { emailHostOf } from "./mailer.js";
 import { featureOn } from "../20-platform/features.js";
 import { allocatable } from "../04b-commitments/commitments.js";
-import { PERMISSIONS as P } from "../../app/menu.js";
 import { migrateGiftProjects } from "../06-projects/projects.js";
 import { perPeriodRule } from "../05-outcomes/outcomes.js";
 import { behindByKey } from "../09-allocation/missed-payment.js";
@@ -18,7 +17,7 @@ import { handleFunder } from "./funder-handler.js";
 import { handlePlaces } from "./places-handler.js";
 import { handleReport } from "./report-handler.js";
 import { needEdit, needView, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
-import { areaOfAction, isDeleteAction, withoutHiddenAreas } from "../30-privileges/areas.js";
+import { areaOfAction, canArea, isDeleteAction, withoutHiddenAreas } from "../30-privileges/areas.js";
 import { superFor } from "./super-handler.js";
 import { defaultConfig, setupOf } from "./store.js";
 import { writeContext } from "./outcomes/context.js";
@@ -65,7 +64,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   const todayStr = new Date(d.nowMs()).toISOString().slice(0, 10);
   const behind = behindByKey(allocatable(await d.store.listWorkOrders(org), perPeriodRule(setupOf(config).frameworks), todayStr), todayStr);
   const S = newState(config, migrated, new Date(d.nowMs()).toISOString());
-  const whole = replier(S, config, behind, todayStr, featureOn(config.features, "outbox") && a.claims.perms.includes(P.mapFrameworks), emailHostOf(d, config)); // the outbox holds report links (DECISIONS 352)
+  const whole = replier(S, config, behind, todayStr, featureOn(config.features, "outbox") && canArea(a.claims.perms, "communications", "view"), emailHostOf(d, config)); // Rule (DECISIONS 453): the outbox is sent only to a person who may view Donor communications. It holds report links (DECISIONS 352)
   // Rule (DECISIONS 433): a person with no view of Beneficiaries or of Proposals is not sent those records, in the answer to a read or to a change. Its Dashboard then counts none of them.
   const reply: typeof whole = (over) => { const r = whole(over); return dashboardOnly ? r : { ...r, body: withoutHiddenAreas(r.body as Record<string, unknown>, a.claims.perms) }; }; // a dashboard-only account is sent its own trimmed records below
 

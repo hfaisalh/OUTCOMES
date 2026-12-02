@@ -84,9 +84,9 @@ export const MENU: MenuItem[] = [
   { id: "workflows", label: "Workflows", icon: "◈", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", area: "setup" },
   { id: "rules", label: "Rules", icon: "☰", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", area: "setup" },
   { id: "benefits", label: "Benefits", icon: "◉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", area: "setup" },
-  { id: "templates", label: "Templates", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", feature: "templates", area: "setup" },
+  { id: "templates", label: "Templates", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", feature: "templates", area: "communications" },
   // Rule (DECISIONS 353): Communications is setup and a daily check, so it sits behind the Settings gear next to Templates. A count of what is waiting shows on Needs attention and Home.
-  { id: "communications", label: "Communications", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", feature: "outbox", area: "setup" },
+  { id: "communications", label: "Communications", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", feature: "outbox", area: "communications" },
   { id: "users", label: "Users", icon: "☺", permission: PERMISSIONS.settings, section: "Set up", module: "setup", feature: "users" },
   { id: "settings", label: "Organisation", icon: "⚙", permission: PERMISSIONS.settings, section: "Set up", module: "setup" },
 ];

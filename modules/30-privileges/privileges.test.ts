@@ -23,11 +23,11 @@ describe("the catalogue of privileges", () => {
     expect(new Set(PRIVILEGES.map((p) => p.id)).size).toBe(PRIVILEGES.length);
     for (const p of PRIVILEGES) { expect(p.name).not.toBe(""); expect(p.what.length).toBeGreaterThan(20); expect(ACCOUNT_TYPES.some((t) => t.id === p.type)).toBe(true); }
   });
-  it("covers every permission the organisation's roles use, the two broad ones as the seven areas of the work (decision 433)", () => {
+  it("covers every permission the organisation's roles use, the two broad ones as the eight areas of the work (decisions 433, 453)", () => {
     const ids = privilegesOfType("organisation").map((p) => p.id);
     for (const p of [P.dashboards, P.otherSources, P.settings, P.approveRelease]) expect(ids).toContain(p);
     expect(ids).not.toContain(P.viewWorkOrders);
-    expect(ids.filter((id) => id.startsWith("outcomes.area.")).length).toBe(21); // seven areas, each view, edit and delete
+    expect(ids.filter((id) => id.startsWith("outcomes.area.")).length).toBe(24); // eight areas, each view, edit and delete
   });
   it("lists a type's areas once each, in order", () => {
     expect(areasOf("organisation")).toEqual(["The work", "Dashboard", "Data", "Administration", "Approvals"]);

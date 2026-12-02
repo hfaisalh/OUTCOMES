@@ -27,6 +27,7 @@ export interface Login {
   access?: string; // the role of a partner account (admin, field, viewer) or a funder account (admin, programmes, manager, compliance), DECISIONS 421. Absent on a partner account: administrator
   grant?: string[]; // privileges always on for this person, beside their role (DECISIONS 431)
   deny?: string[]; // privileges always off for this person, whatever their role
+  exAreas?: number; // how many areas of the work there were when the exceptions were saved (DECISIONS 453)
   hash: string; // "scrypt$<salt>$<hash>", hex
   active?: boolean; // false: the account is switched off and cannot sign in. Absent: active (DECISIONS 338)
   lastSignIn?: string; // ISO time of the last sign-in
@@ -58,7 +59,7 @@ export const validEmail = (s: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$
 export const isActive = (l: Login): boolean => l.active !== false;
 // Rule (DECISIONS 430): an added role is shown as it is kept; an older or unknown value is read as its type reads it.
 const accessShown = (l: Login, read: (x: unknown) => string): string => (isAddedId(l.access) ? l.access : read(l.access));
-export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}), ...(l.funderId ? { funderId: l.funderId, access: accessShown(l, funderAccessOf) } : {}), ...(l.role === PARTNER_ROLE ? { access: accessShown(l, partnerAccessOf) } : {}), ...(l.grant?.length ? { grant: l.grant } : {}), ...(l.deny?.length ? { deny: l.deny } : {}), active: isActive(l), ...(l.lastSignIn ? { lastSignIn: l.lastSignIn } : {}), ...(l.mustChange ? { mustChange: true } : {}) });
+export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}), ...(l.funderId ? { funderId: l.funderId, access: accessShown(l, funderAccessOf) } : {}), ...(l.role === PARTNER_ROLE ? { access: accessShown(l, partnerAccessOf) } : {}), ...(l.grant?.length ? { grant: l.grant } : {}), ...(l.deny?.length ? { deny: l.deny } : {}), ...(l.exAreas ? { exAreas: l.exAreas } : {}), active: isActive(l), ...(l.lastSignIn ? { lastSignIn: l.lastSignIn } : {}), ...(l.mustChange ? { mustChange: true } : {}) });
 
 type Result = { value: Login[] } | { error: string };
 

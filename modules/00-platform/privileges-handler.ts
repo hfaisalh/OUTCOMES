@@ -73,6 +73,6 @@ export function withException(logins: Login[], b: Record<string, unknown>, layer
   // An area of the work is set as one level; any other privilege as on, off or as the role.
   const r = b["subject"] !== undefined ? setAreaException(type, role, cur, b["subject"], b["level"], ...layers) : setException(type, role, cur, b["privilege"], b["state"], ...layers);
   if ("error" in r) return r;
-  const { grant: _g, deny: _d, ...rest } = cur;
+  const { grant: _g, deny: _d, exAreas: _a, ...rest } = cur;
   return { value: logins.map((l) => (l === cur ? { ...rest, ...r.value } : l)), note: `${cur.name}: ${r.note}` };
 }

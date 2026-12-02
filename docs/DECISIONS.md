@@ -1889,3 +1889,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Today the name is used on every screen and on donor reports. The other details are kept ready: proposals, agreements and reports will read them as each is worked on. The giving page and report address stay under Communications for now.
 - Privacy: these are the organisation's public details. The donor care contact is a shared address, never a person's own.
 - Code: `modules/32-org-profile/profile.ts` (pure rules), `modules/00-platform/outcomes/profile.ts` (the `profile-set` action), `app/setup/profile-card.ts`, `app/setup/profile-events.ts`, `app/home/setup-steps-more.ts` (`profileStep`).
+
+453. (02/12/26) Donor communications is its own area of the work, apart from Setup (Faisal agreed: a person who writes donor reports should not be able to change workflows).
+- There are now eight areas: Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, **Donor communications**, Setup. Each is still set to None, View, Edit or Delete.
+- Donor communications holds the Templates and Communications pages and every change made on them. Setup keeps workflows, rules, benefits, the automatic work, the organisation's profile and sample data.
+- The outbox, which holds report links, is sent only to a person who may view Donor communications. Before, anyone who could edit any area was sent it.
+- Nobody gains or loses anything by the split. A role, or one person's exception, saved while there were seven areas holds for Donor communications exactly what it held for Setup. It is brought up to date at its next change, and from then on the two are set separately. A saved set says how many areas it was written with (`areas` on the saved roles, `exAreas` on a person).
+- An older sign-in with the broad edit permission still reaches both; one with only the broad view permission reaches neither, as before.
+- Code: `modules/30-privileges/areas.ts` (`fromSeven`, `isOlderSet`), `role-sets.ts`, `actions.ts`, `exceptions.ts`, `app/menu.ts`.

@@ -67,6 +67,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | 19s | Items can be set up before any gift: the Catalogue items file loads on its own and its feedback items are listed on Workflows and Benefits | Small | Done 02/12/26 (DECISIONS 450) |
 | 19t | The Home Set up guide rewritten for a new organisation: how it works, five parts, setup before gifts, what to have ready, words explained, steps for funders and roles | Small | Done 02/12/26 (DECISIONS 451) |
 | 19u | An organisation's own profile on the Organisation page (name, legal name, registration number, country, main currency, website, donor care contact, logo), and it is the first step of the Set up guide | Small | Done 02/12/26 (DECISIONS 452) |
+| 19v | Donor communications split out of Setup as an eighth area of the work; older roles and exceptions keep what they held | Small | Done 02/12/26 (DECISIONS 453) |
 | SP2 | Super partners: progress, the beneficiary or outcome and the report flowing back to the funding organisation's gift, with its review before its donor is told | Large | Agreed, not built |
 | SP3 | Super partners: a recurring gift's later payments, pauses and stops reaching the super partner | Medium | Agreed, not built |
 | SP4 | Super partners: the transfer on a proposal with payment terms; taking a gift back; the whole chain on one screen; what "sees its partners" shows | Medium, in steps | Agreed, not built |

@@ -1,18 +1,19 @@
 /**
  * areas.ts
  *
- * What it does: the areas of the work and the level a role holds in each (DECISIONS 433, Delete from DECISIONS 435): None, View, Edit or Delete. It names the seven areas (Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, Setup), gives each its two permissions (view and edit), says which area every change the server accepts belongs to, which area a page belongs to, and answers "may this person view, or edit, this area?".
+ * What it does: the areas of the work and the level a role holds in each (DECISIONS 433, Delete from DECISIONS 435): None, View, Edit or Delete. It names the eight areas (Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, Donor communications, Setup; Donor communications was part of Setup until DECISIONS 453), gives each its two permissions (view and edit), says which area every change the server accepts belongs to, which area a page belongs to, and answers "may this person view, or edit, this area?".
  * Who calls it: catalogue.ts and role-sets.ts here; the server (http.ts and outcomes-handler.ts, to refuse a change outside a person's areas, and to leave an area's records out of a read); the menu (app/menu.ts, to hide an area's pages). Depends on: nothing. Pure.
  * Data flow: a person's permissions and an area in; yes or no out.
  *
  * Rules:
  * - Rule: each level includes the ones before it: Edit includes View, and Delete includes Edit.
  * - Rule (DECISIONS 435): a change that removes or erases a record needs Delete of its area. It is known by its name: one that holds the word remove, erase, delete or clear.
- * - Rule: a sign-in that carries no area permission at all (one from the CRM, or the automatic work) is read by the two older permissions: "view work orders" sees the six areas of the work, "map frameworks" sees Setup and edits every area. So nothing changes for the CRM until it sends areas.
+ * - Rule: a sign-in that carries no area permission at all (one from the CRM, or the automatic work) is read by the two older permissions: "view work orders" sees the six areas of the work, "map frameworks" sees Setup and Donor communications and edits every area. So nothing changes for the CRM until it sends areas.
  * - Rule: a change the list does not name belongs to Partners and projects, where the projects handler answers it.
+ * - Rule (DECISIONS 453): a set of privileges saved while there were seven areas holds for Donor communications what it held for Setup, so nobody gains or loses anything by the split (fromSeven).
  */
 
-export type AreaId = "gifts" | "assignment" | "progress" | "beneficiaries" | "partners" | "proposals" | "setup";
+export type AreaId = "gifts" | "assignment" | "progress" | "beneficiaries" | "partners" | "proposals" | "communications" | "setup";
 export type AreaLevel = "none" | "view" | "edit" | "delete";
 export type AreaStep = Exclude<AreaLevel, "none">;
 export const STEPS: AreaStep[] = ["view", "edit", "delete"]; // least first; each includes the ones before it
@@ -31,7 +32,8 @@ export const AREAS: { id: AreaId; name: string; view: string; edit: string; dele
   { id: "beneficiaries", name: "Beneficiaries", view: "The Beneficiary register and enrolments. Sensitive: it includes children. With None, the register is not sent to this person at all.", edit: "Add, edit, complete and erase a beneficiary, and enrol or end an enrolment.", delete: "Remove a beneficiary added by mistake, and erase a beneficiary's record for good." },
   { id: "partners", name: "Partners and projects", view: "Partners, Projects and their agreements.", edit: "Add and edit partners and projects, their places and their agreements.", delete: "Remove a partner, a project, a cluster, a place or an agreement." },
   { id: "proposals", name: "Proposals", view: "Proposals, funders and their price lists. With None, proposals are not sent to this person at all.", edit: "Make and change proposals, funders and price lists, and record payments. Approving still needs Approve.", delete: "Take a line, a payment term or a price out of a proposal or a price list." },
-  { id: "setup", name: "Setup", view: "Workflows, Rules, Benefits, Templates and Communications, to read them.", edit: "Sort items into categories, change workflows, rules, benefits, templates and messages, the automatic work, and load or remove sample data in a sandbox.", delete: "Remove a template, a message, a type or a custom field, and remove the sample data from a sandbox." },
+  { id: "communications", name: "Donor communications", view: "Templates and Communications: what donors are told, to read it.", edit: "Write and change the report templates, build and send the messages to donors, and set who they come from.", delete: "Remove a template or a message." },
+  { id: "setup", name: "Setup", view: "Workflows, Rules and Benefits, to read them.", edit: "Sort items into categories, change workflows, rules and benefits, the automatic work, the organisation's profile, and load or remove sample data in a sandbox.", delete: "Remove a type or a custom field, and remove the sample data from a sandbox." },
 ];
 export const isAreaId = (x: unknown): x is AreaId => AREAS.some((a) => a.id === x);
 export const areaPerm = (area: AreaId, level: AreaStep): string => `outcomes.area.${area}.${level}`;
@@ -40,7 +42,7 @@ const isAreaPerm = (p: string): boolean => p.startsWith("outcomes.area.");
 // --- May this person view, edit, or delete in an area? ---
 export function canArea(perms: string[], area: AreaId, level: AreaStep): boolean {
   // An older sign-in: the broad permissions cover every area. Setup was only ever open to "map frameworks", so it still is; whoever could change could also remove.
-  if (!perms.some(isAreaPerm)) return perms.includes(level !== "view" || area === "setup" ? LEGACY_EDIT : LEGACY_VIEW);
+  if (!perms.some(isAreaPerm)) return perms.includes(level !== "view" || area === "setup" || area === "communications" ? LEGACY_EDIT : LEGACY_VIEW);
   return STEPS.slice(STEPS.indexOf(level)).some((step) => perms.includes(areaPerm(area, step))); // a higher level includes this one
 }
 export const levelOf = (perms: string[], area: AreaId): AreaLevel => [...STEPS].reverse().find((step) => canArea(perms, area, step)) ?? "none";
@@ -52,11 +54,20 @@ export function withLegacy(areaPerms: string[]): string[] {
   return [...(view ? [LEGACY_VIEW] : []), ...(edit ? [LEGACY_EDIT] : [])];
 }
 // The area permissions an older, broad permission stands for, so a role saved before areas keeps exactly what it had.
-// Rule: "view work orders" never showed the Setup pages, so it gives View of the six areas of the work and not of Setup; "map frameworks" views, edits and deletes in all seven.
+// Rule: "view work orders" never showed the Setup pages (Templates and Communications were among them), so it gives View of the six areas of the work only; "map frameworks" views, edits and deletes in all eight.
 export function fromLegacy(id: string): string[] {
-  if (id === LEGACY_VIEW) return AREAS.filter((a) => a.id !== "setup").map((a) => areaPerm(a.id, "view"));
+  if (id === LEGACY_VIEW) return AREAS.filter((a) => a.id !== "setup" && a.id !== "communications").map((a) => areaPerm(a.id, "view"));
   if (id === LEGACY_EDIT) return AREAS.flatMap((a) => STEPS.map((step) => areaPerm(a.id, step))); // whoever could change could also remove
   return [id];
+}
+
+// --- Sets saved before Donor communications was its own area ---
+// Rule (DECISIONS 453): whatever such a set held for Setup, it holds for Donor communications too. A set saved since says each on its own.
+export const AREAS_NOW = 8; // written on a saved set, so an older one can be told apart
+export const isOlderSet = (areas: unknown): boolean => typeof areas !== "number" || areas < AREAS_NOW;
+export function fromSeven(ids: string[]): string[] {
+  const setup = "outcomes.area.setup.";
+  return [...ids, ...ids.filter((id) => id.startsWith(setup)).map((id) => `outcomes.area.communications.${id.slice(setup.length)}`)];
 }
 
 // --- Which area a change belongs to (the action names of modules/00-platform/outcomes/table.ts) ---
@@ -67,7 +78,7 @@ const EXACT: Record<string, AreaId> = {
   "item-icon": "setup", "item-kind": "setup", "item-units": "setup", "item-timeline": "setup", "feature-set": "setup", "auto-rule": "setup", "auto-note": "setup", "auto-sweep": "setup", "auto-run": "setup", "ot-starters": "setup",
   "profile-set": "setup", "set-require-ref": "setup", "set-renewal": "setup", "set-grace": "setup", "set-pay-rule": "setup", "sample-load": "setup", "sample-remove": "setup", "sample-scenario-load": "setup", "sample-scenario-remove": "setup",
 };
-const PREFIXED: [string, AreaId][] = [["asg-", "assignment"], ["cnf-", "assignment"], ["alc-", "assignment"], ["prg-", "progress"], ["ben-", "beneficiaries"], ["enr-", "beneficiaries"], ["agr-", "partners"], ["prp-", "proposals"], ["kf-", "setup"], ["ot-", "setup"], ["obx-", "setup"], ["tpl-", "setup"], ["sup-", "assignment"]];
+const PREFIXED: [string, AreaId][] = [["asg-", "assignment"], ["cnf-", "assignment"], ["alc-", "assignment"], ["prg-", "progress"], ["ben-", "beneficiaries"], ["enr-", "beneficiaries"], ["agr-", "partners"], ["prp-", "proposals"], ["kf-", "setup"], ["ot-", "setup"], ["obx-", "communications"], ["tpl-", "communications"], ["sup-", "assignment"]];
 export function areaOfAction(action: unknown): AreaId {
   if (typeof action !== "string") return "partners";
   return EXACT[action] ?? PREFIXED.find(([p]) => action.startsWith(p))?.[1] ?? "partners";

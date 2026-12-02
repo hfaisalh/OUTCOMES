@@ -19,7 +19,7 @@ import { ROLES, roleById } from "../00-platform/roles.js";
 import { PARTNER_ACCESS, partnerAccessOf, partnerPermsFor } from "../13-partner-portal/partner-access.js";
 import { FUNDER_ACCESS, funderAccessOf, funderPermsFor } from "../29-proposals/funder-access.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
-import { fromLegacy, STEPS, withLegacy } from "./areas.js";
+import { fromLegacy, fromSeven, isOlderSet, STEPS, withLegacy } from "./areas.js";
 import { ALWAYS, privilegesOfType, type AccountType } from "./catalogue.js";
 
 // --- Types ---
@@ -28,6 +28,7 @@ export interface AddedRole { id: string; name: string }
 export interface SavedPrivileges {
   roles?: Partial<Record<AccountType, Record<string, string[]>>>;
   added?: Partial<Record<AccountType, AddedRole[]>>;
+  areas?: number; // how many areas of the work there were when the sets were saved. Absent: seven, before Donor communications left Setup (DECISIONS 453)
 }
 type Layer = SavedPrivileges | undefined;
 
@@ -66,7 +67,7 @@ export function roleSetsOf(type: AccountType, ...layers: Layer[]): RoleSet[] {
   const all = privilegesOfType(type).map((p) => p.id);
   // The set a role holds, reading the layers from the highest of the first `upto` down to its starting set.
   const held = (id: string, start: string[], upto: number): string[] => {
-    for (let i = upto - 1; i >= 0; i--) { const kept = L[i]?.roles?.[type]?.[id]; if (Array.isArray(kept)) return inOrder(type, kept); }
+    for (let i = upto - 1; i >= 0; i--) { const kept = L[i]?.roles?.[type]?.[id]; if (Array.isArray(kept)) return inOrder(type, isOlderSet(L[i]?.areas) ? fromSeven(kept) : kept); } // an older set holds for Donor communications what it held for Setup
     return start;
   };
   const roles = builtIn(type).map((r) => ({ ...r, added: false, own: false }));
