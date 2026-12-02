@@ -18,7 +18,9 @@
 
 **How to add a finer privilege:** add its check on the server (a new permission name where the action is handled), add one line to `PRIVILEGES` in `catalogue.ts` with its area, name and explanation, and add it to the built-in roles that should hold it. The screen draws it with no other change.
 
-**Not built yet:** a person's Access tab and their own exceptions to their role, and finer privileges with a level for each area.
+**A person's exceptions (DECISIONS 431):** `exceptions.ts` applies one person's own exceptions on top of their role (`grant` and `deny` on the account), and gives the rows of the Access panel with where each privilege comes from. An Administrator has none.
+
+**Not built yet:** finer privileges with a level for each area.
 
 **How to test:** `npx vitest run modules/30-privileges modules/00-platform/privileges-handler.test.ts app/platform`.
 
@@ -29,5 +31,6 @@
 |---|---|
 | actions.ts | the changes that can be made to roles (DECISIONS 428, 430): switch one privilege on or off for a role, put a role back to its usual set, add a role (empty,... |
 | catalogue.ts | the list of privileges OUTCOMES knows (DECISIONS 428): for each account type (organisation, partner, funder) what a role can be allowed to do, the area of... |
+| exceptions.ts | one person's own exceptions to their role (DECISIONS 431) |
 | role-sets.ts | a role as a set of privileges (DECISIONS 428, 430) |
 <!-- files:end -->

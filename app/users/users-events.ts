@@ -38,6 +38,9 @@ document.addEventListener("change", (e) => {
   // Rule (DECISIONS 421): the type comes first; changing it brings that type's roles and organisation fields.
   if (t.dataset?.userType !== undefined) { usersUi.addType = t.value as AccountType; return shell.draw(); }
   if (t.id === "us-org") { for (const el of document.querySelectorAll<HTMLElement>(".us-new")) el.hidden = t.value !== "new"; return; }
+  // Rule (DECISIONS 431): one privilege for one person: as the role, always on or always off.
+  const exc = t.dataset?.userExc;
+  if (exc !== undefined) { const [who, privilege] = exc.split("|"); return void run({ action: "user-exception", email: who, privilege, state: t.value }, "Saved. It applies the next time they sign in."); }
   const email = t.dataset?.userRole;
   if (email === undefined) return;
   const cur = state.me?.logins?.find((l) => l.email === email);
@@ -85,6 +88,8 @@ document.addEventListener("click", (e) => {
     case "invite-copy": { const box = document.getElementById("us-invite-text") as HTMLTextAreaElement | null; if (!box) return; return void (navigator.clipboard?.writeText(box.value) ?? Promise.reject(new Error("no clipboard"))).then(() => { b.textContent = "Copied"; }).catch(() => box.select()); }
     case "invite-done": usersUi.invite = null; return shell.draw();
     case "toggle": return void run({ action: "user-active", email, active: b.dataset.on !== "1" }, b.dataset.on === "1" ? "The account was switched off." : "The account was switched on.");
+    case "access": usersUi.accessFor = usersUi.accessFor === email ? "" : email; usersUi.resetFor = ""; return shell.draw();
+    case "access-close": usersUi.accessFor = ""; return shell.draw();
     case "reset-open": usersUi.resetFor = email; usersUi.error = ""; return shell.draw();
     case "reset-cancel": usersUi.resetFor = ""; return shell.draw();
     case "reset": return void run({ action: "user-reset", email, password: value("us-temp") }, "The temporary password was set.").then((ok) => { if (ok) { usersUi.resetFor = ""; shell.draw(); } });

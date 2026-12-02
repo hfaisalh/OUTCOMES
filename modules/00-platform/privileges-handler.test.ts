@@ -115,3 +115,32 @@ describe("an organisation's own roles (decision 430)", () => {
     expect((await org(await signIn("mina@funder.example"), { op: "add", type: "funder", name: "Mine" })).status).toBe(403);
   });
 });
+
+describe("a person's own exceptions (decision 431)", () => {
+  const exception = (cookie: string, body: Record<string, unknown>) => handleSignIn(post({ action: "user-exception", ...body }, cookie), d);
+  it("gives one person a privilege their role lacks and takes away one it has, at their next sign-in, and logs it", async () => {
+    const owner = await signIn("owner@alpha.org");
+    expect((await exception(owner, { email: "agent@alpha.org", privilege: P.approveRelease, state: "on" })).status).toBe(200);
+    expect((await exception(owner, { email: "agent@alpha.org", privilege: P.dashboards, state: "off" })).status).toBe(200);
+    const perms = await permsOf(await signIn("agent@alpha.org"));
+    expect(perms).toContain(P.approveRelease);
+    expect(perms).not.toContain(P.dashboards);
+    const me = (await handleMe({ method: "GET", query: {}, headers: { cookie: owner } }, d)).body as { logins: { email: string; grant?: string[]; deny?: string[] }[] };
+    expect(me.logins.find((l) => l.email === "agent@alpha.org")).toMatchObject({ grant: [P.approveRelease], deny: [P.dashboards] });
+    expect((await d.store.listChanges("mwf", 10)).some((e) => String((e.record as { note?: string }).note).includes("always on for this person"))).toBe(true);
+  });
+  it("clears an exception, so the person follows the role again", async () => {
+    const owner = await signIn("owner@alpha.org");
+    await exception(owner, { email: "mina@funder.example", privilege: FUNDER_APPROVE, state: "off" });
+    expect(await permsOf(await signIn("mina@funder.example"))).not.toContain(FUNDER_APPROVE);
+    await exception(owner, { email: "mina@funder.example", privilege: FUNDER_APPROVE, state: "role" });
+    expect(await permsOf(await signIn("mina@funder.example"))).toContain(FUNDER_APPROVE);
+    expect((await d.store.getConfig("mwf"))?.logins?.find((l) => l.email === "mina@funder.example")).not.toHaveProperty("deny");
+  });
+  it("refuses your own account, an Administrator, a privilege of another type, and a person who may not change settings", async () => {
+    const owner = await signIn("owner@alpha.org");
+    expect((await exception(owner, { email: "owner@alpha.org", privilege: P.settings, state: "off" })).status).toBe(400);
+    expect((await exception(owner, { email: "mina@funder.example", privilege: P.settings, state: "on" })).status).toBe(400);
+    expect((await exception(await signIn("agent@alpha.org"), { email: "mina@funder.example", privilege: FUNDER_APPROVE, state: "off" })).status).toBe(403);
+  });
+});

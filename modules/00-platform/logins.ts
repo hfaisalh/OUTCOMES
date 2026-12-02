@@ -14,7 +14,8 @@ import { PERMISSIONS as P } from "../../app/menu.js";
 import { ROLES } from "./roles.js";
 import { FUNDER_ROLE, funderAccessOf, isFunderAccess } from "../29-proposals/funder-access.js";
 import { isPartnerAccess, partnerAccessOf } from "../13-partner-portal/partner-access.js";
-import { isAddedId, permsFor, type AddedIds, type SavedPrivileges } from "../30-privileges/role-sets.js";
+import { isAddedId, type AddedIds, type SavedPrivileges } from "../30-privileges/role-sets.js";
+import { permsForPerson } from "../30-privileges/exceptions.js";
 
 // --- Types ---
 export interface Login {
@@ -24,6 +25,8 @@ export interface Login {
   partnerId?: string; // set when role is "partner"
   funderId?: string; // set when role is "funder" (DECISIONS 417)
   access?: string; // the role of a partner account (admin, field, viewer) or a funder account (admin, programmes, manager, compliance), DECISIONS 421. Absent on a partner account: administrator
+  grant?: string[]; // privileges always on for this person, beside their role (DECISIONS 431)
+  deny?: string[]; // privileges always off for this person, whatever their role
   hash: string; // "scrypt$<salt>$<hash>", hex
   active?: boolean; // false: the account is switched off and cannot sign in. Absent: active (DECISIONS 338)
   lastSignIn?: string; // ISO time of the last sign-in
@@ -55,7 +58,7 @@ export const validEmail = (s: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$
 export const isActive = (l: Login): boolean => l.active !== false;
 // Rule (DECISIONS 430): an added role is shown as it is kept; an older or unknown value is read as its type reads it.
 const accessShown = (l: Login, read: (x: unknown) => string): string => (isAddedId(l.access) ? l.access : read(l.access));
-export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}), ...(l.funderId ? { funderId: l.funderId, access: accessShown(l, funderAccessOf) } : {}), ...(l.role === PARTNER_ROLE ? { access: accessShown(l, partnerAccessOf) } : {}), active: isActive(l), ...(l.lastSignIn ? { lastSignIn: l.lastSignIn } : {}), ...(l.mustChange ? { mustChange: true } : {}) });
+export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}), ...(l.funderId ? { funderId: l.funderId, access: accessShown(l, funderAccessOf) } : {}), ...(l.role === PARTNER_ROLE ? { access: accessShown(l, partnerAccessOf) } : {}), ...(l.grant?.length ? { grant: l.grant } : {}), ...(l.deny?.length ? { deny: l.deny } : {}), active: isActive(l), ...(l.lastSignIn ? { lastSignIn: l.lastSignIn } : {}), ...(l.mustChange ? { mustChange: true } : {}) });
 
 type Result = { value: Login[] } | { error: string };
 
@@ -101,14 +104,14 @@ export function findLogin(existing: Login[], email: unknown, password: unknown):
 }
 
 // What the account holds when signed in. Partner: only the partner's own permissions and its id. Staff: the role's permissions.
-// Rule (DECISIONS 428): a role is a set of privileges that may have been changed; `saved` is those changes, the platform's first and then the organisation's own (DECISIONS 430), read at sign-in.
+// Rule (DECISIONS 428): a role is a set of privileges that may have been changed; `saved` is those changes, the platform's first and then the organisation's own (DECISIONS 430), read at sign-in. The person's own exceptions are then applied on top (DECISIONS 431).
 export function sessionPartsFor(l: Login, ...saved: (SavedPrivileges | undefined)[]): { perms: string[]; partner?: string; funder?: string; platform?: true } {
   // Rule (DECISIONS 333): a platform administrator holds every permission and may switch organisation; it is checked by the account being in the reserved platform place, not by what the role says.
   if (l.role === PLATFORM_ROLE) return { perms: Object.values(P), platform: true };
   // Rule (DECISIONS 417): a funder account holds only the funder permissions of its level, and its funder's id.
-  if (l.role === FUNDER_ROLE && l.funderId) return { perms: permsFor("funder", l.access, ...saved), funder: l.funderId };
+  if (l.role === FUNDER_ROLE && l.funderId) return { perms: permsForPerson("funder", l.access, l, ...saved), funder: l.funderId };
   // Rule (DECISIONS 421): a partner account holds the partner's own permissions plus what its role adds.
-  return l.role === PARTNER_ROLE && l.partnerId ? { perms: permsFor("partner", l.access, ...saved), partner: l.partnerId } : { perms: permsFor("organisation", l.role, ...saved) };
+  return l.role === PARTNER_ROLE && l.partnerId ? { perms: permsForPerson("partner", l.access, l, ...saved), partner: l.partnerId } : { perms: permsForPerson("organisation", l.role, l, ...saved) };
 }
 
 // --- Managing the accounts of an organisation (DECISIONS 338) ---

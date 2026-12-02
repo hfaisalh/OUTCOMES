@@ -19,7 +19,7 @@ import { sessionCookie, sessionFrom, SESSION_SECONDS, signToken, type Claims } f
 import { defaultConfig, type OrgConfig } from "./store.js";
 import { DEMO_ORG, OWNER_ORG } from "./handlers.js";
 import { resolvedFeatures, setFeature } from "../20-platform/features.js";
-import { layersOf, orgPrivilegesApi, privilegesApi } from "./privileges-handler.js";
+import { layersOf, orgPrivilegesApi, privilegesApi, withException } from "./privileges-handler.js";
 import { addedIdsOf } from "../30-privileges/role-sets.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 
@@ -39,10 +39,10 @@ async function manage(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   const config = (await d.store.getConfig(a.claims.org)) ?? defaultConfig();
   const existing = config.logins ?? [];
   let next = existing;
-  let error = "";
+  let error = "", note = ""; // note: a sentence for the change log, written once the change is saved
   const partnerIds = (config.projects ?? []).map((p) => p.id);
   const funderIds = ((config.proposals?.funders ?? []) as { id: string }[]).map((f) => f.id); // a funder account belongs to a funder that exists (DECISIONS 417)
-  const added = addedIdsOf(...(await layersOf(d, config))); // the added roles a person can be given (DECISIONS 430)
+  const layers = await layersOf(d, config), added = addedIdsOf(...layers); // the added roles a person can be given (DECISIONS 430)
   const self = a.claims.sub === `login-${typeof b["email"] === "string" ? b["email"].trim().toLowerCase() : ""}`;
   if (b["action"] === "login-add") {
     const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"], password: b["password"] }, partnerIds, funderIds, added);
@@ -57,13 +57,15 @@ async function manage(req: HttpRequest, d: Deps): Promise<HttpResponse> {
       // The Users page (DECISIONS 338): the password given is temporary, so the person must choose their own at the first sign-in.
       if ("error" in r) error = r.error; else { next = r.value.map((l) => (l.email === String(b["email"]).trim().toLowerCase() ? { ...l, mustChange: true } : l)); if (made) Object.assign(config, made.config); }
     }
-  } else if (self && ["login-remove", "user-update", "user-active", "user-reset"].includes(String(b["action"]))) error = "You cannot change your own account here. Ask another administrator, or use Change password in your account menu.";
+  } else if (self && ["login-remove", "user-update", "user-active", "user-reset", "user-exception"].includes(String(b["action"]))) error = "You cannot change your own account here. Ask another administrator, or use Change password in your account menu.";
   else if (b["action"] === "login-remove" || b["action"] === "user-remove") { const r = removeLoginSafely(existing, b["email"]); if ("error" in r) error = r.error; else next = r.value; }
   else if (b["action"] === "user-update") { const r = updateLogin(existing, b["email"], { name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"] }, partnerIds, funderIds, added); if ("error" in r) error = r.error; else next = r.value; }
   else if (b["action"] === "user-active") { const r = setActive(existing, b["email"], b["active"]); if ("error" in r) error = r.error; else next = r.value; }
+  else if (b["action"] === "user-exception") { const r = withException(existing, b, layers); if ("error" in r) error = r.error; else { next = r.value; note = r.note; } }
   else if (b["action"] === "user-reset") { const r = resetPassword(existing, b["email"], b["password"]); if ("error" in r) error = r.error; else next = r.value; }
   else return json(400, { error: "That request is not known." });
   if (error === "") await d.store.putConfig(a.claims.org, { ...config, logins: next }); // a new partner or funder made with the person is in config already
+  if (error === "" && note) try { await d.store.addChanges(a.claims.org, [{ at: new Date(d.nowMs()).toISOString(), by: a.claims.name, action: "privileges", section: "privileges", key: "", change: "added", record: { note } }]); } catch (e) { console.error("exception not logged", e); }
   if (isForm(req)) return back(error === "" ? "/app/#settings" : `/app/?account=${encodeURIComponent(error)}#settings`);
   return error === "" ? json(200, { ok: true }) : json(400, { error });
 }

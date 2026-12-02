@@ -32,7 +32,8 @@ describe("the Users page", () => {
     expect(html).toContain('aria-label="Delete this person"');
   });
   it("gives you no buttons on your own account, so you cannot switch yourself off", () => {
-    expect(html).not.toContain('data-email="ada@a.org"');
+    expect(html.match(/data-email="ada@a\.org"/g)?.length).toBe(1); // only the Access button, which shows your own access and changes nothing (decision 431)
+    expect(html).toContain('data-user="access" data-email="ada@a.org"');
     expect(html).not.toContain('data-user-role="ada@a.org"');
     expect(html).toContain('<span class="muted">You</span>');
   });
@@ -78,5 +79,27 @@ describe("roles on the Users page (decision 430)", () => {
     expect(html).toMatch(/aria-selected="true"[^>]*data-tab="roles"/);
     expect(html).not.toContain("<th>Email</th>");
     expect(usersPage(view(), noUsersUi(), "ada@a.org")).not.toContain('data-tab="roles"');
+  });
+});
+
+describe("a person's Access panel (decision 431)", () => {
+  const people = [{ email: "ada@a.org", name: "Ada", role: "admin" }, { email: "ben@a.org", name: "Ben", role: "agent", grant: ["outcomes.approve_release"], deny: ["outcomes.dashboards"] }];
+  const page = (accessFor: string) => usersPage(view({ privileges: { platform: {}, org: {} }, logins: people } as never), { ...noUsersUi(), accessFor }, "ada@a.org");
+  it("counts a person's exceptions beside their role", () => {
+    expect(page("")).toContain('data-user="access" data-email="ben@a.org" aria-expanded="false">Access <span class="pill unrouted">2 for this person</span>');
+    expect(page("")).not.toContain("What Ben can do");
+  });
+  it("shows every privilege, what the role gives, the choice for this person and where the result comes from", () => {
+    const html = page("ben@a.org");
+    expect(html).toContain("What Ben can do");
+    expect(html).toMatch(/data-user-exc="ben@a\.org\|outcomes\.approve_release"[^>]*>\s*<option value="role">As the role<\/option><option value="on" selected>Always on/);
+    expect(html).toContain('<span class="pill ready">On</span> <span class="muted">Set for this person</span>');
+    expect(html).toContain('<span class="pill off">Off</span> <span class="muted">Set for this person</span>');
+    expect(html).toContain("From the role: Fulfilment agent");
+  });
+  it("shows an Administrator and your own account without choices, and says why", () => {
+    const html = page("ada@a.org");
+    expect(html).toContain("An Administrator always holds every privilege, so it has no exceptions.");
+    expect(html).not.toContain("data-user-exc");
   });
 });

@@ -9,16 +9,18 @@
  * - Rule: the platform's layer applies to every organisation; an organisation's layer applies to it alone and wins there.
  * - Rule: only a person who may change settings in an organisation changes its roles, and never a partner's or funder's own sign-in.
  * - Rule: a role that people hold is not removed: the count is of this organisation for its own role, and of every organisation for a standard one.
+ * - Rule (DECISIONS 431): a person's own exception is set by someone who may change settings, on that person's account of this organisation.
  * - Rule: a change reaches a person the next time they sign in, since a session carries the permissions it was given at sign-in.
  */
 
 import { PERMISSIONS as P } from "../../app/menu.js";
 import { applyPrivilegeAction } from "../30-privileges/actions.js";
 import type { AccountType } from "../30-privileges/catalogue.js";
+import { setException } from "../30-privileges/exceptions.js";
 import type { SavedPrivileges } from "../30-privileges/role-sets.js";
 import { json, need, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { FUNDER_ROLE } from "../29-proposals/funder-access.js";
-import { PARTNER_ROLE, PLATFORM_ORG, type Login } from "./logins.js";
+import { normEmail, PARTNER_ROLE, PLATFORM_ORG, type Login } from "./logins.js";
 import { defaultConfig, type OrgConfig } from "./store.js";
 
 // --- The saved layers, lowest first: the platform's, then the organisation's own ---
@@ -59,4 +61,16 @@ export async function orgPrivilegesApi(req: HttpRequest, d: Deps): Promise<HttpR
   await d.store.putConfig(c.org, { ...config, privileges: r.value });
   try { await d.store.addChanges(c.org, [{ at: new Date(d.nowMs()).toISOString(), by: c.name, action: "privileges", section: "privileges", key: "", change: "added", record: { note: r.note } }]); } catch (e) { console.error("role change not logged", e); }
   return json(200, { saved: r.value });
+}
+
+// --- One person's own exception to their role (DECISIONS 431) ---
+// The accounts with the exception set or cleared on one of them, and a sentence for the change log; or why not.
+export function withException(logins: Login[], b: Record<string, unknown>, layers: Layers): { value: Login[]; note: string } | { error: string } {
+  const cur = logins.find((l) => l.email === normEmail(b["email"]));
+  if (!cur) return { error: "That account was not found." };
+  const type: AccountType = cur.role === PARTNER_ROLE ? "partner" : cur.role === FUNDER_ROLE ? "funder" : "organisation";
+  const r = setException(type, type === "organisation" ? cur.role : cur.access, cur, b["privilege"], b["state"], ...layers);
+  if ("error" in r) return r;
+  const { grant: _g, deny: _d, ...rest } = cur;
+  return { value: logins.map((l) => (l === cur ? { ...rest, ...r.value } : l)), note: `${cur.name}: ${r.note}` };
 }

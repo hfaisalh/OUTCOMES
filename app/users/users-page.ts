@@ -9,7 +9,9 @@
  * UX: every control has a visible label or, for the square buttons, a hover label and a screen-reader name; an account switched off is said in words; your own row has no buttons, since you cannot switch yourself off.
  */
 
+import { exceptionCount } from "../../modules/30-privileges/exceptions";
 import { roleChoices, roleIdOf } from "../../modules/30-privileges/role-sets";
+import { accessPanelHtml } from "./access-panel";
 import { privilegesHtml } from "../platform/privileges-page";
 import { privilegesUi } from "../platform/privileges-ui";
 import { introHtml } from "../shared/intro";
@@ -20,8 +22,8 @@ import { personButtons } from "../shared/square-button";
 
 // --- Types and screen state ---
 export type AccountType = "organisation" | "partner" | "funder";
-export interface UsersUi { adding: boolean; addType: AccountType; addOrg: string; tab: AccountType | "roles"; resetFor: string; message: string; error: string; invite: Invite | null } // addOrg: the partner or funder chosen in the add form (from Invite their administrator)
-export const noUsersUi = (): UsersUi => ({ adding: false, addType: "organisation", addOrg: "", tab: "organisation", resetFor: "", message: "", error: "", invite: null });
+export interface UsersUi { adding: boolean; addType: AccountType; addOrg: string; tab: AccountType | "roles"; resetFor: string; accessFor: string; message: string; error: string; invite: Invite | null } // addOrg: the partner or funder chosen in the add form (from Invite their administrator)
+export const noUsersUi = (): UsersUi => ({ adding: false, addType: "organisation", addOrg: "", tab: "organisation", resetFor: "", accessFor: "", message: "", error: "", invite: null });
 
 // Where a person signs in. Outside a browser (the tests) there is no address.
 export const signInLink = (): string => `${(globalThis as { location?: { origin?: string } }).location?.origin ?? ""}/app/`;
@@ -54,10 +56,14 @@ export function usersPage(v: View, ui: UsersUi, me: string): string {
   const rows = shown.map((l) => {
     const you = l.email === me, on = l.active !== false, t = typeOf(l);
     const role = you ? esc(roleChoices(t, ...layersOf(v.privileges)).find((r) => r.id === roleOf(l, v.privileges))?.name ?? l.role) : `<select data-user-role="${esc(l.email)}" data-type="${t}" aria-label="Role of ${esc(l.name)}">${roleOptions(t, roleOf(l, v.privileges), v.privileges)}</select>`;
+    // Rule (DECISIONS 431): a person's own exceptions to their role are counted beside the role, and set in their Access panel.
+    const raw = t === "organisation" ? l.role : l.access, exc = exceptionCount(t, raw, l, ...layersOf(v.privileges));
+    const access = `<button type="button" class="us-acc" data-user="access" data-email="${esc(l.email)}" aria-expanded="${ui.accessFor === l.email}">Access${exc ? ` <span class="pill unrouted">${exc} for this person</span>` : ""}</button>`;
     const buttons = you ? '<span class="muted">You</span>' : personButtons("data-user", "", l.email, on);
-    return `<tr${on ? "" : ' class="off"'}><th scope="row"><b>${esc(l.name)}</b></th><td>${esc(l.email)}</td><td>${role}</td><td>${esc(orgOf(l))}</td>
+    return `<tr${on ? "" : ' class="off"'}><th scope="row"><b>${esc(l.name)}</b></th><td>${esc(l.email)}</td><td>${role} ${access}</td><td>${esc(orgOf(l))}</td>
       <td>${on ? '<span class="pill ready">Active</span>' : '<span class="pill review">Paused</span>'}${l.mustChange ? '<div class="muted">No password chosen yet</div>' : ""}</td>
       <td>${l.lastSignIn ? esc(shortDateTime(l.lastSignIn)) : '<span class="muted">Never</span>'}</td><td class="us-act">${buttons}</td></tr>
+      ${ui.accessFor === l.email ? `<tr class="us-reset"><td colspan="7">${accessPanelHtml(l, t, raw, you, [...layersOf(v.privileges)])}</td></tr>` : ""}
       ${ui.resetFor === l.email ? `<tr class="us-reset"><td colspan="7"><label class="wf-field"><span>Temporary password for ${esc(l.name)} (12 or more characters)</span><input id="us-temp" type="password" autocomplete="new-password"></label><div class="actions"><button class="primary" type="button" data-user="reset" data-email="${esc(l.email)}">Set it</button><button type="button" data-user="reset-cancel">Cancel</button></div><p class="muted">They must choose their own at the next sign-in. Tell them the temporary one in person or by phone, never in a message with their email.</p></td></tr>` : ""}`;
   }).join("");
   const empty = ui.tab === "organisation" ? "No one has an account here yet." : ui.tab === "partner" ? "No partner people yet. Add a person of type Partner: you make the partner's administrator, and they add their own people." : "No funder people yet. Add a person of type Funder: you make the funder's administrator, and they add their own people.";

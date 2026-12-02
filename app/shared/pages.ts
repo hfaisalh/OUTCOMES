@@ -133,7 +133,7 @@ export interface View {
   upload?: boolean; // the organisation takes uploaded export files, so the load card is shown even when signed in
   ownerNote?: string; // what the last owner sign-in attempt or account form said
   privileges?: { platform: import("../../modules/30-privileges/role-sets").SavedPrivileges; org: import("../../modules/30-privileges/role-sets").SavedPrivileges }; // the saved roles (DECISIONS 430), for the Users page
-  logins?: { email: string; name: string; role: string; partnerId?: string; funderId?: string; access?: string; active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; // the test sign-in accounts, only for a person who may change settings (DECISIONS 250)
+  logins?: { email: string; name: string; role: string; partnerId?: string; funderId?: string; access?: string; grant?: string[]; deny?: string[];  active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; // the test sign-in accounts, only for a person who may change settings (DECISIONS 250)
   loading?: string; // what the load is doing right now ("" when idle), shown with a spinner (demo only)
 }
 

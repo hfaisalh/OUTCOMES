@@ -49,7 +49,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | U7 | Privileges, step 1: a role is a set of privileges, changed on the Privileges tab of the platform console | Medium | Built 02/12/26 (DECISIONS 428): the three account types, one row a role, a role opened in place, an explanation on each privilege; the 11 privileges the server enforces today |
 | U7b | Platform console: Activity tab for the platform's activity and administrators (DECISIONS 429) | Small | Built 02/12/26 |
 | U8 | Roles for an organisation: its administrator changes what a role holds and adds, renames and removes its own roles on the Roles tab of Users; the platform adds standard roles; every role list reads the saved roles | Medium | Built 02/12/26 (DECISIONS 430) |
-| U9 | A person's Access tab that says where each privilege comes from, and a person's own exceptions to their role | Medium | Agreed 02/12/26, not built |
+| U9 | A person's Access panel on Users that says where each privilege comes from, and a person's own exceptions to their role (as the role, always on, always off) | Medium | Built 02/12/26 (DECISIONS 431) |
 | U10 | Finer privileges with a level for each area (none, view, change, full), each added with its server check | Large, in steps | Agreed 02/12/26, not built. The partner's "You are signed in as" line still describes the built-in role |
 | PR9 | Funders sign in with their CRM credentials | Small | Waits for the CRM |
 | PR7 | Connect the CRM: B2B gift type to proposal payments; funders, catalogues and proposals read from the CRM | Small | Waits for the CRM developer |
