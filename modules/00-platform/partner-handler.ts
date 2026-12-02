@@ -9,6 +9,7 @@
 import { NEEDS_WORDS, PARTNER_FIELD, PARTNER_USERS, partnerActionNeeds } from "../13-partner-portal/partner-access.js";
 import { applyPartnerUserAction, partnerPeople } from "./partner-users.js";
 import { layersOf } from "./privileges-handler.js";
+import { otherSideLabel, partnerDelegate, superOrgOf } from "./super-handler.js";
 import { addedIdsOf, roleChoices, roleIdOf } from "../30-privileges/role-sets.js";
 import { migrateGiftProjects } from "../06-projects/projects.js";
 import { emptyRegister, type Register } from "../07-beneficiaries/beneficiaries.js";
@@ -160,6 +161,16 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
     try { await d.store.addChanges(a.claims.org, changesBetween(config, next, a.claims.name, String(body["action"]), at)); } catch (e) { console.error("change log not written", e); }
     message = r.message ?? "";
     Object.assign(config, next);
+  } else if (req.method === "POST" && body["action"] === "cnf-delegate") {
+    // Rule (DECISIONS 437): a super partner takes a batch to deliver through its own organisation instead of delivering it itself.
+    const keys = Array.isArray(body["keys"]) ? body["keys"].filter((k): k is string => typeof k === "string") : typeof body["key"] === "string" ? [body["key"]] : [];
+    const r = await partnerDelegate(d, a.claims.org, config, a.claims.partner as string, keys, a.claims.name, at);
+    if ("error" in r) return json(400, { error: r.error });
+    const next = { ...config, confirmations: r.confirmations };
+    await d.store.putConfig(a.claims.org, next);
+    try { await d.store.addChanges(a.claims.org, changesBetween(config, next, a.claims.name, "cnf-delegate", at)); } catch (e) { console.error("change log not written", e); }
+    message = r.message;
+    Object.assign(config, next);
   } else if (req.method === "POST") {
     const r = partnerAnswer(config.confirmations ?? emptyConfirmations(), (config.assignments ?? emptyAssignments()).records, a.claims.partner as string, body, a.claims.name, at);
     if ("error" in r) return json(400, { error: r.error });
@@ -173,7 +184,10 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
   const itemNames: Record<string, string> = {};
   for (const w of workOrders) if (w.itemName) itemNames[w.itemId] = w.itemName;
   // What the partner may know about each gift assigned to it (DECISIONS 259): no donor and no money. Only this partner's own gifts are looked at.
-  const mineAssigned = (config.assignments ?? emptyAssignments()).records.filter((x) => x.partnerId === a.claims.partner);
+  // Rule (DECISIONS 437): a gift the partner delegated is worked in its own organisation, so it is no longer among the work it delivers here.
+  const delegated = new Set((config.confirmations ?? emptyConfirmations()).records.filter((c) => c.partnerId === a.claims.partner && c.delegated).map((c) => c.key));
+  const kept = { ...(config.assignments ?? emptyAssignments()), records: (config.assignments ?? emptyAssignments()).records.filter((x) => !(x.partnerId === a.claims.partner && delegated.has(x.key))) };
+  const mineAssigned = kept.records.filter((x) => x.partnerId === a.claims.partner);
   // Rule (DECISIONS 339): a partner is told when a sponsor is behind on payment, and for how long, with nothing about the donor.
   const today = new Date(d.nowMs()).toISOString().slice(0, 10);
   const grace = config.graceDays ?? DEFAULT_GRACE_DAYS;
@@ -194,7 +208,7 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
     giftProjects: migrated.giftProjects,
     register: config.beneficiaries ?? emptyRegister(),
     enrolments: config.enrolments ?? emptyEnrolments(),
-    assignments: config.assignments ?? emptyAssignments(),
+    assignments: kept,
     confirmations: config.confirmations ?? emptyConfirmations(),
     progress: workSteps,
     allocations: workAllocs,
@@ -216,6 +230,7 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
   const layers = await layersOf(d, config), me = (config.logins ?? []).find((l) => `login-${l.email}` === a.claims.sub);
   const choice = me ? roleChoices("partner", ...layers).find((r) => r.id === roleIdOf("partner", me.access, ...layers)) : undefined;
   const held = choice ? { roleName: choice.name, roleWhat: choice.what } : {};
-  const mine = { ...held, role: a.claims.perms.includes(PARTNER_USERS) ? "admin" : a.claims.perms.includes(PARTNER_FIELD) ? "field" : "viewer", ...(a.claims.perms.includes(PARTNER_USERS) ? { people: partnerPeople(config.logins ?? [], a.claims.partner as string), roles: roleChoices("partner", ...(await layersOf(d, config))) } : {}) }; // the roles its people can be given, added ones included (DECISIONS 430)
+  const superOrg = await superOrgOf(d, a.claims.org, a.claims.partner as string), otherSide = await otherSideLabel(d, a.claims);
+  const mine = { ...held, ...(superOrg ? { superOrg } : {}), ...(otherSide ? { otherSide } : {}), role: a.claims.perms.includes(PARTNER_USERS) ? "admin" : a.claims.perms.includes(PARTNER_FIELD) ? "field" : "viewer", ...(a.claims.perms.includes(PARTNER_USERS) ? { people: partnerPeople(config.logins ?? [], a.claims.partner as string), roles: roleChoices("partner", ...(await layersOf(d, config))) } : {}) }; // the roles its people can be given, added ones included (DECISIONS 430)
   return slice ? json(200, message ? { ...slice, priceRequests, ...mine, features: resolvedFeatures(config.features), message, ...(upload ? { upload } : {}) } : { ...slice, priceRequests, ...mine, features: resolvedFeatures(config.features) }, { "cache-control": "no-store" }) : json(404, { error: "This partner was not found." });
 }

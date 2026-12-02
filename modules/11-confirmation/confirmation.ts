@@ -28,6 +28,7 @@ export interface Confirmation {
   at: string; // ISO time of the answer
   by: string; // who answered, a display name
   reason: string; // why, required for a rejection, "" for a confirmation
+  delegated?: string; // the super partner took the gift to deliver through its own organisation: the link it went through (DECISIONS 437). Absent: it delivers it itself
   onBehalf?: boolean; // OUTCOMES answered for the partner because it holds a parked outcome ready (DECISIONS 231)
 }
 export interface Confirmations { records: Confirmation[] }

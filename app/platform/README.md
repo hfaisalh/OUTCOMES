@@ -7,8 +7,8 @@ Where things are in this folder. Each file's own header says what it does, who c
 
 | File | What it holds |
 |---|---|
-| links-events.ts | what happens on the Links tab of the platform console (DECISIONS 436): load the links, choose the organisation that funds (which brings its partners), make... |
-| links-page.ts | the Links tab of the platform console (DECISIONS 436): the super partner links between organisations |
+| links-events.ts | what happens on the Links tab of the platform console (DECISIONS 436, 437): load the links, remove one, and switch whether the funding organisation sees the... |
+| links-page.ts | the Links tab of the platform console (DECISIONS 436, a monitor since DECISIONS 437): every super partner link between organisations, who made it and when,... |
 | links-ui.ts | holds the screen state of the Links tab of the platform console (DECISIONS 436): the links and organisations as the server last sent them, the organisation... |
 | platform-dashboard.ts | the OUTCOMES administrator's dashboard (DECISIONS 423), at the top of the platform console: the totals across every organisation (gifts, how many are... |
 | platform-events.ts | what happens when a platform administrator uses the platform console (DECISIONS 336): load the organisations, switch a feature for one, make a new... |

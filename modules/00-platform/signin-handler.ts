@@ -20,7 +20,7 @@ import { defaultConfig, type OrgConfig } from "./store.js";
 import { DEMO_ORG, OWNER_ORG } from "./handlers.js";
 import { resolvedFeatures, setFeature } from "../20-platform/features.js";
 import { layersOf, orgPrivilegesApi, privilegesApi, withException } from "./privileges-handler.js";
-import { linksApi } from "./super-handler.js";
+import { linksApi, superOrgApi, switchSide } from "./super-handler.js";
 import { addedIdsOf } from "../30-privileges/role-sets.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 
@@ -183,7 +183,7 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     return out;
   };
   if (b["action"] === "platform-orgs") return json(200, { orgs: await summaries() });
-  if (typeof b["action"] === "string" && b["action"].startsWith("platform-link")) return linksApi(b, d, `${c.name} (platform)`, log);
+  if (typeof b["action"] === "string" && b["action"].startsWith("platform-link")) return linksApi(b, d, log);
   if (typeof b["action"] === "string" && b["action"].startsWith("platform-privilege")) return privilegesApi(b, d, (note) => log(PLATFORM_ORG, "platform-privileges", note));
   // The platform's own activity, newest first, and the platform administrators (names and emails only, never a password or hash).
   if (b["action"] === "platform-log") return json(200, { log: (await d.store.listChanges(PLATFORM_ORG, 40)).map((e) => ({ at: e.at, by: e.by, action: e.action, org: e.key, note: String((e.record as { note?: unknown })?.note ?? "") })) });
@@ -269,6 +269,8 @@ export async function handleSignIn(req: HttpRequest, d: Deps): Promise<HttpRespo
   if (b["action"] === "password-change") return passwordChange(req, d);
   if (typeof b["action"] === "string" && b["action"].startsWith("platform-")) return platformApi(req, d);
   if (b["action"] === "org-privilege-change") return withConflictRetry(orgPrivilegesApi, req, d);
+  if (b["action"] === "switch-side") return switchSide(req, d);
+  if (typeof b["action"] === "string" && b["action"].startsWith("super-")) return withConflictRetry(superOrgApi, req, d); // super partners (DECISIONS 437)
   if (typeof b["action"] === "string") return withConflictRetry(manage, req, d);
   if (typeof b["email"] === "string") return signInWithAccount(req, d);
   return json(400, { error: "That request is not known." }); // Rule (DECISIONS 334): there is no passphrase sign-in

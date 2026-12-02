@@ -35,7 +35,7 @@ export function partnerActionNeeds(action: string): string {
   if (action === "msg-read") return "";
   if (action.startsWith("pnu-")) return PARTNER_USERS;
   if (action.startsWith("ben-") || action.startsWith("cost-")) return PARTNER_FIELD;
-  return PARTNER_MANAGE; // profile-set, agr-*, prq-answer and the answers to batches
+  return PARTNER_MANAGE; // profile-set, agr-*, prq-answer and the answers to batches, delegating included
 }
 export const NEEDS_WORDS: Record<string, string> = {
   [PARTNER_USERS]: "Only your administrator can manage your people.",

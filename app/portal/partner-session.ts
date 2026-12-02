@@ -80,6 +80,8 @@ export async function handlePartnerAction(action: string, el: HTMLElement, curre
     partnerUi.details = partnerUi.details.includes(key) ? partnerUi.details.filter((k) => k !== key) : [...partnerUi.details, key];
     if (!partnerUi.details.includes(key)) delete partnerUi.winTabs?.[tabWindow("gift", key)]; // a panel that is closed forgets its tab
   } else if (action === "pt-accept") await send(body(true, keysOf(el), ""), apply);
+  // Rule (DECISIONS 437): a super partner takes a batch to its own organisation instead of delivering it here.
+  else if (action === "pt-delegate") await send({ action: "cnf-delegate", keys: keysOf(el) }, apply);
   else if (action === "pt-refuse") { partnerUi.refusing = keysOf(el); partnerUi.error = ""; }
   else if (action === "pt-refuse-cancel") { partnerUi.refusing = null; partnerUi.error = ""; }
   else if (action === "pt-refuse-send") {

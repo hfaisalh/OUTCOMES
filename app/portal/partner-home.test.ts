@@ -318,3 +318,15 @@ describe("a partner's screen by role (DECISIONS 421)", () => {
     expect(html).not.toContain("Your people");
   });
 });
+
+describe("a super partner's batches (decision 437)", () => {
+  it("offers Delegate beside Accept and Refuse only to a partner with its own organisation, and says what each means", async () => {
+    const { batchesHtml } = await import("./partner-batches");
+    const row = { key: "a1", batch: 2, standing: "to-answer", answerBy: "2026-12-10", benefit: "Small Pump" } as never;
+    const on = batchesHtml([row], QUIET, "Beta Relief");
+    expect(on).toContain('data-action="pt-delegate" data-keys="a1"');
+    expect(on).toContain("<b>Delegate</b> takes it to Beta Relief, your own organisation, for your partners.");
+    expect(batchesHtml([row], QUIET)).not.toContain("pt-delegate");
+  });
+});
+

@@ -27,7 +27,7 @@ import { defaultConfig, setupOf, type OrgConfig } from "./store.js";
 import { autoCreateProjects } from "../06-projects/projects.js";
 import { partnerPermsFor } from "../13-partner-portal/partner-access.js";
 import { PLATFORM_ORG, publicOf } from "./logins.js";
-import { layersOf } from "./privileges-handler.js";
+import { layersOf } from "./privileges-handler.js"; import { otherSideLabel } from "./super-handler.js";
 import { autoRulesOf } from "../18-automation/rules.js";
 import { featureOn } from "../20-platform/features.js";
 import { importExtras } from "./import-extras.js";
@@ -93,7 +93,7 @@ export async function handleMe(req: HttpRequest, d: Deps): Promise<HttpResponse>
   // Rule (DECISIONS 255): a person who may change settings is given the partners they can look at the app as, and a person looking as a partner is told they can switch back.
   const partners = c.perms.includes(P.settings) && c.partner === undefined && c.funder === undefined ? (cfg?.projects ?? []).map((p) => ({ id: p.id, name: p.name })) : undefined;
   const funders = c.perms.includes(P.settings) && c.partner === undefined && c.funder === undefined ? ((cfg?.proposals?.funders ?? []) as { id: string; name: string }[]).map((f) => ({ id: f.id, name: f.name })) : undefined; // to look at the app as a funder (DECISIONS 418)
-  return json(200, { ...(logins ? { logins, privileges: await layersOf(d, cfg).then(([platform, org]) => ({ platform, org })) } : {}), ...(partners && partners.length > 0 ? { partners } : {}), ...(funders && funders.length > 0 ? { funders } : {}), ...(c.staff ? { canReturn: true } : {}), ...(c.platform ? { platform: true, orgs: (await d.store.listOrgs()).filter((o) => o !== PLATFORM_ORG) } : {}), ...(c.mustChange ? { mustChange: true } : {}), ...(c.sub.startsWith("login-") ? { email: c.sub.slice(6) } : {}), name: c.name, org: c.org, ...(cfg?.orgKind ? { orgKind: cfg.orgKind } : {}), ...(cfg?.orgName ? { orgName: cfg.orgName } : {}), perms: c.perms, ...(c.partner ? { partner: c.partner } : {}), ...(c.funder ? { funder: c.funder } : {}), expiresAt: c.exp, storage: d.storage, demo: kind === "demo", upload: kind === "upload" });
+  return json(200, { ...(logins ? { logins, privileges: await layersOf(d, cfg).then(([platform, org]) => ({ platform, org })) } : {}), ...(partners && partners.length > 0 ? { partners } : {}), ...(funders && funders.length > 0 ? { funders } : {}), ...(c.staff ? { canReturn: true } : {}), ...(await otherSideLabel(d, c).then((otherSide) => (otherSide ? { otherSide } : {}))), ...(c.platform ? { platform: true, orgs: (await d.store.listOrgs()).filter((o) => o !== PLATFORM_ORG) } : {}), ...(c.mustChange ? { mustChange: true } : {}), ...(c.sub.startsWith("login-") ? { email: c.sub.slice(6) } : {}), name: c.name, org: c.org, ...(cfg?.orgKind ? { orgKind: cfg.orgKind } : {}), ...(cfg?.orgName ? { orgName: cfg.orgName } : {}), perms: c.perms, ...(c.partner ? { partner: c.partner } : {}), ...(c.funder ? { funder: c.funder } : {}), expiresAt: c.exp, storage: d.storage, demo: kind === "demo", upload: kind === "upload" });
 }
 
 // GET and PUT /api/config  Categories, framework templates, and the item maps. PUT needs permission to map items.

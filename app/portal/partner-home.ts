@@ -47,7 +47,7 @@ export function partnerHomeHtml(slice: PartnerSlice, who: string, version: strin
   const roleLine = role === "admin" ? "" : `<p class="note" role="note">You are signed in as <b>${esc(slice.roleName ?? PARTNER_ACCESS.find((x) => x.id === role)?.name ?? "")}</b>: ${esc(slice.roleWhat ?? PARTNER_ACCESS.find((x) => x.id === role)?.what ?? "")}</p>`;
   return `<div class="phome" data-role="${role}">
     <header class="phome-bar"><div class="phome-brand"><img class="brand-mark" src="/brand/mark-light.svg" alt="" width="30" height="30"><span>OUTCOMES<small>${esc(p.name)}</small></span></div>
-      <div class="phome-who">${slice.features?.["partnerDashboard"] === false ? "" : bellHtml(slice, ui)}<span class="badge-demo">${canReturn ? "Testing as partner" : "Partner"}</span><span class="ver" title="The version of this page. If it is not the latest, refresh the page.">${esc(version)}</span><span>${esc(who)}</span>${canReturn ? `<button data-action="view-as" data-partner="">Back to staff</button>` : ""}<button data-action="sign-out">Sign out</button></div></header>
+      <div class="phome-who">${slice.features?.["partnerDashboard"] === false ? "" : bellHtml(slice, ui)}<span class="badge-demo">${canReturn ? "Testing as partner" : "Partner"}</span><span class="ver" title="The version of this page. If it is not the latest, refresh the page.">${esc(version)}</span><span>${esc(who)}</span>${slice.otherSide ? `<button data-action="switch-side" title="Your organisation, where you delegate work to your own partners">Switch to: ${esc(slice.otherSide)}</button>` : ""}${canReturn ? `<button data-action="view-as" data-partner="">Back to staff</button>` : ""}<button data-action="sign-out">Sign out</button></div></header>
     <main class="phome-main">
       <h1>Welcome, ${esc(p.name)}</h1><p class="sub">Your gifts, beneficiaries and outcomes. You see only your own.</p>${roleLine}
       ${slice.features?.["partnerDashboard"] === false ? "" : inboxHtml(slice, ui)}
@@ -55,7 +55,7 @@ export function partnerHomeHtml(slice: PartnerSlice, who: string, version: strin
       ${journeyHtml(gifts)}
       <div class="metrics">${tile(all.length, "Beneficiaries")}${tile(enrolled.size, "Enrolled")}${tile(waiting, "Waiting for a vacancy")}${tile(review, "Need details")}</div>
       <div class="phome-grid">
-        <div class="phome-col">${batchesHtml(gifts, ui)}
+        <div class="phome-col">${batchesHtml(gifts, ui, slice.superOrg)}
           ${beneficiariesCardHtml(slice, ui)}
           ${priceRequestsCardHtml(slice, prqUi.error)}
           ${agreementsCardHtml(slice, ui, today)}

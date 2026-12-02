@@ -1336,3 +1336,6 @@ button.ru-tile{font:inherit;text-align:left;cursor:pointer}
 /* Super partners (DECISIONS 436): the "Sent to you" card of a super partner */
 .sup-batch{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}.sup-batch h3{font-size:14px;margin:0}.sup-batch h3 .muted{font-weight:400;margin-left:6px}
 .sup-batch .actions{margin:0}.sup-batch .tablewrap{margin-top:8px}.sup-refuse{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.sup-refuse .wf-field{max-width:520px}
+/* Super partners (DECISIONS 437): the block on a partner's profile */
+.sup-wrap{padding-top:0}.sup-block{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px}.sup-block summary{cursor:pointer;font-weight:500}
+.sup-ask{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.sup-ask .wf-field{margin:0;flex:1 1 240px;max-width:360px}

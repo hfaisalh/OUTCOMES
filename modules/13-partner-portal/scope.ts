@@ -65,6 +65,8 @@ export interface PartnerSlice {
   messages?: PartnerMessage[]; // only this partner's own messages, newest first
   agreements?: Agreement[]; // only this partner's own agreements that MWF has sent, newest first (DECISIONS 343)
   role?: "admin" | "field" | "viewer"; // the role of the person signed in, added by the server (DECISIONS 421)
+  superOrg?: string; // the name of the partner's own organisation, when it is a super partner: it may delegate a batch there (DECISIONS 437)
+  otherSide?: string; // the other view this person can switch to, in words
   roleName?: string; // the name of the role they hold, and what it gives now, when it was changed or added (DECISIONS 435)
   roleWhat?: string;
   roles?: { id: string; name: string; what: string }[]; // the roles the partner's people can be given, for its administrator only (DECISIONS 430)

@@ -4,12 +4,14 @@
 
 **Words:** the **funding organisation** hands gifts over (it is upstream). The **super partner** receives them (downstream). A **link** joins the two: the super partner is a partner in the funding organisation, and the funding organisation is a funder in the super partner's organisation. A chain is several links in a row.
 
-**Inputs:** the links (kept in the platform's own saved setup, `links`), the funding organisation's assignments, answers, work orders, agreed rates and setup, and the super partner's requests (`sup-accept`, `sup-refuse`).
+**Inputs:** the links (kept in the platform's own saved setup, `links`), the funding organisation's assignments, answers, work orders, agreed rates and setup, and the requests: `super-make`, `super-request`, `super-accept`, `super-decline` (the link), `cnf-delegate` and `sup-accept` (delegating), `sup-refuse`, and `switch-side`.
 
 **Outputs:** what is waiting for a super partner (`incomingOf`), the lines its work orders are made from (`handoverLines`), and the setup it inherits for the items handed over (`inheritSetup`).
 
 **Rules:**
-- Only the platform administrator makes or removes a link. Links never make a circle.
+- A link starts from the partner's profile (DECISIONS 437): the funding organisation gives the partner its own organisation, or asks one that exists, whose administrator accepts. A link only asked for hands nothing over. The platform administrator watches every link and can remove one. Links never make a circle.
+- The super partner chooses for each batch: Accept (it delivers the work itself, as an ordinary partner, and nothing leaves the funding organisation) or Delegate (the gifts become work orders in its own organisation, and its answer is marked delegated).
+- One sign-in, two views: a person with the same email on both sides switches between the partner's view and its organisation.
 - Nothing about a donor crosses. The funding organisation is the supporter of every work order made, and the price is the rate it agreed with the super partner.
 - A work order is keyed by the link and the payment it mirrors, so a handover done twice makes nothing twice. Each carries where it came from (`upstream`), so its progress can be reported back.
 - A recurring gift stays one plan, with its status, paid count and next due date.

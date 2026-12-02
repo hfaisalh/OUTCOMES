@@ -50,25 +50,25 @@ function refuseForm(count: number): string {
 }
 
 // --- One batch ---
-function batchHtml(id: string, rows: PartnerOutcome[], ui: PartnerUi): string {
+function batchHtml(id: string, rows: PartnerOutcome[], ui: PartnerUi, superOrg?: string): string {
   const waiting = rows.filter((r) => r.standing === "to-answer");
   const refusingHere = ui.refusing !== null && rows.some((r) => ui.refusing?.includes(r.key));
   const wholeBatchRefusal = refusingHere && (ui.refusing?.length ?? 0) > 1; // Refuse all: the reason box sits at the top of the batch, under its row
   const open = ui.open.includes(id) || refusingHere; // a refusal opens its own batch, so the form is never out of sight
   const name = id === NO_BATCH ? "Gifts without a batch" : `Batch ${id}`;
-  const actions = waiting.length > 0 ? `<span class="actions"><button class="primary" data-action="pt-accept" data-keys="${keysAttr(waiting)}">Accept${waiting.length > 1 ? " all" : ""}</button><button data-action="pt-refuse" data-keys="${keysAttr(waiting)}">Refuse${waiting.length > 1 ? " all" : ""}</button></span>` : "";
+  const actions = waiting.length > 0 ? `<span class="actions"><button class="primary" data-action="pt-accept" data-keys="${keysAttr(waiting)}">Accept${waiting.length > 1 ? " all" : ""}</button><button data-action="pt-refuse" data-keys="${keysAttr(waiting)}">Refuse${waiting.length > 1 ? " all" : ""}</button>${superOrg ? `<button data-action="pt-delegate" data-keys="${keysAttr(waiting)}" title="Take ${waiting.length > 1 ? "them" : "it"} to ${esc(superOrg)}, your own organisation, and assign ${waiting.length > 1 ? "them" : "it"} to your partners there">Delegate${waiting.length > 1 ? " all" : ""}</button>` : ""}</span>` : "";
   return `<li class="pb${open ? " open" : ""}">
     <div class="pb-head"><button class="pb-toggle" data-action="pt-toggle" data-batch="${esc(id)}" aria-expanded="${open}" aria-controls="pb-body-${esc(id)}">${CHEVRON}<span class="pb-name"><b>${esc(name)}</b> <span class="muted">${plural(rows.length, "gift", "gifts")}</span></span><span class="pb-sum">${summary(rows)}</span>${waiting.length > 0 ? `<span class="muted pb-due">answer by ${esc(shortDate(waiting.map((r) => r.detail?.answerBy ?? "9999").sort()[0] ?? ""))}</span>` : ""}</button>${actions}</div>
     ${open ? `<div class="pb-body${ui.lastOpened === id ? " pb-in" : ""}" id="pb-body-${esc(id)}" role="region" aria-label="Gifts in ${esc(name)}">${wholeBatchRefusal ? refuseForm(ui.refusing?.length ?? 0) : ""}${giftsHtml(rows, ui)}</div>` : ""}</li>`;
 }
 
 // --- The list: batches still waiting first, then by number ---
-export function batchesHtml(rows: PartnerOutcome[], ui: PartnerUi): string {
+export function batchesHtml(rows: PartnerOutcome[], ui: PartnerUi, superOrg?: string): string {
   const notes = `${ui.message ? `<div class="note" role="status">${esc(ui.message)}</div>` : ""}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}`;
   if (rows.length === 0) return `<section class="card"><h2>Your batches</h2>${notes}<div class="empty">No gift has been assigned to you yet. When one is, it appears here in a batch, and you follow it to Complete.</div></section>`;
   const by = new Map<string, PartnerOutcome[]>();
   for (const r of rows) by.set(batchId(r), [...(by.get(batchId(r)) ?? []), r]);
   const waits = (list: PartnerOutcome[]): number => list.filter((r) => r.standing === "to-answer").length;
   const ordered = [...by.entries()].sort(([a, x], [b, y]) => Number(waits(y) > 0) - Number(waits(x) > 0) || (a === NO_BATCH ? 1 : b === NO_BATCH ? -1 : Number(a) - Number(b)));
-  return `<section class="card" aria-label="Your batches"><h2>Your batches</h2><p class="muted pb-hint">Open a batch to see its gifts. Accept or refuse the whole batch, or one gift at a time.</p>${notes}<ul class="pb-list">${ordered.map(([id, list]) => batchHtml(id, list, ui)).join("")}</ul></section>`;
+  return `<section class="card" aria-label="Your batches"><h2>Your batches</h2><p class="muted pb-hint">Open a batch to see its gifts. Accept or refuse the whole batch, or one gift at a time.${superOrg ? ` <b>Accept</b> means you deliver it yourselves, here. <b>Delegate</b> takes it to ${esc(superOrg)}, your own organisation, for your partners.` : ""}</p>${notes}<ul class="pb-list">${ordered.map(([id, list]) => batchHtml(id, list, ui, superOrg)).join("")}</ul></section>`;
 }

@@ -69,7 +69,7 @@ function pageOf(v: View, menuCount: number): string {
     : state.page === "users" ? usersPage(v, usersUi, state.me?.email ?? "")
     : state.page === "templates" ? templatesPage(v, state.tplUi)
     : state.page === "communications" ? communicationsPage(v, state.obxUi)
-    : state.page === "work-orders" ? incomingCard(v.incoming ?? [], v.incomingNote ?? "") + giftsPage(v)
+    : state.page === "work-orders" ? incomingCard(v.incoming ?? [], v.incomingNote ?? "", v.superLinks?.requests ?? []) + giftsPage(v)
     : state.page === "data-feed" ? dataFeedPage(v)
     : state.page === "data-files" ? dataFilesPage(v) + (state.live() && featureOn(state.features, "salesforceImport") ? salesforceCard(sfView()) : "")
     : state.page === "workflows" ? workflowsPage(v)

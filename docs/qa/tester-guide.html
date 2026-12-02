@@ -46,7 +46,7 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
 <div class="page">
 <nav class="rail" aria-label="Contents">
   <b>Start</b><a href="#about">What OUTCOMES is</a><a href="#start">Before you start</a><a href="#journey">The journey of a gift</a><a href="#words">Words you will see</a>
-  <b>Tasks</b><a href="#admin">Administrator</a><a href="#roles">Roles and access</a><a href="#manager">Fulfilment manager</a><a href="#gifts">Gifts officer</a><a href="#agent">Fulfilment agent</a><a href="#viewer">Dashboard viewer</a><a href="#partner">Partner</a><a href="#proposals">Proposals and funders</a><a href="#shared">One child, several partners</a><a href="#platform">OUTCOMES administrator</a>
+  <b>Tasks</b><a href="#admin">Administrator</a><a href="#roles">Roles and access</a><a href="#manager">Fulfilment manager</a><a href="#gifts">Gifts officer</a><a href="#agent">Fulfilment agent</a><a href="#viewer">Dashboard viewer</a><a href="#partner">Partner</a><a href="#proposals">Proposals and funders</a><a href="#super">Super partners</a><a href="#shared">One child, several partners</a><a href="#platform">OUTCOMES administrator</a>
   <b>Good to know</b><a href="#rules">Rules that may surprise you</a><a href="#known">Known gaps</a><a href="#feedback">How to give feedback</a>
 </nav>
 
@@ -140,7 +140,7 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
   <tr><td>Batch</td><td>A numbered group of gifts handed to one partner.</td></tr>
   <tr><td>Review</td><td>Your staff checking a partner's work before it is reported.</td></tr>
   <tr><td>Release approval</td><td>A decision to free a sponsored place when payments are late.</td></tr>
-  <tr><td>Super partner</td><td>A partner that runs its own organisation on OUTCOMES. Gifts assigned to it are handed over, and it delivers them through its own partners.</td></tr>
+  <tr><td>Super partner</td><td>A partner that runs its own organisation on OUTCOMES. For each batch it delivers the work itself, or delegates it to its own partners there.</td></tr>
   <tr><td>Role</td><td>A named set of things a person may do, such as Fulfilment manager or Field officer.</td></tr>
   <tr><td>Area</td><td>One part of the work a role has a level in: Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, Setup.</td></tr>
   <tr><td>Level</td><td>What a role may do in an area, shown as three icons: an eye (<b>View</b>), a pencil (<b>Edit</b>) and a bin (<b>Delete</b>). Each includes the ones before it. None lit means <b>None</b>.</td></tr>
@@ -320,6 +320,20 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
 <p>Write down any real situation that does not fit, as: <b>the gift, who should get it, and why</b>.</p>
 </section>
 
+<section id="super" data-for="admin partner">
+<h2>Tasks: super partners</h2>
+<p>A <b>super partner</b> is a partner that runs its own organisation on OUTCOMES. For each batch it chooses to deliver the work itself, or to delegate it to its own partners. Do these in a sandbox. S1 and S2 are for the administrator; S3 to S7 are for the super partner's administrator.</p>
+<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
+  <tr data-for="admin"><td>S1</td><td><b>Partners</b>, open a partner that has an administrator on Users. Open <b>Make this partner a super partner</b> and press <b>Give it its own organisation</b>.</td><td>The profile now says <b>Super partner</b> and names its organisation. A partner with no administrator cannot be given one, and it says why.</td></tr>
+  <tr data-for="admin"><td>S2</td><td>Assign a gift to that partner (task M2).</td><td>It waits for the partner's answer, like any gift.</td></tr>
+  <tr data-for="admin partner"><td>S3</td><td>Sign in as the partner's administrator. Open <b>Your batches</b>.</td><td>Three buttons on a waiting batch: <b>Accept</b> (you deliver it yourselves), <b>Refuse</b> and <b>Delegate</b>.</td></tr>
+  <tr data-for="admin partner"><td>S4</td><td>Press <b>Accept</b> on one gift.</td><td>It stays in your partner view, to deliver as any partner does. Nothing goes to your organisation.</td></tr>
+  <tr data-for="admin partner"><td>S5</td><td>Press <b>Delegate</b> on another gift.</td><td>A message says a work order was added to your organisation's Gifts. The gift leaves the list of work you deliver yourselves.</td></tr>
+  <tr data-for="admin partner"><td>S6</td><td>Press <b>Switch to: your organisation</b> at the top. Open <b>Gifts</b>.</td><td>The delegated gift, with the organisation that funds you as its supporter, already sorted with a workflow. <b>No donor's name anywhere.</b> Report at once if you see one. Add your own partners and assign it, as in the manager's tasks.</td></tr>
+  <tr data-for="admin partner"><td>S7</td><td>In your account menu, press <b>Switch to: Partner view</b>.</td><td>You are back on the partner screen, still signed in.</td></tr>
+</tbody></table></div>
+</section>
+
 <section id="platform" data-for="platform">
 <h2>Tasks: OUTCOMES administrator</h2>
 <p>Only for the person who looks after every organisation. Open <b>Platform settings</b> from your account menu. It shows counts and settings only, never a gift, a beneficiary or a donor.</p>
@@ -328,11 +342,8 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
   <tr><td>PL2</td><td>Press <b>Details</b> on an organisation, switch a feature off and on, then <b>Open</b> the organisation.</td><td>The feature disappears from and returns to that organisation only.</td></tr>
   <tr><td>PL3</td><td><b>Privileges</b> tab: change a standard role, for example set the Fulfilment agent's Proposals to None.</td><td>It applies in every organisation that has not set that role itself, at each person's next sign-in.</td></tr>
   <tr><td>PL4</td><td>In one organisation, change the same role on <b>Users</b>, <b>Roles</b>. Then change it again on the platform.</td><td>The organisation's own setting wins there. Other organisations follow the platform.</td></tr>
-  <tr><td>PL5</td><td><b>Links</b> tab: choose a sandbox that funds, one of its partners, and a second sandbox that the partner runs. Press <b>Make the link</b>.</td><td>The link in the list, in words. In the second sandbox, <b>Proposals</b>, <b>Funders</b> now lists the first organisation.</td></tr>
-  <tr><td>PL6</td><td>In the first sandbox, assign a gift to that partner (task M2). Then sign in to the second sandbox and open <b>Gifts</b>.</td><td>A card <b>Sent to you</b> with the batch: the benefit, units, tribute and project, and <b>no donor</b>. Report at once if you see a donor's name.</td></tr>
-  <tr><td>PL7</td><td>Press <b>Accept</b>. Then look at the Gifts list below, and at <b>Allocation</b>, <b>Confirmation</b> in the first sandbox.</td><td>The gift is in the second sandbox's Gifts, with the first organisation as its supporter, already sorted with a workflow. In the first sandbox it shows as accepted by the partner.</td></tr>
-  <tr><td>PL8</td><td>Send another gift, and this time press <b>Cannot take them</b> and give a reason.</td><td>Nothing is added to Gifts. In the first sandbox the gift shows as refused, with the reason, ready to assign to someone else.</td></tr>
-  <tr><td>PL9</td><td><b>Activity</b> tab.</td><td>Every change you made, newest first, with your name and the time, and the platform administrators.</td></tr>
+  <tr><td>PL5</td><td><b>Links</b> tab.</td><td>Every super partner link, in words: which organisation funds, through which partner, which organisation it runs, and who made the link. Links are made from a partner's profile (tasks S1 to S7), not here.</td></tr>
+  <tr><td>PL6</td><td><b>Activity</b> tab.</td><td>Every change you made, newest first, with your name and the time, and the platform administrators.</td></tr>
 </tbody></table></div>
 </section>
 
@@ -359,7 +370,7 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
 <p>These are already known. No need to report them, though tell us if one blocks you.</p>
 <ul>
   <li>Proposals are not connected to the CRM yet: funders, price lists and payments are entered in OUTCOMES.</li>
-  <li>Super partners: a gift handed to another organisation is accepted and worked there, but its progress, beneficiary and report do not come back to the first organisation yet, and later payments of a recurring gift do not follow it.</li>
+  <li>Super partners: a delegated gift is worked in the super partner's organisation, but its progress, beneficiary and report do not come back to the organisation that funds it yet, and later payments of a recurring gift do not follow it.</li>
   <li>No emails are sent. There is no <b>Forgot password</b> link: ask your administrator.</li>
   <li>A person with <b>View only</b> for an area is told so at the top of its pages, but still sees the buttons, and is told why when they press one.</li>
   <li>On the chart, <b>Delivered</b> uses today's stages and review. What a partner must complete, and how your staff approve it, is still being agreed.</li>

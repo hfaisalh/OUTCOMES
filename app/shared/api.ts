@@ -47,6 +47,7 @@ export interface Me {
   orgs?: string[]; // the organisations a platform administrator may switch to
   orgKind?: "production" | "test"; // a test organisation is marked (DECISIONS 336)
   orgName?: string;
+  otherSide?: string; // the other view this person can switch to, in words: a super partner's people have the partner's view and their own organisation (DECISIONS 437)
   canReturn?: boolean; // true while a staff person is looking at the app as a partner
   email?: string; // set for a person who signs in with an email and password here (not from the CRM)
   mustChange?: boolean; // the password was set by someone else: it must be changed first (DECISIONS 338)
@@ -120,6 +121,9 @@ export const orgPrivilegeChange = (body: Record<string, unknown>) => platformCal
 // Super partners (DECISIONS 436): the links between organisations, made by the platform administrator.
 export interface PlatformLinks { links: import("../../modules/31-super-partners/links").SuperLink[]; orgs: { id: string; name: string; partners: { id: string; name: string }[] }[] }
 export const platformLinks = () => platformCall<PlatformLinks>({ action: "platform-links" });
+// A funding organisation makes a partner a super partner, an organisation answers a request, and a person switches between their two views (DECISIONS 437).
+export const superOrgAction = (body: Record<string, unknown>) => platformCall<{ ok: boolean; message?: string }>(body);
+export const switchSide = () => platformCall<{ ok: boolean }>({ action: "switch-side" });
 export const platformLinkChange = (body: Record<string, unknown>) => platformCall<PlatformLinks>(body);
 export const platformFeature = (org: string, id: string, on: boolean) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-feature", org, id, on });
 export const userAction = (body: Record<string, unknown>) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body });
@@ -155,6 +159,7 @@ export interface OutcomesReply {
   renewalDays?: number;
   agreements?: import("../../modules/19-agreements/agreements").Agreements;
   proposals?: import("../../modules/29-proposals/types").Proposals; // funders, catalogues and proposals (DECISIONS 414)
+  links?: import("../../modules/00-platform/super-handler").SuperSummary; // this organisation's super partners, and the requests waiting for it (DECISIONS 437)
   incoming?: import("../../modules/31-super-partners/handover").IncomingBatch[]; // what an organisation that funds this one has sent it as its super partner (DECISIONS 436)
   message?: string;
   agreementId?: string;

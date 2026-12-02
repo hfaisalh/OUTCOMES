@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import type { WorkOrder } from "../01c-crm-connector/work-orders.js";
 import { handoverLines, incomingOf, type Upstream } from "./handover.js";
 import { inheritSetup, type SetupParts } from "./inherit.js";
-import { addLink, emptyLinks, linksInto, linksOutOf, removeLink, setSeePartners, type Links, type SuperLink } from "./links.js";
+import { acceptLink, addLink, emptyLinks, linkOfPartner, linksInto, linksOutOf, removeLink, requestsFor, setSeePartners, type Links, type SuperLink } from "./links.js";
 
 const link = (links: Links, upOrg: string, partnerId: string, downOrg: string): Links => { const r = addLink(links, { upOrg, partnerId, downOrg, funderId: "FND-0001" }, "Pat", "2026-12-02T10:00:00Z"); if ("error" in r) throw new Error(r.error); return r.value; };
 const refusal = (links: Links, upOrg: string, partnerId: string, downOrg: string): string => { const r = addLink(links, { upOrg, partnerId, downOrg, funderId: "FND-0001" }, "Pat", "2026-12-02T10:00:00Z"); return "error" in r ? r.error : ""; };
@@ -33,6 +33,17 @@ describe("links between organisations", () => {
     expect(refusal(one, "alpha", "p2", "beta")).toBe("Those two organisations are already linked.");
     expect(refusal(emptyLinks(), "alpha", "p1", "alpha")).toBe("An organisation cannot be its own super partner.");
     expect(refusal(emptyLinks(), "alpha", "", "beta")).toContain("Choose the partner");
+  });
+  it("hands nothing over while a link is only asked for, and becomes active when the organisation asked accepts (decision 437)", () => {
+    const r = addLink(emptyLinks(), { upOrg: "alpha", partnerId: "p1", downOrg: "beta", funderId: "" }, "Ada", "2026-12-02T10:00:00Z", true);
+    if ("error" in r) throw new Error(r.error);
+    expect(linksInto(r.value, "beta")).toEqual([]);
+    expect(requestsFor(r.value, "beta").map((l) => l.id)).toEqual(["L1"]);
+    expect(linkOfPartner(r.value, "alpha", "p1")?.status).toBe("pending");
+    const done = acceptLink(r.value, "L1", "FND-0003");
+    expect("value" in done && linksInto(done.value, "beta")[0]).toMatchObject({ funderId: "FND-0003" });
+    expect("value" in done && requestsFor(done.value, "beta")).toEqual([]);
+    expect("error" in acceptLink(one, "L1", "FND-0001")).toBe(true); // already active
   });
   it("switches whether the funding organisation may see the partners, and removes a link", () => {
     const r = setSeePartners(one, "L1", true);
