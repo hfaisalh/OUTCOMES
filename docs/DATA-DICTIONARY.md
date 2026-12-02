@@ -22,6 +22,8 @@ What each field means. Names are generic and say what a thing means (DECISIONS 2
 | Account type | Organisation, Partner or Funder: who a person signs in for. Each type has its own roles (DECISIONS 421) | User type |
 | Privilege | One thing a person may be allowed to do, always a permission the server checks. It belongs to one account type (DECISIONS 428) | Permission |
 | Area (of the work) | One of seven parts of the work a role has a level in: Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, Setup. The level is None, View, Edit or Delete, each including the ones before it (DECISIONS 433, 435) | Object permission |
+| Super partner | A partner that runs its own OUTCOMES organisation and may hand the work on to its own partners. Gifts assigned to it are handed over to that organisation (DECISIONS 436) | |
+| Link | What joins a funding organisation to its super partner: the partner here, the funder there. Made only by the platform administrator (DECISIONS 436) | |
 | Role | A named set of privileges of one account type. The OUTCOMES administrator can change what a role holds; the Administrator always holds everything (DECISIONS 428) | Permission set |
 
 ## Transaction fields

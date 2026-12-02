@@ -67,7 +67,7 @@ const EXACT: Record<string, AreaId> = {
   "item-icon": "setup", "item-kind": "setup", "item-units": "setup", "item-timeline": "setup", "feature-set": "setup", "auto-rule": "setup", "auto-note": "setup", "auto-sweep": "setup", "auto-run": "setup", "ot-starters": "setup",
   "set-require-ref": "setup", "set-renewal": "setup", "set-grace": "setup", "set-pay-rule": "setup", "sample-load": "setup", "sample-remove": "setup", "sample-scenario-load": "setup", "sample-scenario-remove": "setup",
 };
-const PREFIXED: [string, AreaId][] = [["asg-", "assignment"], ["cnf-", "assignment"], ["alc-", "assignment"], ["prg-", "progress"], ["ben-", "beneficiaries"], ["enr-", "beneficiaries"], ["agr-", "partners"], ["prp-", "proposals"], ["kf-", "setup"], ["ot-", "setup"], ["obx-", "setup"], ["tpl-", "setup"]];
+const PREFIXED: [string, AreaId][] = [["asg-", "assignment"], ["cnf-", "assignment"], ["alc-", "assignment"], ["prg-", "progress"], ["ben-", "beneficiaries"], ["enr-", "beneficiaries"], ["agr-", "partners"], ["prp-", "proposals"], ["kf-", "setup"], ["ot-", "setup"], ["obx-", "setup"], ["tpl-", "setup"], ["sup-", "assignment"]];
 export function areaOfAction(action: unknown): AreaId {
   if (typeof action !== "string") return "partners";
   return EXACT[action] ?? PREFIXED.find(([p]) => action.startsWith(p))?.[1] ?? "partners";

@@ -52,6 +52,10 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | U9 | A person's Access panel on Users that says where each privilege comes from, and a person's own exceptions to their role (as the role, always on, always off) | Medium | Built 02/12/26 (DECISIONS 431) |
 | U10 | The work in seven areas, each None, View only or Edit: set on the role screen, Edit enforced on the server for every change, View deciding the menu, and Beneficiaries and Proposals not sent to a person with None | Large | Built 02/12/26 (DECISIONS 433) |
 | U11 | A Delete level, with icons for view, edit and delete; a level per area in a person's Access panel; a View only notice on pages; the partner's screen names the real role; no question-mark cursor | Medium | Built 02/12/26 (DECISIONS 435) |
+| SP1 | Super partners, step 1: the link between two organisations (platform console, Links tab) and the handover (Sent to you, accept or refuse, work orders made, setup inherited) | Large | Built 02/12/26 (DECISIONS 436) |
+| SP2 | Super partners: progress, the beneficiary or outcome and the report flowing back to the funding organisation's gift, with its review before its donor is told | Large | Agreed, not built |
+| SP3 | Super partners: a recurring gift's later payments, pauses and stops reaching the super partner | Medium | Agreed, not built |
+| SP4 | Super partners: the transfer on a proposal with payment terms; taking a gift back; the whole chain on one screen; what "sees its partners" shows | Medium, in steps | Agreed, not built |
 | U12 | Privileges, later: hide each button of an area from a View only person, page by page; withhold the records of the other five areas from a person with None | Medium, in steps | Not built. The tester guide was rebuilt 02/12/26: one page by role, with Roles and access, the five phases and the platform console |
 | PR9 | Funders sign in with their CRM credentials | Small | Waits for the CRM |
 | PR7 | Connect the CRM: B2B gift type to proposal payments; funders, catalogues and proposals read from the CRM | Small | Waits for the CRM developer |

@@ -19,6 +19,7 @@ import { handlePlaces } from "./places-handler.js";
 import { handleReport } from "./report-handler.js";
 import { needEdit, needView, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { areaOfAction, isDeleteAction, withoutHiddenAreas } from "../30-privileges/areas.js";
+import { incomingFor } from "./super-handler.js";
 import { defaultConfig, setupOf } from "./store.js";
 import { writeContext } from "./outcomes/context.js";
 import { newState, replier, settleIds } from "./outcomes/state.js";
@@ -78,6 +79,8 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   } else if (settleIds(S, config)) {
     await d.store.putConfig(org, { ...config, outcomes: S.outcomes, outcomeAllocations: S.outcomeAllocations, outcomeTypes: S.outcomeTypes, idCounters: S.idCounters }); // a read that only gives older records their IDs: not one of the logged parts
   }
-  const full = reply({ ...S.extra });
+  // Rule (DECISIONS 436): a super partner is told on every read what the organisation that funds it has sent.
+  const incoming = dashboardOnly ? [] : await incomingFor(d, org);
+  const full = reply({ ...S.extra, ...(incoming.length > 0 ? { incoming } : {}) });
   return dashboardOnly ? { ...full, body: dashboardOutcomes(full.body as Record<string, unknown>) } : full;
 }

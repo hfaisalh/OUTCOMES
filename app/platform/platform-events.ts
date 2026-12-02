@@ -9,6 +9,7 @@
 import { platformAdmins, platformCreateOrg, platformFeature, platformLog, platformOrgs, platformPeople, platformUpdateOrg } from "./../shared/api";
 import { shell } from "../shell";
 import { noPlatformUi } from "./platform-page";
+import { loadLinks } from "./links-events";
 import { loadPrivileges } from "./privileges-events";
 
 export const platformUi = noPlatformUi();
@@ -36,7 +37,7 @@ document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest?.("[data-plat]") as HTMLElement | null;
   if (!b) return;
   const what = b.dataset.plat;
-  if (what === "tab") { const t = b.dataset.tab; platformUi.tab = t === "privileges" || t === "activity" ? t : "orgs"; shell.draw(); if (t === "privileges") void loadPrivileges(); else if (t === "activity") void platformLog().then((r) => { platformUi.log = r.log; shell.draw(); }).catch(fail); }
+  if (what === "tab") { const t = b.dataset.tab; platformUi.tab = t === "privileges" || t === "activity" || t === "links" ? t : "orgs"; shell.draw(); if (t === "privileges") void loadPrivileges(); else if (t === "links") void loadLinks(); else if (t === "activity") void platformLog().then((r) => { platformUi.log = r.log; shell.draw(); }).catch(fail); }
   else if (what === "new") { platformUi.invite = null; platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
   else if (what === "cancel") { platformUi.creating = false; shell.draw(); }
   else if (what === "close") { platformUi.detail = null; shell.draw(); }

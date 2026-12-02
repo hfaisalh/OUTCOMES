@@ -58,3 +58,12 @@ Recommended next, when a developer can run a migration with a backup first (not 
 
 Nothing needs moving now. When `logins` moves to its own table (point 3 above), take `grant` and `deny` with it as columns or a small JSON column, and keep `privileges` in the setup: it is configuration, not records. A flush of an organisation keeps `privileges` and `logins` (`scripts/lib/flush-plan.mjs`).
 
+## 02/12/26: super partners (DECISIONS 436)
+
+| Data | Kept in | Why there for now |
+|---|---|---|
+| The links between organisations | `org_config.links` of the platform place (`_platform`) | A handful, read on each read of a linked organisation |
+| A handed-over work order | `work_orders` of the super partner's organisation, keyed `<link>:<payment key>`, with an `upstream` tag | So it is a gift like any other there, and is never made twice |
+
+An acceptance writes to two organisations: the work orders in the super partner's first (safe to repeat), then the answer in the funding organisation. They are not one transaction. If the second write fails, the gift still shows as waiting and accepting again completes it. When volumes grow, index `work_orders` on `data->'upstream'->>'gift'` for the report flowing back.
+

@@ -117,6 +117,10 @@ export const platformCreateOrg = (body: Record<string, unknown>) => platformCall
 export const platformPrivileges = () => platformCall<{ saved: SavedPrivileges }>({ action: "platform-privileges" });
 export const platformPrivilegeChange = (body: Record<string, unknown>) => platformCall<{ saved: SavedPrivileges }>({ action: "platform-privilege-change", ...body });
 export const orgPrivilegeChange = (body: Record<string, unknown>) => platformCall<{ saved: SavedPrivileges }>({ action: "org-privilege-change", ...body });
+// Super partners (DECISIONS 436): the links between organisations, made by the platform administrator.
+export interface PlatformLinks { links: import("../../modules/31-super-partners/links").SuperLink[]; orgs: { id: string; name: string; partners: { id: string; name: string }[] }[] }
+export const platformLinks = () => platformCall<PlatformLinks>({ action: "platform-links" });
+export const platformLinkChange = (body: Record<string, unknown>) => platformCall<PlatformLinks>(body);
 export const platformFeature = (org: string, id: string, on: boolean) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-feature", org, id, on });
 export const userAction = (body: Record<string, unknown>) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body });
 export const changePassword = (current: string, next: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "password-change", current, next } });
@@ -151,6 +155,8 @@ export interface OutcomesReply {
   renewalDays?: number;
   agreements?: import("../../modules/19-agreements/agreements").Agreements;
   proposals?: import("../../modules/29-proposals/types").Proposals; // funders, catalogues and proposals (DECISIONS 414)
+  incoming?: import("../../modules/31-super-partners/handover").IncomingBatch[]; // what an organisation that funds this one has sent it as its super partner (DECISIONS 436)
+  message?: string;
   agreementId?: string;
   templates?: import("../../modules/22-templates/templates").Templates;
   templateNote?: import("../templates/templates-reply").TemplateNote;

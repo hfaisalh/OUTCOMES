@@ -46,6 +46,7 @@ import "./setup/workflow-events";
 import "./dashboard/scatter-open";
 import "./dashboard/flow-open";
 import "./session/keep-alive";
+import "./super/super-events";
 import "./home/home-events";
 import "./timeline/timeline-events";
 import { installGiftBenefitEvents } from "./events/gift-benefit-events";

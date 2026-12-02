@@ -1764,3 +1764,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - A partner's screen names the role the person really holds and what it gives now, a changed or added role included.
 - A hover text never changes the pointer. Only something that can be pressed shows the hand. The question-mark cursor is gone from the platform tiles and everywhere else.
 
+436. (02/12/26) Super partners: an organisation we fund that delivers through its own partners (Faisal's scenario, name and answers).
+- A **super partner** is a partner that runs its own OUTCOMES organisation. We are its funder there; it is our partner here. A **link** joins the two, and only the platform administrator makes or removes one (the Links tab of the platform console). Links can run in a chain (we fund an organisation in the UK, which funds one in India, which has implementing partners), and never in a circle.
+- Step 1, built: the handover. We assign gifts to the super partner as to any partner. Its organisation sees them under "Sent to you" at the top of Gifts, batch by batch, and accepts or says it cannot take them with a reason. Accepting makes the work orders in its own Gifts and records the answer here as a partner's answer.
+- It needs no CRM and no catalogue: for an item it has not set up, it inherits our category, workflow and settings on the day of the handover. After that they are its own, and it may organise its workflow as it wants: every workflow is made of the same kinds of stage, so progress can still be read back by kind of stage.
+- Nothing about a donor crosses. We are the supporter of every work order made. The tribute and the project the donor chose do cross, since they are needed to deliver.
+- Prices: the rate agreed with the super partner is recorded here, on its agreement with us, as for any partner. The work order carries that rate. Making the link also adds us as a funder in its organisation, where the transfer can later be put on a proposal with payment terms.
+- Beneficiaries and outcomes the super partner allocates to our order are ours too, under the MoU: they are to come back in full for our records and our donor reports (step 2, not built).
+- Its partners: we do not see them. The super partner registers its own partners and approves their due diligence, and we accept its approval. The link holds a "sees its partners" switch that only the platform administrator can set, off by default; it shows nothing yet.
+- Refusing part of a batch works now. Taking a gift back after it was accepted is rare and not built.
+- Still to build, in order: progress, beneficiary and report flowing back to our gift, with our review before our donor is told; a recurring gift's later payments, pauses and stops reaching the super partner; proposals on the transfer; the chain's whole journey on one screen.
+

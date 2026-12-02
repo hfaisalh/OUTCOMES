@@ -75,4 +75,5 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | session-renew.ts | keeps a working person signed in (DECISIONS 413) |
 | signin-handler.ts | POST /api/owner-login (DECISIONS 250, 333, 334), the one address for signing in and for the accounts (the host allows only 12 functions) |
 | store.ts | the storage interface OUTCOMES needs from any database, and an in-memory version for tests and for a demo with no database |
+| super-handler.ts | the server side of super partners (DECISIONS 436) |
 <!-- files:end -->

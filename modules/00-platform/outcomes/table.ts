@@ -33,6 +33,7 @@ import { giftBenefitAction } from "./gift-benefit.js";
 import { salesforceRemoveAction } from "./salesforce.js";
 import { donorAnswerAction, donorMatchesSave } from "./donor-match.js";
 import { outcomeTypeAction, outcomeTypeStarters } from "./types.js";
+import { superAnswer } from "../super-handler.js";
 
 // --- Exact names ---
 const EXACT = new Map<string, Action>([
@@ -42,6 +43,7 @@ const EXACT = new Map<string, Action>([
   ["ben-erase", beneficiaryErase], ["ben-area", benArea], ["plan-continuation", continuationAction], ["plan-continuation-many", continuationManyAction], ["gift-benefit", giftBenefitAction], ["sf-remove", salesforceRemoveAction], ["donor-matches-save", donorMatchesSave], ["donor-answer", donorAnswerAction], ["alloc-steps", allocationSteps], ["gift-priority", giftPriority],
   ["feature-set", featureSet], ["auto-rule", autoRule], ["auto-note", autoNote], ["auto-sweep", autoSweep], ["auto-run", autoRun],
   ["ot-starters", outcomeTypeStarters],
+  ["sup-accept", superAnswer], ["sup-refuse", superAnswer], // a super partner answers what was handed to it (DECISIONS 436)
   ["obx-email-save", emailSave], ["obx-email-test", emailTest], ["obx-send", outboxSend],
   ["add", addOutcome], ["active", activeAction], ["remove-many", removeMany], ["remove", removeOne], ["auto", autoAllocateAction], ["move", moveOne],
   ["allocate-in-node", allocateInNodeAction], ["allocate-in-partner", allocateInPartnerAction], ["adopt-legacy", adoptLegacyAction], ["clear-legacy", clearLegacyAction],

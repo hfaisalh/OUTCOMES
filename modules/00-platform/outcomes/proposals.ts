@@ -22,7 +22,7 @@ import { setupOf, type OrgConfig } from "../store.js";
 import type { OutCtx } from "./context.js";
 
 // Makes released lines into work orders, routed as an import routes them, and saves them. Returns how many were made. Also used by the sandbox sample (sample.ts).
-export async function saveReleases(d: Deps, org: string, config: OrgConfig, releases: Release[]): Promise<number> {
+export async function saveReleases(d: Deps, org: string, config: OrgConfig, releases: Pick<Release, "lines" | "extras">[]): Promise<number> {
   if (releases.length === 0) return 0;
   let made = 0;
   const existing = await d.store.listWorkOrders(org);
