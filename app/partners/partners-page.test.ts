@@ -71,3 +71,14 @@ describe("partnersPage", () => {
     expect(withSample).not.toContain('data-pf="sample"');
   });
 });
+
+describe("each partner's work on its row (DECISIONS 421)", () => {
+  it("counts gifts, those waiting for its answer, and its people", () => {
+    const projects = addProject([], "Sample Trust").value;
+    const id = projects[0]!.id;
+    const html = partnersPage(base({ projects, assignments: { records: [{ key: "a", partnerId: id, giftProjectId: "", itemId: "I", parts: 1, how: "auto", at: "2026-11-01T00:00:00Z" }, { key: "b", partnerId: id, giftProjectId: "", itemId: "I", parts: 1, how: "auto", at: "2026-11-01T00:00:00Z" }] }, confirmations: { records: [{ key: "a", partnerId: id, answer: "confirmed", at: "2026-11-02T00:00:00Z", by: "x" }] } as never, logins: [{ email: "h@t.example", name: "H", role: "partner", partnerId: id }] }));
+    expect(html).toContain("<th class=\"num\">To answer</th>");
+    expect(html).toContain('<span class="pill unrouted">1 to answer</span>');
+    expect(html).toMatch(/<td class="num">2<\/td>/); // two gifts
+  });
+});
