@@ -196,6 +196,8 @@ export interface OutcomesReply {
   itemIcons?: Record<string, string>;
   itemCatalogue?: { id: string; name: string; feedback?: true }[];
   features?: Record<string, boolean>;
+  orgProfile?: import("../../modules/32-org-profile/profile").OrgProfile; // the organisation's own details (DECISIONS 452)
+  orgName?: string; // its name, after a change on the Profile card
   autoRules?: Partial<import("../../modules/18-automation/rules").AutoRules>;
   autoLast?: { at: string; by: string; text: string };
   itemTimelines?: import("../../modules/02-project-rules/timeline").ItemTimelines;

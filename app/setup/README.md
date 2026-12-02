@@ -15,8 +15,10 @@ Where things are in this folder. Each file's own header says what it does, who c
 | donor-finder-section.ts | the "Find the same donors" part of the Salesforce card: choose the CRM files, see how many were found and send them to Needs attention (DECISIONS 403) |
 | mapping-controller.ts | runs the Other sources page inside the OUTCOMES shell (DECISIONS 93) |
 | mapping-page.ts | the page for Other sources (DECISIONS 93), in the look of the rest of OUTCOMES |
-| organisation-page.ts | draws the Organisation page: the connector settings, sign-in accounts, sample data and the feature switches |
+| organisation-page.ts | draws the Organisation page: the organisation's own profile (profile-card.ts, DECISIONS 452), the connector settings, sign-in accounts, sample data and the... |
 | outcome-types-card.ts | the editor of one outcome type (DECISIONS 103): its name, how a gift gets its outcome (picks an existing one or creates a new draft), whether it is assigned... |
+| profile-card.ts | the Profile card at the top of the Organisation page (DECISIONS 452): the organisation's own details, in three short groups (who you are, where you work,... |
+| profile-events.ts | what happens on the Profile card of the Organisation page (DECISIONS 452): choosing or removing the logo, and Save |
 | rules-page.ts | draws the Rules page (DECISIONS 283, 325): the rules OUTCOMES follows from a gift's payment to its report, in the order a gift travels, in plain English... |
 | rules-settings.ts | the controls that sit beside each group of rules on the Rules page (DECISIONS 283, 325) |
 | rules-steps.ts | the "Order of steps" control on the Automation rules page (DECISIONS 293): the steps a gift tries when it looks for a place, as a list that can be dragged... |

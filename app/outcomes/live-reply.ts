@@ -33,7 +33,7 @@ export function applyLiveReply(r: Awaited<ReturnType<typeof changeOutcomes>>, bo
       state.priorityGifts = r.priorityGifts ?? state.priorityGifts;
       state.behind = r.behind ?? state.behind; state.releases = r.releases ?? state.releases; state.releaseHolds = r.releaseHolds ?? state.releaseHolds; state.releaseLog = r.releaseLog ?? state.releaseLog;
       state.allocationSteps = r.allocationSteps ?? state.allocationSteps;
-      state.itemUnits = r.itemUnits ?? state.itemUnits; state.itemTimelines = r.itemTimelines ?? state.itemTimelines; state.autoRules = r.autoRules ?? state.autoRules; state.features = r.features ?? state.features; state.autoLast = r.autoLast ?? state.autoLast;
+      state.itemUnits = r.itemUnits ?? state.itemUnits; state.itemTimelines = r.itemTimelines ?? state.itemTimelines; state.autoRules = r.autoRules ?? state.autoRules; state.features = r.features ?? state.features; state.orgProfile = r.orgProfile ?? state.orgProfile; if (r.orgName && state.me) state.me.orgName = r.orgName; // the Profile card (DECISIONS 452) state.autoLast = r.autoLast ?? state.autoLast;
       state.enrolments = r.enrolments ?? state.enrolments;
       state.assignments = r.assignments ?? state.assignments;
       state.confirmations = r.confirmations ?? state.confirmations;

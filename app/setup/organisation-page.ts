@@ -1,7 +1,7 @@
 /**
  * organisation-page.ts
  *
- * What it does: draws the Organisation page: the connector settings, sign-in accounts, sample data and the feature switches.
+ * What it does: draws the Organisation page: the organisation's own profile (profile-card.ts, DECISIONS 452), the connector settings, sign-in accounts, sample data and the feature switches.
  * Who calls it: app/draw/page-body.ts and the tests. Depends on: the files it imports. Pure: it takes a View and returns HTML.
  */
 
@@ -11,9 +11,11 @@ import { accountsCard } from "../accounts-card";
 import { esc } from "../shared/pages";
 import type { View } from "../shared/pages";
 import { switchHtml } from "../shared/switch";
+import { profileCard } from "./profile-card";
 
 export const settingsPage = (v: View): string => `
-    <h1>Organisation</h1><p class="sub">This organisation's connection to its CRM, its sample data and its features. The people who sign in are on Users.</p>
+    <h1>Organisation</h1><p class="sub">This organisation's own profile, its connection to its CRM, its sample data and its features. The people who sign in are on Users.</p>
+    ${profileCard(v)}
     <div class="card"><h2>CRM connector (MWF CRM)</h2><table><tbody>
       <tr><td>Trigger column (item needs feedback)</td><td><code>${esc(v.config.triggerColumn)}</code></td></tr>
       <tr><td>Values that mean yes</td><td>${v.config.yesValues.map((x) => `<code>${esc(x)}</code>`).join(" ")}</td></tr>

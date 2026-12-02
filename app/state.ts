@@ -140,6 +140,7 @@ export const state = {
   kindSel: "", // the kind the Benefits page shows (DECISIONS 146)
   kindFeatures: {} as Record<string, unknown>, // the features of the kinds a person changed (DECISIONS 146)
   home: { door: "", step: "" } as { door: string; step: string }, // the door and the setup step open on the Home page (DECISIONS 328)
+  orgProfile: {} as import("../modules/32-org-profile/profile").OrgProfile, // the organisation's own details (DECISIONS 452), from the server
   features: { templates: true, outbox: true } as Record<string, boolean>, // which features are on for this organisation (DECISIONS 332), from the server. The demo shows the Templates page (nothing is saved); a signed-in organisation gets the server's answer, where it is off until switched on
   autoRules: {} as Partial<import("../modules/18-automation/rules").AutoRules>, // the automatic work's settings (DECISIONS 326)
   autoLast: undefined as { at: string; by: string; text: string } | undefined, // the last run

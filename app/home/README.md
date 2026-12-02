@@ -12,7 +12,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | home-events.ts | what happens when someone presses a door or a step on the Home page (DECISIONS 328): a door opens or closes, a step of the setup guide is shown |
 | home-page.ts | the Home page (DECISIONS 328): the front doors of OUTCOMES |
 | setup-guide.ts | the setup guide (DECISIONS 328, 359, 451), the first door on the Home page: the steps from an empty organisation to gifts reaching beneficiaries and donors... |
-| setup-steps-more.ts | the steps of the setup guide that sit behind a feature switch (DECISIONS 359, 451): roles and the team, funders, and the three about telling donors (write... |
+| setup-steps-more.ts | the steps of the setup guide that sit behind a feature switch (DECISIONS 359, 451, 452): the organisation's own profile, roles and the team, funders, and... |
 | setup-steps.ts | the steps of the setup guide (DECISIONS 328, 359, 451), written for a person who has never seen OUTCOMES: from an empty organisation to gifts reaching... |
 | today-guide.ts | the "Work today" door of the Home page (DECISIONS 359): the things that need a person today, in the order a gift travels, each with how many there are, what... |
 <!-- files:end -->

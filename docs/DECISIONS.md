@@ -1878,3 +1878,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Each step can say what to have ready, and explains the words it uses on the step itself.
 - A setup step is ticked by what is set up, never by gifts: the workflows step is done when a workflow exists and an item has one chosen.
 - Code: `app/home/setup-steps.ts`, `app/home/setup-steps-more.ts`, `app/home/setup-guide.ts`, `app/home/guide-view.ts`.
+
+452. (02/12/26) An organisation has its own profile, and completing it is the first step of setting up (Faisal: do we not first need to complete the organisation's own profile?).
+- A **Profile** card at the top of the Organisation page, in three groups: who you are (name people know you by, legal name, registration number), where you work (country, main currency, website), how donors reach you (donor care email and phone, logo).
+- The name, the country and the main currency are needed. Everything else is optional, so a new organisation is never stuck.
+- The organisation's own administrator can now change its name. Before, only the platform could. It needs Edit of Setup, like every other setting.
+- The logo is a small picture (PNG, JPEG or WebP, under about 200 KB) kept with the settings. Proper file storage comes with the photo work of the reports sprint.
+- The form is checked in the browser with the same rules as the server, so a mistake is said beside the form and nothing typed is lost.
+- In the Set up guide it is step 1, **Tell us about your organisation**, ticked when the three needed details are there.
+- Today the name is used on every screen and on donor reports. The other details are kept ready: proposals, agreements and reports will read them as each is worked on. The giving page and report address stay under Communications for now.
+- Privacy: these are the organisation's public details. The donor care contact is a shared address, never a person's own.
+- Code: `modules/32-org-profile/profile.ts` (pure rules), `modules/00-platform/outcomes/profile.ts` (the `profile-set` action), `app/setup/profile-card.ts`, `app/setup/profile-events.ts`, `app/home/setup-steps-more.ts` (`profileStep`).

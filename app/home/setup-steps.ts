@@ -13,7 +13,7 @@
 
 import { assignOf } from "../../modules/02-project-rules/workflows";
 import type { View } from "../shared/pages";
-import { donorSteps, funderStep, teamStep } from "./setup-steps-more";
+import { donorSteps, funderStep, profileStep, teamStep } from "./setup-steps-more";
 
 // --- The shape of a step ---
 export interface GuideStep {
@@ -106,9 +106,9 @@ function liveSteps(v: View): GuideStep[] {
 }
 
 // --- The whole guide, in order ---
-// Rule (DECISIONS 451): people first, then what is delivered, who delivers and who receives, how donors are told, and only then the gifts.
+// Rule (DECISIONS 451, 452): the organisation's own profile and its people first, then what is delivered, who delivers and who receives, how donors are told, and only then the gifts.
 export function guideSteps(v: View): GuideStep[] {
   const donors = donorSteps(v);
   const tell = donors.filter((s) => s.id === "tell");
-  return [...teamStep(v), ...deliverSteps(v), ...peopleSteps(v), ...funderStep(v), ...donors.filter((s) => s.id !== "tell"), ...liveSteps(v), ...tell];
+  return [...profileStep(v), ...teamStep(v), ...deliverSteps(v), ...peopleSteps(v), ...funderStep(v), ...donors.filter((s) => s.id !== "tell"), ...liveSteps(v), ...tell];
 }

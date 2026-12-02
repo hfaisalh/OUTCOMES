@@ -48,6 +48,7 @@ import "./dashboard/flow-open";
 import "./session/keep-alive";
 import "./super/super-events";
 import "./home/home-events";
+import "./setup/profile-events";
 import "./timeline/timeline-events";
 import { installGiftBenefitEvents } from "./events/gift-benefit-events";
 import { installSalesforceEvents } from "./events/salesforce-events";

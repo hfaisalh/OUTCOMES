@@ -1,16 +1,30 @@
 /**
  * setup-steps-more.ts
  *
- * What it does: the steps of the setup guide that sit behind a feature switch (DECISIONS 359, 451): roles and the team, funders, and the three about telling donors (write the reports, say who they come from, send them). Each is shown only where its feature is switched on.
+ * What it does: the steps of the setup guide that sit behind a feature switch (DECISIONS 359, 451, 452): the organisation's own profile, roles and the team, funders, and the three about telling donors (write the reports, say who they come from, send them). Each is shown only where its feature is switched on.
  * Who calls it: app/home/setup-steps.ts, which puts them in order. Depends on: the View, the feature switches and the GuideStep shape. Pure: a View in, steps out.
  * Data flow: a step is done when the work is really there (a second account, a funder, a template, a sender and a rule, a message sent or downloaded), so nothing is stored and a step un-ticks if the work is removed.
  */
 
 import { featureOn } from "../../modules/20-platform/features";
+import { profileGaps } from "../../modules/32-org-profile/profile";
 import type { View } from "../shared/pages";
 import { PHASES, type GuideStep } from "./setup-steps";
 
 const n = (x: number, one: string, many: string): string => `${x} ${x === 1 ? one : many}`;
+
+// Rule (DECISIONS 452): the organisation's own profile is the very first step. It is saved, so it is only for an organisation that is signed in.
+export function profileStep(v: View): GuideStep[] {
+  if (!v.live) return [];
+  const gaps = profileGaps(v.orgName, v.orgProfile);
+  return [{
+    id: "profile", phase: PHASES.start, title: "Tell us about your organisation", page: "settings", open: "Open Organisation", done: gaps.length === 0, found: gaps.length === 0 ? `${v.orgName}, ${v.orgProfile?.country}, working in ${v.orgProfile?.currency}.` : `Still needed: ${gaps.join(", ")}.`,
+    why: "Start with who you are. Your name is shown on every screen and on the reports your donors receive, and your country and main currency are used when prices and amounts are shown. It takes two minutes.",
+    ready: "Your registration number, a small logo picture, and the email address your donor care team shares.",
+    todo: ["Open Organisation. The Profile card is at the top.", "Fill in the name people know you by, your country and your main currency. These three are needed.", "Add the rest when you have it: legal name, registration number, website, donor care contact and a logo.", "Press Save profile."],
+    words: [["Organisation", "your charity or team, with its own people, settings and data in OUTCOMES"], ["Donor care", "the team a donor contacts with a question"]],
+  }];
+}
 
 // Roles and people come first, because the people who do the setup need their own sign-in.
 export function teamStep(v: View): GuideStep[] {
