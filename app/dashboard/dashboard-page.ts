@@ -7,6 +7,7 @@
  * UX: one idea per block, the journey first because it answers "is the work getting done"; every number has its words; a late count is a pill with an icon and the word, never colour alone; a stage with nothing to measure says so instead of showing 0%; 2D grids that add columns as the room allows and fall to one column on a phone.
  */
 
+import { RIVER_HEADS } from "../../modules/17-dashboard/phases";
 import { windowTabs, winPanel, winTabOf } from "../shared/window-tabs";
 import type { DashData } from "./dashboard-data";
 import { dashboardData } from "./dashboard-data";
@@ -67,7 +68,7 @@ function benefitsHtml(d: DashData): string {
 // --- The river and the months (DECISIONS 406) ---
 // Rule (DECISIONS 411): the river opens measured by value; a switch counts gifts instead. Gifts paid in another currency are named, never added in.
 function riverCard(d: DashData, by: string): string {
-  const heads = ["How it is paid", "Benefit", "Partner", "Where it stands now"]; // Rule (DECISIONS 422): a fourth stage, who delivers it
+  const heads = RIVER_HEADS; // Rule (DECISIONS 434): five phases: Gift, Benefit, Assigned, Delivered, Complete
   const v = d.riverValue, value = by !== "gifts";
   const sw = (id: string, label: string): string => `<button type="button" data-flow-by="${id}" class="${(id === "value") === value ? "on" : ""}" aria-pressed="${(id === "value") === value}">${label}</button>`;
   const note = value && v.leftOut > 0 ? `<p class="muted dash-note">${v.leftOut.toLocaleString("en-GB")} ${v.leftOut === 1 ? "gift was" : "gifts were"} paid in another currency and ${v.leftOut === 1 ? "is" : "are"} not in this value.</p>` : "";

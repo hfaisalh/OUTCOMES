@@ -18,6 +18,7 @@ import { missingFor } from "../../modules/07-beneficiaries/waiting";
 import type { SavedFeatures } from "../../modules/02-project-rules/kind-features";
 import { benefitShares, byAgeBand, fulfilmentScore, fundingLevels, journey, topParts, type BenefitShare, type JourneyCounts, type Part, type ReviewCounts, type Stage } from "../../modules/17-dashboard/facts";
 import { flow, type Flow } from "../../modules/17-dashboard/flow";
+import { phasesOf, RIVER_COLUMNS, type GiftFacts } from "../../modules/17-dashboard/phases";
 import { lineValue, type WorkOrder } from "../../modules/01c-crm-connector/work-orders";
 import { orderEntries, type OrderEntry } from "../../modules/17-dashboard/orders";
 import { totalText } from "../../modules/15-partner-costs/costs";
@@ -161,16 +162,23 @@ export function dashboardData(v: View): DashData {
     icon: iconHtml(itemIcon(b.itemId, b.name, v.itemIcons, (v.outcomeTypes ?? []).find((t) => (per.get(b.itemId)?.framework ?? "") !== "" && t.frameworkIds.includes(per.get(b.itemId)?.framework ?? ""))?.icon ?? ""), b.name, "sm"),
     value: valueByCurrency(live.filter((w) => w.itemId === b.itemId)).text,
   }));
-  // --- The river: each gift to fulfil, by how it is paid, its benefit and where it stands (DECISIONS 406) ---
-  const standsAt = (key: string): string => {
-    const s = standByKey.get(key);
-    if (s?.complete) return "Complete";
-    if (s?.allocated) return s.stage === "review" || s.stage === "report" ? "In review and report" : "With the partner";
-    return rowByKey.get(key)?.st.state === "confirmed" ? "Confirmed, not allocated" : assignedKeys.has(key) ? "Waiting for the partner" : "Not assigned yet";
-  };
+  // --- The river: each gift to fulfil through five phases (DECISIONS 434, the rules are in modules/17-dashboard/phases.ts) ---
   const partnerOfGift = new Map(mine.map((a) => [a.key, partnerName(a.partnerId)]));
-  const riverRows = units.map((u) => ({ key: u.key, source: u.w.subscriptionId ? "Recurring" : "One payment", benefit: u.w.itemName || u.w.itemId, partner: partnerOfGift.get(u.key) ?? "No partner yet", stage: standsAt(u.key) }));
-  const river = flow(riverRows, where.map((w) => w.label));
+  const factsOf = (key: string): GiftFacts => {
+    const s = standByKey.get(key), fl = s?.allocated ? deliveryFlags(s) : undefined;
+    return {
+      partner: partnerOfGift.get(key),
+      accepted: rowByKey.get(key)?.st.state === "confirmed" || s?.allocated === true, // a gift already allocated has been accepted
+      started: s?.allocated === true,
+      phasesDone: s?.complete === true || fl?.delivered === true,
+      needsReview: s?.complete !== true && fl?.reviewable === true,
+      reviewed: fl?.reviewed === true,
+      // A living sponsorship is reported once its first report is sent, whatever round it is in.
+      reported: s?.complete === true || (s?.round ?? 1) > 1 || (s?.steps.some((x) => x.id === "report" && x.done) ?? false),
+    };
+  };
+  const riverRows = units.map((u) => ({ key: u.key, at: [u.w.subscriptionId ? "Recurring" : "One payment", u.w.itemName || u.w.itemId, ...phasesOf(factsOf(u.key))] }));
+  const river = flow(riverRows, RIVER_COLUMNS);
   // Rule (DECISIONS 411): by value, a gift weighs what has been paid on it so far: a one-off payment its own value, a recurring plan the sum of its payments.
   // Currencies are never added together, so the river uses the commonest currency and says how many gifts were paid in another.
   const subLines = new Map<string, WorkOrder[]>();
@@ -181,7 +189,7 @@ export function dashboardData(v: View): DashData {
   const currency = [...curCount].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
   const worth = (ws: WorkOrder[]): number => ws.reduce((t, w) => t + ((w.currency ?? "") === currency && Number.isFinite(lineValue(w)) ? lineValue(w) : 0), 0);
   const riverValue = {
-    flow: flow(riverRows.map((r, i) => ({ ...r, weight: worth(paidOn[i] ?? []) })), where.map((w) => w.label)),
+    flow: flow(riverRows.map((r, i) => ({ ...r, weight: worth(paidOn[i] ?? []) })), RIVER_COLUMNS),
     currency,
     leftOut: paidOn.filter((ws) => ws.some((w) => (w.currency ?? "") !== currency)).length,
   };

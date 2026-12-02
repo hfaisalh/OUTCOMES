@@ -6,30 +6,33 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { flow, lastMonths, monthStack, NO_PARTNER, OTHER_BENEFITS, OTHER_PARTNERS } from "./flow.js";
+import { flow, lastMonths, monthStack, OTHER_BENEFITS, OTHER_PARTNERS, type FlowColumn } from "./flow.js";
 
-const row = (source: string, benefit: string, stage: string) => ({ source, benefit, stage });
+// Three columns: how it is paid (names, all kept), the benefit (the largest kept), and a column of steps.
+const cols = (keep: number): FlowColumn[] => [{}, { keep, other: OTHER_BENEFITS }, { steps: ["Waiting", "Allocated"] }];
+const row = (source: string, benefit: string, stage: string, more: { weight?: number; key?: string } = {}) => ({ at: [source, benefit, stage], ...more });
 
 describe("the river", () => {
-  const f = flow([row("Recurring", "Orphan", "Waiting"), row("Recurring", "Orphan", "Allocated"), row("One payment", "Pump", "Waiting"), row("One payment", "Goat", "Waiting")], ["Waiting", "Allocated"], 2);
+  const f = flow([row("Recurring", "Orphan", "Waiting"), row("Recurring", "Orphan", "Allocated"), row("One payment", "Pump", "Waiting"), row("One payment", "Goat", "Waiting")], cols(2));
   it("counts every gift once in each column", () => {
     for (const col of [0, 1, 2]) expect(f.nodes.filter((n) => n.col === col).reduce((t, n) => t + n.value, 0)).toBe(4);
     expect(f.links.reduce((t, l) => t + l.value, 0)).toBe(8);
   });
-  it("names the largest benefits and folds the rest, which comes last", () => {
+  it("names the largest benefits and folds the rest, which comes last and is drawn quiet", () => {
     expect(f.nodes.filter((n) => n.col === 1).map((n) => n.label)).toEqual(["Orphan", "Goat", OTHER_BENEFITS]);
+    expect(f.nodes.find((n) => n.label === OTHER_BENEFITS)?.quiet).toBe(true);
   });
   it("says what Other benefits holds, with each count (DECISIONS 410)", () => {
     expect(f.other).toEqual([{ label: "Pump", value: 1, keys: [] }]);
   });
-  it("keeps the stages in the order given and leaves out empty ones", () => {
-    expect(flow([row("a", "b", "Allocated")], ["Waiting", "Allocated"]).nodes.filter((n) => n.col === 2).map((n) => n.label)).toEqual(["Allocated"]);
+  it("keeps a column of steps in the order given, leaves out empty ones, and says how far along each is", () => {
+    expect(f.nodes.filter((n) => n.col === 2).map((n) => [n.label, n.step])).toEqual([["Waiting", 0], ["Allocated", 1]]);
+    expect(flow([row("a", "b", "Allocated")], cols(5)).nodes.filter((n) => n.col === 2).map((n) => n.label)).toEqual(["Allocated"]);
   });
 });
 
 describe("the river by value (DECISIONS 411)", () => {
-  const v = (source: string, benefit: string, stage: string, weight: number) => ({ source, benefit, stage, weight });
-  const f = flow([v("Recurring", "Orphan", "Waiting", 300), v("One payment", "Pump", "Waiting", 900), v("One payment", "Goat", "Allocated", 50), v("One payment", "Goat", "Waiting", 40)], ["Waiting", "Allocated"], 2);
+  const f = flow([row("Recurring", "Orphan", "Waiting", { weight: 300 }), row("One payment", "Pump", "Waiting", { weight: 900 }), row("One payment", "Goat", "Allocated", { weight: 50 }), row("One payment", "Goat", "Waiting", { weight: 40 })], cols(2));
   it("sums the value in every column, so each column adds up to the total value", () => {
     expect(f.total).toBe(1290);
     for (const col of [0, 1, 2]) expect(f.nodes.filter((n) => n.col === col).reduce((t, n) => t + n.value, 0)).toBe(1290);
@@ -39,13 +42,12 @@ describe("the river by value (DECISIONS 411)", () => {
     expect(f.other).toEqual([{ label: "Goat", value: 90, keys: [] }]);
   });
   it("leaves a gift with no value paid out of the bands", () => {
-    expect(flow([v("a", "b", "Waiting", 0)], ["Waiting"]).links).toEqual([]);
+    expect(flow([row("a", "b", "Waiting", { weight: 0 })], cols(5)).links).toEqual([]);
   });
 });
 
 describe("opening the gifts behind the river (DECISIONS 412)", () => {
-  const k = (source: string, benefit: string, stage: string, key: string) => ({ source, benefit, stage, key });
-  const f = flow([k("Recurring", "Orphan", "Waiting", "sub:1"), k("One payment", "Orphan", "Allocated", "a"), k("One payment", "Pump", "Waiting", "b"), k("One payment", "Goat", "Waiting", "c")], ["Waiting", "Allocated"], 1);
+  const f = flow([row("Recurring", "Orphan", "Waiting", { key: "sub:1" }), row("One payment", "Orphan", "Allocated", { key: "a" }), row("One payment", "Pump", "Waiting", { key: "b" }), row("One payment", "Goat", "Waiting", { key: "c" })], cols(1));
   it("keeps the keys of the gifts in each block and band", () => {
     expect(f.nodes.find((n) => n.label === "Orphan")?.keys).toEqual(["sub:1", "a"]);
     expect(f.nodes.find((n) => n.label === "One payment")?.keys).toEqual(["a", "b", "c"]);
@@ -57,15 +59,20 @@ describe("opening the gifts behind the river (DECISIONS 412)", () => {
   });
 });
 
-describe("the river with partners (DECISIONS 422)", () => {
-  const r = (partner: string | undefined, stage: string) => ({ source: "One payment", benefit: "Pump", stage, ...(partner ? { partner } : {}) });
-  const f = flow([r("A", "Waiting"), r("A", "Done"), r("B", "Done"), r("C", "Done"), r(undefined, "Waiting")], ["Waiting", "Done"], 5, 2);
-  it("puts the partners in a third column and where each stands in a fourth", () => {
-    expect(f.nodes.filter((n) => n.col === 2).map((n) => [n.label, n.value])).toEqual([["A", 2], ["B", 1], [NO_PARTNER, 1], [OTHER_PARTNERS, 1]]);
-    expect(f.nodes.filter((n) => n.col === 3).map((n) => n.label)).toEqual(["Waiting", "Done"]);
+describe("the river in five phases (DECISIONS 434)", () => {
+  const five: FlowColumn[] = [{}, { keep: 5, other: OTHER_BENEFITS }, { keep: 2, other: OTHER_PARTNERS, quiet: ["Waiting for the partner", "Not assigned yet"] }, { steps: ["Not started", "In delivery", "Delivered"] }, { steps: ["Not reported yet", "Reported to the donor"] }];
+  const r = (assigned: string, delivered: string, complete: string) => ({ at: ["One payment", "Pump", assigned, delivered, complete] });
+  const f = flow([r("A", "In delivery", "Not reported yet"), r("A", "Delivered", "Reported to the donor"), r("B", "Delivered", "Reported to the donor"), r("C", "Delivered", "Not reported yet"), r("Not assigned yet", "Not started", "Not reported yet"), r("Waiting for the partner", "Not started", "Not reported yet")], five);
+  it("names the largest partners, folds the rest, and puts the gifts with no partner yet last and quiet, never folded", () => {
+    expect(f.nodes.filter((n) => n.col === 2).map((n) => [n.label, n.value, n.quiet ?? false])).toEqual([["A", 2, false], ["B", 1, false], [OTHER_PARTNERS, 1, true], ["Not assigned yet", 1, true], ["Waiting for the partner", 1, true]]);
   });
-  it("still counts every gift once in each column", () => {
-    for (const col of [0, 1, 2, 3]) expect(f.nodes.filter((n) => n.col === col).reduce((t, n) => t + n.value, 0)).toBe(5);
+  it("counts every gift once in each of the five columns, and links only neighbours", () => {
+    for (const col of [0, 1, 2, 3, 4]) expect(f.nodes.filter((n) => n.col === col).reduce((t, n) => t + n.value, 0)).toBe(6);
+    expect(f.links.every((l) => f.nodes[l.to]!.col === f.nodes[l.from]!.col + 1)).toBe(true);
+  });
+  it("orders the last two columns as steps, least done first", () => {
+    expect(f.nodes.filter((n) => n.col === 3).map((n) => n.label)).toEqual(["Not started", "In delivery", "Delivered"]);
+    expect(f.nodes.find((n) => n.label === "Reported to the donor")?.step).toBe(1);
   });
 });
 

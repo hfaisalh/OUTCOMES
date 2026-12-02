@@ -1315,3 +1315,6 @@ button.ru-tile{font:inherit;text-align:left;cursor:pointer}
 .pv-area.pv-wide{grid-column:1/-1}.pv-levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 24px}
 .pv-level{min-height:44px}.pv-level label{flex:1;min-width:0}.pv-level select{width:124px;flex:none}
 .pv-what b{font-weight:600}
+/* The river in five phases (DECISIONS 434): on a narrow screen it keeps its width and scrolls sideways inside its card, so five columns stay readable */
+.flow-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@container (max-width:760px){.flow{min-width:760px}.flow-plot{height:300px}.flow-label,button.flow-label{white-space:nowrap;max-width:none;font-size:11px}.flow-label.c2,button.flow-label.c2{text-align:left}.flow-heads span{max-width:none}}

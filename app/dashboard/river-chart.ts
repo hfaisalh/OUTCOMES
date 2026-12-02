@@ -1,7 +1,7 @@
 /**
  * river-chart.ts
  *
- * What it does: draws the river chart (DECISIONS 406, 408, 411): three columns joined by flowing bands, thick in proportion to the number of gifts or to their value, with a table of the same figures.
+ * What it does: draws the river chart (DECISIONS 406, 408, 411, five phases from 434): columns joined by flowing bands, thick in proportion to the number of gifts or to their value, with a table of the same figures.
  * Who calls it: app/dashboard/dashboard-page.ts. Depends on: the flow figures (modules/17-dashboard/flow.ts), the colours of dash-charts.ts and the money format of app/gifts/gift-money.ts. Pure: figures in, HTML out, no library.
  *
  * Rules:
@@ -9,11 +9,11 @@
  * - Rule: identity is never by colour alone: every block is labelled with its name and number, and there is a table.
  * - Rule (DECISIONS 410): "Other benefits" says what it holds: a line under the chart names each one with its count, and so does the label's hover.
  * - Rule (DECISIONS 412): every name, band and folded benefit opens the Gifts list with only its gifts (app/dashboard/flow-open.ts). The names are buttons, so a keyboard reaches them too.
- * - Rule: how a gift is paid and the benefits take the categorical colours in a fixed order; where a gift stands takes one hue, light to dark, because those steps have an order.
+ * - Rule: names (how a gift is paid, benefits, partners) take the categorical colours in a fixed order; a column of steps (delivered, complete) takes one hue, light to dark, because its steps have an order; a folded block and a gift that is not there yet are grey.
  */
 
 import type { Flow } from "../../modules/17-dashboard/flow";
-import { NO_PARTNER, OTHER_BENEFITS, OTHER_PARTNERS } from "../../modules/17-dashboard/flow";
+import { OTHER_BENEFITS } from "../../modules/17-dashboard/flow";
 import { CATEGORICAL, faded, NEUTRAL, ORDINAL } from "./dash-charts";
 import { esc } from "../shared/pages";
 import { money } from "../gifts/gift-money";
@@ -23,20 +23,19 @@ export type RiverMeasure = { by: "gifts" } | { by: "value"; currency: string };
 
 // The drawing's own units: 1000 across (stretched to the card) and H down (the card shows it H pixels high).
 const W = 1000, H = 300, BAR = 9, GAP = 8, LABEL = 16;
-// Rule (DECISIONS 422): the columns are spread evenly across the full width, however many there are (three, or four with partners).
+// Rule (DECISIONS 422, 434): the columns are spread evenly across the full width, however many there are (five phases on the Dashboard).
 const colsOf = (f: Flow): number => Math.max(3, ...f.nodes.map((n) => n.col + 1));
 const xOf = (c: number, ncol: number): number => Math.round((c * (W - BAR)) / (ncol - 1));
 
 function colours(f: Flow): string[] {
-  const seen = [0, 0, 0, 0];
-  const last = colsOf(f) - 1;
+  const seen: number[] = [];
   return f.nodes.map((node) => {
-    const i = seen[node.col]!++;
-    if (node.label === OTHER_BENEFITS || node.label === OTHER_PARTNERS || node.label === NO_PARTNER) return faded(NEUTRAL);
+    const i = seen[node.col] ?? 0;
+    seen[node.col] = i + 1;
+    if (node.quiet) return faded(NEUTRAL); // a folded block, or a gift that is not there yet
+    if (node.step !== undefined) return faded(ORDINAL[Math.round(node.step * (ORDINAL.length - 1))]!); // a column of steps: one hue, light to dark as more is done
     if (node.col === 0) return faded([CATEGORICAL[6]!, CATEGORICAL[2]!, CATEGORICAL[4]!][i % 3]!);
-    if (node.col === 1) return faded(CATEGORICAL[i % CATEGORICAL.length]!);
-    if (node.col !== last) return faded(CATEGORICAL[(i + 3) % CATEGORICAL.length]!); // the partners
-    return faded(ORDINAL[Math.min(ORDINAL.length - 1, i)]!);
+    return faded(CATEGORICAL[(i + (node.col === 1 ? 0 : 3)) % CATEGORICAL.length]!); // benefits, then partners from another point in the same fixed order
   });
 }
 
