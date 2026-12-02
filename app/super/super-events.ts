@@ -7,6 +7,8 @@
  */
 
 import { changeOutcomes, superOrgAction, switchSide } from "../shared/api";
+import { leaveSuperPlan } from "./after-save";
+import { NEW_PARTNER } from "./partner-block";
 import { reloadLive } from "../session/live";
 import { shell } from "../shell";
 import { state } from "../state";
@@ -36,7 +38,12 @@ document.addEventListener("click", (e) => {
     // Rule (DECISIONS 444): the switch itself changes nothing. It opens the popup and stays off until the server says pending or approved.
     if (what === "open") { e.preventDefault(); if (err) err.hidden = true; return void pop?.showModal?.(); }
     if (what === "close") return void pop?.close?.();
-    const body = what === "make" ? { action: "super-make", partnerId } : { action: "super-request", partnerId, code: (document.getElementById(`sup-code-${partnerId}`) as HTMLInputElement | null)?.value ?? "" };
+    const typed = (key: string): string => (document.getElementById(`sup-${key}-${partnerId}`) as HTMLInputElement | null)?.value ?? "";
+    // Rule (DECISIONS 445): its own organisation is named here, and a partner with no administrator yet is given one from the three fields (they are not drawn when it has one).
+    const admin = document.getElementById(`sup-aemail-${partnerId}`) ? { admin: { name: typed("aname"), email: typed("aemail"), password: typed("apass") } } : {};
+    const body = what === "make" ? { action: "super-make", partnerId, orgName: typed("oname"), ...admin } : { action: "super-request", partnerId, code: typed("code") };
+    // A new partner is saved first: the plan is left for the save, which runs it once the partner has its id (after-save.ts).
+    if (partnerId === NEW_PARTNER) { leaveSuperPlan(body); pop?.close?.(); return void (document.querySelector('[data-pf="save"]') as HTMLElement | null)?.click(); }
     // A refusal is said inside the popup, which stays open to put it right. A yes closes it: everything is read again and the switch is drawn orange or green.
     return void superOrgAction(body).then(async (r) => { state.message = r.message ?? "Done."; await reloadLive(); shell.draw(); }).catch((x: unknown) => { const words = x instanceof Error ? x.message : "That did not work."; if (err) { err.textContent = words; err.hidden = false; } else { state.message = words; shell.draw(); } });
   }

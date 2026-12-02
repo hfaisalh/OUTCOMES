@@ -6,7 +6,7 @@
  * Who calls it: app/main.ts. Depends on: Modules 4b, 5 and 6, partner-form.ts, and esc and View from pages.ts.
  */
 
-import { superPopup, superSwitch } from "../super/partner-block";
+import { NEW_PARTNER, superPopup, superSwitch } from "../super/partner-block";
 import { allocatable } from "../../modules/04b-commitments/commitments";
 import { perPeriodRule } from "../../modules/05-outcomes/outcomes";
 import { allocOptions, DUE_DILIGENCE, isActivePartner, levelsBelow, levelTree, PARTNER_STATUSES, rollupOf, type Node, type Project } from "../../modules/06-projects/projects";
@@ -88,9 +88,9 @@ export function partnerWindowHtml(v: View, id: string, tab: PartnerTab, ctx: For
   const delivers = project ? (v.giftProjects ?? []).filter((g) => g.partnerIds.includes(project.id)).map((g) => g.name) : [];
   const count = project ? (v.outcomes ?? []).filter((o) => o.projectId === project.id).length : 0;
   const head = `<header role="none" class="gw-head"><div><h2>${project ? esc(project.name) : "New partner"}</h2>${project ? `<div class="gw-sub"><span class="muted">${esc(project.type ?? "No type")}</span> <span class="pill ${live ? "ok" : "review"}">${esc(status)}</span> <span class="pill ${project.ddStatus === "approved" ? "ok" : "review"}">Due diligence: ${esc(dd)}</span>${superSwitch(v.superLinks, project.id)}</div>
-    <div class="muted small">Delivers: ${delivers.length ? esc(delivers.join(", ")) : "no project yet"} (set on the Projects page). <button class="linkbtn" data-nav="outcome-list" data-partner="${esc(project.id)}">${count} beneficiar${count === 1 ? "y" : "ies"}</button>${(v.logins ?? []).some((l) => l.role === "partner" && l.partnerId === project.id) ? "" : ` <button class="linkbtn" data-invite-admin="partner" data-id="${esc(project.id)}" title="Make a sign-in for this partner's administrator, who then adds its own people">Invite their administrator</button>`}</div>` : `<span class="muted">Save the profile first. The structure comes after.</span>`}</div><button data-pf="cancel" aria-label="Close">Close</button></header>`;
+    <div class="muted small">Delivers: ${delivers.length ? esc(delivers.join(", ")) : "no project yet"} (set on the Projects page). <button class="linkbtn" data-nav="outcome-list" data-partner="${esc(project.id)}">${count} beneficiar${count === 1 ? "y" : "ies"}</button>${(v.logins ?? []).some((l) => l.role === "partner" && l.partnerId === project.id) ? "" : ` <button class="linkbtn" data-invite-admin="partner" data-id="${esc(project.id)}" title="Make a sign-in for this partner's administrator, who then adds its own people">Invite their administrator</button>`}</div>` : `<div class="gw-sub"><span class="muted">Save the profile first. The structure comes after.</span>${superSwitch(undefined, NEW_PARTNER)}</div>`}</div><button data-pf="cancel" aria-label="Close">Close</button></header>`;
   // Rule (DECISIONS 437, 444): a partner is made a super partner from the switch in its window's heading; the popup it opens is drawn here, closed.
-  const superPart = project ? superPopup(v.superLinks, project.id, (v.logins ?? []).some((l) => l.role === "partner" && l.partnerId === project.id && l.active !== false && (l.access === undefined || l.access === "admin"))) : "";
+  const superPart = superPopup(v.superLinks, project?.id ?? NEW_PARTNER, project ? (v.logins ?? []).filter((l) => l.role === "partner" && l.partnerId === project.id && l.active !== false && (l.access === undefined || l.access === "admin")).map((l) => l.name) : []);
   const tabs = `<nav class="pf-tabs">${TABS.map((t) => `<button data-pf-tab="${t.id}" class="${t.id === tab ? "on" : ""}"${!project && t.id !== "profile" ? " disabled" : ""}>${t.label}</button>`).join("")}</nav>`;
   const message = v.message ? `<div class="note">${esc(v.message)}</div>` : "";
   // Rule (DECISIONS 343): the benefits an agreement can set a rate for are those the partner delivers, from its profile, its projects and the rates it already has.

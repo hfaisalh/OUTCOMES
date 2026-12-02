@@ -23,7 +23,7 @@ import { inheritSetup } from "../31-super-partners/inherit.js";
 import { acceptLink, addLink, emptyLinks, linkOfPartner, linksInto, linksOutOf, removeLink, requestsFor, setSeePartners, type Links, type SuperLink } from "../31-super-partners/links.js";
 import { json, need, nowSeconds, sessionOf, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { sessionCookie, signToken, type Claims } from "./launch-token.js";
-import { isActive, PARTNER_ROLE, PLATFORM_ORG, sessionPartsFor, type Login } from "./logins.js";
+import { addLogin, isActive, normEmail, PARTNER_ROLE, PLATFORM_ORG, sessionPartsFor, type Login } from "./logins.js";
 import type { OutCtx } from "./outcomes/context.js";
 import { saveReleases } from "./outcomes/proposals.js";
 import { defaultConfig, type OrgConfig } from "./store.js";
@@ -94,20 +94,32 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
       return json(200, { ok: true, message: "The request was sent. It is a super partner once its administrator accepts." });
     }
     // Rule (DECISIONS 437): the new organisation is run by the partner's own administrators, with the same sign-in. With none, there is nobody to run it.
-    const admins = (config.logins ?? []).filter((l) => l.role === PARTNER_ROLE && l.partnerId === partner.id && isActive(l) && (l.access === undefined || l.access === "admin"));
-    if (admins.length === 0) return json(400, { error: "Add this partner's administrator on Users first, so there is someone to run its organisation." });
-    let id = slug(partner.name);
-    for (let n = 2; orgs.includes(id) || id === PLATFORM_ORG; n++) id = `${slug(partner.name)}-${n}`;
+    let admins = (config.logins ?? []).filter((l) => l.role === PARTNER_ROLE && l.partnerId === partner.id && isActive(l) && (l.access === undefined || l.access === "admin"));
+    // Rule (DECISIONS 445): a partner with no administrator yet is given one in the same step, from the name, email and temporary password typed with the request. That person must choose their own password at the first sign-in.
+    let withAdmin: Login[] | null = null;
+    if (admins.length === 0) {
+      const who = (b["admin"] ?? null) as { name?: unknown; email?: unknown; password?: unknown } | null;
+      if (!who || typeof who !== "object") return json(400, { error: "Give the name, email and a temporary password of the person who will run its organisation." });
+      const added = addLogin(config.logins ?? [], { email: who.email, name: who.name, role: PARTNER_ROLE, partnerId: partner.id, access: "admin", password: who.password }, [partner.id]);
+      if ("error" in added) return json(400, { error: added.error });
+      withAdmin = added.value.map((l) => (l.email === normEmail(who.email) ? { ...l, mustChange: true } : l));
+      admins = withAdmin.filter((l) => l.email === normEmail(who.email));
+    }
+    // The new organisation takes the name given, or the partner's own. Its short code comes from that name.
+    const orgName = typeof b["orgName"] === "string" && b["orgName"].trim() !== "" ? b["orgName"].trim().replace(/\s+/g, " ").slice(0, 100) : partner.name;
+    let id = slug(orgName);
+    for (let n = 2; orgs.includes(id) || id === PLATFORM_ORG; n++) id = `${slug(orgName)}-${n}`;
     const logins: Login[] = admins.map((l) => ({ email: l.email, name: l.name, role: "admin", hash: l.hash, ...(l.mustChange ? { mustChange: true } : {}) }));
     // Rule (DECISIONS 439): the new organisation starts with the same features switched on or off as the organisation that funds it, so it has the same pages to work with.
-    const fresh: OrgConfig = { ...defaultConfig(), orgName: partner.name, orgKind: config.orgKind ?? "production", crm: { kind: "upload" }, logins, ...(config.features ? { features: config.features } : {}) };
+    const fresh: OrgConfig = { ...defaultConfig(), orgName, orgKind: config.orgKind ?? "production", crm: { kind: "upload" }, logins, ...(config.features ? { features: config.features } : {}) };
     const made = withFunder(fresh, nameOf(config, c.org), b["currency"]);
     if ("error" in made) return json(400, { error: made.error });
     const r = addLink(links, { upOrg: c.org, partnerId: partner.id, downOrg: id, funderId: made.value.id }, c.name, at);
     if ("error" in r) return json(400, { error: r.error });
+    if (withAdmin) await d.store.putConfig(c.org, { ...config, logins: withAdmin });
     await d.store.putConfig(id, { ...fresh, proposals: made.value.proposals });
     await saveLinks(d, r.value);
-    await note(d, c.org, c.name, "super-make", r.link.id, `${partner.name} is now a super partner, with its own organisation (${id})`);
+    await note(d, c.org, c.name, "super-make", r.link.id, `${partner.name} is now a super partner, with its own organisation (${id})${withAdmin ? `, run by ${admins[0]!.name}, added as its administrator` : ""}`);
     await note(d, id, `${c.name} (${nameOf(config, c.org)})`, "super-make", r.link.id, `This organisation was made for ${partner.name}, a super partner of ${nameOf(config, c.org)}`);
     return json(200, { ok: true, message: `${partner.name} now has its own organisation. Its administrator signs in as before and can switch between the two.` });
   }

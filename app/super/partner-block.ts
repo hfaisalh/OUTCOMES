@@ -1,7 +1,7 @@
 /**
  * partner-block.ts
  *
- * What it does: the Super partner switch at the top of a partner's window, and the popup it opens (DECISIONS 437, 444). Off: an ordinary partner; switching it on opens the popup with the two ways to make it a super partner (give it its own organisation, or ask one it already has by its short code). Orange: asked, pending the approval of that organisation's administrator. Green: approved, it is a super partner.
+ * What it does: the Super partner switch at the top of a partner's window, and the popup it opens (DECISIONS 437, 444). Off: an ordinary partner; switching it on opens the popup with the two ways to make it a super partner: give it its own organisation (its name, and the person who will run it when the partner has no administrator yet, DECISIONS 445), or ask one it already has by its short code. On a new partner the same switch is there, and the popup's buttons save the partner first. Orange: asked, pending the approval of that organisation's administrator. Green: approved, it is a super partner.
  * Who calls it: app/partners/partner-window.ts, in the window's heading. Depends on: the organisation's super partner links as the server sent them (View.superLinks), the shared switch and esc. Pure: the links and the partner in, HTML out.
  * Data flow: the switch and the popup's buttons are handled in app/super/super-events.ts, which asks the server and reads everything again, so the switch is redrawn orange or green.
  *
@@ -26,19 +26,26 @@ export function superSwitch(links: View["superLinks"], partnerId: string): strin
 }
 
 // --- The popup the switch opens ---
-// Rule (DECISIONS 437): the two ways to make a partner a super partner. Its own organisation needs the partner's administrator, who will run it.
-export function superPopup(links: View["superLinks"], partnerId: string, hasAdmin: boolean): string {
+// Rule (DECISIONS 437, 445): the two ways to make a partner a super partner. Its own organisation is named here and needs someone to run it: the partner's administrator, or the person entered here, who becomes that administrator.
+// `admins` are the names of the partner's administrators. `partnerId` is NEW_PARTNER while the partner is still being made: the buttons then save the partner first.
+export const NEW_PARTNER = "new";
+export function superPopup(links: View["superLinks"], partnerId: string, admins: string[]): string {
   if (mineOf(links, partnerId)) return "";
-  const id = esc(partnerId);
+  const id = esc(partnerId), fresh = partnerId === NEW_PARTNER, save = fresh ? "Save the partner and " : "";
+  const field = (key: string, label: string, extra = ""): string => `<label class="wf-field"><span>${label}</span><input id="sup-${key}-${id}" autocomplete="off"${extra}></label>`;
+  const who = admins.length ? `<p class="muted">Run by its administrator${admins.length === 1 ? "" : "s"}: <b>${admins.map(esc).join(", ")}</b>, with the same sign-in.</p>`
+    : `<p class="muted">The person who will run it. They become this partner's administrator, with one sign-in for both. OUTCOMES does not email them: give them the temporary password yourself, and they choose their own at the first sign-in.</p>
+      <div class="sup-grid">${field("aname", "Administrator's name")}${field("aemail", "Their email", ' type="email"')}${field("apass", "Temporary password (12 or more characters)", ' type="password" autocomplete="new-password"')}</div>`;
   return `<dialog class="sup-pop" id="sup-pop-${id}" aria-labelledby="sup-pop-h-${id}"><h3 id="sup-pop-h-${id}">Make this partner a super partner</h3>
     <p class="muted">A super partner runs its own organisation on OUTCOMES. For each batch it chooses to deliver the work itself, as now, or to delegate it to its own partners there. It never sees your donors.</p>
-    <div class="sup-way"><b>It has no organisation yet</b>
-      <p class="muted">${hasAdmin ? "Its administrator will run the new organisation. This is approved at once, and cannot be undone from here." : "Add this partner's administrator on Users first, so there is someone to run its organisation."}</p>
-      <button type="button" class="primary" data-sup-org="make" data-partner="${id}"${hasAdmin ? "" : " disabled"}>Give it its own organisation</button></div>
-    <div class="sup-way"><b>It already has an organisation</b>
-      <label class="wf-field"><span>Its short code, given by the partner's administrator</span><input id="sup-code-${id}" autocomplete="off"></label>
+    <details class="sup-way" name="sup-way-${id}" open><summary>It has no organisation yet</summary>
+      ${field("oname", "Organisation's name", ' placeholder="The same as the partner\'s name"')}${who}
+      <p class="muted">This is approved at once, and cannot be undone from here.</p>
+      <button type="button" class="primary" data-sup-org="make" data-partner="${id}">${save ? `${save}give` : "Give"} it its own organisation</button></details>
+    <details class="sup-way" name="sup-way-${id}"><summary>It already has an organisation</summary>
+      ${field("code", "Its short code, given by the partner's administrator")}
       <p class="muted">It stays pending until that organisation's administrator accepts.</p>
-      <button type="button" data-sup-org="request" data-partner="${id}">Ask it to accept</button></div>
+      <button type="button" data-sup-org="request" data-partner="${id}">${save ? `${save}ask` : "Ask"} it to accept</button></details>
     <p class="note warnnote" id="sup-pop-err-${id}" role="alert" hidden></p>
     <div class="actions"><button type="button" data-sup-org="close" data-partner="${id}">Cancel</button></div></dialog>`;
 }

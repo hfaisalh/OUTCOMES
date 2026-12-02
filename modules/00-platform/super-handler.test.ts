@@ -65,6 +65,21 @@ describe("making a partner a super partner, from its profile", () => {
     expect((await make()).status).toBe(400);
     expect((await org(await signIn("gus@gamma.org"), { action: "super-make", partnerId: "p1" })).status).toBe(400); // not its partner
   });
+  it("gives a partner with no administrator one in the same step, and names the new organisation as asked (decision 445)", async () => {
+    const ada = await signIn("ada@alpha.org");
+    const who = { name: "Cy Carer", email: "Cy@Care.org", password: "a-temporary-word" };
+    // A short password, or an email that already has an account, is refused and nothing is made.
+    expect((await org(ada, { action: "super-make", partnerId: "p2", admin: { ...who, password: "short" } })).status).toBe(400);
+    expect((await org(ada, { action: "super-make", partnerId: "p2", admin: { ...who, email: "bea@beta.org" } })).status).toBe(400);
+    expect(await d.store.getConfig("care-network")).toBeNull();
+    expect((await org(ada, { action: "super-make", partnerId: "p2", orgName: "Care Network", admin: who })).status).toBe(200);
+    // The person is the partner's administrator in the funding organisation, and the administrator of the new one, with a password to change at the first sign-in.
+    const mine = (await d.store.getConfig("alpha"))?.logins?.find((l) => l.email === "cy@care.org");
+    expect(mine).toMatchObject({ name: "Cy Carer", role: "partner", partnerId: "p2", access: "admin", mustChange: true });
+    const made = await d.store.getConfig("care-network");
+    expect(made?.orgName).toBe("Care Network");
+    expect(made?.logins?.map((l) => [l.email, l.role, l.mustChange])).toEqual([["cy@care.org", "admin", true]]);
+  });
   it("asks an organisation that exists by its short code, which becomes a super partner only once its administrator accepts", async () => {
     const ada = await signIn("ada@alpha.org");
     expect((await org(ada, { action: "super-request", partnerId: "p2", code: "nowhere" })).status).toBe(400);

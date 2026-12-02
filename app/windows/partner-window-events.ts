@@ -18,6 +18,7 @@ import { view } from "../session/view";
 import { lastError, outcomeChange } from "../outcomes/outcome-change";
 import { draw } from "../draw/draw";
 import { renderPartnerWindow, openPartnerWindow, closePartnerWindow, syncNewType, readForm } from "./partner-window-view";
+import { dropSuperPlan, runSuperPlan } from "../super/after-save";
 
 // --- Lists that hide the options that do not fit ---
 // Hides the options of a list that do not fit, and says so when none do.
@@ -169,6 +170,7 @@ export function installPartnerWindowEvents(): void {
         if (lastError() !== "") {
           const box = document.getElementById("pf-error");
           if (box) box.textContent = lastError();
+          dropSuperPlan(); // the partner was not saved, so it is not made a super partner either
           return;
         }
         const made = state.projects.find((p) => p.name.toLowerCase() === String(profile["name"] ?? "").trim().replace(/\s+/g, " ").toLowerCase());
@@ -178,6 +180,8 @@ export function installPartnerWindowEvents(): void {
         // A new partner goes on to its structure. An edited one stays where it is and says it was saved.
         if (wasNew) w.tab = "structure";
         renderPartnerWindow(wasNew ? "" : "Saved.", !wasNew);
+        // Rule (DECISIONS 445): a new partner whose Super partner popup was filled in is made a super partner now that it has its id.
+        if (made) void runSuperPlan(made.id).then(() => renderPartnerWindow("")); else dropSuperPlan();
       });
     }
   });

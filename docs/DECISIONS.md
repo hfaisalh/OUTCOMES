@@ -1833,3 +1833,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Rule: the state is said by position, colour and words together, never colour alone. A refusal (a wrong short code) is said inside the popup, which stays open.
 - Rule, unchanged: the organisation cannot remove a link, so an orange or green switch is locked and says that the OUTCOMES administrator removes it on Platform settings, Links. Withdrawing a pending request from here is not built.
 
+445. (02/12/26) A super partner is made in one place, the new partner's screen included (Faisal: the switch should be on the new partner screen, and "Give it its own organisation" should ask for what the organisation needs: its name and its user).
+- The popup's "It has no organisation yet" now asks for the **organisation's name** (empty means the partner's own name). Its short code comes from that name.
+- A partner with no administrator no longer has to be given one on Users first. The popup asks for the **name, email and a temporary password** of the person who will run the organisation. That person becomes the partner's administrator and the new organisation's administrator, with one sign-in for both, and must choose their own password at the first sign-in. When the partner already has an administrator, no person is asked for.
+- The **Super partner switch is on the New partner screen** too. There the popup's buttons read "Save the partner and ..." and do both: the partner is saved first, then made a super partner. If the save is refused, nothing else happens.
+- Rule: what was typed in the popup for a new partner is kept only between the click and the answer to the save, then dropped, so a temporary password is never held longer.
+- Rule, as on Users: OUTCOMES does not email the person; the administrator passes the temporary password on.
+
