@@ -8,8 +8,8 @@
 
 import { parseCsv, toRecords } from "../../modules/01-data-mapping/csv";
 import { adaptFiles } from "../../modules/01e-crm-export-adapter/export-adapter";
-import { catalogueFromFiles } from "../../modules/01e-crm-export-adapter/catalogue-list";
-import { importFeed } from "../shared/api";
+import { catalogueFromFiles, type CatalogueItem } from "../../modules/01e-crm-export-adapter/catalogue-list";
+import { importFeed, saveCatalogue } from "../shared/api";
 import { packFeed } from "../../modules/01e-crm-export-adapter/compact";
 import { state } from "../state";
 import { refresh, reloadLive } from "./live";
@@ -35,7 +35,10 @@ export async function loadFiles(files: File[]): Promise<void> {
     await step("Matching items, plans and feedback flags...");
     const r = adaptFiles(parsed, (state.outbox as { settings?: { keepDonorEmail?: boolean } } | undefined)?.settings?.keepDonorEmail === true); // Rule (DECISIONS 355): an address leaves the file only when the organisation keeps donor email
     if (r.rows.length === 0) {
-      state.loadNote = r.issues[0]?.message ?? "The files could not be read.";
+      // Rule (DECISIONS 450): the Catalogue items file on its own is kept, so items can be set up before any gift. Nothing else is read or changed.
+      const only = catalogueFromFiles(parsed);
+      state.loadNote = only.length === 0 ? (r.issues[0]?.message ?? "The files could not be read.") : await keepCatalogue(only);
+      if (only.length > 0) state.pendingFiles = [];
       return;
     }
     if (state.live()) {
@@ -65,6 +68,18 @@ export async function loadFiles(files: File[]): Promise<void> {
     state.loading = "";
     draw();
   }
+}
+
+// --- The catalogue on its own ---
+async function keepCatalogue(catalogue: CatalogueItem[]): Promise<string> {
+  const needs = catalogue.filter((c) => c.feedback === true).length;
+  if (state.live()) {
+    await step(`Keeping ${catalogue.length} catalogue items...`);
+    const res = await saveCatalogue(catalogue);
+    if (!res.ok) return res.error || "The catalogue could not be kept.";
+  }
+  state.itemCatalogue = catalogue;
+  return `Kept ${catalogue.length} catalogue items, ${needs} of them need feedback. No gifts were loaded. Next: match the items to workflows on the Workflows page.${state.live() ? "" : " NOT SAVED: you are not signed in."}`;
 }
 
 // --- The error guard ---

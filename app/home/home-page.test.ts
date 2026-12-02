@@ -1,7 +1,7 @@
 /**
  * home-page.test.ts
  *
- * What it does: tests the Home page and the setup guide (DECISIONS 328): the three doors, the one that is built, and the wizard's steps, their done marks and Back and Next. Invented data. These tests double as examples.
+ * What it does: tests the Home page and the setup guide (DECISIONS 328, 451): the three doors, the one that is built, and the wizard's steps, their done marks and Back and Next. Invented data. These tests double as examples.
  * Who calls it: vitest. Depends on: home-page.ts, setup-guide.ts and setup-steps.ts.
  */
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ import { todaySteps } from "./today-guide";
 import type { View } from "../shared/pages";
 
 const empty = (over: Partial<View> = {}): View => ({ workOrders: [], frameworks: [], giftProjects: [], projects: [], beneficiaries: { records: [], counters: {} }, assignments: { records: [] }, allocations: { records: [], counter: 0 }, review: [], today: "2026-11-29", ...over }) as unknown as View;
-const full = (): View => empty({ workOrders: [{ key: "a", categoryId: "c", paidDate: "2026-07-01", subscriptionId: "", status: "ready" } as never], frameworks: [{ id: "wf", name: "W", assign: "auto", unit: "u", cycle: "on_delivery", reportType: "", unitsPerBeneficiary: 1 } as never], itemKinds: { I1: "person" }, projects: [{ id: "p" } as never], giftProjects: [{ id: "g", name: "G", partnerIds: ["p"] } as never], beneficiaries: { records: [{ id: "b" } as never], counters: {} }, assignments: { records: [{ key: "a" } as never] }, allocations: { records: [{ key: "a", kind: "outcome" } as never], counter: 1 } });
+const full = (): View => empty({ workOrders: [{ key: "a", categoryId: "c", paidDate: "2026-07-01", subscriptionId: "", status: "ready" } as never], frameworks: [{ id: "wf", name: "W", assign: "auto", unit: "u", cycle: "on_delivery", reportType: "", unitsPerBeneficiary: 1 } as never], itemKinds: { I1: "person" }, itemFramework: { I1: "wf" }, flaggedItems: [{ id: "I1", name: "Sample Sponsorship", count: 0 }], proposals: { funders: [{ id: "F1" }], records: [], counter: 0, funderCounter: 1 } as never, projects: [{ id: "p" } as never], giftProjects: [{ id: "g", name: "G", partnerIds: ["p"] } as never], beneficiaries: { records: [{ id: "b" } as never], counters: {} }, assignments: { records: [{ key: "a" } as never] }, allocations: { records: [{ key: "a", kind: "outcome" } as never], counter: 1 } });
 
 describe("the Home page", () => {
   it("shows three doors, all of them real buttons now", () => {
@@ -21,7 +21,7 @@ describe("the Home page", () => {
     for (const id of ["setup", "today", "health"]) expect(html).toContain(`data-door="${id}"`);
     expect(html).not.toContain("Coming next");
     expect(html).toContain("Start here");
-    expect(html).toContain("0 of 8 steps done");
+    expect(html).toContain("0 of 10 steps done");
     expect(html).toContain("Nothing needs you right now");
   });
   it("hides the two doors that read the Dashboard from a person who may not see the Dashboard", () => {
@@ -37,10 +37,10 @@ describe("the Home page", () => {
 });
 
 describe("the setup guide", () => {
-  it("has eight steps in the order work is done, each with why, what to do and where", () => {
+  it("has ten steps as a new organisation starts, setup first and gifts last, each with why, what to do and where", () => {
     const steps = guideSteps(empty());
-    expect(steps.map((s) => s.id)).toEqual(["gifts", "workflows", "benefits", "partners", "projects", "beneficiaries", "rules", "try"]);
-    for (const s of steps) { expect(s.why.length).toBeGreaterThan(40); expect(s.todo.length).toBeGreaterThanOrEqual(3); expect(s.page).not.toBe(""); }
+    expect(steps.map((s) => s.id)).toEqual(["items", "workflows", "benefits", "partners", "projects", "beneficiaries", "funders", "rules", "gifts", "try"]);
+    for (const s of steps) { expect(s.why.length).toBeGreaterThan(40); expect(s.todo.length).toBeGreaterThanOrEqual(3); expect(s.page).not.toBe(""); expect(s.phase).toBeTruthy(); }
   });
   it("ticks a step when the work is really there, and says what is found in words", () => {
     expect(guideSteps(empty()).every((s) => !s.done)).toBe(true);
@@ -48,21 +48,36 @@ describe("the setup guide", () => {
     expect(all.every((s) => s.done)).toBe(true);
     expect(all.find((s) => s.id === "partners")?.found).toBe("1 partner.");
   });
+  it("can be finished up to the gifts with no gift at all (DECISIONS 451)", () => {
+    const noGifts = guideSteps({ ...full(), workOrders: [], assignments: { records: [] }, allocations: { records: [], counter: 0 } } as never);
+    expect(noGifts.filter((s) => !s.done).map((s) => s.id)).toEqual(["gifts", "try"]);
+    expect(noGifts.find((s) => s.id === "items")?.found).toBe("1 item needs feedback.");
+  });
   it("starts at the first step not done, shows the one asked for, and moves with Back and Next", () => {
-    const start = homePage(empty({ workOrders: [{ key: "a", paidDate: "2026-07-01", subscriptionId: "", status: "ready" } as never] }), { door: "setup", step: "" });
-    expect(start).toContain("Step 2 of 8"); // gifts are in, so the guide opens on workflows
+    const start = homePage(empty({ flaggedItems: [{ id: "I1", name: "Sample Sponsorship", count: 0 }] }), { door: "setup", step: "" });
+    expect(start).toContain("step 2 of 10"); // the items are in, so the guide opens on workflows
     const third = homePage(empty(), { door: "setup", step: "benefits" });
-    expect(third).toContain("Step 3 of 8");
+    expect(third).toContain("What you deliver, step 3 of 10");
     expect(third).toContain('data-guide="workflows"'); // Back
     expect(third).toContain('data-guide="partners"'); // Next
     expect(third).toContain('data-page="benefits"');
-    expect(homePage(empty(), { door: "setup", step: "gifts" })).toMatch(/data-guide="gifts" disabled>Back/);
+    expect(homePage(empty(), { door: "setup", step: "items" })).toMatch(/data-guide="items" disabled>Back/);
+  });
+  it("explains itself to a new person: how it works, the parts, what to have ready and the words (DECISIONS 451)", () => {
+    const html = homePage(empty(), { door: "setup", step: "partners" });
+    expect(html).toContain("New to OUTCOMES?");
+    expect(html).toContain('aria-label="How OUTCOMES works"');
+    for (const part of ["What you deliver", "Who delivers and who receives", "Go live"]) expect(html).toContain(`<li class="sg-phase" aria-hidden="true">${part}</li>`);
+    expect(html.match(/class="sg-phase"/g)?.length).toBe(3); // each part named once
+    expect(html).toContain("<b>Have ready:</b>");
+    expect(html).toContain("<dt>Super partner</dt>");
+    expect(homePage(empty(), { door: "today", step: "" })).not.toContain("New to OUTCOMES?"); // only the Set up guide
   });
   it("tells a finished setup so, with a done mark and a word for each step (never colour alone)", () => {
     const html = homePage(full(), { door: "setup", step: "gifts" });
     expect(html).toContain("Everything is set up.");
     expect(html).toContain('<span class="sr-only">Done</span>');
-    expect(html).toContain("8 of 8 steps done");
+    expect(html).toContain("10 of 10 steps done");
   });
   it("tells staff how many messages wait to be sent, with a button to the Communications tab, and says nothing otherwise (DECISIONS 353)", () => {
     const queued = (id: string, status: string, sendDate: string) => ({ id, status, sendDate });
@@ -77,11 +92,15 @@ describe("the setup guide", () => {
   });
 });
 
-describe("the setup guide after the later changes (DECISIONS 359)", () => {
-  it("adds the team after the gifts and the three donor steps before the journey, only where those features are on", () => {
+describe("the steps behind a feature switch (DECISIONS 359, 451)", () => {
+  it("puts the team first, funders after beneficiaries, the reports before going live and telling donors last, only where those features are on", () => {
     const ids = (f: Record<string, boolean>) => guideSteps(empty({ features: f })).map((x) => x.id);
-    expect(ids({ users: true, templates: true, outbox: true })).toEqual(["gifts", "team", "workflows", "benefits", "partners", "projects", "beneficiaries", "rules", "templates", "senders", "tell", "try"]);
-    expect(ids({ templates: true })).toEqual(["gifts", "workflows", "benefits", "partners", "projects", "beneficiaries", "rules", "templates", "try"]);
+    expect(ids({ users: true, templates: true, outbox: true, proposals: true })).toEqual(["team", "items", "workflows", "benefits", "partners", "projects", "beneficiaries", "funders", "templates", "senders", "rules", "gifts", "try", "tell"]);
+    expect(ids({ templates: true, proposals: false })).toEqual(["items", "workflows", "benefits", "partners", "projects", "beneficiaries", "templates", "rules", "gifts", "try"]);
+  });
+  it("ticks the funders step when a funder is there", () => {
+    const f = (funders: unknown[]) => guideSteps(empty({ features: { proposals: true }, proposals: { funders, records: [], counter: 0, funderCounter: 0 } as never })).find((x) => x.id === "funders");
+    expect([f([])?.done, f([{ id: "F1" }])?.done, f([{ id: "F1" }])?.found]).toEqual([false, true, "1 funder."]);
   });
   it("ticks them when the work is there", () => {
     const on = { users: true, templates: true, outbox: true };

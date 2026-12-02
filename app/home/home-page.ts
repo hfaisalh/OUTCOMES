@@ -45,7 +45,7 @@ export function homePage(v: View, ui: HomeUi): string {
     ${v.message ? `<div class="note" role="status">${esc(v.message)}</div>` : ""}
     ${waitingNoteHtml(v)}
     <div class="doors">
-      ${door("setup", "Set up", "Get OUTCOMES ready: gifts, your team, workflows, partners, projects, beneficiaries and the donor reports.", open === "setup" ? "Close" : complete ? "Review the setup" : "Open the guide", { on: true, open: open === "setup", badge: complete ? "Done" : "Start here", progress: `${done} of ${steps.length} steps done` })}
+      ${door("setup", "Set up", "New here? Start with this. It takes you from an empty organisation to your first gift, one step at a time, and explains each word as it comes.", open === "setup" ? "Close" : complete ? "Review the setup" : "Open the guide", { on: true, open: open === "setup", badge: complete ? "Done" : "Start here", progress: `${done} of ${steps.length} steps done` })}
       ${today ? door("today", "Work today", "See what needs a person today: late answers, work to review, gifts to assign.", open === "today" ? "Close" : "Open today's list", { on: true, open: open === "today", progress: today.summary(0, 0) }) : ""}
       ${health ? door("health", "See how it is going", "Is delivery improving? Scores, what is late, quality and trends, explained.", open === "health" ? "Close" : "Open the guide", { on: true, open: open === "health", progress: health.summary(0, 0) }) : ""}
     </div>

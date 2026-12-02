@@ -58,7 +58,7 @@ export interface ServerConfig {
   categories: Category[];
   itemMap: ItemMap;
   frameworks: FrameworkTemplate[];
-  itemCatalogue?: { id: string; name: string }[]; // the CRM's whole catalogue (DECISIONS 387)
+  itemCatalogue?: { id: string; name: string; feedback?: true }[]; // the CRM's whole catalogue (DECISIONS 387)
   sfChoices?: Record<string, string>; // what each Salesforce benefit became (DECISIONS 388)
   itemFramework: Record<string, string>;
   crmConnected: boolean;
@@ -142,7 +142,9 @@ export const loadWorkOrders = () => call<WorkOrdersReply>("/api/work-orders");
 export const runPickupNow = () => call<{ ok?: boolean; error?: string; created?: number; rerouted?: number; skipped?: string }>("/api/pickup", { method: "POST" });
 
 export const loadAudits = () => call<{ audits: AuditRecord[] }>("/api/audits");
-export const importFeed = (feed: CompactFeed, source: string, notes: string[] = [], catalogue: { id: string; name: string }[] = [], choices: Record<string, string> = {}) => call<{ ok: boolean; error: string; rows: number; created: number; unchanged: number; issues: string[] }>("/api/import", { method: "POST", body: { ...feed, source, notes, ...(catalogue.length ? { catalogue } : {}), ...(Object.keys(choices).length ? { choices } : {}) } });
+export const importFeed = (feed: CompactFeed, source: string, notes: string[] = [], catalogue: { id: string; name: string; feedback?: true }[] = [], choices: Record<string, string> = {}) => call<{ ok: boolean; error: string; rows: number; created: number; unchanged: number; issues: string[] }>("/api/import", { method: "POST", body: { ...feed, source, notes, ...(catalogue.length ? { catalogue } : {}), ...(Object.keys(choices).length ? { choices } : {}) } });
+// Rule (DECISIONS 450): the catalogue can be kept on its own, before any gift, so items can be set up first. No gift is read, made or audited.
+export const saveCatalogue = (catalogue: { id: string; name: string; feedback?: true }[]) => call<{ ok?: boolean; error?: string; items?: number; feedback?: number }>("/api/import", { method: "POST", body: { catalogueOnly: true, catalogue } });
 export const loadAttention = () => call<{ items: AttentionItem[]; donorMatches?: import("../../modules/28-salesforce-import/donor-match").DonorMatch[] }>("/api/triage");
 export const decideAttention = (id: string, action: "review" | "reopen", note = "") => call<{ items: AttentionItem[] }>("/api/triage", { method: "POST", body: { id, action, note } });
 export const setCovers = (key: string, covers: number) => call<{ ok: boolean; workOrders: WorkOrder[]; skipped: number; firstError?: string }>("/api/work-orders", { method: "POST", body: { keys: [key], action: "covers", covers } });
@@ -192,7 +194,7 @@ export interface OutcomesReply {
   progress?: Progress;
   allocations?: Allocations;
   itemIcons?: Record<string, string>;
-  itemCatalogue?: { id: string; name: string }[];
+  itemCatalogue?: { id: string; name: string; feedback?: true }[];
   features?: Record<string, boolean>;
   autoRules?: Partial<import("../../modules/18-automation/rules").AutoRules>;
   autoLast?: { at: string; by: string; text: string };

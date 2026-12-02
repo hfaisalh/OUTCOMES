@@ -57,7 +57,7 @@ export interface OrgConfig {
   itemKinds?: Record<string, string>; // the kind of benefit chosen for an item, by item id. Absent: the kind is suggested from the name (DECISIONS 143)
   donorMatches?: import("../28-salesforce-import/donor-match.js").DonorMatch[]; // possible same donors in the CRM and Salesforce, and the answers (DECISIONS 403)
   sfChoices?: Record<string, string>; // what each Salesforce benefit became at the last upload (DECISIONS 388)
-  itemCatalogue?: { id: string; name: string }[]; // every item of the CRM's catalogue, feedback or not, kept at each upload (DECISIONS 387)
+  itemCatalogue?: { id: string; name: string; feedback?: true }[]; // every item of the CRM's catalogue, feedback or not, kept at each upload (DECISIONS 387)
   itemIcons?: Record<string, string>; // the icon chosen for an item, by item id. Absent: the icon is suggested from the name (DECISIONS 107)
   allocations?: Allocations; // which place each assigned gift fills, or which outcome it created, kept apart from the gifts so a test run can be reset (DECISIONS 175)
   assignments?: Assignments; // which partner each gift was assigned to, kept apart from the gifts so a test run can be reset (DECISIONS 170)

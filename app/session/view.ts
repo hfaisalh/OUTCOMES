@@ -15,6 +15,7 @@ import { PERMISSIONS } from "../menu";
 import { suggestWorkflowFor } from "../../modules/02-project-rules/workflows";
 import { suggestItemFrameworks } from "../demo-data";
 import { type View } from "../shared/pages";
+import { itemsToSetUp } from "../../modules/01e-crm-export-adapter/catalogue-list";
 import { state } from "../state";
 import { permissions, setupNow } from "./live";
 
@@ -22,7 +23,8 @@ export function view(): View {
   const items = new Map<string, { id: string; name: string; count: number }>();
   if (state.live()) for (const w of state.workOrders) items.set(w.itemId, { id: w.itemId, name: w.itemName, count: (items.get(w.itemId)?.count ?? 0) + 1 });
   else for (const l of readFeed(state.feedRows, MWF_CRM_CONFIG).lines.filter((x) => x.needsFeedback)) items.set(l.itemId, { id: l.itemId, name: l.itemName, count: (items.get(l.itemId)?.count ?? 0) + 1 });
-  const flaggedItems = [...items.values()];
+  // Rule (DECISIONS 450): items the catalogue marks for feedback are listed too, with no gifts yet, so they can be set up before the first gift.
+  const flaggedItems = [...items.values(), ...itemsToSetUp(state.itemCatalogue, new Set(items.keys()))];
   return {
     outbox: state.outbox, obxUi: state.obxUi, timelineUi: state.timelineUi, winTabs: state.winTabs, templates: state.templates, tplUi: state.tplUi, agreements: state.agreements, proposals: state.proposals, orgName: state.me?.orgName ?? "", agrEdit: state.agrEdit, agrBase: state.agrBase, ...(state.agrDraft ? { agrDraft: state.agrDraft } : {}), agrError: state.agrError, canSendAgreements: !state.live() || (state.me?.perms ?? []).includes(PERMISSIONS.approveRelease),
     flowWidth: state.flowWidth, renewalDays: state.renewalDays, behind: state.behind, releases: state.releases, releaseHolds: state.releaseHolds, releaseLog: state.releaseLog, canDecideReleases: !state.live() || (state.me?.perms ?? []).includes(PERMISSIONS.approveRelease),

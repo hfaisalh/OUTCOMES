@@ -1863,3 +1863,18 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The six-step card is removed from the top of the Dashboard. The Dashboard starts with its own figures.
 - Getting set up is done in one place: the **Set up** door on the Home page, with its guide.
 - Its progress bar style is kept, because the Home guide uses it.
+
+450. (02/12/26) An organisation's items can be set up before any gift arrives (Faisal: configure everything that needs no data first).
+- The Catalogue items file can be loaded on its own, on Upload files. Its items are kept with their code, their name and whether the catalogue marks them for a feedback report. Nothing else from the file is kept.
+- Items marked for feedback are listed on Workflows, Benefits and Categories with no gifts, so each can be matched to its workflow and given its type first. An item that already has gifts is listed once, as before.
+- Keeping the catalogue reads no gift, makes no work order and runs no audit, so it can never mark a gift as missing. It needs the settings permission, and an organisation that reads its CRM directly refuses it (its items arrive with its gifts).
+- A catalogue saved before this decision has no feedback marks. Loading the Catalogue items file once more adds them.
+- Code: `modules/01e-crm-export-adapter/catalogue-list.ts` (`itemsToSetUp`), `modules/00-platform/catalogue-handler.ts`, `app/session/load-files.ts`, `app/session/view.ts`.
+
+451. (02/12/26) The Home page's Set up guide is written for a new organisation (Faisal: build the guide and the Home wizard for people who do not know OUTCOMES).
+- It opens with a short picture of what OUTCOMES does with every gift: a donor gives, a workflow says how it is delivered, a partner does the work, a beneficiary or an outcome receives it, the donor hears back.
+- The steps are in five parts: Start, What you deliver, Who delivers and who receives, Telling donors, Go live. Everything that needs no gifts comes first; Bring gifts in is near the end. This replaces the order of decisions 328 and 359.
+- New steps: List what donors can give (the catalogue, decision 450) and Add your funders (where Proposals is switched on). The team step now starts with the Roles tab and says a new person gets an invitation (decision 370). The partners step mentions super partners.
+- Each step can say what to have ready, and explains the words it uses on the step itself.
+- A setup step is ticked by what is set up, never by gifts: the workflows step is done when a workflow exists and an item has one chosen.
+- Code: `app/home/setup-steps.ts`, `app/home/setup-steps-more.ts`, `app/home/setup-guide.ts`, `app/home/guide-view.ts`.
