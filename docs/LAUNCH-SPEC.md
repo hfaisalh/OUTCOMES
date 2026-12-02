@@ -18,6 +18,21 @@ For the developers of the CRM (DECISIONS 32). When a person clicks the OUTCOMES 
 | `outcomes.partner` | A partner organisation's own sign-in (with the `partner` claim below). Never given to MWF staff roles |
 | `outcomes.approve_release` | Approve releasing a sponsor's place after a missed payment (a manager, DECISIONS 74) |
 
+### Optional: the areas of the work (DECISIONS 433)
+
+The two broad permissions above (`outcomes.view_work_orders`, `outcomes.map_frameworks`) keep working exactly as before: the first sees the six areas of the work, the second sees Setup and edits every area. Nothing needs to change in the CRM.
+
+A CRM that wants finer roles can send area permissions as well. As soon as a token carries any of them, the areas decide, area by area:
+
+| Permission | Lets the person |
+|---|---|
+| `outcomes.area.<area>.view` | See the pages of that area |
+| `outcomes.area.<area>.edit` | Make changes in that area (send the `view` one too) |
+
+`<area>` is one of `gifts`, `assignment`, `progress`, `beneficiaries`, `partners`, `proposals`, `setup`. Keep sending `outcomes.view_work_orders` when the person views any area and `outcomes.map_frameworks` when they edit any, since the older checks still read them. The list and what each area covers is in `modules/30-privileges/areas.ts`.
+
+A person signed in from the CRM holds what the token lists. The roles, added roles and per-person exceptions set inside OUTCOMES (DECISIONS 428 to 431) apply to people who sign in with an OUTCOMES account; mapping CRM roles onto them is not built.
+
 ## The launch token
 Two parts joined by a dot: `base64url(JSON claims)` and `base64url(HMAC-SHA256(secret, first part))`. "base64url" is base64 with `-` and `_` instead of `+` and `/`, and no `=` padding.
 

@@ -47,3 +47,14 @@ Recommended next, when a developer can run a migration with a backup first (not 
 1. Move `proposals` to its own record table (`org`, `rid` = proposal id, `data`), the way the register and the records were moved (DECISIONS 235 to 237), once an organisation has more than about fifty proposals or two people often edit proposals at the same time.
 2. Index `work_orders` on the proposal id (a JSON expression index on `data->'proposal'->>'id'`), when proposals release hundreds of work orders and the funder's screen starts to feel slow.
 3. Keep `logins` in the setup until an organisation has a few hundred people; then a `logins` table with a unique email per organisation.
+
+## 02/12/26: roles, privileges and exceptions (DECISIONS 428 to 433)
+
+| Data | Kept in | Why there for now |
+|---|---|---|
+| The standard roles that were changed, and the standard roles that were added | `org_config.privileges` of the reserved platform place (`_platform`) | One small value, read once at each sign-in |
+| An organisation's own changes to roles, and the roles it added | `org_config.privileges` of that organisation | Small, changed rarely, and saved with the same version check and change log as the rest of the setup |
+| One person's exceptions (`grant`, `deny`) | On their account in `org_config.logins` | They belong to the account and are read with it at sign-in |
+
+Nothing needs moving now. When `logins` moves to its own table (point 3 above), take `grant` and `deny` with it as columns or a small JSON column, and keep `privileges` in the setup: it is configuration, not records. A flush of an organisation keeps `privileges` and `logins` (`scripts/lib/flush-plan.mjs`).
+

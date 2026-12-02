@@ -1,64 +1,435 @@
 <title>OUTCOMES Tester Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--fg:#1b2233;--muted:#596174;--line:#dde1ec;--accent:#2a4a9f;--head:#eef1f8}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11141c;--card:#181c27;--fg:#e7eaf3;--muted:#a6adbf;--line:#2c3243;--accent:#9db4ff;--head:#202636;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#11141c;--card:#181c27;--fg:#e7eaf3;--muted:#a6adbf;--line:#2c3243;--accent:#9db4ff;--head:#202636;color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font:15px/1.6 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px}
-main{max-width:820px;margin:0 auto;min-width:0}
-h1{font-size:28px;line-height:1.2;margin:0 0 12px;text-wrap:balance}h2{font-size:20px;margin:40px 0 10px;padding-top:16px;border-top:1px solid var(--line);scroll-margin-top:12px}h3{font-size:16px}
-a{color:var(--accent)}p,li{max-width:70ch}li{margin:4px 0}
-.toc{columns:2 260px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 14px 14px 36px}
-.tw{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;background:var(--card);font-size:14px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--head)}
-td:first-child{white-space:nowrap}
+/* OUTCOMES tester guide. One page: choose your role and only your tasks show; tick a task when done (kept in this browser only). Invented data only. */
+:root{--bg:#f3f5fb;--card:#fff;--fg:#1b2233;--muted:#566074;--line:#dde2ee;--accent:#284aa0;--accent-bg:#e8eefb;--head:#eef1f8;--ok:#1f7a45;--ok-bg:#e3f4ea;--warn:#8a5a00;--warn-bg:#fdf1d8;--p1:#7c6fe0;--p2:#4f8fe0;--p3:#e39a2d;--p4:#3f9c8f;--p5:#2f5aa8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11141c;--card:#181c27;--fg:#e7eaf3;--muted:#a6adbf;--line:#2c3243;--accent:#9db4ff;--accent-bg:#222c47;--head:#202636;--ok:#74d6a0;--ok-bg:#173426;--warn:#f0c264;--warn-bg:#3a2e12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11141c;--card:#181c27;--fg:#e7eaf3;--muted:#a6adbf;--line:#2c3243;--accent:#9db4ff;--accent-bg:#222c47;--head:#202636;--ok:#74d6a0;--ok-bg:#173426;--warn:#f0c264;--warn-bg:#3a2e12;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px}
+.page{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;align-items:start}
+main{min-width:0}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px;scroll-margin-top:84px;text-wrap:balance}h3{font-size:15px;margin:18px 0 6px}
+a{color:var(--accent)}p,li{max-width:72ch}li{margin:4px 0}p{margin:8px 0}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 16px}
+.lead{color:var(--muted);margin:0 0 16px}
+/* Contents rail */
+.rail{position:sticky;top:16px;font-size:13px}.rail b{display:block;font-size:11px;color:var(--muted);font-weight:600;margin:14px 0 4px}.rail b:first-child{margin-top:0}
+.rail a{display:block;padding:4px 8px;border-radius:6px;color:var(--fg);text-decoration:none}.rail a:hover{background:var(--accent-bg);color:var(--accent)}
+/* Role picker */
+.pick{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;margin-bottom:6px}
+.pick p{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:5px 12px;min-height:34px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.count{font-size:13px;color:var(--muted);margin-top:8px}.count b{color:var(--fg)}
+/* The five phases */
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.phase{border-radius:10px;padding:10px 12px;background:var(--head);border-top:4px solid var(--c);min-width:0}
+.phase b{display:block}.phase span{display:block;font-size:13px;color:var(--muted);line-height:1.45}
+/* Tables of tasks */
+.tw{overflow-x:auto;margin:10px 0 0}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--head);font-size:12px;font-weight:600}tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap;font-weight:500}
+td label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}td input{width:18px;height:18px;accent-color:var(--accent)}
+tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
+.who{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;background:var(--accent-bg);color:var(--accent);margin-left:6px;vertical-align:1px;white-space:nowrap}
+.note{background:var(--warn-bg);color:var(--fg);border-radius:10px;padding:10px 14px;margin:10px 0}.note b{color:var(--warn)}
+[hidden]{display:none!important}
+@media (max-width:860px){.page{grid-template-columns:1fr}.rail{display:none}.phases{grid-template-columns:1fr}.pick{position:static}h2{scroll-margin-top:12px}}
+@media print{.pick,.rail{display:none}.page{display:block}section{break-inside:avoid;border:0;padding:0}[hidden]{display:revert!important}}
 </style>
+
+<div class="page">
+<nav class="rail" aria-label="Contents">
+  <b>Start</b><a href="#about">What OUTCOMES is</a><a href="#start">Before you start</a><a href="#journey">The journey of a gift</a><a href="#words">Words you will see</a>
+  <b>Tasks</b><a href="#admin">Administrator</a><a href="#roles">Roles and access</a><a href="#manager">Fulfilment manager</a><a href="#gifts">Gifts officer</a><a href="#agent">Fulfilment agent</a><a href="#viewer">Dashboard viewer</a><a href="#partner">Partner</a><a href="#proposals">Proposals and funders</a><a href="#shared">One child, several partners</a><a href="#platform">OUTCOMES administrator</a>
+  <b>Good to know</b><a href="#rules">Rules that may surprise you</a><a href="#known">Known gaps</a><a href="#feedback">How to give feedback</a>
+</nav>
+
 <main>
 <h1>OUTCOMES tester guide</h1>
-<p>Thank you for testing. You will be playing in your own <b>sandbox</b>: a private copy of OUTCOMES filled with invented data. You cannot break anything that matters, so try things, make mistakes and tell us where you got stuck.</p>
-<nav aria-label='Contents'><ol class='toc'><li><a href="#about">What OUTCOMES is</a></li><li><a href="#start">Before you start</a></li><li><a href="#words">Words you will see</a></li><li><a href="#journey">The journey of a gift</a></li><li><a href="#admin">Tasks: administrator</a></li><li><a href="#manager">Tasks: fulfilment manager</a></li><li><a href="#gifts">Tasks: gifts officer</a></li><li><a href="#viewer">Tasks: dashboard viewer</a></li><li><a href="#agent">Tasks: fulfilment agent</a></li><li><a href="#partner">Tasks: partner</a></li><li><a href="#shared">Scenarios to try: one child, several partners</a></li><li><a href="#proposals">Module: Proposals (B2B funding)</a></li><li><a href="#rules">Rules that may surprise you</a></li><li><a href="#known">Known gaps</a></li><li><a href="#feedback">How to give feedback</a></li></ol></nav>
-<h2 id="about">What OUTCOMES is</h2>
+<p class="lead">Thank you for testing. You will be playing in your own <b>sandbox</b>: a private copy of OUTCOMES filled with invented data. You cannot break anything that matters, so try things, make mistakes and tell us where you got stuck.</p>
+
+<div class="pick" id="pick">
+  <p>Choose who you are testing as. The guide then shows only your tasks.</p>
+  <div class="chips" role="group" aria-label="Your role">
+    <button type="button" data-role="all" aria-pressed="true">Everything</button>
+    <button type="button" data-role="admin" aria-pressed="false">Administrator</button>
+    <button type="button" data-role="manager" aria-pressed="false">Fulfilment manager</button>
+    <button type="button" data-role="gifts" aria-pressed="false">Gifts officer</button>
+    <button type="button" data-role="agent" aria-pressed="false">Fulfilment agent</button>
+    <button type="button" data-role="viewer" aria-pressed="false">Dashboard viewer</button>
+    <button type="button" data-role="partner" aria-pressed="false">Partner</button>
+    <button type="button" data-role="funder" aria-pressed="false">Funder</button>
+    <button type="button" data-role="platform" aria-pressed="false">OUTCOMES administrator</button>
+  </div>
+  <div class="count" id="count" aria-live="polite"></div>
+</div>
+
+<section id="about">
+<h2>What OUTCOMES is</h2>
 <p>OUTCOMES takes gifts that promise something back to the donor (an orphan sponsorship, a water pump, a house) and follows each one until it is delivered and reported.</p>
-<ul><li>It does <b>not</b> handle money. Finance stays in the CRM and the accounts system. Amounts shown are for reference.</li><li>Your own staff use the main screens. <b>Partners</b> (the organisations that deliver) have their own simpler screen.</li></ul>
-<h2 id="start">Before you start</h2>
-<ol><li>You will receive an invitation with the address and your email. The temporary password comes separately, by phone or in person.</li><li>Go to https://outcomes-beryl.vercel.app/app/ and sign in. You will be asked to choose your own password (12 characters or more).</li><li>Check that the top of the screen says <b>SANDBOX · invented data only</b>. If it does not, stop and tell us.</li><li><b>Never type real names, children's details, donor details or real documents.</b> Invent everything.</li><li>No emails are sent from your sandbox.</li><li>You are signed out after an hour with no activity (no clicks or typing). Sign in again.</li></ol>
-<p>If your sandbox is empty and you are its administrator: open the settings (gear) menu, <b>Organisation</b>, press <b>Load sample setup</b>, wait for the message, then press <b>Load sample scenario</b>.</p><p>To start again with fresh sample data (for example after an update brings new invented cases): <b>Remove sample data</b>, confirm, then <b>Load sample setup</b> and <b>Load sample scenario</b>. Removing clears the sample gifts and everything done to them; your own records stay.</p><p>The sample also adds people to <b>Users</b>: a sign-in for each sample partner, and an administrator, an approver and a viewer for each sample funder (addresses ending @sample.example). None can sign in until you press <b>New password</b> on it and give a temporary password; then sign in as it in a private window. Removing the sample removes them.</p>
-<h2 id="words">Words you will see</h2>
-<div class="tw"><table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody><tr><td>Gift</td><td>A payment, or a recurring plan, that needs something delivered and reported.</td></tr><tr><td>Benefit</td><td>What the gift is for, for example orphan sponsorship or a small pump.</td></tr><tr><td>Project</td><td>A body of work, such as an orphan home or a water programme.</td></tr><tr><td>Cluster</td><td>A part of a project: a home, a school, a classroom, an area.</td></tr><tr><td>Partner</td><td>The organisation that delivers.</td></tr><tr><td>Funder</td><td>An organisation that pays MWF for a proposal: a B2B funder, or one of MWF's sister entities abroad. Not the same as a partner.</td></tr><tr><td>Proposal</td><td>What a funder agrees to pay for: items from its own price list, how many, and the payment terms.</td></tr><tr><td>Payment term</td><td>One expected payment of a proposal, and exactly what it releases when it arrives.</td></tr><tr><td>Amendment</td><td>A change to a proposal the funder already approved. The funder approves it too.</td></tr><tr><td>Price request</td><td>MWF asking a partner what it would charge. Never an order.</td></tr><tr><td>Beneficiary</td><td>A person or household who receives.</td></tr><tr><td>Enrol</td><td>Put a beneficiary into a cluster for a benefit.</td></tr><tr><td>Assignment</td><td>Which partner will deliver a gift.</td></tr><tr><td>Allocate</td><td>Which beneficiary a gift supports, or which outcome it creates.</td></tr><tr><td>Outcome</td><td>A thing created by gifts, such as one pump or one house.</td></tr><tr><td>Batch</td><td>A numbered group of gifts handed to one partner.</td></tr><tr><td>Review</td><td>Your staff checking a partner's work before it is reported.</td></tr><tr><td>Release approval</td><td>A decision to free a sponsored place when payments are late.</td></tr><tr><td>History</td><td>What happened to a gift or beneficiary, newest first.</td></tr><tr><td>Created</td><td>A message that has been made but not sent.</td></tr><tr><td>Stalled</td><td>A recurring gift whose payment is late by more than the grace days, when that setting is on.</td></tr><tr><td>Needs attention</td><td>One list of what needs a person (settings menu).</td></tr></tbody></table></div>
-<h2 id="journey">The journey of a gift</h2>
-<div class="tw"><table><thead><tr><th>Step</th><th>What happens</th><th>Where</th></tr></thead><tbody><tr><td>1. Arrives</td><td>The gift appears with its benefit and project.</td><td>Gifts</td></tr><tr><td>2. Assigned</td><td>A partner is chosen, automatically or suggested for a person to confirm.</td><td>Allocation, Assignment tab</td></tr><tr><td>3. Confirmed</td><td>The partner accepts or refuses.</td><td>Partner screen, or Allocation, Confirmation tab</td></tr><tr><td>4. Allocated</td><td>A sponsorship supports a beneficiary. A pump or house becomes an outcome.</td><td>Allocation, Allocate tab</td></tr><tr><td>5. Progress</td><td>Stages are recorded, reviewed and completed.</td><td>Allocation, Progress tab</td></tr><tr><td>6. Seen</td><td>How it is all going.</td><td>Outcomes, Dashboard</td></tr></tbody></table></div>
+<ul>
+  <li>It does <b>not</b> handle money. Finance stays in the CRM and the accounts system. Amounts shown are for reference.</li>
+  <li>Three kinds of people sign in, and each sees a different OUTCOMES:
+    <ul><li><b>Organisation</b>: your own staff, on the main screens.</li><li><b>Partner</b>: the organisations that deliver on the ground, on a simpler screen with only their own work.</li><li><b>Funder</b>: organisations that pay for a proposal, on a screen with only their own proposals and reports.</li></ul></li>
+  <li>What each person can do comes from their <b>role</b>. An administrator can change what a role allows.</li>
+</ul>
+</section>
+
+<section id="start">
+<h2>Before you start</h2>
+<ol>
+  <li>You will receive an invitation with the address and your email. The temporary password comes separately, by phone or in person.</li>
+  <li>Go to https://outcomes-beryl.vercel.app/app/ and sign in. You will be asked to choose your own password (12 characters or more).</li>
+  <li>Check that the top of the screen says <b>SANDBOX · invented data only</b>. If it does not, stop and tell us.</li>
+  <li><b>Never type real names, children's details, donor details or real documents.</b> Invent everything.</li>
+  <li>No emails are sent from your sandbox.</li>
+  <li>You are signed out after an hour with no activity (no clicks or typing). Sign in again.</li>
+</ol>
+<h3>Filling an empty sandbox (administrator)</h3>
+<p>Open the settings (gear) menu, <b>Organisation</b>, press <b>Load sample setup</b>, wait for the message, then press <b>Load sample scenario</b>.</p>
+<p>To start again with fresh sample data: <b>Remove sample data</b>, confirm, then load both again. Removing clears the sample gifts and everything done to them. Your own records stay.</p>
+<h3>Sample people</h3>
+<p>The sample adds people to <b>Users</b>, with addresses ending @sample.example: an Administrator and a Field officer for each sample partner, and an Administrator, a Programmes manager and a Compliance manager for each sample funder.</p>
+<p>None can sign in until you press the key button (<b>Reset password</b>) on it and give a temporary password. Then sign in as that person in a private browser window. Removing the sample removes them.</p>
+</section>
+
+<section id="journey">
+<h2>The journey of a gift</h2>
+<p>Every gift moves through five phases. The Dashboard's <b>How gifts flow</b> chart uses the same five.</p>
+<div class="phases">
+  <div class="phase" style="--c:var(--p1)"><b>1. Gift</b><span>It arrives, paid once or as a recurring plan.</span></div>
+  <div class="phase" style="--c:var(--p2)"><b>2. Benefit</b><span>It becomes what is to be delivered: a sponsorship, a pump, a camp.</span></div>
+  <div class="phase" style="--c:var(--p3)"><b>3. Assigned</b><span>A partner is given it and accepts.</span></div>
+  <div class="phase" style="--c:var(--p4)"><b>4. Delivered</b><span>The partner's work is done and your staff have approved it.</span></div>
+  <div class="phase" style="--c:var(--p5)"><b>5. Complete</b><span>A report has gone to the donor.</span></div>
+</div>
+<div class="tw"><table><thead><tr><th>Phase</th><th>What you do</th><th>Where</th></tr></thead><tbody>
+  <tr><td>Gift</td><td>Find it, read its payments and status.</td><td>Gifts</td></tr>
+  <tr><td>Benefit</td><td>Each item has a type, a workflow and what makes one whole unit.</td><td>Settings, Benefits and Workflows</td></tr>
+  <tr><td>Assigned</td><td>A partner is chosen (automatically, or suggested for a person to confirm), then the partner accepts or refuses.</td><td>Allocation: Assignment and Confirmation tabs. Partner screen.</td></tr>
+  <tr><td>Delivered</td><td>A sponsorship supports a beneficiary; a pump or house becomes an outcome. Stages are recorded and reviewed.</td><td>Allocation: Allocate and Progress tabs</td></tr>
+  <tr><td>Complete</td><td>The donor's report is made and marked sent.</td><td>Progress tab, Communications</td></tr>
+</tbody></table></div>
 <p>Sponsorships need the beneficiary <b>first</b> (enrolled and ready). Pumps, houses and camps work the other way round: the gift comes first and creates the outcome.</p>
-<h2 id="admin">Tasks: administrator</h2>
+</section>
+
+<section id="words">
+<h2>Words you will see</h2>
+<div class="tw"><table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td>Gift</td><td>A payment, or a recurring plan, that needs something delivered and reported.</td></tr>
+  <tr><td>Benefit</td><td>What the gift is for, for example orphan sponsorship or a small pump.</td></tr>
+  <tr><td>Project</td><td>A body of work, such as an orphan home or a water programme.</td></tr>
+  <tr><td>Cluster</td><td>A part of a project: a home, a school, a classroom, an area.</td></tr>
+  <tr><td>Partner</td><td>The organisation that delivers on the ground.</td></tr>
+  <tr><td>Funder</td><td>An organisation that pays MWF for a proposal: a B2B funder, or one of MWF's sister entities abroad. Never the same as a partner.</td></tr>
+  <tr><td>Proposal</td><td>What a funder agrees to pay for: items from its own price list, how many, and the payment terms.</td></tr>
+  <tr><td>Payment term</td><td>One expected payment of a proposal, and exactly what it releases when it arrives.</td></tr>
+  <tr><td>Amendment</td><td>A change to a proposal the funder already approved. The funder approves it too.</td></tr>
+  <tr><td>Price request</td><td>MWF asking a partner what it would charge. Never an order.</td></tr>
+  <tr><td>Beneficiary</td><td>A person or household who receives.</td></tr>
+  <tr><td>Enrol</td><td>Put a beneficiary into a cluster for a benefit.</td></tr>
+  <tr><td>Assignment</td><td>Which partner will deliver a gift.</td></tr>
+  <tr><td>Allocate</td><td>Which beneficiary a gift supports, or which outcome it creates.</td></tr>
+  <tr><td>Outcome</td><td>A thing created by gifts, such as one pump or one house.</td></tr>
+  <tr><td>Batch</td><td>A numbered group of gifts handed to one partner.</td></tr>
+  <tr><td>Review</td><td>Your staff checking a partner's work before it is reported.</td></tr>
+  <tr><td>Release approval</td><td>A decision to free a sponsored place when payments are late.</td></tr>
+  <tr><td>Role</td><td>A named set of things a person may do, such as Fulfilment manager or Field officer.</td></tr>
+  <tr><td>Area</td><td>One part of the work a role has a level in: Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, Setup.</td></tr>
+  <tr><td>Level</td><td>What a role may do in an area: <b>None</b>, <b>View only</b> or <b>Edit</b>.</td></tr>
+  <tr><td>Access</td><td>What one person can do: their role, plus anything set for them alone.</td></tr>
+  <tr><td>History</td><td>What happened to a gift or beneficiary, newest first.</td></tr>
+  <tr><td>Created</td><td>A message that has been made but not sent.</td></tr>
+  <tr><td>Stalled</td><td>A recurring gift whose payment is late by more than the grace days, when that setting is on.</td></tr>
+  <tr><td>Needs attention</td><td>One list of what needs a person (settings menu).</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="admin" data-for="admin">
+<h2>Tasks: administrator</h2>
 <p>You can see and change everything in your sandbox.</p>
-<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody><tr><td>A1</td><td>Open <b>Home</b> and follow one of its three doors.</td><td>A short guide with steps you can open.</td></tr><tr><td>A2</td><td>Settings menu, <b>Users</b>, <b>Add a person</b> with an invented name, an @example.org email and a temporary password.</td><td>A card saying the person was added, <b>No email has been sent</b>, with an invitation you can copy. (If there is no Users page, ask us to switch it on.)</td></tr><tr><td>A3</td><td><b>Partners</b>, <b>New partner</b>. Give only a name and a type, then <b>Save partner</b>.</td><td>The partner in the list. It is not offered gifts until it is active with approved due diligence.</td></tr><tr><td>A4</td><td><b>Projects</b>, open a project, on <b>Details</b> tick a partner under Partners, then save.</td><td>The project shows that partner.</td></tr><tr><td>A5</td><td>In the project, <b>Clusters</b>, open a cluster with its gear, choose <b>Run by</b>, <b>Save</b>.</td><td><b>Saved.</b> Gifts for this cluster now follow that partner.</td></tr><tr><td>A6</td><td><b>Beneficiaries</b>, <b>New person</b>, with a name and date of birth. Save, then add the same one again.</td><td>The second is refused as already registered.</td></tr><tr><td>A7</td><td>Open a cluster, <b>Beneficiaries</b> tab, enrol your new person for a benefit.</td><td><b>Enrolled.</b> If they are not yet approved, it says why they cannot be chosen.</td></tr><tr><td>A8</td><td>Account menu (top right), <b>Look at the app as a partner</b>, choose one, then <b>Back to staff</b>.</td><td>Only that partner's work and beneficiaries, and no donor names.</td></tr><tr><td>A9</td><td>Settings menu, <b>Rules</b>. Choose two groups in the index on the left and read them.</td><td>Rules in plain English. Tell us any that does not match what you saw happen.</td></tr><tr><td>A10</td><td>Settings menu, <b>Workflows</b>: open one and click a stage.</td><td>That stage's rules. If you change one, put it back and say what happened.</td></tr><tr><td>A11</td><td>Only if you see a <b>Templates</b> tab in Settings: open a donor report template and preview it.</td><td>The donor message filled with invented values. Nothing is sent.</td></tr></tbody></table></div>
-<h2 id="manager">Tasks: fulfilment manager</h2>
-<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody><tr><td>M1</td><td><b>Gifts</b>: search, filter by a column, then click a row.</td><td>A window with the delivery, donor, status and the gift.</td></tr><tr><td>M2</td><td><b>Allocation</b>, <b>Assignment</b> tab: read why a gift is waiting, then press <b>Confirm all suggestions</b>.</td><td>Suggested gifts, such as pumps and houses, now have a partner.</td></tr><tr><td>M3</td><td><b>Confirmation</b> tab: open a batch.</td><td>Which gifts the partner has accepted, refused or not answered.</td></tr><tr><td>M4</td><td><b>Allocate</b> tab: <b>Allocate automatically</b>.</td><td>A message saying how many were allocated, how many outcomes were made and how many are waiting, with reasons.</td></tr><tr><td>M5</td><td><b>Outcomes</b>: find a pump and choose a home under <b>Delivered at</b>.</td><td><b>Saved where it was delivered.</b></td></tr><tr><td>M6</td><td><b>Projects</b>, open that home, <b>Clusters</b>, open it, <b>Benefits received</b> tab.</td><td>The pump listed with who delivered it and its value.</td></tr><tr><td>M7</td><td><b>Progress</b> tab: find a gift whose button is <b>Done: Delivered</b> and press it. Then press <b>Review</b> on the same gift.</td><td>A window with tabs for the gift, the beneficiary or outcome, the donor report (if there is one) and the review. <b>Reviewed</b> stays greyed out until you have ticked each tab.</td></tr><tr><td>M8</td><td><b>Dashboard</b>: find what is late and which partner it belongs to.</td><td>Figures that match what you saw in the lists. Tell us any that do not.</td></tr><tr><td>M9</td><td><b>Allocation</b>, <b>Allocate</b> tab. After allocating, open <b>Release approvals</b>.</td><td>A sponsor more than 15 days late, with <b>Release the place</b> and <b>Keep waiting</b>. Nothing is released by itself.</td></tr><tr><td>M10</td><td>Press <b>Keep waiting</b> for 7 days.</td><td>The place is shown as waiting until a date, with who decided.</td></tr><tr><td>M11</td><td><b>Gifts</b>: open a gift you have worked on, then its <b>History</b> tab.</td><td>Each step with its date and who did it. Tell us anything missing, wrong or hard to follow.</td></tr><tr><td>M12</td><td>Do M7 on another gift, but type a reason and press <b>Reject, send back to the partner</b>.</td><td>The gift goes back to the partner, and the reason shows in its History.</td></tr><tr><td>M13</td><td>On <b>Progress</b>, press <b>Undo</b> on a step you just took.</td><td>Only the latest step is taken back.</td></tr><tr><td>M14</td><td><b>Dashboard</b>: click a stage in the gift journey.</td><td>The gifts behind that figure. Check that the count matches.</td></tr><tr><td>M15</td><td><b>Gifts</b>: open Sample Supporter O, a <b>Custom Amount</b>. Under <b>Benefit for this gift</b> choose Small Pump and press <b>Save</b>.</td><td>The gift now follows Small Pump, for this gift only. <b>Back to the CRM item</b> undoes it until a partner accepts or it is allocated.</td></tr><tr><td>M16</td><td>After M2 and M4, open <b>Needs attention</b> (settings menu) and find the card <b>Is this the same sponsorship?</b> for Sample Supporter P. Compare the two amounts and dates, then press <b>Yes, it carries on</b>.</td><td>The new payment plan joins the old one, with the same partner and beneficiary. <b>No, a new gift</b> would have kept them apart. You can only answer once. With several same-amount questions there is one button for all those listed, which asks you to confirm.</td></tr><tr><td>M17</td><td>Settings menu, <b>Rules</b>, choose the group <b>Reading payments</b> in the index: change <b>A cancelled plan keeps its place</b> to 10, read the rule beside it, then put it back to 7. Try 999.</td><td>The rule's words follow your number. 999 is refused with a reason.</td></tr><tr><td>M18</td><td>Same group: switch on <b>Stalled gifts and a reminder for every missed payment</b>. If you have a <b>Communications</b> tab, build what is due, then open a gift whose payment is late and its <b>History</b> tab.</td><td>A <b>Payment reminder</b> marked <b>Created</b>, with <b>View the message</b>. Nothing is sent. A gift more than 15 days late is not offered a partner. Switch it off again when done.</td></tr></tbody></table></div>
-<h2 id="gifts">Tasks: gifts officer</h2>
-<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody><tr><td>G1</td><td><b>Gifts</b>: find all the gifts for one project.</td><td>Only those gifts, with a way back to all of them.</td></tr><tr><td>G2</td><td>Open a recurring gift.</td><td>How many payments are paid, when the next is due and its status. Paused or cancelled plans say so.</td></tr><tr><td>G3</td><td>Settings menu, <b>Benefits</b>: choose a benefit and look at its type and units.</td><td>Each benefit shows a type, a workflow and what makes one whole unit.</td></tr><tr><td>G4</td><td>Settings menu, <b>Workflows</b>: open one and read its flow.</td><td>The stages and which items are in it.</td></tr><tr><td>G5</td><td><b>Needs attention</b> (settings menu): read any entry.</td><td>A plain reason and what to do. Say so if you cannot tell what to do.</td></tr><tr><td>G6</td><td>Look for <b>Users</b> and <b>Organisation</b> in the menus.</td><td>You should <b>not</b> have them.</td></tr><tr><td>G7</td><td><b>Gifts</b>: switch between <b>Recurring</b>, <b>One-off</b> and <b>Custom amount</b>, then try <b>Columns</b> and <b>What the symbols mean</b>.</td><td>The list and the figures above it follow your choice.</td></tr><tr><td>G8</td><td>Open a recurring gift and its <b>History</b> tab.</td><td>Its payments and what has happened to it.</td></tr><tr><td>G9</td><td><b>Gifts</b>: find a donor with two gifts of the same item.</td><td>Each shows what one payment is, so you can tell them apart. Say so if two rows still look the same.</td></tr></tbody></table></div>
-<h2 id="viewer">Tasks: dashboard viewer</h2>
-<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody><tr><td>V1</td><td>Sign in and read the Dashboard.</td><td>The figures, with <b>Dashboard</b> as the only menu item.</td></tr><tr><td>V2</td><td>Look for donor or beneficiary names.</td><td>You should find <b>none</b>. Report at once if you do.</td></tr><tr><td>V3</td><td>Press a figure.</td><td>Nothing happens: this role cannot open the lists behind it.</td></tr></tbody></table></div>
-<h2 id="agent">Tasks: fulfilment agent</h2>
+<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
+  <tr><td>A1</td><td>Open <b>Home</b> and follow one of its three doors. Under <b>Work today</b>, look for <b>Proposals waiting for you</b>.</td><td>A short guide with steps you can open, and what needs a person today.</td></tr>
+  <tr><td>A2</td><td>Settings menu, <b>Users</b>. Look at the tabs: Organisation, Partners, Funders, Roles. Press <b>Add a person</b>, choose the type <b>Organisation user</b>, an invented name, an @example.org email, a role and a temporary password.</td><td>A card saying the person was added, <b>No email has been sent</b>, with an invitation you can copy. (If there is no Users page, ask us to switch it on.)</td></tr>
+  <tr><td>A3</td><td>On a person's row, hover over the three square buttons, then press the pause button and the resume button.</td><td>Each button says what it does: pause, reset password, delete. A paused person is marked <b>Paused</b> in words. Your own row has no buttons.</td></tr>
+  <tr><td>A4</td><td><b>Partners</b>, <b>New partner</b>. Give only a name and a type, then <b>Save partner</b>.</td><td>The partner in the list, with its gifts, answers due, late and complete counts once it has work. It is not offered gifts until it is active with approved due diligence.</td></tr>
+  <tr><td>A5</td><td><b>Users</b>, <b>Add a person</b>, type <b>Partner user</b>, choose <b>A new partner…</b> and give its name.</td><td>The partner is made together with its administrator, and appears in Partners.</td></tr>
+  <tr><td>A6</td><td><b>Projects</b>, open a project, on <b>Details</b> tick a partner under Partners, then save.</td><td>The project shows that partner.</td></tr>
+  <tr><td>A7</td><td>In the project, <b>Clusters</b>, open a cluster with its gear, choose <b>Run by</b>, <b>Save</b>.</td><td><b>Saved.</b> Gifts for this cluster now follow that partner.</td></tr>
+  <tr><td>A8</td><td><b>Beneficiaries</b>, <b>New person</b>, with a name and date of birth. Save, then add the same one again.</td><td>The second is refused as already registered.</td></tr>
+  <tr><td>A9</td><td>Open a cluster, <b>Beneficiaries</b> tab, enrol your new person for a benefit.</td><td><b>Enrolled.</b> If they are not yet approved, it says why they cannot be chosen.</td></tr>
+  <tr><td>A10</td><td>Account menu (top right), <b>Look at the app as a partner</b>, choose one, then <b>Back to staff</b>.</td><td>Only that partner's work and beneficiaries, and no donor names.</td></tr>
+  <tr><td>A11</td><td>Settings menu, <b>Rules</b>. Choose two groups in the index on the left and read them.</td><td>One group of rules at a time, in plain English. Tell us any that does not match what you saw happen.</td></tr>
+  <tr><td>A12</td><td>Settings menu, <b>Workflows</b>: open one and click a stage.</td><td>That stage's rules. If you change one, put it back and say what happened.</td></tr>
+  <tr><td>A13</td><td>Only if you see a <b>Templates</b> tab in Settings: open a donor report template and preview it.</td><td>The donor message filled with invented values. Nothing is sent.</td></tr>
+  <tr><td>A14</td><td>Only if you see a <b>Communications</b> tab in Settings: look through its tabs.</td><td><b>Messages</b> first (the day's work), then Senders, Email sending and Report links, which are set up once.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="roles" data-for="admin">
+<h2>Tasks: roles and access</h2>
+<p>For the administrator. A role decides what a person can do. You can change a role, add your own, and give one person more or less than their role. <b>A change applies the next time that person signs in</b>, so use a private browser window to sign in as them after each change.</p>
+<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
+  <tr><td>R1</td><td><b>Users</b>, <b>Roles</b> tab. Click Organisation, Partner and Funder on the left.</td><td>One row for each role, with a summary under each column. The Administrator of each type says <b>Always everything</b>.</td></tr>
+  <tr><td>R2</td><td>Click <b>Fulfilment agent</b> to open it. Hover over the small <b>i</b> beside an area.</td><td>Each area of the work with one choice: None, View only or Edit, and a box saying what View only and Edit allow.</td></tr>
+  <tr><td>R3</td><td>Set the agent's <b>Beneficiaries</b> to <b>None</b>. Sign in as a Fulfilment agent in a private window (add one in A2 if you have none).</td><td>The role is marked <b>Changed</b>. The agent has no Beneficiaries page in the menu.</td></tr>
+  <tr><td>R4</td><td>Set the agent's <b>Gifts</b> to <b>Edit</b> and Beneficiaries back to <b>View only</b>. Sign in as the agent again, then try to add a beneficiary.</td><td>It is refused: <b>Your role does not let you change Beneficiaries. Ask your administrator.</b> Changes on Gifts now work.</td></tr>
+  <tr><td>R5</td><td>Press <b>Put back to its usual privileges</b> on the agent.</td><td>The <b>Changed</b> mark goes.</td></tr>
+  <tr><td>R6</td><td>Open <b>Organisation administrator</b> and try to move a switch.</td><td>Nothing moves. It says the Administrator always holds every privilege, so nobody can be locked out.</td></tr>
+  <tr><td>R7</td><td>Press <b>Add a role</b>. Name it <b>Finance reviewer</b> and start from <b>The privileges of Dashboard viewer</b>.</td><td>The role in the list marked <b>Added here</b>. Open it to set what it can do.</td></tr>
+  <tr><td>R8</td><td>On the <b>Organisation</b> tab, give a person the Finance reviewer role. Go back to Roles and try <b>Remove this role</b>.</td><td>The role is offered in the person's role list. Removing is refused while a person holds it, with the number of people.</td></tr>
+  <tr><td>R9</td><td>Give that person another role, then remove Finance reviewer.</td><td><b>The role was removed.</b></td></tr>
+  <tr><td>R10</td><td>On the Roles tab choose <b>Partner</b> and add a role, for example <b>Monitor</b>. Then look at the app as a partner and open <b>Your people</b>, <b>Add a person</b>.</td><td>The partner's administrator is offered your new role for its own people.</td></tr>
+  <tr><td>R11</td><td>On the <b>Organisation</b> tab press <b>Access</b> beside a person who is not an administrator.</td><td>Every privilege with: whether the role gives it, a choice for this person, and the result with where it comes from.</td></tr>
+  <tr><td>R12</td><td>Set <b>Approve</b> to <b>Always on</b> for that person. Sign in as them.</td><td>Beside their role: <b>1 for this person</b>. The line reads <b>Set for this person</b>. They can now approve.</td></tr>
+  <tr><td>R13</td><td>Set it back to <b>As the role</b>. Then press <b>Access</b> on your own row.</td><td>The count goes. Your own access is shown but cannot be changed by you.</td></tr>
+</tbody></table></div>
+<p>Tell us especially: a role your real team needs that you could not build, and any explanation you had to read twice.</p>
+</section>
+
+<section id="manager" data-for="admin manager">
+<h2>Tasks: fulfilment manager</h2>
+<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
+  <tr><td>M1</td><td><b>Gifts</b>: search, filter by a column, then click a row.</td><td>A window with the delivery, donor, status and the gift.</td></tr>
+  <tr><td>M2</td><td><b>Allocation</b>, <b>Assignment</b> tab: read why a gift is waiting, then press <b>Confirm all suggestions</b>.</td><td>Suggested gifts, such as pumps and houses, now have a partner.</td></tr>
+  <tr><td>M3</td><td><b>Confirmation</b> tab: open a batch.</td><td>Which gifts the partner has accepted, refused or not answered.</td></tr>
+  <tr><td>M4</td><td><b>Allocate</b> tab: <b>Allocate automatically</b>.</td><td>A message saying how many were allocated, how many outcomes were made and how many are waiting, with reasons.</td></tr>
+  <tr><td>M5</td><td><b>Outcomes</b>: find a pump and choose a home under <b>Delivered at</b>.</td><td><b>Saved where it was delivered.</b></td></tr>
+  <tr><td>M6</td><td><b>Projects</b>, open that home, <b>Clusters</b>, open it, <b>Benefits received</b> tab.</td><td>The pump listed with who delivered it and its value.</td></tr>
+  <tr><td>M7</td><td><b>Progress</b> tab: find a gift whose button is <b>Done: Delivered</b> and press it. Then press <b>Review</b> on the same gift.</td><td>A window with tabs for the gift, the beneficiary or outcome, the donor report (if there is one) and the review. <b>Reviewed</b> stays greyed out until you have ticked each tab.</td></tr>
+  <tr><td>M8</td><td>Do M7 on another gift, but type a reason and press <b>Reject, send back to the partner</b>.</td><td>The gift goes back to the partner, and the reason shows in its History.</td></tr>
+  <tr><td>M9</td><td>On <b>Progress</b>, press <b>Undo</b> on a step you just took.</td><td>Only the latest step is taken back.</td></tr>
+  <tr><td>M10</td><td><b>Allocation</b>, <b>Allocate</b> tab. After allocating, open <b>Release approvals</b>.</td><td>A sponsor more than 15 days late, with <b>Release the place</b> and <b>Keep waiting</b>. Nothing is released by itself.</td></tr>
+  <tr><td>M11</td><td>Press <b>Keep waiting</b> for 7 days.</td><td>The place is shown as waiting until a date, with who decided.</td></tr>
+  <tr><td>M12</td><td><b>Gifts</b>: open a gift you have worked on, then its <b>History</b> tab.</td><td>Each step with its date and who did it. Tell us anything missing, wrong or hard to follow.</td></tr>
+  <tr><td>M13</td><td><b>Dashboard</b>: read the gift journey across the top and hover over a stage. Then look through the four tabs below it.</td><td>The stage's rule appears on hover. The tabs are How gifts flow, Benefits, Figures and Beneficiaries.</td></tr>
+  <tr><td>M14</td><td><b>Dashboard</b>: click a stage in the gift journey.</td><td>The gifts behind that figure. Check that the count matches.</td></tr>
+  <tr><td>M15</td><td><b>How gifts flow</b>: read the five columns (Gift, Benefit, Assigned, Delivered, Complete). Switch between <b>Value</b> and <b>Gifts</b>. Click a name or a coloured band.</td><td>Every column adds up to the same total. A click opens the Gifts list on exactly those gifts. Tell us if a gift sits in a phase you think is wrong.</td></tr>
+  <tr><td>M16</td><td><b>Dashboard</b>: find what is late and which partner it belongs to.</td><td>Figures that match what you saw in the lists. Tell us any that do not.</td></tr>
+  <tr><td>M17</td><td><b>Gifts</b>: open Sample Supporter O, a <b>Custom Amount</b>. Under <b>Benefit for this gift</b> choose Small Pump and press <b>Save</b>.</td><td>The gift now follows Small Pump, for this gift only. <b>Back to the CRM item</b> undoes it until a partner accepts or it is allocated.</td></tr>
+  <tr><td>M18</td><td>After M2 and M4, open <b>Needs attention</b> (settings menu) and find the card <b>Is this the same sponsorship?</b> for Sample Supporter P. Compare the two amounts and dates, then press <b>Yes, it carries on</b>.</td><td>The new payment plan joins the old one, with the same partner and beneficiary. <b>No, a new gift</b> would have kept them apart. You can only answer once. With several same-amount questions there is one button for all those listed, which asks you to confirm.</td></tr>
+  <tr><td>M19</td><td>Settings menu, <b>Rules</b>, choose the group <b>Reading payments</b> in the index: change <b>A cancelled plan keeps its place</b> to 10, read the rule beside it, then put it back to 7. Try 999.</td><td>The rule's words follow your number. 999 is refused with a reason.</td></tr>
+  <tr><td>M20</td><td>Same group: switch on <b>Stalled gifts and a reminder for every missed payment</b>. If you have a <b>Communications</b> tab, build what is due, then open a gift whose payment is late and its <b>History</b> tab.</td><td>A <b>Payment reminder</b> marked <b>Created</b>, with <b>View the message</b>. Nothing is sent. A gift more than 15 days late is not offered a partner. Switch it off again when done.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="gifts" data-for="admin gifts">
+<h2>Tasks: gifts officer</h2>
+<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
+  <tr><td>G1</td><td><b>Gifts</b>: find all the gifts for one project.</td><td>Only those gifts, with a way back to all of them.</td></tr>
+  <tr><td>G2</td><td>Open a recurring gift.</td><td>How many payments are paid, when the next is due and its status. Paused or cancelled plans say so.</td></tr>
+  <tr><td>G3</td><td>Settings menu, <b>Benefits</b>: choose a benefit and look at its type and units.</td><td>Each benefit shows a type, a workflow and what makes one whole unit.</td></tr>
+  <tr><td>G4</td><td>Settings menu, <b>Workflows</b>: open one and read its flow.</td><td>The stages and which items are in it.</td></tr>
+  <tr><td>G5</td><td><b>Needs attention</b> (settings menu): read any entry.</td><td>A plain reason and what to do. Say so if you cannot tell what to do.</td></tr>
+  <tr><td>G6</td><td>Look for <b>Users</b> and <b>Organisation</b> in the menus.</td><td>You should <b>not</b> have them.</td></tr>
+  <tr><td>G7</td><td><b>Gifts</b>: switch between <b>Recurring</b>, <b>One-off</b> and <b>Custom amount</b>, then try <b>Columns</b> and <b>What the symbols mean</b>.</td><td>The list and the figures above it follow your choice.</td></tr>
+  <tr><td>G8</td><td>Open a recurring gift and its <b>History</b> tab.</td><td>Its payments and what has happened to it.</td></tr>
+  <tr><td>G9</td><td><b>Gifts</b>: find a donor with two gifts of the same item.</td><td>Each shows what one payment is, so you can tell them apart. Say so if two rows still look the same.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="agent" data-for="admin agent">
+<h2>Tasks: fulfilment agent</h2>
 <p>This role can <b>look but not change</b>.</p>
-<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody><tr><td>F1</td><td>Pick a donor in <b>Gifts</b> and find out what has happened to their gift.</td><td>The partner, the beneficiary or outcome, and the stage.</td></tr><tr><td>F2</td><td>Find one beneficiary in <b>Beneficiaries</b>.</td><td>Their project, partner and the months paid or missed.</td></tr><tr><td>F3</td><td>Open <b>Dashboard</b>.</td><td>The overall figures.</td></tr><tr><td>F4</td><td>Try to change something, for example confirm a suggestion.</td><td>It is refused: <b>Your CRM role does not allow this.</b> Tell us where a button should not have been shown at all.</td></tr><tr><td>F5</td><td>Open a donor's gift and its <b>History</b> tab, then explain it to a colleague as if the donor had phoned.</td><td>Enough to answer without asking anyone. Tell us what you could not answer.</td></tr></tbody></table></div>
-<h2 id="partner">Tasks: partner</h2>
-<p>Please do these on a <b>phone</b> if you can. An administrator makes your sign-in on the Users page and chooses which partner you are.</p>
-<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody><tr><td>P1</td><td>Sign in and read the top of the screen.</td><td>What needs your attention, and your own figures.</td></tr><tr><td>P2</td><td><b>Your batches</b>: accept a gift.</td><td>It shows as accepted.</td></tr><tr><td>P3</td><td>Refuse another gift.</td><td>You are asked to confirm, and it shows as refused.</td></tr><tr><td>P4</td><td><b>Add beneficiary</b>, leaving out the guardian or ID number.</td><td>The person is saved as <b>Needs details</b>, saying what to add.</td></tr><tr><td>P5</td><td><b>Edit</b> the same person and complete them.</td><td><b>On the waiting list</b> or <b>Enrolled</b>.</td></tr><tr><td>P6</td><td><b>Upload CSV</b> with two invented people.</td><td>A preview first, then how many were added and why any were not.</td></tr><tr><td>P7</td><td><b>Record a cost</b> under Your costs.</td><td>The cost in your list. Nothing is paid by this.</td></tr><tr><td>P8</td><td>Look for donor names, contact details or another partner's work.</td><td>You should find <b>none</b>. Report at once if you do.</td></tr><tr><td>P9</td><td>Open a gift in your batches, or a beneficiary you added, and look at <b>History</b>.</td><td>Only your own work. No donor name and no other partner.</td></tr><tr><td>P10</td><td>Ask a manager to reject one of your gifts (task M12), then open it.</td><td>That it was sent back, and why.</td></tr><tr><td>P11</td><td>Read your home screen's dashboard, score and bell (if shown).</td><td>Figures that match your own work. Say so if you cannot tell what the score means.</td></tr></tbody></table></div>
-<h2 id="shared">Scenarios to try: one child, several partners</h2>
-<p>For the administrator. This is new, so test it hard. The names are examples.</p>
-<ol><li>Make two partners, <b>MWF PK</b> and <b>MQI PK</b>, and tick them on your projects.</li><li>Make a cluster <b>Aghosh</b> with <b>Run by</b> MWF PK, and a cluster <b>Tehfeez ul Quran</b> (in a Hifz project) with <b>Run by</b> MQI PK.</li><li>Enrol one invented child in both, each for its own benefit.</li><li>Look at the app as each partner. <b>Each should see only the benefit it delivers.</b> MQI PK sees the child's basic details only and cannot edit them.</li><li>A tutor visiting the home: on the tuition cluster set <b>Takes place at</b> Aghosh.</li><li>Open Aghosh, <b>Benefits received</b>. It should list each benefit with who delivers it.</li></ol>
+<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
+  <tr><td>F1</td><td>Pick a donor in <b>Gifts</b> and find out what has happened to their gift.</td><td>The partner, the beneficiary or outcome, and the stage.</td></tr>
+  <tr><td>F2</td><td>Find one beneficiary in <b>Beneficiaries</b>.</td><td>Their project, partner and the months paid or missed.</td></tr>
+  <tr><td>F3</td><td>Open <b>Dashboard</b>.</td><td>The overall figures.</td></tr>
+  <tr><td>F4</td><td>Try to change something, for example confirm a suggestion.</td><td>It is refused with a sentence saying your role does not allow it. Tell us where a button should not have been shown at all.</td></tr>
+  <tr><td>F5</td><td>Look for <b>Rules</b> and <b>Workflows</b> in the settings menu.</td><td>You should <b>not</b> have them.</td></tr>
+  <tr><td>F6</td><td>Open a donor's gift and its <b>History</b> tab, then explain it to a colleague as if the donor had phoned.</td><td>Enough to answer without asking anyone. Tell us what you could not answer.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="viewer" data-for="admin viewer">
+<h2>Tasks: dashboard viewer</h2>
+<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
+  <tr><td>V1</td><td>Sign in and read the Dashboard.</td><td>The figures, with <b>Dashboard</b> as the only menu item.</td></tr>
+  <tr><td>V2</td><td>Look for donor or beneficiary names.</td><td>You should find <b>none</b>. Report at once if you do.</td></tr>
+  <tr><td>V3</td><td>Press a figure.</td><td>Nothing happens: this role cannot open the lists behind it.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="partner" data-for="admin partner">
+<h2>Tasks: partner</h2>
+<p>Please do these on a <b>phone</b> if you can. A partner's people have one of three roles: <b>Administrator</b> (everything, including your own people), <b>Field officer</b> (beneficiaries, progress and costs) and <b>Viewer</b> (reads only). P1 to P11 are for the Administrator.</p>
+<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
+  <tr><td>P1</td><td>Sign in and read the top of the screen.</td><td>What needs your attention, and your own figures.</td></tr>
+  <tr><td>P2</td><td><b>Your batches</b>: accept a gift.</td><td>It shows as accepted.</td></tr>
+  <tr><td>P3</td><td>Refuse another gift.</td><td>You are asked to confirm, and it shows as refused.</td></tr>
+  <tr><td>P4</td><td><b>Add beneficiary</b>, leaving out the guardian or ID number.</td><td>The person is saved as <b>Needs details</b>, saying what to add.</td></tr>
+  <tr><td>P5</td><td><b>Edit</b> the same person and complete them.</td><td><b>On the waiting list</b> or <b>Enrolled</b>.</td></tr>
+  <tr><td>P6</td><td><b>Upload CSV</b> with two invented people.</td><td>A preview first, then how many were added and why any were not.</td></tr>
+  <tr><td>P7</td><td><b>Record a cost</b> under Your costs.</td><td>The cost in your list. Nothing is paid by this.</td></tr>
+  <tr><td>P8</td><td>Look for donor names, contact details or another partner's work.</td><td>You should find <b>none</b>. Report at once if you do.</td></tr>
+  <tr><td>P9</td><td>Open a gift in your batches, or a beneficiary you added, and look at <b>History</b>.</td><td>Only your own work. No donor name and no other partner.</td></tr>
+  <tr><td>P10</td><td>Ask a manager to reject one of your gifts (task M8), then open it.</td><td>That it was sent back, and why.</td></tr>
+  <tr><td>P11</td><td>Read your home screen's dashboard, score and bell (if shown).</td><td>Figures that match your own work. Say so if you cannot tell what the score means.</td></tr>
+  <tr><td>P12</td><td>As the Administrator: <b>Your people</b>, <b>Add a person</b> as a <b>Field officer</b>, with a temporary password.</td><td>The person in your list. You cannot pause or remove yourself while you are the only administrator.</td></tr>
+  <tr><td>P13</td><td>Sign in as that Field officer. Add a beneficiary, then try to accept a batch.</td><td>The beneficiary is saved. Accepting is not offered, or is refused: <b>Only your administrator can answer this. Ask them.</b></td></tr>
+  <tr><td>P14</td><td>As the Administrator, change that person to <b>Viewer</b>. Sign in as them and try to add a beneficiary.</td><td>They can read everything of yours and change nothing: <b>Your role only views. Ask your administrator.</b></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="proposals" data-for="admin manager partner funder">
+<h2>Tasks: proposals and funders</h2>
+<p>A <b>funder</b> agrees a <b>proposal</b>: items from its own price list, how many, and the payment terms. Partners price the lines and MWF chooses who delivers each. Each payment releases exactly what its term says, into Gifts and their workflows like any gift.</p>
+<p>The sample data includes two sample funders and four sample proposals, one at each stage. A funder's people have four roles: <b>Administrator</b>, <b>Programmes manager</b> and <b>Manager</b> (all three approve), and <b>Compliance manager</b> (reads only).</p>
+<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
+  <tr data-for="admin manager"><td>PR1</td><td><b>Proposals</b> in the menu.</td><td>Four sample proposals, each with <b>Where it stands</b> in words and a <b>Next</b> step: one in delivery, one with the funder, one draft in Canadian dollars, one closed.</td></tr>
+  <tr data-for="admin manager"><td>PR2</td><td>The <b>Funders</b> tab. Click each funder and look through its tabs: Details, Price list, Proposals, People.</td><td>Sample Supporter Foundation in pounds, with a second name its payments may come from. Sample Supporter Trust Canada in Canadian dollars. Each with its own prices.</td></tr>
+  <tr data-for="admin manager"><td>PR3</td><td>Open <b>SAMPLE-P1</b>, <b>Items</b> tab.</td><td>Pumps released 5 of 10 and children 6 of 12 months. A third line marked <b>In amendment 1</b>, already sent to the funder. Approved lines offer <b>Close</b>, never <b>Take out</b>.</td></tr>
+  <tr data-for="admin manager"><td>PR4</td><td><b>Overview</b> tab: the amendment is already with the funder. Read the notice, then either approve it as the funder (PR16) or, as a manager, press <b>Funder approved</b>.</td><td>The notice lists only what changed. While it is with the funder nothing can be changed. Afterwards the amendment shows as approved under <b>Versions</b>.</td></tr>
+  <tr data-for="admin manager"><td>PR5</td><td><b>Payments</b> tab: on <b>Second payment</b> press <b>Milestone met</b>.</td><td>It now waits for its payment. The log says the payment can be asked for.</td></tr>
+  <tr data-for="admin manager"><td>PR6</td><td>Record a payment of 1,470 with today's date.</td><td>A message saying it was matched and what it released. On <b>Gifts</b>, new gifts whose donor is the funder.</td></tr>
+  <tr data-for="admin manager"><td>PR7</td><td><b>Progress</b> tab, then <b>Open these gifts</b>. Back in the proposal, press <b>Copy the report</b>.</td><td>Gifts shows only that line's gifts, with a chip naming it. The report lists each line: agreed, released, delivered and complete.</td></tr>
+  <tr data-for="admin manager"><td>PR8</td><td>Open <b>SAMPLE-P2</b>, <b>Partners</b> tab.</td><td>The partners' prices side by side, the lowest marked, a partner who declined with its reason. A price above the funder's price is marked in words.</td></tr>
+  <tr data-for="admin manager"><td>PR9</td><td>On SAMPLE-P2, record the funder's approval, then choose a partner for the line.</td><td>Where it stands moves to <b>Waiting for payment</b>.</td></tr>
+  <tr data-for="admin manager"><td>PR10</td><td>Open <b>SAMPLE-P4</b>, <b>Close and log</b> tab. Then open SAMPLE-P1's log.</td><td>SAMPLE-P4 (a medical camp pilot) is closed with the partner's actual cost and £30 moved to SAMPLE-P1, and its history shows the funder approved it on its own screen. SAMPLE-P1's log says the money moved in.</td></tr>
+  <tr data-for="admin manager"><td>PR11</td><td>Make your own: a funder, two prices, a proposal with one line <b>Delivered once</b> and one that <b>Runs monthly</b>, a payment term, send it, approve it, record the payment.</td><td><b>Months</b> is asked only for the monthly line. The payment releases exactly what the term says, never more than the proposal holds.</td></tr>
+  <tr data-for="admin manager"><td>PR12</td><td>After loading the sample scenario, open <b>Allocation</b>, then the <b>Assignment</b> and <b>Confirmation</b> tabs.</td><td>The released gifts are offered only to the partner chosen on the proposal, each release in a batch of its own. Sponsored children are assigned at once; pumps wait as suggestions until you press <b>Confirm all suggestions</b>, as in M2.</td></tr>
+  <tr data-for="admin partner"><td>PR13</td><td>As a partner that was asked for a price (or: account menu, <b>Look at the app as a partner</b>).</td><td>A <b>Price requests</b> card saying it is not an order. The partner never sees the funder or the funder's price. Send a price: it appears on the proposal's Partners tab.</td></tr>
+  <tr data-for="admin"><td>PR14</td><td>As the administrator: <b>Users</b>, <b>Add a person</b>, type <b>Funder user</b>, funder <b>Sample Supporter Foundation</b>, role <b>Administrator</b>, an @example.org email and a temporary password.</td><td>The person is added on the Funders tab. No email is sent.</td></tr>
+  <tr data-for="admin funder"><td>PR15</td><td>In a private browser window, sign in as a funder's person and choose a password. Quicker, with no account: account menu (top right), <b>Look at the app as a funder</b>, <b>Sample Supporter Foundation</b>; <b>Back to staff</b> returns.</td><td>The funder's own screen: only its sent proposals, their money and progress, and the beneficiaries and outcomes as a donor sees them. <b>No partner name or price anywhere.</b> Report at once if you see one.</td></tr>
+  <tr data-for="admin funder"><td>PR16</td><td>As the funder, open <b>Waiting for your approval</b>: SAMPLE-P1's amendment and SAMPLE-P2. Press <b>Approve</b> on one, and <b>Decline</b> with a reason on the other.</td><td>Both leave the list. On the staff side one shows as approved by the funder and the other as declined with the reason. After the sample scenario the funder also sees a completed pump with its reference, a sponsored child supported now, and the camp pilot complete.</td></tr>
+  <tr data-for="admin funder"><td>PR17</td><td>As the funder's Administrator: <b>Your people</b>, <b>Add a person</b> as a <b>Compliance manager</b>. Sign in as them.</td><td>They see everything but have no Approve button and no Your people card. The administrator cannot be paused or given a lesser role while they are the only administrator.</td></tr>
+  <tr data-for="admin manager"><td>PR18</td><td>Open <b>Home</b>, <b>Work today</b>.</td><td><b>Proposals waiting for you</b>: those the funder declined, those whose lines still need a partner, and amendments not sent yet. Proposals waiting for the funder are not counted.</td></tr>
+</tbody></table></div>
+<p>Tell us especially: a real proposal, payment or change that does not fit, and anything a partner or a funder sees that it should not.</p>
+</section>
+
+<section id="shared" data-for="admin">
+<h2>Scenario: one child, several partners</h2>
+<p>For the administrator. Test it hard. The names are examples.</p>
+<ol>
+  <li>Make two partners, <b>MWF PK</b> and <b>MQI PK</b>, and tick them on your projects.</li>
+  <li>Make a cluster <b>Aghosh</b> with <b>Run by</b> MWF PK, and a cluster <b>Tehfeez ul Quran</b> (in a Hifz project) with <b>Run by</b> MQI PK.</li>
+  <li>Enrol one invented child in both, each for its own benefit.</li>
+  <li>Look at the app as each partner. <b>Each should see only the benefit it delivers.</b> MQI PK sees the child's basic details only and cannot edit them.</li>
+  <li>A tutor visiting the home: on the tuition cluster set <b>Takes place at</b> Aghosh.</li>
+  <li>Open Aghosh, <b>Benefits received</b>. It should list each benefit with who delivers it.</li>
+</ol>
 <p>Write down any real situation that does not fit, as: <b>the gift, who should get it, and why</b>.</p>
-<h2 id="proposals">Module: Proposals (B2B funding)</h2>
-<p>For the administrator and the fulfilment manager, with one task for a partner and four for a funder's people. A <b>funder</b> (a B2B organisation, or one of MWF's sister entities abroad) agrees a <b>proposal</b>: items from its own price list, how many, and the payment terms. Partners price the lines and MWF chooses who delivers each. Each payment releases exactly what its term says, into Gifts and their workflows like any gift.</p>
-<p>The sandbox's sample data includes two sample funders and four sample proposals, one at each stage. Recording the funder's answer, releasing by hand and closing need a manager.</p>
-<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody><tr><td>PR1</td><td><b>Proposals</b> in the menu.</td><td>Four sample proposals, each with <b>Where it stands</b> in words and a <b>Next</b> step: one in delivery, one with the funder, one draft in Canadian dollars, one closed.</td></tr><tr><td>PR2</td><td>The <b>Funders</b> tab. Click each funder and look through its tabs: Details, Price list, Proposals, People.</td><td>Sample Supporter Foundation in pounds, with a second name its payments may come from. Sample Supporter Trust Canada in Canadian dollars. Each with its own prices.</td></tr><tr><td>PR3</td><td>Open <b>SAMPLE-P1</b>, <b>Items</b> tab.</td><td>Pumps released 5 of 10 and children 6 of 12 months. A third line marked <b>In amendment 1</b>, already sent to the funder. Approved lines offer <b>Close</b>, never <b>Take out</b>.</td></tr><tr><td>PR4</td><td><b>Overview</b> tab: the amendment is already with the funder. Read the notice, then either approve it as the funder (PR16) or, as a manager, press <b>Funder approved</b>.</td><td>The notice lists only what changed. While it is with the funder nothing can be changed. Afterwards the amendment shows as approved under <b>Versions</b>.</td></tr><tr><td>PR5</td><td><b>Payments</b> tab: on <b>Second payment</b> press <b>Milestone met</b>.</td><td>It now waits for its payment. The log says the payment can be asked for.</td></tr><tr><td>PR6</td><td>Record a payment of 1,470 with today's date.</td><td>A message saying it was matched and what it released. On <b>Gifts</b>, new gifts whose donor is the funder.</td></tr><tr><td>PR7</td><td><b>Progress</b> tab, then <b>Open these gifts</b>. Back in the proposal, press <b>Copy the report</b>.</td><td>Gifts shows only that line's gifts, with a chip naming it. The report lists each line: agreed, released, delivered and complete.</td></tr><tr><td>PR8</td><td>Open <b>SAMPLE-P2</b>, <b>Partners</b> tab.</td><td>The partners' prices side by side, the lowest marked, a partner who declined with its reason. A price above the funder's price is marked in words.</td></tr><tr><td>PR9</td><td>On SAMPLE-P2, record the funder's approval, then choose a partner for the line.</td><td>Where it stands moves to <b>Waiting for payment</b>.</td></tr><tr><td>PR10</td><td>Open <b>SAMPLE-P4</b>, <b>Close and log</b> tab. Then open SAMPLE-P1's log.</td><td>SAMPLE-P4 (a medical camp pilot) is closed with the partner's actual cost and £30 moved to SAMPLE-P1, and its history shows the funder approved it on its own screen. SAMPLE-P1's log says the money moved in.</td></tr><tr><td>PR11</td><td>Make your own: a funder, two prices, a proposal with one line <b>Delivered once</b> and one that <b>Runs monthly</b>, a payment term, send it, approve it, record the payment.</td><td><b>Months</b> is asked only for the monthly line. The payment releases exactly what the term says, never more than the proposal holds.</td></tr><tr><td>PR12</td><td>After loading the sample scenario, open <b>Allocation</b>, then the <b>Assignment</b> and <b>Confirmation</b> tabs.</td><td>The released gifts are offered only to the partner chosen on the proposal, each release in a batch of its own. Sponsored children are assigned at once; pumps wait as suggestions until you press <b>Confirm all suggestions</b>, as in M2.</td></tr><tr><td>PR13</td><td>Look at the app as a partner that was asked for a price (Settings menu, view as partner).</td><td>A <b>Price requests</b> card saying it is not an order. The partner never sees the funder or the funder's price. Send a price: it appears on the proposal's Partners tab.</td></tr><tr><td>PR14</td><td>As the administrator: <b>Users</b>, <b>Add a person</b>, role <b>Funder</b>, funder <b>Sample Supporter Foundation</b>, access <b>Administrator</b>, an @example.org email and a temporary password.</td><td>The person is added. No email is sent.</td></tr><tr><td>PR15</td><td>In a private browser window, sign in as that funder person and choose a password. Quicker, with no account: account menu (top right), <b>Look at the app as a funder</b>, <b>Sample Supporter Foundation</b>; <b>Back to staff</b> returns.</td><td>The funder's own screen: only Sample Supporter Foundation's sent proposals, their money and progress, and the beneficiaries and outcomes as a donor sees them. <b>No partner name or price anywhere.</b> Report at once if you see one.</td></tr><tr><td>PR16</td><td>As the funder, open <b>Waiting for your approval</b>: SAMPLE-P1's amendment and SAMPLE-P2. Press <b>Approve</b> on one, and <b>Decline</b> with a reason on the other.</td><td>Both leave the list. On the staff side one shows as approved by the funder and the other as declined with the reason. After the sample scenario the funder also sees a completed pump with its reference, a sponsored child supported now, and the camp pilot complete.</td></tr><tr><td>PR17</td><td>As the funder administrator: <b>Your people</b>, <b>Add a person</b> as a <b>Viewer</b>. Sign in as that viewer.</td><td>The viewer sees everything but has no Approve button and no Your people card. The administrator cannot be switched off or made a viewer while they are the only administrator.</td></tr></tbody></table></div>
-<p>Tell us especially: a real proposal, payment or change that does not fit, and anything a partner sees that it should not.</p>
-<h2 id="rules">Rules that may surprise you</h2>
+</section>
+
+<section id="platform" data-for="platform">
+<h2>Tasks: OUTCOMES administrator</h2>
+<p>Only for the person who looks after every organisation. Open <b>Platform settings</b> from your account menu. It shows counts and settings only, never a gift, a beneficiary or a donor.</p>
+<div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
+  <tr><td>PL1</td><td><b>Organisations</b> tab: hover over each tile of <b>Across organisations</b>.</td><td>Eight short tiles on one row. The detail of each shows on hover. Sandboxes are marked and left out of the totals.</td></tr>
+  <tr><td>PL2</td><td>Press <b>Details</b> on an organisation, switch a feature off and on, then <b>Open</b> the organisation.</td><td>The feature disappears from and returns to that organisation only.</td></tr>
+  <tr><td>PL3</td><td><b>Privileges</b> tab: change a standard role, for example set the Fulfilment agent's Proposals to None.</td><td>It applies in every organisation that has not set that role itself, at each person's next sign-in.</td></tr>
+  <tr><td>PL4</td><td>In one organisation, change the same role on <b>Users</b>, <b>Roles</b>. Then change it again on the platform.</td><td>The organisation's own setting wins there. Other organisations follow the platform.</td></tr>
+  <tr><td>PL5</td><td><b>Activity</b> tab.</td><td>Every change you made, newest first, with your name and the time, and the platform administrators.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="rules">
+<h2>Rules that may surprise you</h2>
 <p>These are intended. Report them only if the app behaves differently, or if you think the rule is wrong for real work.</p>
-<div class="tw"><table><thead><tr><th>When</th><th>What happens</th></tr></thead><tbody><tr><td>A sponsor's payment is late</td><td>The place is kept and a warning shown. After 15 days a manager decides.</td></tr><tr><td>A recurring plan is cancelled</td><td>The place is kept until the expected payment date plus 7 days (a number that can be changed on the Rules page), then freed.</td></tr><tr><td>Stalled gifts are switched on and a payment is more than 15 days late</td><td>The gift is not offered to a partner until the payment arrives.</td></tr><tr><td>A plan finishes all its payments</td><td>The beneficiary is kept for the same sponsor for 60 days in case they renew.</td></tr><tr><td>A plan is paused</td><td>The place is freed at once.</td></tr><tr><td>A gift has a custom amount</td><td>It can be assigned only after a person sets its units, and is only suggested.</td></tr></tbody></table></div>
-<h2 id="known">Known gaps</h2>
+<div class="tw"><table><thead><tr><th>When</th><th>What happens</th></tr></thead><tbody>
+  <tr><td>A sponsor's payment is late</td><td>The place is kept and a warning shown. After 15 days a manager decides.</td></tr>
+  <tr><td>A recurring plan is cancelled</td><td>The place is kept until the expected payment date plus 7 days (a number that can be changed on the Rules page), then freed.</td></tr>
+  <tr><td>Stalled gifts are switched on and a payment is more than 15 days late</td><td>The gift is not offered to a partner until the payment arrives.</td></tr>
+  <tr><td>A plan finishes all its payments</td><td>The beneficiary is kept for the same sponsor for 60 days in case they renew.</td></tr>
+  <tr><td>A plan is paused</td><td>The place is freed at once.</td></tr>
+  <tr><td>A gift has a custom amount</td><td>It can be assigned only after a person sets its units, and is only suggested.</td></tr>
+  <tr><td>A role or a person's access is changed</td><td>It applies the next time that person signs in. Someone already signed in keeps what they had until they sign out.</td></tr>
+  <tr><td>A role is set to Edit for an area</td><td>It can also view that area. Edit includes View.</td></tr>
+  <tr><td>A role has None for Beneficiaries or Proposals</td><td>Those records are not sent to that person at all, and the Dashboard counts none of them for that person.</td></tr>
+  <tr><td>An Administrator</td><td>Always holds everything, and cannot be changed or given exceptions, so nobody can be locked out.</td></tr>
+  <tr><td>A living sponsorship carries on round after round</td><td>It counts as Complete on the chart once its first report has gone to the donor.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="known">
+<h2>Known gaps</h2>
 <p>These are already known. No need to report them, though tell us if one blocks you.</p>
-<ul><li>Proposals are not connected to the CRM yet: funders, price lists and payments are entered in OUTCOMES. The funder's approval is recorded by MWF, not given online.</li><li>No emails are sent. There is no <b>Forgot password</b> link: ask your administrator.</li><li>The Workflows and Rules pages are long, and the Gifts filters are busy.</li><li>The same child can still be enrolled for one benefit in two projects.</li><li>A partner cannot yet say a child <b>also needs</b> another benefit.</li><li>Gifts cannot yet be shared equally between partners. They go in priority order.</li><li><b>Benefits received</b> cannot yet be filtered by year or downloaded.</li><li>A special request that matches no existing benefit cannot be followed yet.</li><li>Partners cannot enter work offline.</li><li>Money that does not add up to a whole pump is not yet saved up towards one.</li><li>A reminder is created and shown, not sent.</li><li>The refusal message mentions a CRM role even when you signed in by email.</li></ul>
-<h2 id="feedback">How to give feedback</h2>
+<ul>
+  <li>Proposals are not connected to the CRM yet: funders, price lists and payments are entered in OUTCOMES.</li>
+  <li>No emails are sent. There is no <b>Forgot password</b> link: ask your administrator.</li>
+  <li>A person with <b>View only</b> for an area still sees that area's buttons, and is told why when they press one.</li>
+  <li>A person's <b>Access</b> lists each area as two lines (view only, and edit), not as one choice.</li>
+  <li>On the chart, <b>Delivered</b> uses today's stages and review. What a partner must complete, and how your staff approve it, is still being agreed.</li>
+  <li>A partner's <b>You are signed in as</b> line describes the standard role, even if your administrator changed it.</li>
+  <li>The Workflows page is long, and the Gifts filters are busy.</li>
+  <li>The same child can still be enrolled for one benefit in two projects.</li>
+  <li>A partner cannot yet say a child <b>also needs</b> another benefit.</li>
+  <li>Gifts cannot yet be shared equally between partners. They go in priority order.</li>
+  <li><b>Benefits received</b> cannot yet be filtered by year or downloaded.</li>
+  <li>A special request that matches no existing benefit cannot be followed yet.</li>
+  <li>Partners cannot enter work offline.</li>
+  <li>Money that does not add up to a whole pump is not yet saved up towards one.</li>
+  <li>A reminder is created and shown, not sent.</li>
+  <li>Some refusal messages mention a CRM role even when you signed in by email.</li>
+</ul>
+</section>
+
+<section id="feedback">
+<h2>How to give feedback</h2>
 <p>Use the shared feedback sheet: <b>one row for each thing</b>. Write it when it happens, not later.</p>
-<div class="tw"><table><thead><tr><th>Column</th><th>What to write</th></tr></thead><tbody><tr><td>Date, Tester, Role</td><td>When, who and which role.</td></tr><tr><td>Task no.</td><td>For example M4. Leave empty if you found it on your own.</td></tr><tr><td>Page</td><td>The menu name where you were.</td></tr><tr><td>What I tried</td><td>The button or field, in order.</td></tr><tr><td>What happened</td><td>Include the exact message.</td></tr><tr><td>What I expected</td><td>What you thought would happen.</td></tr><tr><td>Phone or computer</td><td>And the browser if you know it.</td></tr><tr><td>How serious</td><td><b>Stops me</b> (cannot carry on), <b>Annoying</b> (works, but badly) or <b>Suggestion</b>.</td></tr></tbody></table></div>
-<ul><li><b>Confusion counts.</b> If it worked but you had to guess, write it down.</li><li>A screenshot helps. It should show invented data only.</li><li>If you see a real person's details anywhere, stop and tell us straight away.</li></ul>
+<div class="tw"><table><thead><tr><th>Column</th><th>What to write</th></tr></thead><tbody>
+  <tr><td>Date, Tester, Role</td><td>When, who and which role.</td></tr>
+  <tr><td>Task no.</td><td>For example M4. Leave empty if you found it on your own.</td></tr>
+  <tr><td>Page</td><td>The menu name where you were.</td></tr>
+  <tr><td>What I tried</td><td>The button or field, in order.</td></tr>
+  <tr><td>What happened</td><td>Include the exact message.</td></tr>
+  <tr><td>What I expected</td><td>What you thought would happen.</td></tr>
+  <tr><td>Phone or computer</td><td>And the browser if you know it.</td></tr>
+  <tr><td>How serious</td><td><b>Stops me</b> (cannot carry on), <b>Annoying</b> (works, but badly) or <b>Suggestion</b>.</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Confusion counts.</b> If it worked but you had to guess, write it down.</li>
+  <li>A screenshot helps. It should show invented data only.</li>
+  <li>If you see a real person's details anywhere, stop and tell us straight away.</li>
+</ul>
+</section>
 </main>
+</div>
+
+<script>
+// --- The guide's two conveniences: show only one role's tasks, and tick a task when done. Both are kept in this browser only. ---
+const KEY = "outcomes-guide";
+let saved = { role: "all", done: [] };
+try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* a private window: the guide still works, it just forgets */ }
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* not kept this time */ } };
+
+// A task is a table row whose first cell is its number (A1, M4, PR12): it gets a tick box.
+const tasks = [...document.querySelectorAll("section[data-for] tbody tr")];
+for (const tr of tasks) {
+  const cell = tr.cells[0], id = cell.textContent.trim();
+  tr.dataset.task = id;
+  cell.innerHTML = `<label><input type="checkbox" aria-label="Done: ${id}"> ${id}</label>`;
+  const box = cell.querySelector("input");
+  box.checked = saved.done.includes(id);
+  tr.classList.toggle("done", box.checked);
+  box.addEventListener("change", () => {
+    saved.done = box.checked ? [...new Set([...saved.done, id])] : saved.done.filter((x) => x !== id);
+    tr.classList.toggle("done", box.checked); keep(); count();
+  });
+}
+
+// Rule: a section or a row marked for some roles shows for those roles only; anything unmarked always shows.
+const fits = (el, role) => role === "all" || !el.dataset.for || el.dataset.for.split(" ").includes(role);
+function show(role) {
+  saved.role = role;
+  for (const b of document.querySelectorAll("[data-role]")) b.setAttribute("aria-pressed", String(b.dataset.role === role));
+  for (const s of document.querySelectorAll("main section")) s.hidden = !fits(s, role);
+  for (const tr of tasks) tr.hidden = !fits(tr, role);
+  for (const a of document.querySelectorAll(".rail a")) { const s = document.querySelector(a.getAttribute("href")); a.hidden = !s || s.hidden; }
+  keep(); count();
+}
+function count() {
+  const shown = tasks.filter((tr) => !tr.hidden && !tr.closest("section").hidden);
+  const done = shown.filter((tr) => tr.classList.contains("done")).length;
+  document.getElementById("count").innerHTML = shown.length ? `<b>${done} of ${shown.length}</b> tasks ticked. Your ticks are kept in this browser only.` : "";
+}
+document.getElementById("pick").addEventListener("click", (e) => { const b = e.target.closest("[data-role]"); if (b) show(b.dataset.role); });
+show(document.querySelector(`[data-role="${saved.role}"]`) ? saved.role : "all");
+</script>

@@ -30,6 +30,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 ## Rules
 - The organisation comes from the signed session, never from the request. Tested: one organisation cannot see another's work orders.
 - Each endpoint needs a permission. A launch token works once and cannot be used as a session.
+- A change to the work also needs Edit of the area it belongs to (`needEdit` in `http.ts`, DECISIONS 433). What a person signs in with comes from their role, the saved roles and their own exceptions (`modules/30-privileges`).
 - A pick-up is safe to repeat. A failure is recorded in plain English and earlier work is kept. The last good time only moves forward on success.
 - Changes in the CRM after a work order exists are held for review, never applied.
 - With no `DATABASE_URL` a temporary memory store is used and the page says so.
