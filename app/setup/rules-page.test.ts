@@ -5,8 +5,10 @@
  * Who calls it: vitest. Depends on: rules-page.ts.
  */
 import { describe, expect, it } from "vitest";
-import { rulesPage } from "./rules-page";
+import { rulesPage, rulesUi } from "./rules-page";
 import type { View } from "../shared/pages";
+
+rulesUi.section = "all"; // every group on one page, as these tests read them all (DECISIONS 424)
 
 const v = (over: Record<string, unknown> = {}) => ({ graceDays: 30, requireRef: true, frameworks: [{ id: "wf-orphan", name: "Orphan <care>", assign: "auto", confirmDays: 5, urgent: false, unit: "child", cycle: "monthly", reportType: "x", unitsPerBeneficiary: 3 }], giftProjects: [{ id: "g1", name: "Aghosh", enrolAuto: true }, { id: "g2", name: "Water" }], projects: [{ id: "p1", name: "Alpha Trust", batchSize: 25 }], ...over }) as unknown as View;
 
@@ -48,7 +50,7 @@ describe("the Rules page: delivery, reporting, timing and what is not automatic 
   it("is called Rules, and opens with an at-a-glance strip that links to its groups", () => {
     expect(html).toContain("<h1>Rules</h1>");
     expect(html).toContain('class="metrics ru-glance"');
-    expect(html).toContain('href="#ru-delivery"');
+    expect(html).toContain('data-ru-section="delivery"'); // a tile opens its group (DECISIONS 424)
   });
   it("numbers the groups in the order a gift travels, with a list of them beside", () => {
     expect(html).toContain('<nav class="ru-nav" aria-label="Groups of rules">');
@@ -81,5 +83,17 @@ describe("the automatic work on the Rules page (decision 326)", () => {
   it("can be run by hand and says what the last run did", () => {
     expect(html).toContain('data-auto="run">Run now');
     expect(html).toContain("Last run 01/12/26 by Automation: Reminders and moves: 2 reminders left, 1 gift moved.");
+  });
+});
+
+describe("one group at a time (DECISIONS 424)", () => {
+  it("shows only the chosen group, and the first by default", () => {
+    rulesUi.section = "";
+    const first = rulesPage({ workOrders: [], frameworks: [] } as never);
+    expect((first.match(/class="card ru-card/g) ?? []).length).toBe(1);
+    expect(first).toContain('aria-current="true"');
+    rulesUi.section = "notyet";
+    expect(rulesPage({ workOrders: [], frameworks: [] } as never)).toContain("Not automatic yet</h2>");
+    rulesUi.section = "all";
   });
 });

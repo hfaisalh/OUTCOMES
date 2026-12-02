@@ -29,7 +29,7 @@ function glance(v: View): string {
   const fws = v.frameworks ?? [];
   const n = fws.length;
   const days = fws.map((f) => confirmDaysOf(f));
-  const tile = (value: string, label: string, to: string): string => `<a class="metric ru-tile" href="#ru-${to}"><b>${esc(value)}</b><span>${esc(label)}</span></a>`;
+  const tile = (value: string, label: string, to: string): string => `<button type="button" class="metric ru-tile" data-ru-section="${to}"><b>${esc(value)}</b><span>${esc(label)}</span></button>`;
   return `<div class="metrics ru-glance">${tile(`${fws.filter((f) => assignOf(f, undefined) === "auto").length} of ${n}`, "workflows assign by themselves", "assign")}
     ${tile(n === 0 ? "None" : Math.min(...days) === Math.max(...days) ? `${days[0]} days` : `${Math.min(...days)} to ${Math.max(...days)} days`, "for a partner to confirm", "confirm")}
     ${tile(`${v.graceDays ?? DEFAULT_GRACE} days`, "before a missed payment releases a place", "release")}
@@ -46,17 +46,31 @@ function section(s: RuleSection, n: number, side: string): string {
     <div class="ru-side"><div class="ru-side-h">You can change</div>${side}</div></div></section>`;
 }
 
+// The group of rules shown (DECISIONS 424). Lives only in the browser.
+export const rulesUi = { section: "" };
+// Rule: the listener is added only where there is a page, so the tests can import this file.
+(globalThis as { document?: Document }).document?.addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest?.("[data-ru-section]") as HTMLElement | null;
+  if (!b) return;
+  rulesUi.section = b.dataset.ruSection ?? "";
+  void import("../shell").then(({ shell }) => shell.draw());
+});
+
 export function rulesPage(v: View): string {
   const sections = automationRules({ graceDays: v.graceDays ?? DEFAULT_GRACE, renewalDays: v.renewalDays ?? DEFAULT_RENEWAL, requireRef: v.requireRef === true, payRules: v.payRules, steps: v.allocationSteps ?? normaliseSteps(undefined) });
   const side: Record<RuleSection["id"], string> = {
     reading: payRuleSettings(v), assign: assignSettings(v), confirm: confirmSettings(), allocate: allocateSettings(v), waiting: waitingSettings(v), release: releaseSettings(v), agreements: "", register: "", access: "", costs: "", lifecycle: lifecycleSettings(v),
     delivery: deliverySettings(v), reporting: reportingSettings(v), timing: timingSettings(v), automatic: automaticSettings(v),
   };
-  const nav = `<nav class="ru-nav" aria-label="Groups of rules"><ol>${sections.map((s, i) => `<li><a href="#ru-${s.id}"><span class="ru-num sm" aria-hidden="true">${i + 1}</span>${esc(s.title)}</a></li>`).join("")}<li><a href="#ru-notyet"><span class="ru-num sm off" aria-hidden="true">!</span>Not automatic yet</a></li></ol></nav>`;
+  // Rule (DECISIONS 424): one group of rules is shown at a time, chosen in the index, so the page is short; the first group opens by default.
+  const all = rulesUi.section === "all"; // every group at once, to read or print the whole set
+  const chosen = sections.some((s) => s.id === rulesUi.section) || rulesUi.section === "notyet" ? rulesUi.section : all ? "" : sections[0]?.id ?? "";
+  const navItem = (id: string, num: string, title: string, off = false) => `<li><button type="button" class="${id === chosen ? "on" : ""}" data-ru-section="${id}" aria-current="${id === chosen}"><span class="ru-num sm${off ? " off" : ""}" aria-hidden="true">${num}</span>${esc(title)}</button></li>`;
+  const nav = `<nav class="ru-nav" aria-label="Groups of rules"><ol>${sections.map((s, i) => navItem(s.id, String(i + 1), s.title)).join("")}${navItem("notyet", "!", "Not automatic yet", true)}${navItem("all", "=", "Every group at once")}</ol></nav>`;
   return `<h1>Rules</h1>
     ${introHtml(`The rules OUTCOMES follows, from a gift's payment to its report, in the order a gift travels. Each line says where it comes from. What can be changed has its control beside it; the rest is how the system is built, and changing it is a job for the developers.`)}
     ${v.message ? `<div class="note" role="status">${esc(v.message)}</div>` : ""}
     ${glance(v)}
-    <div class="ru-layout">${nav}<div class="ru-stack">${sections.map((s, i) => section(s, i + 1, side[s.id])).join("")}
-      <section class="card ru-card ru-notyet" id="ru-notyet" aria-labelledby="ru-h-notyet"><div class="ru-head"><span class="ru-num off" aria-hidden="true">!</span><div><h2 id="ru-h-notyet">Not automatic yet</h2><p class="muted">These are done by a person, or not at all, today. Say which you want as a rule and it joins the list above.</p></div></div><ul class="ru-rules">${NOT_YET.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section></div></div>`;
+    <div class="ru-layout">${nav}<div class="ru-stack">${sections.map((s, i) => (all || s.id === chosen ? section(s, i + 1, side[s.id]) : "")).join("")}
+      ${!all && chosen !== "notyet" ? "" : `<section class="card ru-card ru-notyet" id="ru-notyet" aria-labelledby="ru-h-notyet"><div class="ru-head"><span class="ru-num off" aria-hidden="true">!</span><div><h2 id="ru-h-notyet">Not automatic yet</h2><p class="muted">These are done by a person, or not at all, today. Say which you want as a rule and it joins the list above.</p></div></div><ul class="ru-rules">${NOT_YET.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>`}</div></div>`;
 }

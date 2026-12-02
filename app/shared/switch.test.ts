@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { addBeneficiary, emptyRegister } from "../../modules/07-beneficiaries/beneficiaries";
 import { registerFormHtml } from "../beneficiaries/register-form";
-import { rulesPage } from "../setup/rules-page";
+import { rulesPage, rulesUi } from "../setup/rules-page";
 import { switchHtml } from "./switch";
 import type { View } from "./pages";
 
@@ -33,6 +33,7 @@ describe("the on/off switch", () => {
     expect(html).not.toContain('type="checkbox" id="rg-priority"');
   });
   it("is how the Automation rules page shows its Priority and other on/off settings", () => {
+    rulesUi.section = "all"; // every group, so all its switches are on the page (DECISIONS 424)
     const html = rulesPage({ graceDays: 15, requireRef: false, frameworks: [{ id: "w", name: "Orphan", unit: "child", cycle: "monthly", reportType: "x", unitsPerBeneficiary: 3 }], giftProjects: [], projects: [] } as unknown as View);
     expect(html.match(/role="switch"/g)?.length).toBeGreaterThanOrEqual(3); // urgent, reassign, require ID
     expect(html).not.toMatch(/<input type="checkbox" data-wf-flag/);

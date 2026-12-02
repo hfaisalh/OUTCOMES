@@ -1700,3 +1700,6 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The platform console opens with "Across organisations": tiles with the totals (organisations, gifts to fulfil and recurring plans, the share assigned to a partner, the share complete, active partners, beneficiaries, proposals and funders, people who sign in by type) and a row an organisation with the same figures, whether it is a sandbox, and its latest sign-in.
 - Sandboxes are listed and marked, and left out of the totals.
 - Counts and dates only, never a donor, a beneficiary, a person's name or an amount: the console still never sees inside an organisation (DECISIONS 336).
+
+424. (02/12/26) Rules shows one group at a time (Faisal's review: a crowded screen becomes tabs).
+- The index down the left chooses the one group of rules shown, the first by default; the tiles at the top open their group. "Every group at once" shows the whole set, to read or print it all. The Rules page was about ten screens long; it is now one group long.
