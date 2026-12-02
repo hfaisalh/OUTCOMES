@@ -1246,3 +1246,7 @@ button.flow-label{font:inherit;font-size:12px;color:inherit;border:0;margin:0;te
 .us-sq:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (pointer:coarse){.us-sq{width:44px;height:44px}}
 .us-form [hidden]{display:none!important}.us-tabs button.on .muted{color:inherit;opacity:.85}
+/* --- A partner's screen by role (DECISIONS 421): what a role cannot do is not offered; the server refuses it too --- */
+.phome[data-role="field"] [data-action="pt-accept"],.phome[data-role="field"] [data-action="pt-refuse"],.phome[data-role="field"] [data-action^="pt-agr-"],.phome[data-role="field"] [data-action^="pt-prq-"],.phome[data-role="field"] [data-action^="pt-profile-"],
+.phome[data-role="viewer"] [data-action="pt-accept"],.phome[data-role="viewer"] [data-action="pt-refuse"],.phome[data-role="viewer"] [data-action^="pt-agr-"],.phome[data-role="viewer"] [data-action^="pt-prq-"],.phome[data-role="viewer"] [data-action^="pt-profile-"],
+.phome[data-role="viewer"] [data-action="pt-add"],.phome[data-role="viewer"] [data-action="pt-edit"],.phome[data-role="viewer"] [data-action^="pt-csv-"],.phome[data-role="viewer"] [data-action^="pt-cost-"]{display:none!important}

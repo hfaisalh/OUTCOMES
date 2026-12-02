@@ -40,7 +40,7 @@ describe("test sign-in as a partner", () => {
   it("signs in as that partner and says so", async () => {
     const r = await handleDemoLogin(req({ query: { partner: "p1" } }), d);
     expect(r.status).toBe(302);
-    expect((await handleMe(as(cookieOf(r)), d)).body).toMatchObject({ partner: "p1", perms: ["outcomes.access", "outcomes.partner"] });
+    expect((await handleMe(as(cookieOf(r)), d)).body).toMatchObject({ partner: "p1", perms: ["outcomes.access", "outcomes.partner", "outcomes.partner_field", "outcomes.partner_manage", "outcomes.partner_users"] }); // the partner's Administrator (DECISIONS 421)
   });
 
   it("does not exist where the test sign-in is off", async () => {

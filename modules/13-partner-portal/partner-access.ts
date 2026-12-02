@@ -27,3 +27,17 @@ export function partnerPermsFor(access: unknown): string[] {
   const a = partnerAccessOf(access);
   return [...PARTNER_PERMISSIONS, ...(a !== "viewer" ? [PARTNER_FIELD] : []), ...(a === "admin" ? [PARTNER_MANAGE, PARTNER_USERS] : [])];
 }
+
+// --- What each request on the partner's screen needs (DECISIONS 421) ---
+// Rule: answering (batches, agreements, price requests) and the profile need the Administrator; beneficiaries, uploads and costs need a Field officer or the Administrator; the partner's people need the Administrator; reading messages needs nothing more. "" means nothing more than being the partner.
+export function partnerActionNeeds(action: string): string {
+  if (action === "msg-read") return "";
+  if (action.startsWith("pnu-")) return PARTNER_USERS;
+  if (action.startsWith("ben-") || action.startsWith("cost-")) return PARTNER_FIELD;
+  return PARTNER_MANAGE; // profile-set, agr-*, prq-answer and the answers to batches
+}
+export const NEEDS_WORDS: Record<string, string> = {
+  [PARTNER_USERS]: "Only your administrator can manage your people.",
+  [PARTNER_FIELD]: "Your role only views. Ask your administrator.",
+  [PARTNER_MANAGE]: "Only your administrator can answer this. Ask them.",
+};

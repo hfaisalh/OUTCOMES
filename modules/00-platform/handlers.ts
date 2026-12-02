@@ -26,7 +26,7 @@ import { unpackFeed } from "../01e-crm-export-adapter/compact.js";
 import { backfillFrameworks, deriveParts, reapplyFrameworks, rerouteUnrouted, runPickup } from "./pickup.js";
 import { defaultConfig, setupOf, type OrgConfig } from "./store.js";
 import { autoCreateProjects } from "../06-projects/projects.js";
-import { PARTNER_PERMISSIONS } from "../13-partner-portal/scope.js";
+import { partnerPermsFor } from "../13-partner-portal/partner-access.js";
 import { publicOf } from "./logins.js";
 import { autoRulesOf } from "../18-automation/rules.js";
 import { featureOn } from "../20-platform/features.js";
@@ -49,7 +49,7 @@ export async function handleLaunch(req: HttpRequest, d: Deps): Promise<HttpRespo
   if (!v.ok) return text(401, EXPLAIN[v.reason]);
   if (!v.claims.perms.includes(P.access)) return text(403, "Your CRM role does not allow OUTCOMES.");
   // Rule (DECISIONS 249): a partner's sign-in never carries staff permissions, whatever the token lists.
-  if (v.claims.partner !== undefined) v.claims.perms = v.claims.perms.filter((p) => PARTNER_PERMISSIONS.includes(p));
+  if (v.claims.partner !== undefined) v.claims.perms = v.claims.perms.filter((p) => partnerPermsFor("admin").includes(p)); // Rule (DECISIONS 249, 421): a partner from the CRM keeps only partner permissions: its own two and those of its role
   // Rule: each launch token works once, so a copied link is useless.
   if (!(await d.store.useLaunchId(v.claims.jti, v.claims.exp, now))) return text(401, "The sign-in link was already used. Open OUTCOMES from the CRM again.");
   const session = signToken(d.secrets.session, sessionFrom(v.claims, d.newId(), now));
@@ -67,7 +67,7 @@ export async function handleDemoLogin(req: HttpRequest, d: Deps): Promise<HttpRe
   // Test sign-in as a partner (DECISIONS 249): /api/demo-login?partner=<partner id>. Sees only that partner's own data.
   const partner = req.query["partner"] ?? "";
   if (partner !== "") {
-    const pc: Claims = { typ: "launch", jti: d.newId(), sub: `partner-${partner}`, name: "Demo partner", org: DEMO_ORG, perms: PARTNER_PERMISSIONS, partner, iat: now, exp: now + 60 };
+    const pc: Claims = { typ: "launch", jti: d.newId(), sub: `partner-${partner}`, name: "Demo partner", org: DEMO_ORG, perms: partnerPermsFor("admin"), partner, iat: now, exp: now + 60 }; // the test partner is its Administrator (DECISIONS 421)
     const ps = signToken(d.secrets.session, sessionFrom(pc, d.newId(), now));
     return { status: 302, headers: { location: "/app/", "set-cookie": sessionCookie(ps, SESSION_SECONDS), "cache-control": "no-store" } };
   }

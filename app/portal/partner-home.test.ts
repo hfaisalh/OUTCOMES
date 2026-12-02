@@ -303,3 +303,18 @@ describe("the History tab of a partner (DECISIONS 354)", () => {
   });
 });
 
+
+describe("a partner's screen by role (DECISIONS 421)", () => {
+  it("shows the Administrator its people card, and no role line", () => {
+    const html = partnerHomeHtml({ ...slice(), role: "admin", people: [{ email: "head@trust.example", name: "Sample Head", access: "admin" }] }, "Sample Head", "v1", QUIET);
+    expect(html).toContain('data-role="admin"');
+    expect(html).toContain("Your people");
+    expect(html).not.toContain("You are signed in as");
+  });
+  it("tells a Field officer what its role does, marks the screen so answering is not offered, and gives no people card", () => {
+    const html = partnerHomeHtml({ ...slice(), role: "field" }, "Sample Field", "v1", QUIET);
+    expect(html).toContain('data-role="field"');
+    expect(html).toContain("You are signed in as <b>Field officer</b>");
+    expect(html).not.toContain("Your people");
+  });
+});

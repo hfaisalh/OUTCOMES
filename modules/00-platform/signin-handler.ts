@@ -6,6 +6,7 @@
  * Rules: an account signs in only to the organisation that holds it. A wrong email and a wrong password give the same answer. A plain form post gets redirects, a script gets JSON.
  */
 
+import { partnerPermsFor } from "../13-partner-portal/partner-access.js";
 import { addProject } from "../06-projects/structure.js";
 import { addFunder } from "../29-proposals/funders.js";
 import { emptyProposals, type Proposals } from "../29-proposals/types.js";
@@ -17,7 +18,6 @@ import { sessionCookie, sessionFrom, SESSION_SECONDS, signToken, type Claims } f
 import { defaultConfig, type OrgConfig } from "./store.js";
 import { DEMO_ORG, OWNER_ORG } from "./handlers.js";
 import { resolvedFeatures, setFeature } from "../20-platform/features.js";
-import { PARTNER_PERMISSIONS } from "../13-partner-portal/scope.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 
 const isForm = (req: HttpRequest): boolean => (req.headers["content-type"] ?? "").includes("application/x-www-form-urlencoded");
@@ -243,7 +243,7 @@ async function viewAs(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     if (c.partner !== undefined || c.funder !== undefined || !c.perms.includes(P.settings)) return json(403, { error: "Your account may not switch views." });
     const config = (await d.store.getConfig(c.org)) ?? defaultConfig();
     if (!(config.projects ?? []).some((p) => p.id === want)) return json(400, { error: "That partner was not found." });
-    next = { typ: "session", jti: d.newId(), sub: `view-${c.sub}`, name: c.name, org: c.org, perms: PARTNER_PERMISSIONS, partner: want, staff: { sub: c.sub, name: c.name, perms: c.perms, ...(c.platform ? { platform: true } : {}) }, iat: now, exp: c.exp };
+    next = { typ: "session", jti: d.newId(), sub: `view-${c.sub}`, name: c.name, org: c.org, perms: partnerPermsFor("admin"), partner: want, staff: { sub: c.sub, name: c.name, perms: c.perms, ...(c.platform ? { platform: true } : {}) }, iat: now, exp: c.exp };
   }
   return json(200, { ok: true }, { "set-cookie": sessionCookie(signToken(d.secrets.session, next), Math.max(1, c.exp - now)), "cache-control": "no-store" });
 }

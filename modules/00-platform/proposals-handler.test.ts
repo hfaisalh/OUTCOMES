@@ -56,7 +56,9 @@ describe("proposals through the server", () => {
     const reqs = (mine.body as { priceRequests: { lineId: string; price?: number }[] }).priceRequests;
     expect(reqs).toEqual([expect.objectContaining({ proposalId: "P-0001", lineId: "L1", status: "requested", qty: 10 })]);
     expect(JSON.stringify(reqs)).not.toMatch(/Sample Foundation|150/);
-    const answered = await handleOutcomes(post(cookie([P.access, "outcomes.partner"], "PRT-B"), { action: "prq-answer", id: "P-0001", lineId: "L1", price: 120 }), d);
+    // Rule (DECISIONS 421): a partner's Viewer cannot answer; its Administrator can.
+    expect((await handleOutcomes(post(cookie([P.access, "outcomes.partner"], "PRT-B"), { action: "prq-answer", id: "P-0001", lineId: "L1", price: 120 }), d)).status).toBe(403);
+    const answered = await handleOutcomes(post(cookie([P.access, "outcomes.partner", "outcomes.partner_field", "outcomes.partner_manage", "outcomes.partner_users"], "PRT-B"), { action: "prq-answer", id: "P-0001", lineId: "L1", price: 120 }), d);
     expect(answered.status).toBe(200);
     expect((answered.body as { message: string }).message).toMatch(/not an order/);
   });

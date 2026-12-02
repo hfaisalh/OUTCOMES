@@ -134,7 +134,7 @@ describe("switching between the staff view and a partner's view (DECISIONS 255)"
     const r = await switchTo(owner, "p1");
     expect(r.status).toBe(200);
     const asPartner = cookieOf(r);
-    expect((await handleMe(as(asPartner), d)).body).toMatchObject({ partner: "p1", canReturn: true, perms: ["outcomes.access", "outcomes.partner"] });
+    expect((await handleMe(as(asPartner), d)).body).toMatchObject({ partner: "p1", canReturn: true, perms: ["outcomes.access", "outcomes.partner", "outcomes.partner_field", "outcomes.partner_manage", "outcomes.partner_users"] }); // the partner's Administrator (DECISIONS 421)
     const slice = (await handleOutcomes(as(asPartner), d)).body as { beneficiaries: { name: string }[] };
     expect(slice.beneficiaries.map((b) => b.name)).toEqual(["Amina Khan"]); // only that partner's own data
     expect((await handleConfig(as(asPartner), d)).status).toBe(403); // no staff access while looking as a partner

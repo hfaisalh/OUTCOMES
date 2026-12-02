@@ -6,6 +6,8 @@
  * Rules: the partner is always the one named in the signed session, never one named in the request. A partner that no longer exists gets 404, not an empty or a full picture.
  */
 
+import { NEEDS_WORDS, PARTNER_FIELD, PARTNER_USERS, partnerActionNeeds } from "../13-partner-portal/partner-access.js";
+import { applyPartnerUserAction, partnerPeople } from "./partner-users.js";
 import { migrateGiftProjects } from "../06-projects/projects.js";
 import { emptyRegister, type Register } from "../07-beneficiaries/beneficiaries.js";
 import { emptyEnrolments, itemRulesOf } from "../07-beneficiaries/enrolments.js";
@@ -50,7 +52,22 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
   const migrated = migrateGiftProjects(config.projects ?? [], config.giftProjects ?? []);
   const body = (req.body ?? {}) as Record<string, unknown>;
   const at = new Date(d.nowMs()).toISOString();
-  if (req.method === "POST" && typeof body["action"] === "string" && body["action"].startsWith("ben-")) {
+  // Rule (DECISIONS 421): what a partner's person may do follows its role. A request its role does not allow is refused with the reason.
+  if (req.method === "POST") {
+    const needs = partnerActionNeeds(String(body["action"] ?? ""));
+    if (needs !== "" && !a.claims.perms.includes(needs)) return json(403, { error: NEEDS_WORDS[needs] ?? "Your role does not allow this." });
+  }
+  if (req.method === "POST" && typeof body["action"] === "string" && body["action"].startsWith("pnu-")) {
+    // Rule (DECISIONS 421): the partner's administrator manages the partner's own people, and only them.
+    const r = applyPartnerUserAction(config.logins ?? [], a.claims.partner as string, body);
+    if (!r) return json(400, { error: "That request is not understood." });
+    if ("error" in r) return json(400, { error: r.error });
+    const next = { ...config, logins: r.value };
+    await d.store.putConfig(a.claims.org, next);
+    try { await d.store.addChanges(a.claims.org, changesBetween(config, next, a.claims.name, String(body["action"]), at)); } catch (e) { console.error("change log not written", e); }
+    message = r.message;
+    Object.assign(config, next);
+  } else if (req.method === "POST" && typeof body["action"] === "string" && body["action"].startsWith("ben-")) {
     // Rule (DECISIONS 260): a partner adds and completes its own beneficiaries. Then admission is decided by completeness and the waiting list enrols by itself, as for any record.
     const mineProjects = migrated.giftProjects.filter((g) => g.partnerIds.includes(a.claims.partner as string));
     const names = new Map(workOrders.map((w) => [w.itemId, w.itemName]));
@@ -192,5 +209,7 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
   }
   // Rule (DECISIONS 414): the price requests sent to this partner, without the funder or any price but its own.
   const priceRequests = partnerRequests((config.proposals as Proposals | undefined) ?? emptyProposals(), a.claims.partner as string);
-  return slice ? json(200, message ? { ...slice, priceRequests, features: resolvedFeatures(config.features), message, ...(upload ? { upload } : {}) } : { ...slice, priceRequests, features: resolvedFeatures(config.features) }, { "cache-control": "no-store" }) : json(404, { error: "This partner was not found." });
+  // Rule (DECISIONS 421): the role of the person signed in, so the screen shows only what it may do; and, for the administrator, the partner's people.
+  const mine = { role: a.claims.perms.includes(PARTNER_USERS) ? "admin" : a.claims.perms.includes(PARTNER_FIELD) ? "field" : "viewer", ...(a.claims.perms.includes(PARTNER_USERS) ? { people: partnerPeople(config.logins ?? [], a.claims.partner as string) } : {}) };
+  return slice ? json(200, message ? { ...slice, priceRequests, ...mine, features: resolvedFeatures(config.features), message, ...(upload ? { upload } : {}) } : { ...slice, priceRequests, ...mine, features: resolvedFeatures(config.features) }, { "cache-control": "no-store" }) : json(404, { error: "This partner was not found." });
 }

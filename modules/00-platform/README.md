@@ -50,7 +50,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | change-log.ts | works out what a save changed, for the change log (DECISIONS 235 step 2, docs/DATABASE-REVIEW.md) |
 | dashboard-view.ts | what a person who may only see dashboards is sent (DECISIONS 379): the same records the figures are counted from, with everything that identifies a donor, a... |
 | funder-handler.ts | a funder's sign-in on /api/outcomes (DECISIONS 417) |
-| funder-users.ts | a funder managing its own people (DECISIONS 417, 421) |
+| funder-users.ts | a funder managing its own people (DECISIONS 417, 421), with the funder's roles (administrator, programmes manager, manager, compliance manager) |
 | guard.ts | two small protections for the server (DECISIONS 291): a limit on wrong sign-in tries, and a refusal of requests that change something but come from another... |
 | handlers.ts | the server's endpoints written as plain functions: a request goes in, a response comes out |
 | http.ts | the small shared pieces every endpoint uses (DECISIONS 233): the request and response shapes, the dependencies an endpoint is given, the JSON and text... |
@@ -58,8 +58,10 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | launch-token.ts | makes and checks the signed tokens used for sign-in (DECISIONS 32) |
 | logins.ts | the test sign-in accounts (DECISIONS 250) |
 | mailer.ts | the server's link to an organisation's mail (DECISIONS 357, 358): Microsoft 365 through Graph, or an SMTP server: makes a Mailer from the saved settings and... |
+| org-people.ts | a partner or a funder managing its own people (DECISIONS 417, 421) |
 | outcomes-handler.ts | the /api/outcomes endpoint (DECISIONS 233) |
 | partner-handler.ts | the partner's own slice, its answers to gifts (accept or refuse) (DECISIONS 254), and its own beneficiaries (add and complete, DECISIONS 260) (DECISIONS... |
+| partner-users.ts | a partner managing its own people (DECISIONS 421), with the partner's roles (administrator, field officer, viewer) |
 | pg-store.ts | the Store (store.ts) on a Postgres database |
 | pickup.ts | one pick-up for one organisation |
 | places-handler.ts | answers GET /api/outcomes?places=<letters> with place suggestions for the Area pickers (DECISIONS 274) |
