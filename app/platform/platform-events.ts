@@ -36,7 +36,7 @@ document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest?.("[data-plat]") as HTMLElement | null;
   if (!b) return;
   const what = b.dataset.plat;
-  if (what === "tab") { platformUi.tab = b.dataset.tab === "privileges" ? "privileges" : "orgs"; shell.draw(); if (platformUi.tab === "privileges") void loadPrivileges(); }
+  if (what === "tab") { const t = b.dataset.tab; platformUi.tab = t === "privileges" || t === "activity" ? t : "orgs"; shell.draw(); if (t === "privileges") void loadPrivileges(); else if (t === "activity") void platformLog().then((r) => { platformUi.log = r.log; shell.draw(); }).catch(fail); }
   else if (what === "new") { platformUi.invite = null; platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
   else if (what === "cancel") { platformUi.creating = false; shell.draw(); }
   else if (what === "close") { platformUi.detail = null; shell.draw(); }

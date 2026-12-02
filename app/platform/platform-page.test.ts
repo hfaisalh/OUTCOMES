@@ -33,11 +33,12 @@ describe("the platform console", () => {
     expect(html).not.toMatch(/hash/i);
   });
   it("shows the platform administrators and the platform's own activity", () => {
-    const html = platformPage(loaded({ admins: [{ email: "pat@platform.org", name: "Pat" }], log: [{ at: "2026-11-28T10:00:00Z", by: "Pat (platform)", action: "platform-feature", org: "alpha", note: "alpha: Feature automation switched off" }] }));
+    const html = platformPage(loaded({ tab: "activity", admins: [{ email: "pat@platform.org", name: "Pat" }], log: [{ at: "2026-11-28T10:00:00Z", by: "Pat (platform)", action: "platform-feature", org: "alpha", note: "alpha: Feature automation switched off" }] }));
     expect(html).toContain("pat@platform.org");
     expect(html).toContain("Pat (platform)");
     expect(html).toContain("alpha: Feature automation switched off");
     expect(html).toContain("create-account command");
+    expect(platformPage(loaded())).not.toContain("Platform activity"); // the Organisations tab ends at the organisations (decision 429)
   });
   it("says it is loading, then calm when there are none, and shows the form only when asked", () => {
     expect(platformPage(noPlatformUi())).toContain("Loading the organisations.");

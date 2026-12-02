@@ -1719,3 +1719,5 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The changes are kept once, in the platform's own place, and apply to every organisation: only the platform administrator makes them, and each is written to Platform activity. Per organisation sets can come later if an organisation asks.
 - A change reaches a person the next time they sign in, because a session carries the permissions it was given at sign-in. A person who is signed in keeps what they had until they sign out or are signed out after an hour without activity.
 - Not built yet, in this order: making a new role; a person's Access tab that says where each privilege comes from; a person's own exceptions to their role; finer privileges.
+
+429. (02/12/26) The platform console has an Activity tab (Faisal: the two tiles under the organisations were in the way). Platform activity and the platform administrators moved there, so the Organisations tab ends at the list of organisations. The activity is the record of every platform change, privileges included, so it is kept and read again each time the tab opens.

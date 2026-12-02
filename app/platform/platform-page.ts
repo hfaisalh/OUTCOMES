@@ -1,7 +1,7 @@
 /**
  * platform-page.ts
  *
- * What it does: the platform console (DECISIONS 336, 337), in two tabs (Organisations, and Privileges from DECISIONS 428), opened from the Platform settings button, for platform administrators only. It is not inside any organisation, so it shows no gift, beneficiary or donor: only the organisations with their counts, health and settings. It lists them, opens one's details (its people, its name and kind), switches a feature for one, makes a new organisation with its first administrator, shows the platform's own activity and its platform administrators, and opens an organisation.
+ * What it does: the platform console (DECISIONS 336, 337), in three tabs (Organisations, Privileges from DECISIONS 428, and Activity from DECISIONS 429), opened from the Platform settings button, for platform administrators only. It is not inside any organisation, so it shows no gift, beneficiary or donor: only the organisations with their counts, health and settings. It lists them, opens one's details (its people, its name and kind), switches a feature for one, makes a new organisation with its first administrator, shows the platform's own activity and its platform administrators, and opens an organisation.
  * Who calls it: app/main.ts, when the session is in the platform place. Depends on: the feature registry (modules/20-platform/features.ts), the switch component and the types in app/shared/api.ts. Pure: it takes the screen state and returns HTML.
  * Data flow: the buttons are handled in app/platform/platform-events.ts, which asks the server and draws again from its answer.
  * Rule: its buttons are marked data-plat and its fields plat-, never pf-, which belongs to the partner window and reacts to clicks anywhere on the page (DECISIONS 376).
@@ -21,7 +21,7 @@ import { privilegesUi } from "./privileges-ui";
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export interface Detail { id: string; people: { email: string; name: string; role: string }[]; loaded: boolean }
-export interface PlatformUi { tab: "orgs" | "privileges"; orgs: PlatformOrg[]; message: string; error: string; creating: boolean; invite: Invite | null; loaded: boolean; detail: Detail | null; log: PlatformLogEntry[]; admins: { email: string; name: string }[] }
+export interface PlatformUi { tab: "orgs" | "privileges" | "activity"; orgs: PlatformOrg[]; message: string; error: string; creating: boolean; invite: Invite | null; loaded: boolean; detail: Detail | null; log: PlatformLogEntry[]; admins: { email: string; name: string }[] }
 export const noPlatformUi = (): PlatformUi => ({ tab: "orgs", orgs: [], message: "", error: "", creating: false, invite: null, loaded: false, detail: null, log: [], admins: [] });
 
 const when = (iso: string): string => (iso === "" ? '<span class="muted">Never</span>' : esc(shortDateTime(iso)));
@@ -65,15 +65,16 @@ export function platformPage(ui: PlatformUi): string {
   const tab = (id: PlatformUi["tab"], label: string): string => `<button type="button" role="tab" aria-selected="${ui.tab === id}" class="${ui.tab === id ? "on" : ""}" data-plat="tab" data-tab="${id}">${label}</button>`;
   const head = `<h1>Platform settings</h1>
     ${introHtml(`The organisations on OUTCOMES. This is outside any organisation, so it shows no gifts, beneficiaries or donors, only counts, health and settings. Open an organisation to work in it.`)}
-    <nav class="tabs us-tabs" role="tablist" aria-label="Platform settings">${tab("orgs", "Organisations")}${tab("privileges", "Privileges")}</nav>`;
+    <nav class="tabs us-tabs" role="tablist" aria-label="Platform settings">${tab("orgs", "Organisations")}${tab("privileges", "Privileges")}${tab("activity", "Activity")}</nav>`;
   if (ui.tab === "privileges") return head + privilegesHtml(privilegesUi);
+  // Rule (DECISIONS 429): the platform's own activity and its administrators have their own tab, so the Organisations tab ends at the organisations.
+  if (ui.tab === "activity") return `${head}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}<div class="pf-two2"><section class="card" aria-labelledby="pf-lh"><h2 id="pf-lh">Platform activity</h2>${log}</section>
+      <section class="card" aria-labelledby="pf-ah"><h2 id="pf-ah">Platform administrators</h2>${ui.admins.length === 0 ? '<div class="empty">None found.</div>' : `<ul class="pf-admins">${ui.admins.map((a) => `<li><b>${esc(a.name)}</b> <span class="muted">${esc(a.email)}</span></li>`).join("")}</ul>`}<p class="muted">A platform administrator is made from a computer with the create-account command, never from this screen.</p></section></div>`;
   return `${head}
     ${ui.message ? `<div class="note" role="status">${esc(ui.message)}</div>` : ""}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
     ${ui.invite ? inviteCardHtml(ui.invite, signInLink(), "data-plat") : ""}
     ${ui.loaded ? platformDashboardHtml(ui.orgs) : ""}
     <div class="card"><div class="pf-head"><h2>Organisations <span class="muted">(${ui.orgs.length})</span></h2><button class="primary" type="button" data-plat="new">Make an organisation</button></div>
       ${!ui.loaded ? '<div class="empty">Loading the organisations.</div>' : ui.orgs.length === 0 ? '<div class="empty">No organisation yet.</div>' : `<div class="tablewrap"><table class="pf-table"><thead><tr><th>Organisation</th><th>Kind</th><th class="num">Gifts</th><th class="num">People</th><th class="num">Partners</th><th>Last CRM pick-up</th><th>Last automatic run</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${ui.orgs.map((o) => row(o, o.id === ui.detail?.id)).join("")}</tbody></table></div>`}</div>
-    ${ui.detail && open ? detail(open, ui.detail) : ""}${ui.creating ? form() : ""}
-    <div class="pf-two2"><section class="card" aria-labelledby="pf-ah"><h2 id="pf-ah">Platform administrators</h2>${ui.admins.length === 0 ? '<div class="empty">None found.</div>' : `<ul class="pf-admins">${ui.admins.map((a) => `<li><b>${esc(a.name)}</b> <span class="muted">${esc(a.email)}</span></li>`).join("")}</ul>`}<p class="muted">A platform administrator is made from a computer with the create-account command, never from this screen.</p></section>
-      <section class="card" aria-labelledby="pf-lh"><h2 id="pf-lh">Platform activity</h2>${log}</section></div>`;
+    ${ui.detail && open ? detail(open, ui.detail) : ""}${ui.creating ? form() : ""}`;
 }

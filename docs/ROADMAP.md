@@ -47,6 +47,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | U5 | Partner list metrics in the one-line rows | Small | Built 02/12/26: gifts, to answer, late, complete, people |
 | U6 | OUTCOMES administrator dashboard across organisations | Medium | Built 02/12/26 (DECISIONS 423): totals and a row an organisation, counts and dates only |
 | U7 | Privileges, step 1: a role is a set of privileges, changed on the Privileges tab of the platform console | Medium | Built 02/12/26 (DECISIONS 428): the three account types, one row a role, a role opened in place, an explanation on each privilege; the 11 privileges the server enforces today |
+| U7b | Platform console: Activity tab for the platform's activity and administrators (DECISIONS 429) | Small | Built 02/12/26 |
 | U8 | Privileges, next: make a new role; a person's Access tab with where each privilege comes from; a person's own exceptions; finer privileges (see, change and delete per kind of record), each added with its server check | Large, in steps | Not built. Users still shows each role's usual description after a change |
 | PR9 | Funders sign in with their CRM credentials | Small | Waits for the CRM |
 | PR7 | Connect the CRM: B2B gift type to proposal payments; funders, catalogues and proposals read from the CRM | Small | Waits for the CRM developer |
