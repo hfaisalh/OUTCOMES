@@ -1804,10 +1804,17 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Rule: the short code must be typed to confirm, and the server checks it again.
 - A sandbox that is the super partner of the one being deleted can go in the same step (ticked by default), so a whole test world is removed at once. A production organisation linked the same way is never touched. Every super partner link into or out of a deleted sandbox is removed.
 - The deletion is written to the platform's Activity with who did it. It cannot be undone.
-- Tested by the server tests and by a click-through on this machine over a throwaway store. Not yet run on the live database.
+- Tested by the server tests, by a click-through on this machine, and on the live site on 02/12/26: Test world 1 and its super partner's sandbox were deleted from the console, their link went, and a production organisation offered no Delete.
 
 441. (02/12/26) One Organisations table on the platform console (Faisal: can these two tables not be merged in one).
 - The figures table (Across organisations) and the list of organisations were two tables with the same rows. They are now one: the organisation with its Sandbox or Production mark, Gifts, Assigned, Complete, Partners, Beneficiaries, Proposals, People, Last sign-in, Last CRM pick-up, then Details and Open.
 - The eight total tiles stay above it. Sandboxes are still left out of the totals; the explanation is on the small "i" beside the heading.
 - "Last automatic run" moved into an organisation's Details, to keep the table to one screen width.
+
+442. (02/12/26) The click-through of a test world on the live site, in Faisal's browser, and what it found.
+- Passed, with no error in the browser: the one Organisations table, the Links and Activity tabs, and in the funding sandbox Gifts, Proposals, Projects, Partners, Beneficiaries, Outcomes, Assignment, Confirmation (with the Delegated mark), Dashboard, Users and Roles, and the super partner note on the partner's profile. In the super partner's sandbox: its name under the logo, "Sent to you", and Delegate, which added the gifts to its own list.
+- Passed: deleting. Without the short code nothing was deleted; with it both sandboxes left the list, the link left the Links tab, and the deletion is in Activity. MWF Rehearsal, a production organisation, offered no Delete.
+- Put right: a refused delete said why at the top of the page, out of sight. It now says so beside the Delete button.
+- Still open: Projects in a test world lists two sets, seven from the gifts marked "Needs set-up" beside four sample projects that are ready; the footer's CRM wording in a sandbox; the sample partner named like the super partner; no mark on delegated gifts in the super partner's Gifts list.
+- Not tested: signing in as a sample person (a password is the person's own to choose), the Switch button, a funder's view, and phone widths.
 

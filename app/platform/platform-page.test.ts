@@ -96,3 +96,11 @@ describe("the invitation for a new organisation's administrator (decision 377)",
     expect(html).toContain("The totals leave sandboxes out.");
   });
 });
+
+describe("a refused delete", () => {
+  it("says why beside the Delete button, where the person is looking", () => {
+    const org = { id: "world1", name: "Test world 1", kind: "test", gifts: 0, users: 0, partners: 0, features: {}, lastPickup: "", lastRun: "" };
+    const html = platformPage({ ...noPlatformUi(), loaded: true, orgs: [org] as never, detail: { id: "world1", loaded: true, people: [], delError: "Type the short code (world1) to confirm." } });
+    expect(html.slice(html.indexOf("Delete this sandbox"))).toContain("Type the short code (world1) to confirm.");
+  });
+});
