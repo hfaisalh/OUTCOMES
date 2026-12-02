@@ -102,7 +102,7 @@ export type FunderScreen = import("../../modules/29-proposals/funder-view").Fund
 export const loadFunder = () => call<FunderScreen>("/api/outcomes");
 export const funderAnswer = (body: Record<string, unknown>) => call<FunderScreen>("/api/outcomes", { method: "POST", body });
 // Switch between the staff view and a partner's view, for testing (DECISIONS 255). An empty id goes back to staff.
-export interface PlatformOrg { id: string; name: string; kind: "production" | "test"; gifts: number; users: number; partners: number; features: Record<string, boolean>; lastPickup: string; lastRun: string }
+export interface PlatformOrg { id: string; name: string; kind: "production" | "test"; gifts: number; users: number; partners: number; features: Record<string, boolean>; lastPickup: string; lastRun: string; metrics?: import("../../modules/20-platform/org-metrics").OrgMetrics }
 export interface PlatformLogEntry { at: string; by: string; action: string; org: string; note: string }
 const platformCall = <T>(body: Record<string, unknown>) => call<T>("/api/owner-login", { method: "POST", body });
 export const platformOrgs = () => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-orgs" });

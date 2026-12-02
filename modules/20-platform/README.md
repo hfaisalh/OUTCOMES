@@ -23,4 +23,5 @@
 | File | What it holds |
 |---|---|
 | features.ts | the feature switches of each organisation (DECISIONS 332) |
+| org-metrics.ts | the figures of one organisation for the OUTCOMES administrator's dashboard (DECISIONS 423): its gifts, how many are assigned and complete, its partners,... |
 <!-- files:end -->

@@ -1695,3 +1695,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The gift journey tiles no longer carry a line saying what each stage means: it is the tile's hover and screen-reader text, so the tiles are short. The rings are smaller.
 - Each benefit's journey: the Late column shows the number (with the clock), not the word "late" again.
 - The river chart spreads over the full width of the page, with "Orders won each month" below it, and has a fourth stage: how it is paid, benefit, partner (the five largest, the rest folded into Other partners, and No partner yet), where it stands now. Its labels are smaller, its headings sit over their columns, and it is taller.
+
+423. (02/12/26) The OUTCOMES administrator's dashboard across organisations (roadmap U6).
+- The platform console opens with "Across organisations": tiles with the totals (organisations, gifts to fulfil and recurring plans, the share assigned to a partner, the share complete, active partners, beneficiaries, proposals and funders, people who sign in by type) and a row an organisation with the same figures, whether it is a sandbox, and its latest sign-in.
+- Sandboxes are listed and marked, and left out of the totals.
+- Counts and dates only, never a donor, a beneficiary, a person's name or an amount: the console still never sees inside an organisation (DECISIONS 336).

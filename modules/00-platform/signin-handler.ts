@@ -6,6 +6,7 @@
  * Rules: an account signs in only to the organisation that holds it. A wrong email and a wrong password give the same answer. A plain form post gets redirects, a script gets JSON.
  */
 
+import { orgMetrics } from "../20-platform/org-metrics.js";
 import { partnerPermsFor } from "../13-partner-portal/partner-access.js";
 import { addProject } from "../06-projects/structure.js";
 import { addFunder } from "../29-proposals/funders.js";
@@ -167,7 +168,10 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     for (const org of (await d.store.listOrgs()).filter((o) => o !== PLATFORM_ORG)) {
       const cfg = await d.store.getConfig(org);
       const run = await d.store.getRun(org).catch(() => undefined);
-      out.push({ id: org, name: cfg?.orgName ?? org, kind: cfg?.orgKind ?? "production", gifts: (await d.store.listWorkOrders(org)).length, users: (cfg?.logins ?? []).length, partners: (cfg?.projects ?? []).length, features: resolvedFeatures(cfg?.features), lastPickup: run?.lastSuccessAt ?? "", lastRun: cfg?.autoLast?.at ?? "" });
+      const wos = await d.store.listWorkOrders(org);
+      // Rule (DECISIONS 423): the OUTCOMES administrator's dashboard: counts and dates only, never a person or an amount.
+      const metrics = orgMetrics({ workOrders: wos, ...(cfg?.assignments ? { assignments: cfg.assignments } : {}), ...(cfg?.progress ? { progress: cfg.progress as never } : {}), projects: cfg?.projects ?? [], ...(cfg?.beneficiaries ? { beneficiaries: cfg.beneficiaries } : {}), ...(cfg?.proposals ? { proposals: cfg.proposals } : {}), logins: cfg?.logins ?? [] });
+      out.push({ id: org, name: cfg?.orgName ?? org, kind: cfg?.orgKind ?? "production", gifts: wos.length, users: (cfg?.logins ?? []).length, partners: (cfg?.projects ?? []).length, features: resolvedFeatures(cfg?.features), lastPickup: run?.lastSuccessAt ?? "", lastRun: cfg?.autoLast?.at ?? "", metrics });
     }
     return out;
   };

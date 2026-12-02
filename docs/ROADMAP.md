@@ -43,7 +43,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | U3 | Partners manage their own people; partner roles enforced on the partner's screen | Medium | Built 02/12/26 |
 | U4 | Funders list with profile tabs in Proposals (details, price list, proposals, people) | Medium | Built 02/12/26 |
 | U5 | Partner list metrics in the one-line rows | Small | Built 02/12/26: gifts, to answer, late, complete, people |
-| U6 | OUTCOMES administrator dashboard across organisations | Large | Later |
+| U6 | OUTCOMES administrator dashboard across organisations | Medium | Built 02/12/26 (DECISIONS 423): totals and a row an organisation, counts and dates only |
 | PR9 | Funders sign in with their CRM credentials | Small | Waits for the CRM |
 | PR7 | Connect the CRM: B2B gift type to proposal payments; funders, catalogues and proposals read from the CRM | Small | Waits for the CRM developer |
 
