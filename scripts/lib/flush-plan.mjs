@@ -17,6 +17,7 @@ export const CLEAR_TABLES = ["work_orders", "review", "runs", "audits", "triage"
 export const KEEP_KEYS = [
   "version", "categories", "itemMap", "frameworks", "itemFramework", "itemCatalogue", "sfChoices", "payRules", "kindFeatures", "orgName", "orgKind", "features", "autoRules", "itemTimelines", "itemUnits", "itemKinds", "itemIcons",
   "allocationSteps", "outcomeTypes", "partnerTypes", "partnerFields", "requireRef", "allocationPrefix", "templates", "email", "renewalDays", "graceDays", "logins", "usesFrameworks", "feed", "crm",
+  "privileges", // what each role holds (DECISIONS 428): a setting, kept
   "bufferMonths", // an older number setting that no code reads now: kept, since it is a setting and not a record
 ];
 export const CLEAR_KEYS = ["donorMatches", 

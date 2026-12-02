@@ -7,6 +7,7 @@
  * Rules:
  * - Rule: a funder's sign-in holds only funder permissions and the id of its one funder. It never reaches a staff page or another funder's proposals.
  * - Rule: every role sees the same: the funder's own proposals, their progress and the reports of their beneficiaries and outcomes, as a donor sees them. Never the partners, their prices or MWF's margin.
+ * - Rule (DECISIONS 428): these are each role's usual permissions; the OUTCOMES administrator may change what a role other than the Administrator holds (modules/30-privileges).
  * - Rule: an older role name is read as its new one (approver as Programmes manager, viewer as Compliance manager), so no account needs changing.
  */
 

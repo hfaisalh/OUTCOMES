@@ -19,6 +19,7 @@ import { sessionCookie, sessionFrom, SESSION_SECONDS, signToken, type Claims } f
 import { defaultConfig, type OrgConfig } from "./store.js";
 import { DEMO_ORG, OWNER_ORG } from "./handlers.js";
 import { resolvedFeatures, setFeature } from "../20-platform/features.js";
+import { privilegesApi } from "./privileges-handler.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 
 const isForm = (req: HttpRequest): boolean => (req.headers["content-type"] ?? "").includes("application/x-www-form-urlencoded");
@@ -95,11 +96,12 @@ async function signInWithAccount(req: HttpRequest, d: Deps): Promise<HttpRespons
   // Rule (DECISIONS 333): the platform administrators are looked for first, then every organisation, so everyone signs in on this one screen. The demo organisation is only looked at when the test sign-in is on.
   const known = (await d.store.listOrgs()).filter((o) => o !== PLATFORM_ORG && (o !== DEMO_ORG || d.demoLogin));
   const orgs = [PLATFORM_ORG, ...new Set([OWNER_ORG, ...known])];
+  const privileges = (await d.store.getConfig(PLATFORM_ORG))?.privileges; // Rule (DECISIONS 428): what each role holds is read at sign-in
   for (const org of orgs) {
     const config = await d.store.getConfig(org);
     const login = findLogin(config?.logins ?? [], b["email"], b["password"]);
     if (!login) continue;
-    const parts0 = sessionPartsFor(login);
+    const parts0 = sessionPartsFor(login, privileges);
     if ((parts0.platform === true) !== (org === PLATFORM_ORG)) continue; // Rule: only the reserved platform place makes a platform administrator, and nothing else is kept there
     signInLimit.clear(addr);
     accountLimit.clear(acct);
@@ -176,6 +178,7 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     return out;
   };
   if (b["action"] === "platform-orgs") return json(200, { orgs: await summaries() });
+  if (typeof b["action"] === "string" && b["action"].startsWith("platform-privilege")) return privilegesApi(b, d, (note) => log(PLATFORM_ORG, "platform-privileges", note));
   // The platform's own activity, newest first, and the platform administrators (names and emails only, never a password or hash).
   if (b["action"] === "platform-log") return json(200, { log: (await d.store.listChanges(PLATFORM_ORG, 40)).map((e) => ({ at: e.at, by: e.by, action: e.action, org: e.key, note: String((e.record as { note?: unknown })?.note ?? "") })) });
   if (b["action"] === "platform-admins") return json(200, { admins: ((await d.store.getConfig(PLATFORM_ORG))?.logins ?? []).map((l) => ({ email: l.email, name: l.name })) });

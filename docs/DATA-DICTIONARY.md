@@ -20,6 +20,8 @@ What each field means. Names are generic and say what a thing means (DECISIONS 2
 | Proposal | What a funder agrees to pay for: items from its own price list (catalogue), quantities, payment terms. Changed only by amendments the funder approves (DECISIONS 414) | Proposal, grant |
 | Payment term (tranche) | One expected payment of a proposal and exactly what it releases (units, or months of a living line) | Instalment of a grant |
 | Account type | Organisation, Partner or Funder: who a person signs in for. Each type has its own roles (DECISIONS 421) | User type |
+| Privilege | One thing a person may be allowed to do, always a permission the server checks. It belongs to one account type (DECISIONS 428) | Permission |
+| Role | A named set of privileges of one account type. The OUTCOMES administrator can change what a role holds; the Administrator always holds everything (DECISIONS 428) | Permission set |
 
 ## Transaction fields
 

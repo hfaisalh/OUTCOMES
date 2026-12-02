@@ -7,6 +7,7 @@
  * Who calls it: the owner test sign-in (handlers.ts), the demo (app/demo-data.ts) and the sign-in screen (app/signin-page.ts).
  * Depends on: the permission names in app/menu.ts. Pure: no database, no screen.
  *
+ * Rule (DECISIONS 428): these are each role's usual permissions. The OUTCOMES administrator may change what a role holds (modules/30-privileges), and that is what a person signs in with.
  * Rule: a role is only a named set of permissions. What a person may do is always decided by the permissions, never by the role's name.
  */
 

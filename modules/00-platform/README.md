@@ -65,6 +65,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | pg-store.ts | the Store (store.ts) on a Postgres database |
 | pickup.ts | one pick-up for one organisation |
 | places-handler.ts | answers GET /api/outcomes?places=<letters> with place suggestions for the Area pickers (DECISIONS 274) |
+| privileges-handler.ts | the server side of the Privileges screen of the platform console (DECISIONS 428): reads the roles whose privileges were changed, and applies one change (a... |
 | record-tables.ts | the pure rules for keeping records in their own tables (DECISIONS 237) |
 | report-cookie.ts | the small signed cookie that remembers, for an hour, that a donor got into a report (DECISIONS 355) |
 | report-handler.ts | the public report page (DECISIONS 355) |

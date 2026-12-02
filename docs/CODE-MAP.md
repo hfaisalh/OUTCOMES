@@ -30,6 +30,7 @@ The same pure rules run in the browser in demo mode (`app/outcomes/demo-change.t
 | 20-platform, 21-standards | Features and organisations; the tests that keep the code tidy |
 | 22 to 27 | Templates, outbox, history, report page, senders, email |
 | 28-salesforce-import | The Salesforce preset. Salesforce names belong here, not in the core |
+| 30-privileges | Roles as sets of privileges: the catalogue of privileges by account type, what each role holds now, what a person signs in with, and the changes the OUTCOMES administrator can make |
 | 29-proposals | B2B funding: funders and price lists, proposals with add-only lines and amendments, payment terms, price requests, the release protocol, close-out, the funder's own view and roles, the sandbox funder scenarios |
 
 ## Screens (`app/`)

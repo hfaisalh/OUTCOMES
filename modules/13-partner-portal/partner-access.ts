@@ -5,6 +5,7 @@
  * Who calls it: modules/00-platform/logins.ts (the permissions a partner account signs in with), account-types.ts, the partner handler and the partner's screen. Depends on: scope.ts (the partner permissions). Pure.
  *
  * Rule: a partner account made before roles existed is an Administrator, so nobody loses what they could do.
+ * Rule (DECISIONS 428): these are each role's usual permissions; the OUTCOMES administrator may change what the Field officer and the Viewer hold (modules/30-privileges).
  */
 
 import { PARTNER_PERMISSIONS } from "./scope.js";

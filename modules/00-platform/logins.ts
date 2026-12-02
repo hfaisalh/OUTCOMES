@@ -11,9 +11,10 @@
 
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { PERMISSIONS as P } from "../../app/menu.js";
-import { roleById, ROLES } from "./roles.js";
-import { FUNDER_ROLE, funderAccessOf, funderPermsFor, isFunderAccess } from "../29-proposals/funder-access.js";
-import { isPartnerAccess, partnerAccessOf, partnerPermsFor } from "../13-partner-portal/partner-access.js";
+import { ROLES } from "./roles.js";
+import { FUNDER_ROLE, funderAccessOf, isFunderAccess } from "../29-proposals/funder-access.js";
+import { isPartnerAccess, partnerAccessOf } from "../13-partner-portal/partner-access.js";
+import { permsFor, type SavedPrivileges } from "../30-privileges/role-sets.js";
 
 // --- Types ---
 export interface Login {
@@ -93,14 +94,15 @@ export function findLogin(existing: Login[], email: unknown, password: unknown):
   return l && ok && isActive(l) ? l : undefined; // Rule (DECISIONS 338): a switched-off account answers exactly like a wrong password
 }
 
-// What the account holds when signed in. Partner: only the partner's own permissions and its id. Staff: the example role's permissions.
-export function sessionPartsFor(l: Login): { perms: string[]; partner?: string; funder?: string; platform?: true } {
+// What the account holds when signed in. Partner: only the partner's own permissions and its id. Staff: the role's permissions.
+// Rule (DECISIONS 428): a role is a set of privileges the OUTCOMES administrator may have changed; `saved` is those changes, read from the platform's own place at sign-in.
+export function sessionPartsFor(l: Login, saved?: SavedPrivileges): { perms: string[]; partner?: string; funder?: string; platform?: true } {
   // Rule (DECISIONS 333): a platform administrator holds every permission and may switch organisation; it is checked by the account being in the reserved platform place, not by what the role says.
   if (l.role === PLATFORM_ROLE) return { perms: Object.values(P), platform: true };
   // Rule (DECISIONS 417): a funder account holds only the funder permissions of its level, and its funder's id.
-  if (l.role === FUNDER_ROLE && l.funderId) return { perms: funderPermsFor(l.access ?? "", P.access), funder: l.funderId };
+  if (l.role === FUNDER_ROLE && l.funderId) return { perms: permsFor("funder", l.access, saved), funder: l.funderId };
   // Rule (DECISIONS 421): a partner account holds the partner's own permissions plus what its role adds.
-  return l.role === PARTNER_ROLE && l.partnerId ? { perms: partnerPermsFor(l.access), partner: l.partnerId } : { perms: roleById(l.role).permissions };
+  return l.role === PARTNER_ROLE && l.partnerId ? { perms: permsFor("partner", l.access, saved), partner: l.partnerId } : { perms: permsFor("organisation", l.role, saved) };
 }
 
 // --- Managing the accounts of an organisation (DECISIONS 338) ---

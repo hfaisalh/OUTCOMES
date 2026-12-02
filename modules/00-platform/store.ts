@@ -88,6 +88,7 @@ export interface OrgConfig {
   graceDays?: number; // days a payment may be unpaid after it was due before the place may be released, default 15 (DECISIONS 74)
   projects?: Project[]; // the projects, each with the structure it defines (DECISIONS 65)
   nodes?: Node[]; // the places in those structures
+  privileges?: import("../30-privileges/role-sets.js").SavedPrivileges; // the roles whose privileges the OUTCOMES administrator changed (DECISIONS 428). Kept only in the platform's own place, and it applies to every organisation
   logins?: Login[]; // the test sign-in accounts (DECISIONS 250), with passwords kept only as hashes. Never returned to a page and not part of the change log
   usesFrameworks: boolean;
   feed: FeedConfig;

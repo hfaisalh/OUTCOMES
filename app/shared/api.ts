@@ -15,6 +15,7 @@ import type { Place } from "../../modules/14-locations/locations";
 import type { GiftProject, Node, Project } from "../../modules/06-projects/projects";
 import type { ReviewItem, WorkOrder } from "../../modules/01c-crm-connector/work-orders";
 import type { RunInfo } from "../../modules/00-platform/store";
+import type { SavedPrivileges } from "../../modules/30-privileges/role-sets";
 import type { AttentionItem } from "../../modules/04-triage/triage";
 import type { AuditRecord } from "../../modules/01f-batch-audit/audit";
 import type { CompactFeed } from "../../modules/01e-crm-export-adapter/compact";
@@ -111,6 +112,9 @@ export const platformAdmins = () => platformCall<{ admins: { email: string; name
 export const platformPeople = (org: string) => platformCall<{ people: { email: string; name: string; role: string }[] }>({ action: "platform-people", org });
 export const platformUpdateOrg = (org: string, name: string, kind: string) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-update-org", org, name, kind });
 export const platformCreateOrg = (body: Record<string, unknown>) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-create-org", ...body });
+// The Privileges tab (DECISIONS 428): the roles whose privileges were changed, and one change to a role.
+export const platformPrivileges = () => platformCall<{ saved: SavedPrivileges }>({ action: "platform-privileges" });
+export const platformPrivilegeChange = (body: Record<string, unknown>) => platformCall<{ saved: SavedPrivileges }>({ action: "platform-privilege-change", ...body });
 export const platformFeature = (org: string, id: string, on: boolean) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-feature", org, id, on });
 export const userAction = (body: Record<string, unknown>) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body });
 export const changePassword = (current: string, next: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "password-change", current, next } });

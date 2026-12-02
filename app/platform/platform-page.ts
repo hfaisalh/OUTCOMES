@@ -1,7 +1,7 @@
 /**
  * platform-page.ts
  *
- * What it does: the platform console (DECISIONS 336, 337), opened from the Platform settings button, for platform administrators only. It is not inside any organisation, so it shows no gift, beneficiary or donor: only the organisations with their counts, health and settings. It lists them, opens one's details (its people, its name and kind), switches a feature for one, makes a new organisation with its first administrator, shows the platform's own activity and its platform administrators, and opens an organisation.
+ * What it does: the platform console (DECISIONS 336, 337), in two tabs (Organisations, and Privileges from DECISIONS 428), opened from the Platform settings button, for platform administrators only. It is not inside any organisation, so it shows no gift, beneficiary or donor: only the organisations with their counts, health and settings. It lists them, opens one's details (its people, its name and kind), switches a feature for one, makes a new organisation with its first administrator, shows the platform's own activity and its platform administrators, and opens an organisation.
  * Who calls it: app/main.ts, when the session is in the platform place. Depends on: the feature registry (modules/20-platform/features.ts), the switch component and the types in app/shared/api.ts. Pure: it takes the screen state and returns HTML.
  * Data flow: the buttons are handled in app/platform/platform-events.ts, which asks the server and draws again from its answer.
  * Rule: its buttons are marked data-plat and its fields plat-, never pf-, which belongs to the partner window and reacts to clicks anywhere on the page (DECISIONS 376).
@@ -16,11 +16,13 @@ import { inviteCardHtml, type Invite } from "../users/invite";
 import { signInLink } from "../users/users-page";
 import { switchHtml } from "../shared/switch";
 import { platformDashboardHtml } from "./platform-dashboard";
+import { privilegesHtml } from "./privileges-page";
+import { privilegesUi } from "./privileges-ui";
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export interface Detail { id: string; people: { email: string; name: string; role: string }[]; loaded: boolean }
-export interface PlatformUi { orgs: PlatformOrg[]; message: string; error: string; creating: boolean; invite: Invite | null; loaded: boolean; detail: Detail | null; log: PlatformLogEntry[]; admins: { email: string; name: string }[] }
-export const noPlatformUi = (): PlatformUi => ({ orgs: [], message: "", error: "", creating: false, invite: null, loaded: false, detail: null, log: [], admins: [] });
+export interface PlatformUi { tab: "orgs" | "privileges"; orgs: PlatformOrg[]; message: string; error: string; creating: boolean; invite: Invite | null; loaded: boolean; detail: Detail | null; log: PlatformLogEntry[]; admins: { email: string; name: string }[] }
+export const noPlatformUi = (): PlatformUi => ({ tab: "orgs", orgs: [], message: "", error: "", creating: false, invite: null, loaded: false, detail: null, log: [], admins: [] });
 
 const when = (iso: string): string => (iso === "" ? '<span class="muted">Never</span>' : esc(shortDateTime(iso)));
 const names = (o: PlatformOrg): string => `<b>${esc(o.name)}</b>${o.name === o.id ? "" : `<div class="muted">${esc(o.id)}</div>`}`;
@@ -59,8 +61,13 @@ const form = (): string => `<form class="card pf-form" data-plat="create-form" a
 export function platformPage(ui: PlatformUi): string {
   const open = ui.detail ? ui.orgs.find((o) => o.id === ui.detail?.id) : undefined;
   const log = ui.log.length === 0 ? '<div class="empty">No platform activity yet.</div>' : `<ul class="pf-log">${ui.log.map((e) => `<li><span class="muted">${esc(shortDateTime(e.at))}</span> <b>${esc(e.by)}</b> ${esc(e.note)}</li>`).join("")}</ul>`;
-  return `<h1>Platform settings</h1>
+  // The two tabs of the console (DECISIONS 428): the organisations, and what each role can do.
+  const tab = (id: PlatformUi["tab"], label: string): string => `<button type="button" role="tab" aria-selected="${ui.tab === id}" class="${ui.tab === id ? "on" : ""}" data-plat="tab" data-tab="${id}">${label}</button>`;
+  const head = `<h1>Platform settings</h1>
     ${introHtml(`The organisations on OUTCOMES. This is outside any organisation, so it shows no gifts, beneficiaries or donors, only counts, health and settings. Open an organisation to work in it.`)}
+    <nav class="tabs us-tabs" role="tablist" aria-label="Platform settings">${tab("orgs", "Organisations")}${tab("privileges", "Privileges")}</nav>`;
+  if (ui.tab === "privileges") return head + privilegesHtml(privilegesUi);
+  return `${head}
     ${ui.message ? `<div class="note" role="status">${esc(ui.message)}</div>` : ""}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
     ${ui.invite ? inviteCardHtml(ui.invite, signInLink(), "data-plat") : ""}
     ${ui.loaded ? platformDashboardHtml(ui.orgs) : ""}

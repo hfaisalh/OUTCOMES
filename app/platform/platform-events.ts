@@ -9,6 +9,7 @@
 import { platformAdmins, platformCreateOrg, platformFeature, platformLog, platformOrgs, platformPeople, platformUpdateOrg } from "./../shared/api";
 import { shell } from "../shell";
 import { noPlatformUi } from "./platform-page";
+import { loadPrivileges } from "./privileges-events";
 
 export const platformUi = noPlatformUi();
 const fail = (e: unknown): void => { platformUi.error = e instanceof Error ? e.message : "That did not work."; platformUi.message = ""; shell.draw(); };
@@ -35,7 +36,8 @@ document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest?.("[data-plat]") as HTMLElement | null;
   if (!b) return;
   const what = b.dataset.plat;
-  if (what === "new") { platformUi.invite = null; platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
+  if (what === "tab") { platformUi.tab = b.dataset.tab === "privileges" ? "privileges" : "orgs"; shell.draw(); if (platformUi.tab === "privileges") void loadPrivileges(); }
+  else if (what === "new") { platformUi.invite = null; platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
   else if (what === "cancel") { platformUi.creating = false; shell.draw(); }
   else if (what === "close") { platformUi.detail = null; shell.draw(); }
   else if (what === "details") {
