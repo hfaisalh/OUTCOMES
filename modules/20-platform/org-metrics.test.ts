@@ -37,6 +37,6 @@ describe("the dashboard", () => {
     const html = platformDashboardHtml([{ id: "a", name: "Live Org", kind: "production", metrics: m } as never, { id: "b", name: "Test Org", kind: "test", metrics: m } as never]);
     expect(html).toContain("1 sandbox not counted");
     expect(html).toContain('Test Org</b> <span class="pill unrouted">Sandbox</span>');
-    expect(html).toMatch(/<b>2<\/b><span>gifts to fulfil/);
+    expect(html).toMatch(/title="Gifts to fulfil, [^"]*"><b>2<\/b><span>Gifts<\/span>/); // one or two words on the tile, the detail on hover (decision 432)
   });
 });
