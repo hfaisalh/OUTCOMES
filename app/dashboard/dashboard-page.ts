@@ -21,16 +21,17 @@ const pctOf = (n: number, of: number): string => (of <= 0 ? "" : `${Math.round((
 
 // --- The journey ---
 function stageHtml(s: Stage, n: number, in30: number): string {
-  const head = s.id === "in" ? `<b class="dash-stage-big">${in30.toLocaleString("en-GB")}</b>` : ringHtml(s.pct, 76, `${s.title}: ${s.pct === null ? "no data yet" : `${s.pct} percent`}`);
+  const head = s.id === "in" ? `<b class="dash-stage-big">${in30.toLocaleString("en-GB")}</b>` : ringHtml(s.pct, 62, `${s.title}: ${s.pct === null ? "no data yet" : `${s.pct} percent`}`);
   const line = s.id === "in" ? "in the last 30 days" : s.pct === null ? "no data yet" : `${s.done.toLocaleString("en-GB")} of ${s.of.toLocaleString("en-GB")}`;
-  return `<button type="button" class="dash-stage dash-link" data-page="${esc(s.page)}"><span class="dash-stage-n">${n}</span>${head}<b class="dash-stage-t">${esc(s.title)}</b><span class="dash-stage-r">${esc(s.rule)}</span><span class="dash-stage-c">${esc(line)}</span>${s.late > 0 ? `<span class="dash-pill dash-pill-bad">${dashIcon("clock", 12)}${s.late} late</span>` : ""}</button>`;
+  // Rule (DECISIONS 422): what a stage means is its hover and screen-reader text, not a line on the tile, so the tiles stay short.
+  return `<button type="button" class="dash-stage dash-link" data-page="${esc(s.page)}" title="${esc(s.rule)}" aria-description="${esc(s.rule)}"><span class="dash-stage-n">${n}</span>${head}<b class="dash-stage-t">${esc(s.title)}</b><span class="dash-stage-c">${esc(line)}</span>${s.late > 0 ? `<span class="dash-pill dash-pill-bad">${dashIcon("clock", 12)}${s.late} late</span>` : ""}</button>`;
 }
 function journeyCard(d: DashData): string {
   const score = d.score === null ? "–" : `${d.score}%`;
   const hasData = d.stages.some((s) => s.pct !== null);
   return `<section class="dash-card dash-journey" aria-labelledby="dj-h"><h2 id="dj-h" class="dash-h2">Gift journey: payment to delivered outcome</h2>
     <p class="muted dash-intro">${hasData ? "How much of each promise to donors and beneficiaries is done, stage by stage. Click a stage to see the work behind it." : "Nothing has reached the first stage yet. Bring gifts in and assign them, and the stages fill in."}</p>
-    <div class="dash-journey-body"><div class="dash-score" title="The average of the stages that have something to measure">${ringHtml(d.score, 150, `Fulfilment score ${score}`)}<span class="dash-score-t">fulfilment score</span></div>
+    <div class="dash-journey-body"><div class="dash-score" title="The average of the stages that have something to measure">${ringHtml(d.score, 124, `Fulfilment score ${score}`)}<span class="dash-score-t">fulfilment score</span></div>
     <div class="dash-stages">${d.stages.map((s, i) => stageHtml(s, i + 1, d.counts.paymentsIn30)).join("")}</div></div></section>`;
 }
 
@@ -52,7 +53,7 @@ function cell(s: Stage): string {
   return `<td class="dash-mini" title="${s.done.toLocaleString("en-GB")} of ${s.of.toLocaleString("en-GB")}"><span class="dash-mbar" aria-hidden="true"><i style="width:${s.pct}%"></i></span><span class="dash-mpct">${s.pct}%</span></td>`;
 }
 function benefitJourney(d: DashData): string {
-  const rows = d.benefits.slice(0, 25).map((b) => `<tr><th scope="row"><span class="dash-bname">${b.icon}<span>${esc(b.name)}</span></span></th><td class="num">${b.gifts.toLocaleString("en-GB")}</td>${["assigned", "confirmed", "allocated", "delivered", "reviewed", "complete"].map((id) => cell(b.stages.find((s) => s.id === id) as Stage)).join("")}<td class="num">${b.late > 0 ? `<span class="dash-pill dash-pill-bad">${dashIcon("clock", 12)}${b.late} late</span>` : `<span class="muted">0</span>`}</td></tr>`).join("");
+  const rows = d.benefits.slice(0, 25).map((b) => `<tr><th scope="row"><span class="dash-bname">${b.icon}<span>${esc(b.name)}</span></span></th><td class="num">${b.gifts.toLocaleString("en-GB")}</td>${["assigned", "confirmed", "allocated", "delivered", "reviewed", "complete"].map((id) => cell(b.stages.find((s) => s.id === id) as Stage)).join("")}<td class="num">${b.late > 0 ? `<span class="dash-pill dash-pill-bad" title="${b.late} late">${dashIcon("clock", 12)}${b.late}</span>` : `<span class="muted">0</span>`}</td></tr>`).join("");
   return `<section class="dash-card dash-bj" aria-labelledby="db-h"><h3 id="db-h" class="dash-h">Each benefit's journey</h3>
     <div class="tablewrap"><table class="dash-table"><thead><tr><th>Benefit</th><th class="num">Gifts</th><th>Assigned</th><th>Confirmed</th><th>Allocated</th><th>Delivered</th><th>Reviewed</th><th>Complete</th><th class="num">Late</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="muted dash-note">Each figure is the share of the step before it, as in the journey above. Hover a figure for the count.${d.benefits.length > 25 ? ` Showing the largest 25 of ${d.benefits.length}.` : ""}</p></section>`;
@@ -65,7 +66,7 @@ function benefitsHtml(d: DashData): string {
 // --- The river and the months (DECISIONS 406) ---
 // Rule (DECISIONS 411): the river opens measured by value; a switch counts gifts instead. Gifts paid in another currency are named, never added in.
 function riverCard(d: DashData, by: string): string {
-  const heads: [string, string, string] = ["How it is paid", "Benefit", "Where it stands now"];
+  const heads = ["How it is paid", "Benefit", "Partner", "Where it stands now"]; // Rule (DECISIONS 422): a fourth stage, who delivers it
   const v = d.riverValue, value = by !== "gifts";
   const sw = (id: string, label: string): string => `<button type="button" data-flow-by="${id}" class="${(id === "value") === value ? "on" : ""}" aria-pressed="${(id === "value") === value}">${label}</button>`;
   const note = value && v.leftOut > 0 ? `<p class="muted dash-note">${v.leftOut.toLocaleString("en-GB")} ${v.leftOut === 1 ? "gift was" : "gifts were"} paid in another currency and ${v.leftOut === 1 ? "is" : "are"} not in this value.</p>` : "";

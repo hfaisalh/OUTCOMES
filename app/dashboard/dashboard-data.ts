@@ -168,7 +168,8 @@ export function dashboardData(v: View): DashData {
     if (s?.allocated) return s.stage === "review" || s.stage === "report" ? "In review and report" : "With the partner";
     return rowByKey.get(key)?.st.state === "confirmed" ? "Confirmed, not allocated" : assignedKeys.has(key) ? "Waiting for the partner" : "Not assigned yet";
   };
-  const riverRows = units.map((u) => ({ key: u.key, source: u.w.subscriptionId ? "Recurring" : "One payment", benefit: u.w.itemName || u.w.itemId, stage: standsAt(u.key) }));
+  const partnerOfGift = new Map(mine.map((a) => [a.key, partnerName(a.partnerId)]));
+  const riverRows = units.map((u) => ({ key: u.key, source: u.w.subscriptionId ? "Recurring" : "One payment", benefit: u.w.itemName || u.w.itemId, partner: partnerOfGift.get(u.key) ?? "No partner yet", stage: standsAt(u.key) }));
   const river = flow(riverRows, where.map((w) => w.label));
   // Rule (DECISIONS 411): by value, a gift weighs what has been paid on it so far: a one-off payment its own value, a recurring plan the sum of its payments.
   // Currencies are never added together, so the river uses the commonest currency and says how many gifts were paid in another.

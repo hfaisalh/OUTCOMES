@@ -13,7 +13,7 @@
  */
 
 import type { Flow } from "../../modules/17-dashboard/flow";
-import { OTHER_BENEFITS } from "../../modules/17-dashboard/flow";
+import { NO_PARTNER, OTHER_BENEFITS, OTHER_PARTNERS } from "../../modules/17-dashboard/flow";
 import { CATEGORICAL, faded, NEUTRAL, ORDINAL } from "./dash-charts";
 import { esc } from "../shared/pages";
 import { money } from "../gifts/gift-money";
@@ -22,16 +22,20 @@ import { money } from "../gifts/gift-money";
 export type RiverMeasure = { by: "gifts" } | { by: "value"; currency: string };
 
 // The drawing's own units: 1000 across (stretched to the card) and H down (the card shows it H pixels high).
-const W = 1000, H = 236, BAR = 9, GAP = 8, LABEL = 18;
-const X = [0, 470, W - BAR];
+const W = 1000, H = 300, BAR = 9, GAP = 8, LABEL = 16;
+// Rule (DECISIONS 422): the columns are spread evenly across the full width, however many there are (three, or four with partners).
+const colsOf = (f: Flow): number => Math.max(3, ...f.nodes.map((n) => n.col + 1));
+const xOf = (c: number, ncol: number): number => Math.round((c * (W - BAR)) / (ncol - 1));
 
 function colours(f: Flow): string[] {
-  const seen = [0, 0, 0];
+  const seen = [0, 0, 0, 0];
+  const last = colsOf(f) - 1;
   return f.nodes.map((node) => {
     const i = seen[node.col]!++;
-    if (node.label === OTHER_BENEFITS) return faded(NEUTRAL);
+    if (node.label === OTHER_BENEFITS || node.label === OTHER_PARTNERS || node.label === NO_PARTNER) return faded(NEUTRAL);
     if (node.col === 0) return faded([CATEGORICAL[6]!, CATEGORICAL[2]!, CATEGORICAL[4]!][i % 3]!);
     if (node.col === 1) return faded(CATEGORICAL[i % CATEGORICAL.length]!);
+    if (node.col !== last) return faded(CATEGORICAL[(i + 3) % CATEGORICAL.length]!); // the partners
     return faded(ORDINAL[Math.min(ORDINAL.length - 1, i)]!);
   });
 }
@@ -41,11 +45,13 @@ const otherText = (f: Flow, n: (x: number) => string): string => f.other.map((o)
 // The same list as buttons, each opening the gifts of that one benefit.
 const otherButtons = (f: Flow, n: (x: number) => string): string => f.other.map((o, i) => `<button type="button" class="flow-open" data-flow-other="${i}" title="Open these gifts">${esc(o.label)} ${n(o.value)}</button>`).join(", ");
 
-export function riverChart(f: Flow, heads: [string, string, string], m: RiverMeasure = { by: "gifts" }): string {
+export function riverChart(f: Flow, heads: string[], m: RiverMeasure = { by: "gifts" }): string {
   // Value is shown in whole units of money (for reference only, DECISIONS 81); a count as a plain number.
   const n = (x: number): string => (m.by === "value" ? money(Math.round(x), m.currency) : x.toLocaleString("en-GB"));
   if (f.total === 0) return `<p class="muted">${m.by === "value" ? "No value has been paid on the gifts to fulfil yet." : "No gift has been routed yet. Once gifts are routed, they flow in here."}</p>`;
-  const cols = [0, 1, 2].map((c) => f.nodes.map((node, i) => ({ node, i })).filter((x) => x.node.col === c));
+  const ncol = colsOf(f);
+  const shownHeads = heads.length === ncol ? heads : ncol === 3 ? [heads[0]!, heads[1]!, heads[heads.length - 1]!] : heads;
+  const cols = Array.from({ length: ncol }, (_, c) => f.nodes.map((node, i) => ({ node, i })).filter((x) => x.node.col === c));
   // One scale for all columns, so a band keeps its width from end to end. A small block still takes a line of text.
   const scale = Math.min(...cols.map((c) => (H - GAP * (c.length - 1) - c.filter((x) => x.node.value < f.total * 0.08).length * LABEL) / f.total));
   const box = new Map<number, { x: number; y: number; h: number }>();
@@ -54,7 +60,7 @@ export function riverChart(f: Flow, heads: [string, string, string], m: RiverMea
     for (const { node, i } of list) {
       const h = Math.max(2, node.value * scale);
       const slot = Math.max(h, LABEL);
-      box.set(i, { x: X[c]!, y: y + (slot - h) / 2, h });
+      box.set(i, { x: xOf(c, ncol), y: y + (slot - h) / 2, h });
       y += slot + GAP;
     }
   }
@@ -76,14 +82,14 @@ export function riverChart(f: Flow, heads: [string, string, string], m: RiverMea
     return `<rect x="${b.x}" y="${b.y}" width="${BAR}" height="${b.h}" style="fill:${fill[i]}"><title>${esc(node.label)}: ${n(node.value)}</title></rect>`;
   }).join("");
   const labels = f.nodes.map((node, i) => {
-    const b = box.get(i)!, right = node.col === 2;
+    const b = box.get(i)!, right = node.col === ncol - 1;
     const at = right ? `right:${((BAR + 6) / W) * 100}%` : `left:${((b.x + BAR + 6) / W) * 100}%`;
     const tip = node.label === OTHER_BENEFITS && f.other.length ? ` title="${esc(otherText(f, n))}"` : "";
-    return `<button type="button" class="flow-label c${node.col}" data-flow-node="${i}"${tip || ` title="Open these gifts"`} style="${at};top:${((b.y + b.h / 2) / H) * 100}%">${esc(node.label)} <b>${n(node.value)}</b></button>`;
+    return `<button type="button" class="flow-label c${node.col}${right ? " cl" : ""}" data-flow-node="${i}"${tip || ` title="Open these gifts"`} style="${at};top:${((b.y + b.h / 2) / H) * 100}%">${esc(node.label)} <b>${n(node.value)}</b></button>`;
   }).join("");
   const rows = f.links.map((l) => `<tr><td>${esc(f.nodes[l.from]!.label)}</td><td>${esc(f.nodes[l.to]!.label)}</td><td class="num">${n(l.value)}</td></tr>`).join("");
-  return `<div class="flow-scroll"><div class="flow"><div class="flow-heads">${heads.map((h) => `<span>${esc(h)}</span>`).join("")}</div>
-      <div class="flow-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${n(f.total)}${m.by === "value" ? " of gifts" : " gifts"} flowing from ${heads[0]} to ${heads[1]} to ${heads[2]}. The table below gives every figure.`)}"><g>${bands}</g>${blocks}</svg>${labels}</div></div></div>
+  return `<div class="flow-scroll"><div class="flow"><div class="flow-heads">${shownHeads.map((h, c) => `<span style="${c === ncol - 1 ? "right:0" : `left:${((xOf(c, ncol)) / W) * 100}%`}">${esc(h)}</span>`).join("")}</div>
+      <div class="flow-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${n(f.total)}${m.by === "value" ? " of gifts" : " gifts"} flowing from ${shownHeads.join(" to ")}. The table below gives every figure.`)}"><g>${bands}</g>${blocks}</svg>${labels}</div></div></div>
     ${f.other.length ? `<p class="muted flow-other"><b>${OTHER_BENEFITS}:</b> ${otherButtons(f, n)}</p>` : ""}
     <details class="dash-tbl"><summary>View as a table</summary><table><thead><tr><th>From</th><th>To</th><th class="num">${m.by === "value" ? "Value" : "Gifts"}</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 }

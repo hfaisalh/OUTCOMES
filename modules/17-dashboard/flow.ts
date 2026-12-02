@@ -14,8 +14,11 @@
 
 export const OTHER_BENEFITS = "Other benefits";
 
-export interface FlowRow { source: string; benefit: string; stage: string; weight?: number; key?: string } // weight: the row's value, absent counts as 1; key: the gift's key
-export interface FlowNode { col: 0 | 1 | 2; label: string; value: number; keys: string[] }
+export const OTHER_PARTNERS = "Other partners";
+export const NO_PARTNER = "No partner yet";
+// partner: who delivers it (DECISIONS 422). When rows carry one, the river has a fourth column between the benefit and where it stands.
+export interface FlowRow { source: string; benefit: string; stage: string; partner?: string; weight?: number; key?: string } // weight: the row's value, absent counts as 1; key: the gift's key
+export interface FlowNode { col: 0 | 1 | 2 | 3; label: string; value: number; keys: string[] }
 export interface FlowLink { from: number; to: number; value: number; keys: string[] } // positions in `nodes`
 export interface Flow { nodes: FlowNode[]; links: FlowLink[]; total: number; other: { label: string; value: number; keys: string[] }[] } // other: what "Other benefits" holds, largest first (DECISIONS 410)
 
@@ -26,13 +29,16 @@ export function topNames(names: string[], keep: number, weights?: number[]): Set
   return new Set([...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, keep).map(([n]) => n));
 }
 
-export function flow(rows: FlowRow[], stageOrder: string[], keep = 5): Flow {
+export function flow(rows: FlowRow[], stageOrder: string[], keep = 5, keepPartners = 5): Flow {
   const w = (r: FlowRow): number => r.weight ?? 1;
   const top = topNames(rows.map((r) => r.benefit), keep, rows.map(w));
-  const named = rows.map((r) => ({ ...r, benefit: top.has(r.benefit) ? r.benefit : OTHER_BENEFITS }));
+  // Rule (DECISIONS 422): the partners column names the largest partners and folds the rest, as benefits are; "No partner yet" is always its own.
+  const withPartner = rows.some((r) => r.partner !== undefined);
+  const topP = topNames(rows.map((r) => r.partner ?? NO_PARTNER).filter((p) => p !== NO_PARTNER), keepPartners, rows.filter((r) => (r.partner ?? NO_PARTNER) !== NO_PARTNER).map(w));
+  const named = rows.map((r) => ({ ...r, benefit: top.has(r.benefit) ? r.benefit : OTHER_BENEFITS, ...(withPartner ? { partner: (r.partner ?? NO_PARTNER) === NO_PARTNER ? NO_PARTNER : topP.has(r.partner!) ? r.partner! : OTHER_PARTNERS } : {}) }));
   const sumOf = (of: (r: FlowRow) => string, label: string): number => named.reduce((t, r) => t + (of(r) === label ? w(r) : 0), 0);
   const nodes: FlowNode[] = [];
-  const column = (col: 0 | 1 | 2, labels: string[], of: (r: FlowRow) => string): void => {
+  const column = (col: 0 | 1 | 2 | 3, labels: string[], of: (r: FlowRow) => string): void => {
     for (const label of labels) {
       const value = sumOf(of, label);
       if (value > 0) nodes.push({ col, label, value, keys: named.filter((r) => of(r) === label && w(r) > 0 && r.key !== undefined).map((r) => r.key!) });
@@ -40,16 +46,20 @@ export function flow(rows: FlowRow[], stageOrder: string[], keep = 5): Flow {
   };
   const bySize = (of: (r: FlowRow) => string): string[] => {
     const all = [...new Set(named.map(of))];
-    return all.sort((a, b) => Number(a === OTHER_BENEFITS) - Number(b === OTHER_BENEFITS) || sumOf(of, b) - sumOf(of, a) || a.localeCompare(b));
+    const last = (x: string) => Number(x === OTHER_BENEFITS || x === OTHER_PARTNERS || x === NO_PARTNER);
+    return all.sort((a, b) => last(a) - last(b) || sumOf(of, b) - sumOf(of, a) || a.localeCompare(b));
   };
+  const stageCol = withPartner ? 3 : 2;
   column(0, bySize((r) => r.source), (r) => r.source);
   column(1, bySize((r) => r.benefit), (r) => r.benefit);
-  column(2, stageOrder, (r) => r.stage);
+  if (withPartner) column(2, bySize((r) => r.partner ?? NO_PARTNER), (r) => r.partner ?? NO_PARTNER);
+  column(stageCol, stageOrder, (r) => r.stage);
   const at = (col: number, label: string): number => nodes.findIndex((n) => n.col === col && n.label === label);
   const links = new Map<string, FlowLink>();
   for (const r of named) {
     if (w(r) <= 0) continue;
-    for (const [from, to] of [[at(0, r.source), at(1, r.benefit)], [at(1, r.benefit), at(2, r.stage)]] as const) {
+    const hops: [number, number][] = withPartner ? [[at(0, r.source), at(1, r.benefit)], [at(1, r.benefit), at(2, r.partner ?? NO_PARTNER)], [at(2, r.partner ?? NO_PARTNER), at(3, r.stage)]] : [[at(0, r.source), at(1, r.benefit)], [at(1, r.benefit), at(2, r.stage)]];
+    for (const [from, to] of hops) {
       if (from < 0 || to < 0) continue;
       const key = `${from}>${to}`;
       const was = links.get(key);
