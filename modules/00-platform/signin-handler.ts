@@ -21,6 +21,7 @@ import { DEMO_ORG, OWNER_ORG } from "./handlers.js";
 import { resolvedFeatures, setFeature } from "../20-platform/features.js";
 import { layersOf, orgPrivilegesApi, privilegesApi, withException } from "./privileges-handler.js";
 import { linksApi, superOrgApi, switchSide } from "./super-handler.js";
+import { worldApi } from "./world-handler.js";
 import { addedIdsOf } from "../30-privileges/role-sets.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 
@@ -184,6 +185,7 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   };
   if (b["action"] === "platform-orgs") return json(200, { orgs: await summaries() });
   if (typeof b["action"] === "string" && b["action"].startsWith("platform-link")) return linksApi(b, d, log);
+  if (b["action"] === "platform-world-step") return worldApi(b, d, log); // a test world, one step at a time (DECISIONS 438)
   if (typeof b["action"] === "string" && b["action"].startsWith("platform-privilege")) return privilegesApi(b, d, (note) => log(PLATFORM_ORG, "platform-privileges", note));
   // The platform's own activity, newest first, and the platform administrators (names and emails only, never a password or hash).
   if (b["action"] === "platform-log") return json(200, { log: (await d.store.listChanges(PLATFORM_ORG, 40)).map((e) => ({ at: e.at, by: e.by, action: e.action, org: e.key, note: String((e.record as { note?: unknown })?.note ?? "") })) });

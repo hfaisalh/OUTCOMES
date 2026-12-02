@@ -1,0 +1,98 @@
+/**
+ * world-handler.ts
+ *
+ * What it does: makes a test world from the platform console (DECISIONS 438): a funding sandbox filled with the sample data and scenario (gifts, partners, funders and proposals, at every stage up to complete), one of its partners made a super partner with its own sandbox, some of that partner's waiting gifts delegated to it, and that sandbox filled and taken through its own scenario, the delegated gifts included. So the whole journey, across organisations, can be tested without typing anything.
+ * Who calls it: the platform console's `platform-world-step` action in signin-handler.ts, one step at a time. Depends on: the same server actions a person would press (the sample setup and scenario, the Super partner switch, delegating), so the world is made exactly as by hand.
+ * Data flow: the world's number and the step in; that step is done and a sentence comes back, with the next step to ask for. The browser asks for the steps in turn, so no single request does it all.
+ *
+ * Rules:
+ * - Rule: only the platform administrator makes a test world, and everything in it is a sandbox: invented data only.
+ * - Rule: each step uses the real action a person would use, as "Test world", so the change logs read as a person's would.
+ * - Rule: a step that was already done says so and moves on, so a world interrupted half way can be carried on.
+ */
+
+import { PERMISSIONS as P } from "../../app/menu.js";
+import { emptyLinks, linkOfPartner } from "../31-super-partners/links.js";
+import { json, nowSeconds, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
+import { SESSION_COOKIE, signToken, type Claims } from "./launch-token.js";
+import { PARTNER_ROLE, PLATFORM_ORG } from "./logins.js";
+import { handleOutcomes } from "./outcomes-handler.js";
+import { partnerDelegate, superOrgApi } from "./super-handler.js";
+import { defaultConfig } from "./store.js";
+
+export const WORLD_STEPS = ["make", "scenario", "super", "delegate", "fill", "follow"] as const;
+type Step = (typeof WORLD_STEPS)[number];
+const funderOf = (n: number): string => `world${n}`;
+
+// A request made as "Test world" inside one sandbox, with every permission, as its administrator would make it.
+function asWorld(d: Deps, org: string, body: Record<string, unknown>): HttpRequest {
+  const now = nowSeconds(d);
+  const claims: Claims = { typ: "session", jti: d.newId(), sub: "test-world", name: "Test world", org, perms: Object.values(P), iat: now, exp: now + 600 };
+  return { method: "POST", query: {}, headers: { cookie: `${SESSION_COOKIE}=${signToken(d.secrets.session, claims)}` }, body };
+}
+const said = (r: HttpResponse): string => { const b = (r.body ?? {}) as { error?: unknown; warning?: unknown; message?: unknown }; return String(b.error ?? b.warning ?? b.message ?? ""); };
+
+export async function worldApi(b: Record<string, unknown>, d: Deps, log: (org: string, action: string, note: string) => Promise<void>): Promise<HttpResponse> {
+  const orgs = await d.store.listOrgs();
+  // A new world takes the first free number.
+  let n = typeof b["world"] === "number" ? b["world"] : 0;
+  const step = (WORLD_STEPS as readonly string[]).includes(String(b["step"])) ? (b["step"] as Step) : "make";
+  if (step === "make") { n = 1; while (orgs.includes(funderOf(n))) n++; }
+  const funder = funderOf(n);
+  if (step !== "make" && !orgs.includes(funder)) return json(400, { error: "That test world was not found." });
+  const next = WORLD_STEPS[WORLD_STEPS.indexOf(step) + 1];
+  const done = (words: string): HttpResponse => json(200, { world: n, done: step, words, ...(next ? { next } : {}) });
+  const outcomes = async (org: string, action: string): Promise<HttpResponse> => handleOutcomes(asWorld(d, org, { action }), d);
+
+  if (step === "make") {
+    await d.store.putConfig(funder, { ...defaultConfig(), orgName: `Test world ${n}: Funding organisation`, orgKind: "test", crm: { kind: "upload" } });
+    await log(funder, "platform-world", `Test world ${n} started: the funding sandbox was made`);
+    const r = await outcomes(funder, "sample-load");
+    return r.status === 200 ? done(`Funding sandbox made, with the sample gifts, partners, funders and proposals. ${said(r)}`) : json(400, { error: `The sample data could not be loaded: ${said(r)}` });
+  }
+  if (step === "scenario") {
+    const r = await outcomes(funder, "sample-scenario-load");
+    return r.status === 200 ? done(`Its gifts were taken through assignment, answers, allocation and progress. ${said(r)}`) : json(400, { error: `The sample scenario could not be loaded: ${said(r)}` });
+  }
+
+  // The super partner: the sample partner with an administrator and the most gifts still waiting for its answer.
+  const cfg = (await d.store.getConfig(funder)) ?? defaultConfig();
+  const links = (await d.store.getConfig(PLATFORM_ORG))?.links ?? emptyLinks();
+  const answered = new Set((cfg.confirmations?.records ?? []).map((c) => `${c.partnerId}|${c.key}`));
+  const waitingOf = (partnerId: string): string[] => (cfg.assignments?.records ?? []).filter((a) => a.partnerId === partnerId && !answered.has(`${partnerId}|${a.key}`)).map((a) => a.key);
+  const hasAdmin = (partnerId: string): boolean => (cfg.logins ?? []).some((l) => l.role === PARTNER_ROLE && l.partnerId === partnerId && (l.access === undefined || l.access === "admin"));
+  const linked = (cfg.projects ?? []).find((p) => linkOfPartner(links, funder, p.id));
+  const partner = linked ?? [...(cfg.projects ?? [])].filter((p) => hasAdmin(p.id)).sort((x, y) => waitingOf(y.id).length - waitingOf(x.id).length)[0];
+  if (!partner) return json(400, { error: "No partner with an administrator was found in the funding sandbox." });
+
+  if (step === "super") {
+    if (linked) return done(`${partner.name} is already a super partner.`);
+    const r = await superOrgApi(asWorld(d, funder, { action: "super-make", partnerId: partner.id }), d);
+    if (r.status !== 200) return json(400, { error: `The super partner could not be made: ${said(r)}` });
+    const own = linkOfPartner((await d.store.getConfig(PLATFORM_ORG))?.links ?? emptyLinks(), funder, partner.id)?.downOrg ?? "";
+    // Its own organisation is a sandbox of the same world, and is named so in the list.
+    const made = await d.store.getConfig(own);
+    if (made) await d.store.putConfig(own, { ...made, orgName: `Test world ${n}: ${partner.name} (super partner)`, orgKind: "test" });
+    return done(`${partner.name} was made a super partner, with its own sandbox (${own}).`);
+  }
+  const own = linkOfPartner(links, funder, partner.id)?.downOrg;
+  if (!own) return json(400, { error: "The super partner has no organisation yet. Run the earlier step first." });
+
+  if (step === "delegate") {
+    // Half of what waits is delegated; the rest is left waiting, so Accept, Refuse and Delegate can be tried by hand.
+    const waiting = waitingOf(partner.id), keys = waiting.slice(0, Math.ceil(waiting.length / 2));
+    if (keys.length === 0) return done(`${partner.name} has no gift waiting, so nothing was delegated.`);
+    const r = await partnerDelegate(d, funder, cfg, partner.id, keys, "Test world", new Date(d.nowMs()).toISOString());
+    if ("error" in r) return json(400, { error: `The gifts could not be delegated: ${r.error}` });
+    await d.store.putConfig(funder, { ...cfg, confirmations: r.confirmations });
+    return done(`${partner.name} had ${waiting.length} gifts waiting: ${keys.length} were delegated to its own sandbox, and ${waiting.length - keys.length} still wait for its answer, to try Accept, Refuse and Delegate by hand.`);
+  }
+  if (step === "fill") {
+    const r = await outcomes(own, "sample-load");
+    return r.status === 200 ? done(`The super partner's sandbox was given its own partners, projects and beneficiaries. ${said(r)}`) : json(400, { error: `The super partner's sandbox could not be filled: ${said(r)}` });
+  }
+  const r = await outcomes(own, "sample-scenario-load");
+  if (r.status !== 200) return json(400, { error: `The super partner's scenario could not be loaded: ${said(r)}` });
+  await log(funder, "platform-world", `Test world ${n} is ready: ${funder} funds, and ${own} is its super partner`);
+  return done(`The delegated gifts were assigned to the super partner's own partners, answered and followed, the first to complete. Test world ${n} is ready: open "Test world ${n}: Funding organisation", or its super partner's sandbox.`);
+}

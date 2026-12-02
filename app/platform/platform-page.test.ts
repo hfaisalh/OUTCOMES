@@ -70,5 +70,10 @@ describe("the invitation for a new organisation's administrator (decision 377)",
     expect(html).toContain('data-plat="invite-copy"');
     expect(html).not.toContain('data-user="invite');
   });
+  it("offers to make a test world, and shows each step as it finishes (decision 438)", () => {
+    expect(platformPage(loaded())).toContain('data-plat="world"');
+    const busy = platformPage(loaded({ worldBusy: true, world: ["Funding sandbox made.", "Its gifts were taken through."] }));
+    expect(busy).toMatch(/data-plat="world" disabled[^>]*>Making the test world/);
+    expect(busy).toContain("<li>Funding sandbox made.</li><li>Its gifts were taken through.</li>");
+  });
 });
-

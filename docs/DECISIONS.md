@@ -1783,3 +1783,9 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - One sign-in, two views: a person with the same email on both sides switches between the partner view (work orders it implements) and its organisation (funding it delegates), from the account menu or the partner screen's header. Switching never extends a sign-in.
 - Beneficiaries a super partner registers with us as a partner stay ours and show on our list with the partner's name, as now.
 
+438. (02/12/26) A test world is made from the platform console (Faisal: loading test data on a blank environment is too laborious now that the journey crosses organisations).
+- Platform settings, Organisations, **Make a test world**. It makes two sandboxes named as one world ("Test world 1: Funding organisation", and its super partner's own sandbox) and fills both with invented data.
+- It is made in six steps, each shown as it finishes, and each using the same action a person would press: the funding sandbox with the sample setup (gifts, partners, projects, beneficiaries, funders, proposals, sign-ins); its sample scenario (assignment, answers, allocation, progress to complete); one sample partner made a super partner with its own sandbox; half of that partner's waiting gifts delegated, the rest left waiting so Accept, Refuse and Delegate can be tried by hand; the super partner's sandbox filled with its own partners, projects and beneficiaries; and its scenario, which takes the delegated gifts to its own partners, the first through to complete.
+- A gift handed over by a sandbox is marked as invented (`upstream.sample`), so a sandbox's sample scenario may follow it. A gift handed over by a real organisation is never touched by a scenario.
+- Each world takes the next free number. Removing a world is a developer's job for now (`scripts/db-delete-org.mjs`), since the console cannot delete an organisation.
+

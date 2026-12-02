@@ -1,0 +1,83 @@
+/**
+ * world-handler.test.ts
+ *
+ * What it does: makes a whole test world on the server (DECISIONS 438) and checks the journey across the two sandboxes: the funding sandbox with its sample data and scenario, the super partner with its own sandbox, the delegated gifts as work orders there, and those gifts taken on by its own partners. Invented data only.
+ * Who calls it: vitest. Depends on: signin-handler.ts (the platform's one address) and the memory store.
+ */
+
+import { beforeAll, describe, expect, it } from "vitest";
+import { type Deps, type HttpRequest } from "./handlers";
+import { hashPassword } from "./logins";
+import { handleSignIn } from "./signin-handler";
+import { defaultConfig, memoryStore } from "./store";
+import { WORLD_STEPS } from "./world-handler";
+
+const SECRETS = { launch: "launch-secret", session: "session-secret", cron: "cron-secret" };
+let n = 0;
+const d: Deps = { store: memoryStore(), secrets: SECRETS, nowMs: () => 1_800_000_000_000, newId: () => `id${++n}`, connector: () => null, storage: "memory", demoLogin: false };
+const post = (body: unknown, cookie = ""): HttpRequest => ({ method: "POST", query: {}, headers: cookie ? { cookie } : {}, body });
+const cookieOf = (r: { headers?: Record<string, string> }): string => (r.headers?.["set-cookie"] ?? "").split(";")[0] as string;
+const said: string[] = [];
+let funder = "", own = "";
+
+beforeAll(async () => {
+  await d.store.putConfig("_platform", { ...defaultConfig(), logins: [{ email: "pat@platform.org", name: "Pat", role: "platform", hash: hashPassword("a-long-invented-password") }] } as never);
+  const pat = cookieOf(await handleSignIn(post({ email: "pat@platform.org", password: "a-long-invented-password" }), d));
+  const pf = cookieOf(await handleSignIn(post({ action: "switch-org", org: "_platform" }, pat), d));
+  // The browser asks for the steps in turn; so does this.
+  let step: string | undefined = "make", world: number | undefined;
+  while (step) {
+    const r = await handleSignIn(post({ action: "platform-world-step", step, ...(world ? { world } : {}) }, pf), d);
+    const b = r.body as { world?: number; words?: string; next?: string; error?: string };
+    if (r.status !== 200) throw new Error(`${step}: ${b.error}`);
+    said.push(`${step}: ${b.words}`);
+    world = b.world; step = b.next;
+  }
+  funder = `world${world}`;
+  own = ((await d.store.getConfig("_platform"))?.links?.records ?? []).find((l) => l.upOrg === funder)?.downOrg ?? "";
+}, 120_000);
+
+describe("a test world", () => {
+  it("runs every step, in order", () => {
+    expect(said.map((s) => s.split(":")[0])).toEqual([...WORLD_STEPS]);
+  });
+  it("makes two sandboxes, named as one world, joined by a link", async () => {
+    expect((await d.store.getConfig(funder))).toMatchObject({ orgName: "Test world 1: Funding organisation", orgKind: "test" });
+    expect((await d.store.getConfig(own))?.orgName).toMatch(/^Test world 1: .+ \(super partner\)$/);
+    expect((await d.store.getConfig(own))?.orgKind).toBe("test");
+  });
+  it("fills the funding sandbox: gifts, partners, funders and proposals, with gifts at every stage", async () => {
+    const cfg = (await d.store.getConfig(funder))!;
+    expect((await d.store.listWorkOrders(funder)).length).toBeGreaterThan(20);
+    expect((cfg.projects ?? []).length).toBeGreaterThan(2);
+    expect((cfg.proposals as { records: unknown[] }).records.length).toBe(4);
+    expect((cfg.assignments?.records ?? []).length).toBeGreaterThan(10);
+    expect((cfg.progress?.records ?? []).some((p) => p.id === "complete")).toBe(true);
+  });
+  it("delegates some of the super partner's gifts and leaves others waiting, to try by hand", async () => {
+    const cfg = (await d.store.getConfig(funder))!;
+    const link = ((await d.store.getConfig("_platform"))?.links?.records ?? [])[0]!;
+    const mine = (cfg.assignments?.records ?? []).filter((a) => a.partnerId === link.partnerId);
+    const delegated = (cfg.confirmations?.records ?? []).filter((c) => c.partnerId === link.partnerId && c.delegated === link.id);
+    const answered = new Set((cfg.confirmations?.records ?? []).filter((c) => c.partnerId === link.partnerId).map((c) => c.key));
+    expect(delegated.length).toBeGreaterThan(0);
+    expect(mine.filter((a) => !answered.has(a.key)).length).toBeGreaterThan(0);
+  });
+  it("turns each delegated gift into work orders in the super partner's sandbox, with no donor of the funding sandbox", async () => {
+    const handed = (await d.store.listWorkOrders(own)).filter((w) => w.upstream);
+    expect(handed.length).toBeGreaterThan(0);
+    expect(handed.every((w) => w.supporterName === "Test world 1: Funding organisation" && w.upstream?.sample === true && w.categoryId !== "")).toBe(true);
+    expect(JSON.stringify(handed)).not.toContain("Sample Supporter");
+  });
+  it("takes the delegated gifts on in the super partner's sandbox: assigned to its own partners, and followed", async () => {
+    const cfg = (await d.store.getConfig(own))!;
+    const handed = (await d.store.listWorkOrders(own)).filter((w) => w.upstream);
+    const keys = new Set(handed.map((w) => (w.subscriptionId ? `sub:${w.subscriptionId}` : w.key)));
+    const assigned = (cfg.assignments?.records ?? []).filter((a) => keys.has(a.key));
+    const of = (list: { key: string }[] | undefined): number => (list ?? []).filter((x) => keys.has(x.key)).length;
+    expect(assigned.length).toBe(keys.size);
+    expect(of(cfg.confirmations?.records)).toBe(keys.size); // each was answered by one of its own partners
+    expect(of(cfg.allocations?.records)).toBeGreaterThan(0);
+    expect((cfg.progress?.records ?? []).some((p) => keys.has(p.key) && p.id === "complete")).toBe(true); // the first is taken to complete
+  });
+});

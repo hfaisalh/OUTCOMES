@@ -21,7 +21,7 @@ import type { SuperLink } from "./links.js";
 // --- What the handover reads of the funding organisation ---
 export interface UpAssignment { key: string; partnerId: string; itemId: string; parts: number; batch?: number }
 export interface UpAnswer { key: string; partnerId: string; answer: "confirmed" | "rejected" }
-export interface Upstream { orgName: string; assignments: UpAssignment[]; answers: UpAnswer[]; workOrders: WorkOrder[] }
+export interface Upstream { orgName: string; assignments: UpAssignment[]; answers: UpAnswer[]; workOrders: WorkOrder[]; sandbox?: boolean } // sandbox: the funding organisation holds invented data only
 
 export interface IncomingGift { key: string; itemId: string; itemName: string; units: number; recurring: boolean; payments: number; tribute: string; projectName: string; state: "waiting" | "confirmed" | "rejected" }
 export interface IncomingBatch { link: string; from: string; batch: number; gifts: IncomingGift[] }
@@ -65,7 +65,7 @@ export function handoverLines(link: SuperLink, up: Upstream, keys: string[], pri
         subscriptionId: w.subscriptionId ? `${link.id}:${w.subscriptionId}` : "", instalmentNumber: w.instalmentNumber, prior: w.prior ?? null, carriedOver: w.carriedOver === true,
         planStatus: w.planStatus ?? "", planNextDue: w.planNextDue ?? "", planPaid: w.planPaid ?? null, instalmentCount: w.instalmentCount, needsFeedback: true, legacyUpload: false, orderNo: `${link.id}-B${a.batch ?? 0}`, source: "super",
       });
-      const tag: UpstreamTag = { link: link.id, org: link.upOrg, gift: a.key, key: w.key };
+      const tag: UpstreamTag = { link: link.id, org: link.upOrg, gift: a.key, key: w.key, ...(up.sandbox ? { sample: true as const } : {}) };
       extras[lineId] = { upstream: tag };
     }
   }

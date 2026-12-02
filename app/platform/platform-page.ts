@@ -23,8 +23,8 @@ import { privilegesUi } from "./privileges-ui";
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export interface Detail { id: string; people: { email: string; name: string; role: string }[]; loaded: boolean }
-export interface PlatformUi { tab: "orgs" | "privileges" | "links" | "activity"; orgs: PlatformOrg[]; message: string; error: string; creating: boolean; invite: Invite | null; loaded: boolean; detail: Detail | null; log: PlatformLogEntry[]; admins: { email: string; name: string }[] }
-export const noPlatformUi = (): PlatformUi => ({ tab: "orgs", orgs: [], message: "", error: "", creating: false, invite: null, loaded: false, detail: null, log: [], admins: [] });
+export interface PlatformUi { world: string[]; worldBusy: boolean; tab: "orgs" | "privileges" | "links" | "activity"; orgs: PlatformOrg[]; message: string; error: string; creating: boolean; invite: Invite | null; loaded: boolean; detail: Detail | null; log: PlatformLogEntry[]; admins: { email: string; name: string }[] }
+export const noPlatformUi = (): PlatformUi => ({ world: [], worldBusy: false, tab: "orgs", orgs: [], message: "", error: "", creating: false, invite: null, loaded: false, detail: null, log: [], admins: [] });
 
 const when = (iso: string): string => (iso === "" ? '<span class="muted">Never</span>' : esc(shortDateTime(iso)));
 const names = (o: PlatformOrg): string => `<b>${esc(o.name)}</b>${o.name === o.id ? "" : `<div class="muted">${esc(o.id)}</div>`}`;
@@ -77,7 +77,8 @@ export function platformPage(ui: PlatformUi): string {
     ${ui.message ? `<div class="note" role="status">${esc(ui.message)}</div>` : ""}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
     ${ui.invite ? inviteCardHtml(ui.invite, signInLink(), "data-plat") : ""}
     ${ui.loaded ? platformDashboardHtml(ui.orgs) : ""}
-    <div class="card"><div class="pf-head"><h2>Organisations <span class="muted">(${ui.orgs.length})</span></h2><button class="primary" type="button" data-plat="new">Make an organisation</button></div>
+    <div class="card"><div class="pf-head"><h2>Organisations <span class="muted">(${ui.orgs.length})</span></h2><span class="actions"><button type="button" data-plat="world"${ui.worldBusy ? " disabled" : ""} title="Two sandboxes filled with invented data: a funding organisation and its super partner, with gifts at every stage">${ui.worldBusy ? "Making the test world…" : "Make a test world"}</button><button class="primary" type="button" data-plat="new">Make an organisation</button></span></div>
+      ${ui.world.length ? `<ol class="pf-world" aria-live="polite">${ui.world.map((w) => `<li>${esc(w)}</li>`).join("")}</ol>` : ""}
       ${!ui.loaded ? '<div class="empty">Loading the organisations.</div>' : ui.orgs.length === 0 ? '<div class="empty">No organisation yet.</div>' : `<div class="tablewrap"><table class="pf-table"><thead><tr><th>Organisation</th><th>Kind</th><th class="num">Gifts</th><th class="num">People</th><th class="num">Partners</th><th>Last CRM pick-up</th><th>Last automatic run</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${ui.orgs.map((o) => row(o, o.id === ui.detail?.id)).join("")}</tbody></table></div>`}</div>
     ${ui.detail && open ? detail(open, ui.detail) : ""}${ui.creating ? form() : ""}`;
 }

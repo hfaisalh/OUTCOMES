@@ -6,7 +6,7 @@
  * Data flow: a click asks the server, which answers with the fresh list of organisations; the list is kept in `platformUi` and the page is drawn again. Nothing is kept in the browser.
  */
 
-import { platformAdmins, platformCreateOrg, platformFeature, platformLog, platformOrgs, platformPeople, platformUpdateOrg } from "./../shared/api";
+import { platformAdmins, platformCreateOrg, platformFeature, platformLog, platformOrgs, platformPeople, platformUpdateOrg, platformWorldStep } from "./../shared/api";
 import { shell } from "../shell";
 import { noPlatformUi } from "./platform-page";
 import { loadLinks } from "./links-events";
@@ -38,6 +38,19 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const what = b.dataset.plat;
   if (what === "tab") { const t = b.dataset.tab; platformUi.tab = t === "privileges" || t === "activity" || t === "links" ? t : "orgs"; shell.draw(); if (t === "privileges") void loadPrivileges(); else if (t === "links") void loadLinks(); else if (t === "activity") void platformLog().then((r) => { platformUi.log = r.log; shell.draw(); }).catch(fail); }
+  // Rule (DECISIONS 438): a test world is made one step at a time, each step shown as it finishes, so a slow step never looks stuck.
+  else if (what === "world") {
+    if (platformUi.worldBusy || globalThis.confirm?.("Make a test world? It adds two sandboxes filled with invented data: a funding organisation and its super partner.") === false) return;
+    Object.assign(platformUi, { world: [], worldBusy: true, message: "", error: "" }); shell.draw();
+    void (async () => {
+      try {
+        let step: string | undefined = "make", world: number | undefined;
+        while (step) { const r: Awaited<ReturnType<typeof platformWorldStep>> = await platformWorldStep(step, world); platformUi.world.push(r.words); world = r.world; step = r.next; shell.draw(); }
+        platformUi.orgs = (await platformOrgs()).orgs;
+      } catch (e) { platformUi.error = e instanceof Error ? e.message : "That did not work."; }
+      platformUi.worldBusy = false; shell.draw();
+    })();
+  }
   else if (what === "new") { platformUi.invite = null; platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
   else if (what === "cancel") { platformUi.creating = false; shell.draw(); }
   else if (what === "close") { platformUi.detail = null; shell.draw(); }

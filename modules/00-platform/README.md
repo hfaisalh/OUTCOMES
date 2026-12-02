@@ -76,4 +76,5 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | signin-handler.ts | POST /api/owner-login (DECISIONS 250, 333, 334), the one address for signing in and for the accounts (the host allows only 12 functions) |
 | store.ts | the storage interface OUTCOMES needs from any database, and an in-memory version for tests and for a demo with no database |
 | super-handler.ts | the server side of super partners (DECISIONS 436, 437) |
+| world-handler.ts | makes a test world from the platform console (DECISIONS 438): a funding sandbox filled with the sample data and scenario (gifts, partners, funders and... |
 <!-- files:end -->

@@ -1339,3 +1339,5 @@ button.ru-tile{font:inherit;text-align:left;cursor:pointer}
 /* Super partners (DECISIONS 437): the block on a partner's profile */
 .sup-wrap{padding-top:0}.sup-block{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px}.sup-block summary{cursor:pointer;font-weight:500}
 .sup-ask{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.sup-ask .wf-field{margin:0;flex:1 1 240px;max-width:360px}
+/* The steps of a test world as they finish (DECISIONS 438) */
+.pf-world{margin:10px 0;padding:10px 14px 10px 32px;background:var(--accent-bg);border-radius:10px;font-size:12.5px}.pf-world li{margin:3px 0}

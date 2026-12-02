@@ -54,6 +54,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | U11 | A Delete level, with icons for view, edit and delete; a level per area in a person's Access panel; a View only notice on pages; the partner's screen names the real role; no question-mark cursor | Medium | Built 02/12/26 (DECISIONS 435) |
 | SP1 | Super partners, step 1: the link between two organisations and the handover (Sent to you, work orders made, setup inherited) | Large | Built 02/12/26 (DECISIONS 436) |
 | SP1b | Super partners start from the partner's profile (its own organisation, or a request an existing one accepts); the super partner chooses Accept (deliver) or Delegate for each batch; one sign-in with two views; the platform's Links tab is a monitor | Large | Built 02/12/26 (DECISIONS 437) |
+| SP1c | A test world from the platform console: a funding sandbox and its super partner's sandbox, filled and taken through every stage, the delegated gifts included | Medium | Built 02/12/26 (DECISIONS 438) |
 | SP2 | Super partners: progress, the beneficiary or outcome and the report flowing back to the funding organisation's gift, with its review before its donor is told | Large | Agreed, not built |
 | SP3 | Super partners: a recurring gift's later payments, pauses and stops reaching the super partner | Medium | Agreed, not built |
 | SP4 | Super partners: the transfer on a proposal with payment terms; taking a gift back; the whole chain on one screen; what "sees its partners" shows | Medium, in steps | Agreed, not built |

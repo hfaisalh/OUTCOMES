@@ -50,7 +50,8 @@ export async function sampleScenarioLoad(c: OutCtx): Promise<HttpResponse> {
   const samplePartnerIds = new Set(S.projects.filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => p.id));
   if (!hasSample({ giftProjects: S.giftProjects, register: S.beneficiaries })) return fail("Load the sample setup first.");
   const all = await d.store.listWorkOrders(org);
-  const wosS = all.filter(isSampleGift); // Rule: the scenario sees only the sample gifts, so no real gift is assigned, answered, allocated or followed
+  // Rule: the scenario sees only invented gifts, so no real gift is assigned, answered, allocated or followed: the sample gifts, and (DECISIONS 438) the gifts a sandbox delegated to this one as its super partner.
+  const wosS = all.filter((w) => isSampleGift(w) || w.upstream?.sample === true);
   if (wosS.length === 0) return fail("There are no sample gifts. Remove the sample data, then load it again.");
   if (fw.length === 0 || !wosS.some((w) => (w.frameworkId ?? "") !== "")) return fail("Set up the workflows first: on Workflows, add the standard workflows, suggest them from the item names, and apply them to the gifts.");
   const today = at.slice(0, 10);
@@ -60,6 +61,8 @@ export async function sampleScenarioLoad(c: OutCtx): Promise<HttpResponse> {
   // The gifts a funder watches (DECISIONS 420): those of a closed proposal are shown complete.
   const closed = new Set(S.proposals.records.filter((p) => p.closeOut).map((p) => p.id));
   const watched = new Map(wosS.filter((w) => w.proposal).map((w) => [w.subscriptionId ? `sub:${w.subscriptionId}` : w.key, closed.has(w.proposal!.id) ? "complete" as const : "any" as const]));
+  // Rule (DECISIONS 438): the gifts a sandbox delegated to this one are followed too, so the journey across organisations can be seen: the first is taken to complete, the rest are answered and move on.
+  [...new Set(wosS.filter((w) => w.upstream?.sample).map((w) => (w.subscriptionId ? `sub:${w.subscriptionId}` : w.key)))].sort().forEach((key, i) => watched.set(key, i === 0 ? "complete" : "any"));
   const base = { ...emptyAllocations(), counter: S.allocations.counter }; // new outcome IDs carry on from the real ones, so none repeats
   const made = buildScenario({
     today, units: units.map((u) => ({ key: u.key, itemName: u.w.itemName, frameworkId: u.w.frameworkId ?? "" })),

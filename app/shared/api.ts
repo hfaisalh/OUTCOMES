@@ -124,6 +124,8 @@ export const platformLinks = () => platformCall<PlatformLinks>({ action: "platfo
 // A funding organisation makes a partner a super partner, an organisation answers a request, and a person switches between their two views (DECISIONS 437).
 export const superOrgAction = (body: Record<string, unknown>) => platformCall<{ ok: boolean; message?: string }>(body);
 export const switchSide = () => platformCall<{ ok: boolean }>({ action: "switch-side" });
+// A test world (DECISIONS 438): made one step at a time, each answer naming the next step.
+export const platformWorldStep = (step: string, world?: number) => platformCall<{ world: number; done: string; words: string; next?: string }>({ action: "platform-world-step", step, ...(world ? { world } : {}) });
 export const platformLinkChange = (body: Record<string, unknown>) => platformCall<PlatformLinks>(body);
 export const platformFeature = (org: string, id: string, on: boolean) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-feature", org, id, on });
 export const userAction = (body: Record<string, unknown>) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body });

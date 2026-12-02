@@ -31,7 +31,7 @@ import { defaultConfig, type OrgConfig } from "./store.js";
 const platformOf = async (d: Deps): Promise<OrgConfig> => (await d.store.getConfig(PLATFORM_ORG)) ?? defaultConfig();
 const linksOf = async (d: Deps): Promise<Links> => (await platformOf(d)).links ?? emptyLinks();
 const saveLinks = async (d: Deps, links: Links): Promise<void> => d.store.putConfig(PLATFORM_ORG, { ...(await platformOf(d)), links });
-const upstreamOf = (cfg: OrgConfig | null, org: string, workOrders: Upstream["workOrders"]): Upstream => ({ orgName: cfg?.orgName ?? org, assignments: cfg?.assignments?.records ?? [], answers: cfg?.confirmations?.records ?? [], workOrders });
+const upstreamOf = (cfg: OrgConfig | null, org: string, workOrders: Upstream["workOrders"]): Upstream => ({ orgName: cfg?.orgName ?? org, assignments: cfg?.assignments?.records ?? [], answers: cfg?.confirmations?.records ?? [], workOrders, ...(cfg?.orgKind === "test" ? { sandbox: true } : {}) });
 const nameOf = (cfg: OrgConfig | null, org: string): string => cfg?.orgName ?? org;
 const note = async (d: Deps, org: string, by: string, action: string, key: string, words: string): Promise<void> => {
   try { await d.store.addChanges(org, [{ at: new Date(d.nowMs()).toISOString(), by, action, section: "super-partner", key, change: "added", record: { note: words } }]); } catch (e) { console.error("super partner change not logged", e); }
