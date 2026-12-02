@@ -31,3 +31,19 @@ The batch audit (DECISIONS 21, 43) and the database connection are both built an
 - Steps 3 and 4 are done as one change inside the store. Per-child download and erase was added after (DECISIONS 240). Not done: database-level roles, and moving outcomes, allocations, projects and partners (still in the document, they are settings and few).
 - Step 1 was run in the safe order: backup (real-data/, git-ignored), migration, then code.
 - Steps 3 and 4 depend on the Salesforce answer in CLAUDE.md ("will the developers rebuild inside Salesforce or run OUTCOMES beside it?").
+
+## 02/12/26: proposals, funders and people (DECISIONS 414 to 423)
+
+What was added, and where it is kept:
+
+| Data | Kept in | Why there for now |
+|---|---|---|
+| Funders, price lists, proposals (lines, versions, payment terms, payments, price requests, log, close-out) | `org_config` (one JSON value, `proposals`) | Few per organisation (tens, not thousands), changed by a person a few times a day; every save is in the change log |
+| Work orders released by a proposal | `work_orders`, like any gift, with a `proposal` tag | So every workflow, list and count treats them as gifts |
+| Partner and funder people, with their roles | `org_config.logins`, like every sign-in | The same rules and the same password handling as staff |
+
+Recommended next, when a developer can run a migration with a backup first (not done unattended, since it changes the live database):
+
+1. Move `proposals` to its own record table (`org`, `rid` = proposal id, `data`), the way the register and the records were moved (DECISIONS 235 to 237), once an organisation has more than about fifty proposals or two people often edit proposals at the same time.
+2. Index `work_orders` on the proposal id (a JSON expression index on `data->'proposal'->>'id'`), when proposals release hundreds of work orders and the funder's screen starts to feel slow.
+3. Keep `logins` in the setup until an organisation has a few hundred people; then a `logins` table with a unique email per organisation.
