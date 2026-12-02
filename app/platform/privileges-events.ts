@@ -43,6 +43,9 @@ async function change(body: Record<string, unknown>, done: string, focusId = "")
 
 document.addEventListener("change", (e) => {
   const t = e.target as HTMLInputElement | null;
+  // Rule (DECISIONS 433): an area of the work is set as one level: none, view only or edit.
+  const lv = t?.dataset?.privLevel;
+  if (t && lv !== undefined) { const [r, subject] = lv.split("|"); return void change({ op: "level", role: r, subject, level: t.value }, SAVED, t.id); }
   const set = t?.dataset?.privSet;
   if (!t || set === undefined) return;
   const [role, privilege] = set.split("|");

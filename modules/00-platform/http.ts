@@ -6,6 +6,7 @@
  * Rule: no session is 401, a session without the permission is 403.
  */
 
+import { areaName, canArea, type AreaId } from "../30-privileges/areas.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
 import type { CrmReader, CrmReporter } from "../01c-crm-connector/reader.js";
 import { PARTNER_PERMISSION } from "../13-partner-portal/scope.js";
@@ -57,6 +58,13 @@ export function needView(req: HttpRequest, d: Deps): { claims: Claims; dashboard
   if (!("response" in full)) return { claims: full.claims, dashboardOnly: false };
   const dash = need(req, d, P.dashboards);
   return "response" in dash ? full : { claims: dash.claims, dashboardOnly: true };
+}
+
+// Rule (DECISIONS 433): a change needs Edit of the area of the work it belongs to. An older sign-in with the broad "map frameworks" permission edits every area (areas.ts).
+export function needEdit(req: HttpRequest, d: Deps, area: AreaId): { claims: Claims } | { response: HttpResponse } {
+  const a = need(req, d, P.mapFrameworks);
+  if ("response" in a || canArea(a.claims.perms, area, "edit")) return a;
+  return { response: json(403, { error: `Your role does not let you change ${areaName(area)}. Ask your administrator.` }) };
 }
 
 // Rule: no session is 401, a session without the permission is 403.

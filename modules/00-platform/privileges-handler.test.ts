@@ -8,7 +8,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { PERMISSIONS as P } from "../../app/menu";
 import { FUNDER_APPROVE } from "../29-proposals/funder-access";
-import { handleMe, type Deps, type HttpRequest } from "./handlers";
+import { handleExclude, handleMe, handleOutcomes, type Deps, type HttpRequest } from "./handlers";
 import { hashPassword } from "./logins";
 import { handleSignIn } from "./signin-handler";
 import { defaultConfig, memoryStore } from "./store";
@@ -48,12 +48,12 @@ describe("the Privileges screen's server actions", () => {
   });
   it("reaches a person the next time they sign in, in every organisation", async () => {
     expect(await permsOf(await signIn("mina@funder.example"))).toContain(FUNDER_APPROVE);
-    expect(await permsOf(await signIn("agent@alpha.org"))).not.toContain(P.mapFrameworks);
+    expect(await permsOf(await signIn("agent@alpha.org"))).not.toContain(P.approveRelease);
     const pf = await platform();
     await change(pf, { op: "set", type: "funder", role: "manager", privilege: FUNDER_APPROVE, on: false });
-    await change(pf, { op: "set", type: "organisation", role: "agent", privilege: P.mapFrameworks, on: true });
+    await change(pf, { op: "set", type: "organisation", role: "agent", privilege: P.approveRelease, on: true });
     expect(await permsOf(await signIn("mina@funder.example"))).not.toContain(FUNDER_APPROVE);
-    expect(await permsOf(await signIn("agent@alpha.org"))).toContain(P.mapFrameworks);
+    expect(await permsOf(await signIn("agent@alpha.org"))).toContain(P.approveRelease);
     expect(await permsOf(await signIn("owner@alpha.org"))).toContain(P.settings); // the administrator is untouched
   });
   it("puts a role back to its usual set", async () => {
@@ -142,5 +142,29 @@ describe("a person's own exceptions (decision 431)", () => {
     expect((await exception(owner, { email: "owner@alpha.org", privilege: P.settings, state: "off" })).status).toBe(400);
     expect((await exception(owner, { email: "mina@funder.example", privilege: P.settings, state: "on" })).status).toBe(400);
     expect((await exception(await signIn("agent@alpha.org"), { email: "mina@funder.example", privilege: FUNDER_APPROVE, state: "off" })).status).toBe(403);
+  });
+});
+
+describe("the levels of an area on the server (decision 433)", () => {
+  const org = (cookie: string, body: Record<string, unknown>) => handleSignIn(post({ action: "org-privilege-change", ...body }, cookie), d);
+  const outcomes = (cookie: string, body?: unknown) => handleOutcomes({ method: body ? "POST" : "GET", query: {}, headers: { cookie }, ...(body ? { body } : {}) }, d);
+  it("refuses a change in an area a person only views, with the area's name", async () => {
+    const agent = await signIn("agent@alpha.org"); // the Fulfilment agent views the work and edits nothing
+    expect((await outcomes(agent, { action: "ben-add" })).status).toBe(403);
+    const owner = await signIn("owner@alpha.org");
+    await org(owner, { op: "level", type: "organisation", role: "agent", subject: "gifts", level: "edit" });
+    const again = await signIn("agent@alpha.org");
+    const r = await outcomes(again, { action: "ben-add", kind: "person", fields: { name: "Invented Child" } });
+    expect(r.status).toBe(403);
+    expect((r.body as { error: string }).error).toBe("Your role does not let you change Beneficiaries. Ask your administrator.");
+    expect((await handleExclude({ method: "POST", query: {}, headers: { cookie: again }, body: { key: "none", action: "exclude", reason: "test" } }, d)).status).not.toBe(403); // Gifts is theirs to edit
+  });
+  it("does not send the register or the proposals to a person with no view of them", async () => {
+    const owner = await signIn("owner@alpha.org");
+    const seen = (await outcomes(owner)).body as { proposals: { funders: unknown[] } };
+    expect(seen.proposals.funders.length).toBe(1);
+    await org(owner, { op: "level", type: "organisation", role: "agent", subject: "proposals", level: "none" });
+    const body = (await outcomes(await signIn("agent@alpha.org"))).body as { proposals: { funders: unknown[]; records: unknown[] } };
+    expect(body.proposals).toMatchObject({ funders: [], records: [] });
   });
 });

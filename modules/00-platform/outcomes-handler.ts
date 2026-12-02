@@ -17,7 +17,8 @@ import { handlePartner } from "./partner-handler.js";
 import { handleFunder } from "./funder-handler.js";
 import { handlePlaces } from "./places-handler.js";
 import { handleReport } from "./report-handler.js";
-import { need, needView, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
+import { needEdit, needView, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
+import { areaOfAction, withoutHiddenAreas } from "../30-privileges/areas.js";
 import { defaultConfig, setupOf } from "./store.js";
 import { writeContext } from "./outcomes/context.js";
 import { newState, replier, settleIds } from "./outcomes/state.js";
@@ -45,7 +46,8 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   // Rule (DECISIONS 417): a funder's sign-in gets its own slice from the same address, and can do nothing else here.
   if (sessionOf(req, d)?.funder !== undefined) return handleFunder(req, d);
   // Rule (DECISIONS 379): a dashboard-only account may read, trimmed. It may not change anything or read histories.
-  const a = write ? need(req, d, P.mapFrameworks) : needView(req, d);
+  // Rule (DECISIONS 433): a change needs Edit of the area it belongs to.
+  const a = write ? needEdit(req, d, areaOfAction((req.body as { action?: unknown } | undefined)?.action)) : needView(req, d);
   if ("response" in a) return a.response;
   const org = a.claims.org;
   const dashboardOnly = "dashboardOnly" in a && a.dashboardOnly === true;
@@ -61,7 +63,9 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   const todayStr = new Date(d.nowMs()).toISOString().slice(0, 10);
   const behind = behindByKey(allocatable(await d.store.listWorkOrders(org), perPeriodRule(setupOf(config).frameworks), todayStr), todayStr);
   const S = newState(config, migrated, new Date(d.nowMs()).toISOString());
-  const reply = replier(S, config, behind, todayStr, featureOn(config.features, "outbox") && a.claims.perms.includes(P.mapFrameworks), emailHostOf(d, config)); // the outbox holds report links (DECISIONS 352)
+  const whole = replier(S, config, behind, todayStr, featureOn(config.features, "outbox") && a.claims.perms.includes(P.mapFrameworks), emailHostOf(d, config)); // the outbox holds report links (DECISIONS 352)
+  // Rule (DECISIONS 433): a person with no view of Beneficiaries or of Proposals is not sent those records, in the answer to a read or to a change. Its Dashboard then counts none of them.
+  const reply: typeof whole = (over) => { const r = whole(over); return dashboardOnly ? r : { ...r, body: withoutHiddenAreas(r.body as Record<string, unknown>, a.claims.perms) }; }; // a dashboard-only account is sent its own trimmed records below
 
   if (write) {
     const c = writeContext({ req, d, org, a, config, S, behind, todayStr, reply });

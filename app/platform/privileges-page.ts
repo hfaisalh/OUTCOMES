@@ -1,22 +1,34 @@
 /**
  * privileges-page.ts
  *
- * What it does: the roles screen (DECISIONS 428, 430), shown as the Privileges tab of the platform console (the standard roles of every organisation) and as the Roles tab of Users (one organisation's own). The menu holds the three account types only (Organisation, Partner, Funder). The chosen type shows one row a role, with a summary under each area of the app; a click opens the role in place, with a switch for each privilege and its explanation shown on hover or focus. A changed role is marked and can be put back to its usual set. A role can be added (empty or starting from another), and a role added here can be renamed and removed.
+ * What it does: the roles screen (DECISIONS 428, 430), shown as the Privileges tab of the platform console (the standard roles of every organisation) and as the Roles tab of Users (one organisation's own). The menu holds the three account types only (Organisation, Partner, Funder). The chosen type shows one row a role, with a summary under each area of the app; a click opens the role in place, with a switch for each privilege, or for an area of the work one choice of level (None, View only, Edit, DECISIONS 433), and its explanation shown on hover or focus. A changed role is marked and can be put back to its usual set. A role can be added (empty or starting from another), and a role added here can be renamed and removed.
  * Who calls it: app/platform/platform-page.ts and app/users/users-page.ts. Depends on: the catalogue and role sets (modules/30-privileges), and the shared switch. Pure: the screen state in, HTML out.
  * Data flow: the clicks and switches are handled in privileges-events.ts, which asks the server and draws again from its answer.
  *
  * UX: roles are rows, so more roles make the list longer and never wider; the areas are the fixed columns. An on or off is always a word or a switch position, never colour alone. The Administrator's switches are shown but cannot be moved, with the reason in words.
  */
 
-import { ACCOUNT_TYPES, ALWAYS, areasOf, privilegesOfType, type AccountType } from "../../modules/30-privileges/catalogue";
+import { LEVEL_WORDS, type AreaLevel } from "../../modules/30-privileges/areas";
+import { ACCOUNT_TYPES, ALWAYS, areasOf, privilegesOfType, type AccountType, type Privilege } from "../../modules/30-privileges/catalogue";
 import { roleSetsOf, type RoleSet } from "../../modules/30-privileges/role-sets";
 import { esc } from "../shared/pages";
 import { switchHtml } from "../shared/switch";
 import type { PrivilegesUi } from "./privileges-ui";
 
-// --- The summary of one area for one role: All, None, or how many ---
+// --- The level a role holds for one subject (an area of the work): none, view only or edit ---
+const levelIn = (role: RoleSet, steps: Privilege[]): AreaLevel => (steps.some((p) => p.ladder?.step === "edit" && role.privileges.includes(p.id)) ? "edit" : steps.some((p) => role.privileges.includes(p.id)) ? "view" : "none");
+const subjectsOf = (list: Privilege[]): string[] => [...new Set(list.filter((p) => p.ladder).map((p) => p.ladder!.subject))];
+
+// --- The summary of one area for one role: its level when it is made of levels, else All, None, or how many ---
 function summary(type: AccountType, role: RoleSet, area: string): string {
   const inArea = privilegesOfType(type).filter((p) => p.area === area);
+  const subjects = subjectsOf(inArea);
+  if (subjects.length > 0) {
+    const levels = subjects.map((s) => levelIn(role, inArea.filter((p) => p.ladder?.subject === s)));
+    if (levels.every((l) => l === "none")) return '<span class="muted">None</span>';
+    if (levels.every((l) => l === levels[0])) return `<span class="pill ${levels[0] === "edit" ? "ready" : "blue"}">${LEVEL_WORDS[levels[0]!]}</span>`;
+    return `<span class="pill unrouted">Mixed</span>`;
+  }
   const on = inArea.filter((p) => role.privileges.includes(p.id)).length;
   if (on === 0) return '<span class="muted">None</span>';
   return on === inArea.length ? `<span class="pill ready">${inArea.length === 1 ? "Yes" : "All"}</span>` : `<span class="pill unrouted">${on} of ${inArea.length}</span>`;
@@ -25,10 +37,18 @@ function summary(type: AccountType, role: RoleSet, area: string): string {
 // --- The opened role: one card an area, one switch a privilege ---
 function opened(type: AccountType, role: RoleSet): string {
   const all = privilegesOfType(type);
-  const cards = areasOf(type).map((area) => `<div class="pv-area"><h3>${esc(area)}</h3>${all.filter((p) => p.area === area).map((p) => {
-    const n = all.indexOf(p), tip = `pv-what-${n}`;
-    return `<div class="pv-line">${switchHtml({ label: p.name, on: role.privileges.includes(p.id), id: `pv-sw-${n}`, disabled: role.locked, attrs: `data-priv-set="${esc(role.id)}|${esc(p.id)}" aria-describedby="${tip}"` })}<span class="pv-i" aria-hidden="true">i</span><span class="pv-what" id="${tip}" role="tooltip">${esc(p.what)}</span></div>`;
-  }).join("")}</div>`).join("");
+  // A privilege that is on or off: a switch, with its explanation on hover or focus.
+  const switchLine = (p: Privilege): string => { const n = all.indexOf(p), tip = `pv-what-${n}`; return `<div class="pv-line">${switchHtml({ label: p.name, on: role.privileges.includes(p.id), id: `pv-sw-${n}`, disabled: role.locked, attrs: `data-priv-set="${esc(role.id)}|${esc(p.id)}" aria-describedby="${tip}"` })}<span class="pv-i" aria-hidden="true">i</span><span class="pv-what" id="${tip}" role="tooltip">${esc(p.what)}</span></div>`; };
+  // An area of the work: one choice of level (DECISIONS 433), with what View only and Edit each allow on hover or focus.
+  const levelLine = (subject: string, steps: Privilege[]): string => {
+    const level = levelIn(role, steps), name = steps[0]!.ladder!.name, id = `pv-lv-${subject}`, tip = `pv-lw-${subject}`;
+    const what = steps.map((p) => `<b>${LEVEL_WORDS[p.ladder!.step]}:</b> ${esc(p.what)}`).join("<br>");
+    return `<div class="pv-line pv-level"><label for="${id}">${esc(name)}</label><select id="${id}" data-priv-level="${esc(role.id)}|${esc(subject)}" aria-describedby="${tip}"${role.locked ? " disabled" : ""}>${(["none", "view", "edit"] as AreaLevel[]).map((l) => `<option value="${l}"${l === level ? " selected" : ""}>${LEVEL_WORDS[l]}</option>`).join("")}</select><span class="pv-i" aria-hidden="true">i</span><span class="pv-what" id="${tip}" role="tooltip">${what}</span></div>`;
+  };
+  const cards = areasOf(type).map((area) => {
+    const inArea = all.filter((p) => p.area === area), subjects = subjectsOf(inArea);
+    return `<div class="pv-area${subjects.length > 3 ? " pv-wide" : ""}"><h3>${esc(area)}</h3>${subjects.length > 3 ? '<div class="pv-levels">' : ""}${subjects.map((sub) => levelLine(sub, inArea.filter((p) => p.ladder?.subject === sub))).join("")}${subjects.length > 3 ? "</div>" : ""}${inArea.filter((p) => !p.ladder).map(switchLine).join("")}</div>`;
+  }).join("");
   const note = role.locked ? '<p class="muted">The Administrator always holds every privilege, so nobody can be locked out.</p>' : "";
   const reset = role.changed ? `<button type="button" data-priv="reset" data-role="${esc(role.id)}">Put back to its usual privileges</button>` : "";
   // A role added here can be renamed and removed; a standard role cannot.

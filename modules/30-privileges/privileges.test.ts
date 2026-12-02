@@ -12,6 +12,7 @@ import { PARTNER_FIELD, PARTNER_MANAGE, PARTNER_USERS, partnerPermsFor } from ".
 import { FUNDER_APPROVE, FUNDER_USERS, funderPermsFor } from "../29-proposals/funder-access";
 import { applyPrivilegeAction } from "./actions";
 import { ACCOUNT_TYPES, areasOf, PRIVILEGES, privilegesOfType } from "./catalogue";
+import { levelOf } from "./areas";
 import { permsFor, roleSetsOf, type SavedPrivileges } from "./role-sets";
 
 const set = (saved: SavedPrivileges | undefined, type: string, role: string, privilege: string, on: boolean) => applyPrivilegeAction(saved, { op: "set", type, role, privilege, on });
@@ -22,9 +23,11 @@ describe("the catalogue of privileges", () => {
     expect(new Set(PRIVILEGES.map((p) => p.id)).size).toBe(PRIVILEGES.length);
     for (const p of PRIVILEGES) { expect(p.name).not.toBe(""); expect(p.what.length).toBeGreaterThan(20); expect(ACCOUNT_TYPES.some((t) => t.id === p.type)).toBe(true); }
   });
-  it("covers every permission the organisation's roles use, so no permission is left without a switch", () => {
+  it("covers every permission the organisation's roles use, the two broad ones as the seven areas of the work (decision 433)", () => {
     const ids = privilegesOfType("organisation").map((p) => p.id);
-    expect([P.access, ...ids].sort()).toEqual(Object.values(P).sort());
+    for (const p of [P.dashboards, P.otherSources, P.settings, P.approveRelease]) expect(ids).toContain(p);
+    expect(ids).not.toContain(P.viewWorkOrders);
+    expect(ids.filter((id) => id.startsWith("outcomes.area.")).length).toBe(14);
   });
   it("lists a type's areas once each, in order", () => {
     expect(areasOf("organisation")).toEqual(["The work", "Dashboard", "Data", "Administration", "Approvals"]);
@@ -34,8 +37,16 @@ describe("the catalogue of privileges", () => {
 });
 
 describe("what a person signs in with, when nothing was changed", () => {
-  it("is exactly what each built-in role held before roles could be changed", () => {
-    for (const id of ["admin", "manager", "gifts", "agent", "viewer", "none"]) expect(permsFor("organisation", id)).toEqual(roleById(id).permissions);
+  it("is what each built-in role held before roles could be changed, the work now said area by area", () => {
+    for (const id of ["admin", "manager", "gifts", "agent", "viewer", "none"]) {
+      const perms = permsFor("organisation", id);
+      for (const p of roleById(id).permissions) expect(perms).toContain(p); // every older permission is still there, so every older check still passes
+      expect(perms.filter((p) => !p.startsWith("outcomes.area.")).sort()).toEqual([...roleById(id).permissions].sort());
+    }
+    expect(levelOf(permsFor("organisation", "agent"), "gifts")).toBe("view");
+    expect(levelOf(permsFor("organisation", "agent"), "setup")).toBe("none"); // a view-only role never saw the Setup pages
+    expect(levelOf(permsFor("organisation", "gifts"), "setup")).toBe("edit");
+    expect(levelOf(permsFor("organisation", "viewer"), "gifts")).toBe("none");
     for (const id of ["admin", "field", "viewer"]) expect(permsFor("partner", id)).toEqual(partnerPermsFor(id));
     for (const id of ["admin", "programmes", "manager", "compliance"]) expect(permsFor("funder", id)).toEqual(funderPermsFor(id, P.access));
   });
@@ -60,8 +71,8 @@ describe("changing a role's privileges", () => {
     expect(roleSetsOf("partner", more).find((r) => r.id === "viewer")?.privileges).toEqual([PARTNER_FIELD, PARTNER_MANAGE]);
   });
   it("says what changed, for the change log", () => {
-    const r = set(undefined, "organisation", "agent", P.mapFrameworks, true);
-    expect("note" in r && r.note).toBe('Organisation, Fulfilment agent: "Change the work and its rules" switched on');
+    const r = set(undefined, "organisation", "agent", P.approveRelease, true);
+    expect("note" in r && r.note).toBe('Organisation, Fulfilment agent: "Approve" switched on');
   });
   it("stops keeping a role as changed once it is back to its usual set, by switch or by reset", () => {
     const off = value(set(undefined, "funder", "manager", FUNDER_APPROVE, false));

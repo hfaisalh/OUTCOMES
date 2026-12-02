@@ -30,7 +30,8 @@ describe("the Privileges tab", () => {
     expect(html).toContain("<h2 id=\"pv-h\">Organisation roles</h2>");
     for (const area of ["The work", "Dashboard", "Data", "Administration", "Approvals"]) expect(html).toContain(`<span>${area}</span>`);
     expect(html).toContain("Fulfilment manager");
-    expect(html).toContain('<span class="pill unrouted">1 of 2</span>'); // the Fulfilment agent sees the work but does not change it
+    expect(html).toContain('<span class="pill unrouted">Mixed</span>'); // the Fulfilment agent views the six areas of the work and not Setup
+    expect(html).toContain('<span class="pill ready">Edit</span>'); // the Gifts officer edits every area
     expect(html).not.toContain("No OUTCOMES permission"); // not a role to set
     expect(html).not.toContain("data-priv-set"); // nothing is open yet
   });
@@ -83,5 +84,13 @@ describe("the Privileges tab", () => {
     expect(html).toContain('<span class="pill unrouted">Changed</span>');
     expect(html).not.toContain('data-priv="remove"');
     expect(html).toContain("kept in this organisation's history");
+  });
+  it("sets an area of the work as one level, None, View only or Edit, and says what each allows (decision 433)", () => {
+    const html = privilegesHtml(ui({ open: "agent" }));
+    expect(html).toMatch(/data-priv-level="agent\|gifts"[^>]*><option value="none">None<\/option><option value="view" selected>View only<\/option><option value="edit">Edit<\/option>/);
+    expect(html).toMatch(/data-priv-level="agent\|setup"[^>]*><option value="none" selected>/);
+    expect(html).toContain("<b>View only:</b> The Beneficiary register and enrolments.");
+    expect(html).not.toContain('data-priv-set="agent|outcomes.area.'); // never two switches for one area
+    expect(html).toContain('data-priv-set="agent|outcomes.dashboards"'); // the rest stay switches
   });
 });

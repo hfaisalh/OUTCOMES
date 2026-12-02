@@ -12,6 +12,8 @@
  */
 
 // The permission names OUTCOMES registers in the CRM's Roles and Permissions page (DECISIONS 32).
+import { canArea, type AreaId } from "../modules/30-privileges/areas.js";
+
 export const PERMISSIONS = {
   access: "outcomes.access", // may open OUTCOMES at all
   viewWorkOrders: "outcomes.view_work_orders",
@@ -35,6 +37,7 @@ export interface MenuItem {
   permission: string;
   section: "Work" | "Data" | "Set up";
   module?: string; // the module (one menu entry with tabs) this page belongs to, if any
+  area?: AreaId; // the area of the work this page belongs to (DECISIONS 433): shown only to a person who may view that area
   feature?: string; // the feature switch this page needs (DECISIONS 332). Off: the page is not in the menu
 }
 
@@ -58,32 +61,32 @@ export const MODULES: ModuleInfo[] = [
 export const MENU: MenuItem[] = [
   // Rule (DECISIONS 328): Home is first, so it is where a person lands: the doors into OUTCOMES.
   { id: "home", label: "Home", icon: "⌂", permission: PERMISSIONS.viewWorkOrders, section: "Work", feature: "home" },
-  { id: "work-orders", label: "Gifts", icon: "☰", permission: PERMISSIONS.viewWorkOrders, section: "Work" },
+  { id: "work-orders", label: "Gifts", icon: "☰", permission: PERMISSIONS.viewWorkOrders, section: "Work", area: "gifts" },
   // Rule (DECISIONS 414): B2B funding. A funder's proposal releases work orders into Gifts, so it sits right after Gifts.
-  { id: "proposals", label: "Proposals", icon: "❏", permission: PERMISSIONS.viewWorkOrders, section: "Work", feature: "proposals" },
-  { id: "projects", label: "Projects", icon: "▥", permission: PERMISSIONS.viewWorkOrders, section: "Work" },
-  { id: "partners", label: "Partners", icon: "▤", permission: PERMISSIONS.viewWorkOrders, section: "Work" },
-  { id: "beneficiaries", label: "Beneficiaries", icon: "☺", permission: PERMISSIONS.viewWorkOrders, section: "Work" },
-  { id: "outcome-records", label: "Outcomes", icon: "◎", permission: PERMISSIONS.viewWorkOrders, section: "Work" },
-  { id: "assignment", label: "Assignment", icon: "⇉", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation" },
-  { id: "confirmation", label: "Confirmation", icon: "✓", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation" },
-  { id: "allocate", label: "Allocate", icon: "⇄", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation" },
+  { id: "proposals", label: "Proposals", icon: "❏", permission: PERMISSIONS.viewWorkOrders, section: "Work", feature: "proposals", area: "proposals" },
+  { id: "projects", label: "Projects", icon: "▥", permission: PERMISSIONS.viewWorkOrders, section: "Work", area: "partners" },
+  { id: "partners", label: "Partners", icon: "▤", permission: PERMISSIONS.viewWorkOrders, section: "Work", area: "partners" },
+  { id: "beneficiaries", label: "Beneficiaries", icon: "☺", permission: PERMISSIONS.viewWorkOrders, section: "Work", area: "beneficiaries" },
+  { id: "outcome-records", label: "Outcomes", icon: "◎", permission: PERMISSIONS.viewWorkOrders, section: "Work", area: "assignment" },
+  { id: "assignment", label: "Assignment", icon: "⇉", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation", area: "assignment" },
+  { id: "confirmation", label: "Confirmation", icon: "✓", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation", area: "assignment" },
+  { id: "allocate", label: "Allocate", icon: "⇄", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation", area: "assignment" },
   // Rule (DECISIONS 165): the older list of what gifts are allocated on is not a main menu entry. Outcomes are made by the workflow, so it sits under Allocation until Allocation is rewired onto outcomes in clusters, then it goes.
-  { id: "progress", label: "Progress", icon: "▶", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation" },
-  { id: "outcome-list", label: "Outcome records (older)", icon: "◍", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation" },
+  { id: "progress", label: "Progress", icon: "▶", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation", area: "progress" },
+  { id: "outcome-list", label: "Outcome records (older)", icon: "◍", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "allocation", area: "assignment" },
   { id: "dashboard", label: "Dashboard", icon: "◔", permission: PERMISSIONS.dashboards, section: "Work" },
   // Data (DECISIONS 92): everything about getting gifts in sits in its own area, as in a CRM's data integration. Gifts only shows the result.
   { id: "data-feed", label: "CRM connection", icon: "⇅", permission: PERMISSIONS.settings, section: "Data", module: "data" },
   { id: "data-files", label: "Upload files", icon: "⇪", permission: PERMISSIONS.settings, section: "Data", module: "data" },
-  { id: "audit", label: "Audit", icon: "✓", permission: PERMISSIONS.viewWorkOrders, section: "Data", module: "data" },
+  { id: "audit", label: "Audit", icon: "✓", permission: PERMISSIONS.viewWorkOrders, section: "Data", module: "data", area: "gifts" },
   { id: "sources", label: "Other sources", icon: "⇪", permission: PERMISSIONS.otherSources, section: "Data", module: "data" },
-  { id: "attention", label: "Needs attention", icon: "!", permission: PERMISSIONS.viewWorkOrders, section: "Set up", module: "setup" },
-  { id: "workflows", label: "Workflows", icon: "◈", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup" },
-  { id: "rules", label: "Rules", icon: "☰", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup" },
-  { id: "benefits", label: "Benefits", icon: "◉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup" },
-  { id: "templates", label: "Templates", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", feature: "templates" },
+  { id: "attention", label: "Needs attention", icon: "!", permission: PERMISSIONS.viewWorkOrders, section: "Set up", module: "setup", area: "gifts" },
+  { id: "workflows", label: "Workflows", icon: "◈", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", area: "setup" },
+  { id: "rules", label: "Rules", icon: "☰", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", area: "setup" },
+  { id: "benefits", label: "Benefits", icon: "◉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", area: "setup" },
+  { id: "templates", label: "Templates", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", feature: "templates", area: "setup" },
   // Rule (DECISIONS 353): Communications is setup and a daily check, so it sits behind the Settings gear next to Templates. A count of what is waiting shows on Needs attention and Home.
-  { id: "communications", label: "Communications", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", feature: "outbox" },
+  { id: "communications", label: "Communications", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", feature: "outbox", area: "setup" },
   { id: "users", label: "Users", icon: "☺", permission: PERMISSIONS.settings, section: "Set up", module: "setup", feature: "users" },
   { id: "settings", label: "Organisation", icon: "⚙", permission: PERMISSIONS.settings, section: "Set up", module: "setup" },
 ];
@@ -91,7 +94,8 @@ export const MENU: MenuItem[] = [
 // Rule: a person must hold the access permission, then each item needs its own permission.
 export function visibleMenu(permissions: string[], featureOn: (id: string) => boolean = () => true): MenuItem[] {
   if (!permissions.includes(PERMISSIONS.access)) return [];
-  return MENU.filter((m) => permissions.includes(m.permission) && (m.feature === undefined || featureOn(m.feature)));
+  // Rule (DECISIONS 433): a page of an area of the work is shown to a person who may view that area; an older sign-in is read by its broad permission, exactly as before (areas.ts). Any other page needs its own permission.
+  return MENU.filter((m) => (m.area === undefined ? permissions.includes(m.permission) : canArea(permissions, m.area, "view")) && (m.feature === undefined || featureOn(m.feature)));
 }
 
 // The first page a person lands on: the first item they may see, or null when they have none.

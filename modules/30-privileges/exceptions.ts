@@ -11,8 +11,9 @@
  * - Rule: an exception is kept as the person chose it, even where the role says the same today, so it still holds if the role changes later. It is always shown as "set for this person".
  */
 
-import { ALWAYS, privilegesOfType, type AccountType, type Privilege } from "./catalogue.js";
-import { roleIdOf, roleSetsOf, type RoleSet, type SavedPrivileges } from "./role-sets.js";
+import { fromLegacy } from "./areas.js";
+import { privilegesOfType, type AccountType, type Privilege } from "./catalogue.js";
+import { inOrder, roleIdOf, roleSetsOf, sessionPerms, type RoleSet, type SavedPrivileges } from "./role-sets.js";
 
 // --- Types ---
 export interface Exceptions { grant?: string[]; deny?: string[] } // privileges always on, and always off, for this person
@@ -20,7 +21,7 @@ export type ExceptionState = "role" | "on" | "off";
 export interface AccessRow { privilege: Privilege; fromRole: boolean; state: ExceptionState; on: boolean }
 type Layer = SavedPrivileges | undefined;
 
-const list = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === "string") : []);
+const list = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === "string").flatMap(fromLegacy) : []); // an exception written before the areas is read as the areas it stood for
 const roleOf = (type: AccountType, role: unknown, layers: Layer[]): RoleSet | undefined => roleSetsOf(type, ...layers).find((r) => r.id === roleIdOf(type, role, ...layers));
 
 // --- Where each privilege of a person comes from ---
@@ -39,9 +40,8 @@ export const exceptionCount = (type: AccountType, role: unknown, ex: Exceptions 
 
 // --- What the person signs in with ---
 export function permsForPerson(type: AccountType, role: unknown, ex: Exceptions | undefined, ...layers: Layer[]): string[] {
-  const held = accessRows(type, role, ex, ...layers).rows.filter((r) => r.on).map((r) => r.privilege.id);
-  if (type === "organisation" && held.length === 0) return []; // nothing at all: cannot open OUTCOMES
-  return [...ALWAYS[type].permissions, ...held];
+  // Rule (DECISIONS 433): Edit includes View, so a person given Edit of an area by exception sees it too.
+  return sessionPerms(type, inOrder(type, accessRows(type, role, ex, ...layers).rows.filter((r) => r.on).map((r) => r.privilege.id)));
 }
 
 // --- Set or clear one exception ---

@@ -1,7 +1,7 @@
 /**
  * actions.ts
  *
- * What it does: the changes that can be made to roles (DECISIONS 428, 430): switch one privilege on or off for a role, put a role back to its usual set, add a role (empty, or starting from another role's privileges), rename and remove a role that was added. Each answer carries a plain sentence for the change log.
+ * What it does: the changes that can be made to roles (DECISIONS 428, 430, 433): switch one privilege on or off for a role, set the level of one area of the work (None, View only, Edit), put a role back to its usual set, add a role (empty, or starting from another role's privileges), rename and remove a role that was added. Each answer carries a plain sentence for the change log.
  * Who calls it: the server (modules/00-platform/privileges-handler.ts), for the platform administrator's layer and for an organisation administrator's own layer, and the tests. Depends on: catalogue.ts and role-sets.ts. Pure: the layer being edited, the request and what surrounds it in; the new layer and the sentence, or a refusal, out.
  *
  * Rules:
@@ -87,6 +87,18 @@ export function applyPrivilegeAction(saved: SavedPrivileges | undefined, raw: Re
   if (raw["op"] === "reset") {
     if (role.own) return { error: "A role added here has no usual set to go back to." };
     return { value: withSet(now, type, role.id, null), note: `${label}: put back to its usual privileges` };
+  }
+
+  // --- Set the level of one subject: none, view only or edit (DECISIONS 433) ---
+  if (raw["op"] === "level") {
+    const steps = privilegesOfType(type).filter((p) => p.ladder?.subject === raw["subject"]);
+    const level = raw["level"];
+    if (steps.length === 0) return { error: "That area was not found." };
+    if (level !== "none" && level !== "view" && level !== "edit") return { error: "Choose None, View only or Edit." };
+    const on = (step: string): boolean => level === "edit" || (level === "view" && step === "view");
+    const wanted = privilegesOfType(type).map((p) => p.id).filter((id) => { const step = steps.find((x) => x.id === id); return step ? on(step.ladder!.step) : role.privileges.includes(id); });
+    const usual = wanted.join("|") === role.usual.join("|");
+    return { value: withSet(now, type, role.id, usual ? null : wanted), note: `${label}: ${steps[0]!.ladder!.name} set to ${level === "none" ? "None" : level === "view" ? "View only" : "Edit"}` };
   }
 
   // --- Switch one privilege ---

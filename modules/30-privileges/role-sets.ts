@@ -19,6 +19,7 @@ import { ROLES, roleById } from "../00-platform/roles.js";
 import { PARTNER_ACCESS, partnerAccessOf, partnerPermsFor } from "../13-partner-portal/partner-access.js";
 import { FUNDER_ACCESS, funderAccessOf, funderPermsFor } from "../29-proposals/funder-access.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
+import { fromLegacy, withLegacy } from "./areas.js";
 import { ALWAYS, privilegesOfType, type AccountType } from "./catalogue.js";
 
 // --- Types ---
@@ -46,7 +47,13 @@ const ADMIN = "admin";
 export const isAddedId = (x: unknown): x is string => typeof x === "string" && /^[op]-[a-z0-9-]{1,48}$/.test(x);
 
 // --- The built-in roles of each type ---
-const inOrder = (type: AccountType, ids: string[]): string[] => privilegesOfType(type).map((p) => p.id).filter((id) => ids.includes(id));
+// Rule (DECISIONS 433): a set written before the areas of the work holds the two broad permissions; each is read as the area privileges it stood for. Edit includes View.
+export function inOrder(type: AccountType, ids: string[]): string[] {
+  const all = privilegesOfType(type);
+  const wide = new Set(ids.flatMap(fromLegacy));
+  for (const p of all) if (p.ladder?.step === "edit" && wide.has(p.id)) { const view = all.find((v) => v.ladder?.subject === p.ladder?.subject && v.ladder?.step === "view"); if (view) wide.add(view.id); }
+  return all.map((p) => p.id).filter((id) => wide.has(id));
+}
 function builtIn(type: AccountType): { id: string; name: string; usual: string[] }[] {
   if (type === "partner") return PARTNER_ACCESS.map((a) => ({ id: a.id, name: a.name, usual: inOrder(type, partnerPermsFor(a.id)) }));
   if (type === "funder") return FUNDER_ACCESS.map((a) => ({ id: a.id, name: a.name, usual: inOrder(type, funderPermsFor(a.id, P.access)) }));
@@ -83,12 +90,14 @@ export function roleIdOf(type: AccountType, role: unknown, ...layers: Layer[]): 
 }
 
 // --- What a person signs in with ---
-// The type's own permissions, then the privileges of the role. An organisation role with no privilege holds nothing at all.
+// The type's own permissions, the older broad permissions the areas stand for (so every existing check still works), then the privileges held. An organisation account with no privilege holds nothing at all.
+export function sessionPerms(type: AccountType, privileges: string[]): string[] {
+  if (type === "organisation" && privileges.length === 0) return [];
+  return [...ALWAYS[type].permissions, ...withLegacy(privileges), ...privileges];
+}
 export function permsFor(type: AccountType, role: unknown, ...layers: Layer[]): string[] {
   const id = roleIdOf(type, role, ...layers);
-  const privileges = roleSetsOf(type, ...layers).find((r) => r.id === id)?.privileges ?? [];
-  if (type === "organisation" && privileges.length === 0) return [];
-  return [...ALWAYS[type].permissions, ...privileges];
+  return sessionPerms(type, roleSetsOf(type, ...layers).find((r) => r.id === id)?.privileges ?? []);
 }
 
 // --- For the lists a role is chosen from ---

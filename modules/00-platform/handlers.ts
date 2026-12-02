@@ -34,7 +34,7 @@ import { importExtras } from "./import-extras.js";
 import { runAutomation } from "./outcomes-handler.js";
 import { SESSION_COOKIE } from "./launch-token.js";
 import { dashboardReview, dashboardWorkOrders } from "./dashboard-view.js";
-import { json, need, needView, nowSeconds, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
+import { json, need, needEdit, needView, nowSeconds, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { joinImported } from "./outcomes/donor-match.js";
 export type { Deps, HttpRequest, HttpResponse } from "./http.js";
 export { handleOutcomes, MAX_OUTCOMES } from "./outcomes-handler.js";
@@ -100,7 +100,7 @@ export async function handleMe(req: HttpRequest, d: Deps): Promise<HttpResponse>
 // Rule (DECISIONS 59): an older setup (a framework inside each category) is migrated to templates when read or saved, so both shapes are accepted.
 export async function handleConfig(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   if (req.method === "PUT") {
-    const a = need(req, d, P.mapFrameworks);
+    const a = needEdit(req, d, "setup"); // sorting items and the workflows are Setup (DECISIONS 433)
     if ("response" in a) return a.response;
     const b = req.body as { categories?: unknown; itemMap?: unknown; frameworks?: unknown; itemFramework?: unknown; reapply?: unknown } | undefined;
     if (!b || !Array.isArray(b.categories) || !b.categories.every(isCurrentCategory) || typeof b.itemMap !== "object" || b.itemMap === null) return json(400, { error: "The setup is incomplete." });
@@ -237,7 +237,7 @@ export async function handleAudits(req: HttpRequest, d: Deps): Promise<HttpRespo
 // POST /api/triage  { id, action: "review" | "reopen", note }  A person marks an entry reviewed, or reopens it. Needs permission to map items.
 export async function handleTriage(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   const write = req.method === "POST";
-  const a = need(req, d, write ? P.mapFrameworks : P.viewWorkOrders);
+  const a = write ? needEdit(req, d, "gifts") : need(req, d, P.viewWorkOrders);
   if ("response" in a) return a.response;
   const org = a.claims.org;
   if (write) {
@@ -264,7 +264,7 @@ export async function handleTriage(req: HttpRequest, d: Deps): Promise<HttpRespo
 export const MAX_BULK = 1000;
 export async function handleExclude(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   if (req.method !== "POST") return text(404, "Not found.");
-  const a = need(req, d, P.mapFrameworks);
+  const a = needEdit(req, d, "gifts");
   if ("response" in a) return a.response;
   const org = a.claims.org;
   const b = req.body as { key?: unknown; keys?: unknown; action?: unknown; reason?: unknown; covers?: unknown; looked?: unknown; parts?: unknown; manual?: unknown; periods?: unknown } | undefined;

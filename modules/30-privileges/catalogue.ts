@@ -7,10 +7,12 @@
  *
  * Rules:
  * - Rule: a privilege is listed here only when the server enforces it. A finer privilege is added by first adding its check on the server, then one line here.
+ * - Rule (DECISIONS 433): the work is in seven areas, each with two privileges that make a level: view only, then edit. The two older broad permissions (view work orders, map frameworks) are no longer privileges; areas.ts reads them for older sign-ins.
  * - Rule: a privilege belongs to one account type. A partner role can never be given an organisation or funder privilege.
  */
 
 import { PERMISSIONS as P } from "../../app/menu.js";
+import { AREAS, areaPerm } from "./areas.js";
 import { PARTNER_FIELD, PARTNER_MANAGE, PARTNER_USERS } from "../13-partner-portal/partner-access.js";
 import { PARTNER_PERMISSIONS } from "../13-partner-portal/scope.js";
 import { FUNDER_APPROVE, FUNDER_PERMISSION, FUNDER_USERS } from "../29-proposals/funder-access.js";
@@ -30,13 +32,17 @@ export interface Privilege {
   area: string; // the part of the app it belongs to, the column on the Privileges screen
   name: string;
   what: string; // the explanation shown beside it
+  ladder?: { subject: string; name: string; step: "view" | "edit" }; // one of the two steps of a level (None, View only, Edit) for one subject; Edit includes View
 }
 
 // --- The privileges, in the order they are shown and kept ---
 export const PRIVILEGES: Privilege[] = [
   // Organisation staff
-  { id: P.viewWorkOrders, type: "organisation", area: "The work", name: "See the work", what: "Open Home, Gifts, Proposals, Projects, Partners, Beneficiaries, Outcomes, Assignment, Confirmation, Allocate, Progress, the Audit and Needs attention, to read them." },
-  { id: P.mapFrameworks, type: "organisation", area: "The work", name: "Change the work and its rules", what: "Make changes: sort and exclude gifts, assign and confirm, record progress, add and edit beneficiaries and partners, and edit Workflows, Rules, Benefits, Templates and Communications. It needs See the work to be of use." },
+  // The seven areas of the work, each with a level: View only, then Edit (DECISIONS 433)
+  ...AREAS.flatMap((a): Privilege[] => [
+    { id: areaPerm(a.id, "view"), type: "organisation", area: "The work", name: `${a.name}: view only`, what: a.view, ladder: { subject: a.id, name: a.name, step: "view" } },
+    { id: areaPerm(a.id, "edit"), type: "organisation", area: "The work", name: `${a.name}: edit`, what: a.edit, ladder: { subject: a.id, name: a.name, step: "edit" } },
+  ]),
   { id: P.dashboards, type: "organisation", area: "Dashboard", name: "See the Dashboard", what: "Open the Dashboard. A person with only this sees the charts and figures and nothing else." },
   { id: P.otherSources, type: "organisation", area: "Data", name: "Other sources", what: "Open Other sources, where gifts that do not come from the CRM are brought in." },
   { id: P.settings, type: "organisation", area: "Administration", name: "Settings, data and people", what: "The CRM connection and file uploads, the Users page (add, pause and remove people, reset a password), the Organisation page, donor matching, changing proposals, and looking at the app as a partner or a funder." },
