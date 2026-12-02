@@ -51,6 +51,7 @@ document.addEventListener("click", (e) => {
       platformUi.worldBusy = false; shell.draw();
     })();
   }
+  else if (what === "kind") { const k = b.dataset.kind; platformUi.kind = k === "production" || k === "test" ? k : "all"; shell.draw(); }
   else if (what === "new") { platformUi.invite = null; platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
   else if (what === "cancel") { platformUi.creating = false; shell.draw(); }
   else if (what === "close") { platformUi.detail = null; shell.draw(); }

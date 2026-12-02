@@ -1845,3 +1845,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Withdrawing removes the request: the switch goes off, the request leaves the other organisation's screen, and both organisations' histories say so. The partner can be asked again later.
 - Rule: only the organisation that asked can withdraw, and only while pending. An approved (green) link stays locked: only the OUTCOMES administrator removes it, on Platform settings, Links.
 
+447. (02/12/26) The platform's Organisations list can be filtered by kind (Faisal: to separate production from sandbox).
+- Three buttons above the table: **All**, **Production** and **Sandbox**, each with its count. The list shows that kind only.
+- The total tiles above are unchanged: they count production organisations only, whatever the list shows.
+- The choice lasts while the console is open. It is not saved.
+

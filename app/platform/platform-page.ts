@@ -23,7 +23,7 @@ import { privilegesUi } from "./privileges-ui";
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export interface Detail { id: string; people: { email: string; name: string; role: string }[]; loaded: boolean; delError?: string /* why a delete was refused, shown beside its button */ }
-export interface PlatformUi { world: string[]; worldBusy: boolean; tab: "orgs" | "privileges" | "links" | "activity"; orgs: PlatformOrg[]; message: string; error: string; creating: boolean; invite: Invite | null; loaded: boolean; detail: Detail | null; log: PlatformLogEntry[]; admins: { email: string; name: string }[] }
+export interface PlatformUi { kind?: "all" | "production" | "test"; /* the Organisations list shows all, production only or sandboxes only (DECISIONS 447) */ world: string[]; worldBusy: boolean; tab: "orgs" | "privileges" | "links" | "activity"; orgs: PlatformOrg[]; message: string; error: string; creating: boolean; invite: Invite | null; loaded: boolean; detail: Detail | null; log: PlatformLogEntry[]; admins: { email: string; name: string }[] }
 export const noPlatformUi = (): PlatformUi => ({ world: [], worldBusy: false, tab: "orgs", orgs: [], message: "", error: "", creating: false, invite: null, loaded: false, detail: null, log: [], admins: [] });
 
 const when = (iso: string): string => (iso === "" ? '<span class="muted">Never</span>' : esc(shortDateTime(iso)));
@@ -70,6 +70,14 @@ const form = (): string => `<form class="card pf-form" data-plat="create-form" a
   </div>
   <div class="actions"><button class="primary" type="button" data-plat="create">Make the organisation</button><button type="button" data-plat="cancel">Cancel</button></div></form>`;
 
+// Rule (DECISIONS 447): the list can show every organisation, production only or sandboxes only. The tiles above keep counting production only, whatever is shown.
+const shownOrgs = (ui: PlatformUi): PlatformOrg[] => ui.orgs.filter((o) => (ui.kind ?? "all") === "all" || (o.kind === "test") === (ui.kind === "test"));
+function kindFilter(ui: PlatformUi): string {
+  const n = (test: boolean): number => ui.orgs.filter((o) => (o.kind === "test") === test).length, now = ui.kind ?? "all";
+  const btn = (id: NonNullable<PlatformUi["kind"]>, label: string, count: number): string => `<button type="button" class="${now === id ? "on" : ""}" aria-pressed="${now === id}" data-plat="kind" data-kind="${id}">${label} <span class="muted">${count}</span></button>`;
+  return `<div class="seg pf-kind" role="group" aria-label="Show">${btn("all", "All", ui.orgs.length)}${btn("production", "Production", n(false))}${btn("test", "Sandbox", n(true))}</div>`;
+}
+
 export function platformPage(ui: PlatformUi): string {
   const open = ui.detail ? ui.orgs.find((o) => o.id === ui.detail?.id) : undefined;
   const log = ui.log.length === 0 ? '<div class="empty">No platform activity yet.</div>' : `<ul class="pf-log">${ui.log.map((e) => `<li><span class="muted">${esc(shortDateTime(e.at))}</span> <b>${esc(e.by)}</b> ${esc(e.note)}</li>`).join("")}</ul>`;
@@ -90,6 +98,7 @@ export function platformPage(ui: PlatformUi): string {
     <div class="card pfd"><div class="pf-head"><h2 title="${TOTALS_NOTE}">Organisations <span class="muted">(${ui.orgs.length})</span> <span class="pv-i" aria-hidden="true">i</span><span class="sr-only">${TOTALS_NOTE}</span></h2><span class="actions"><button type="button" data-plat="world"${ui.worldBusy ? " disabled" : ""} title="Two sandboxes filled with invented data: a funding organisation and its super partner, with gifts at every stage">${ui.worldBusy ? "Making the test world…" : "Make a test world"}</button><button class="primary" type="button" data-plat="new">Make an organisation</button></span></div>
       ${ui.world.length ? `<ol class="pf-world" aria-live="polite">${ui.world.map((w) => `<li>${esc(w)}</li>`).join("")}</ol>` : ""}
       ${ui.loaded ? platformTilesHtml(ui.orgs) : ""}
-      ${!ui.loaded ? '<div class="empty">Loading the organisations.</div>' : ui.orgs.length === 0 ? '<div class="empty">No organisation yet.</div>' : `<div class="tablewrap"><table class="pf-table"><thead><tr><th>Organisation</th>${FIGURE_HEADS}<th>Last CRM pick-up</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${ui.orgs.map((o) => row(o, o.id === ui.detail?.id)).join("")}</tbody></table></div>`}</div>
+      ${ui.loaded && ui.orgs.length ? kindFilter(ui) : ""}
+      ${!ui.loaded ? '<div class="empty">Loading the organisations.</div>' : ui.orgs.length === 0 ? '<div class="empty">No organisation yet.</div>' : `<div class="tablewrap"><table class="pf-table"><thead><tr><th>Organisation</th>${FIGURE_HEADS}<th>Last CRM pick-up</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${shownOrgs(ui).map((o) => row(o, o.id === ui.detail?.id)).join("") || '<tr><td colspan="11" class="muted">No organisation of this kind.</td></tr>'}</tbody></table></div>`}</div>
     ${ui.detail && open ? detail(open, ui.detail) : ""}`; // Rule: the form to make an organisation opens above the list, beside the button that asked for it, never below the table out of sight
 }

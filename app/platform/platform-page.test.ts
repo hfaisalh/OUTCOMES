@@ -112,3 +112,21 @@ describe("making an organisation", () => {
     expect(html.indexOf('data-plat="create-form"')).toBeLessThan(html.indexOf("pf-table"));
   });
 });
+
+describe("the kind filter on the Organisations list (decision 447)", () => {
+  const o = (id: string, kind: string) => ({ id, name: id, kind, gifts: 0, users: 0, partners: 0, features: {}, lastPickup: "", lastRun: "" });
+  const orgs = [o("live-one", "production"), o("box-one", "test"), o("box-two", "test")] as never;
+  const rows = (html: string): number => (html.match(/data-plat="details"/g) ?? []).length;
+  it("shows all, with the count of each kind on its button", () => {
+    const html = platformPage({ ...noPlatformUi(), loaded: true, orgs });
+    expect(rows(html)).toBe(3);
+    expect(html).toContain('data-kind="production">Production <span class="muted">1</span>');
+    expect(html).toContain('data-kind="test">Sandbox <span class="muted">2</span>');
+  });
+  it("shows production only, or sandboxes only", () => {
+    expect(rows(platformPage({ ...noPlatformUi(), loaded: true, orgs, kind: "production" }))).toBe(1);
+    const boxes = platformPage({ ...noPlatformUi(), loaded: true, orgs, kind: "test" });
+    expect(rows(boxes)).toBe(2);
+    expect(boxes).not.toContain('data-org="live-one"');
+  });
+});
