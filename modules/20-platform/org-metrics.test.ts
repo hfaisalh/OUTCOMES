@@ -23,7 +23,7 @@ describe("an organisation's figures", () => {
     expect([m.gifts, m.recurring, m.assigned, m.complete]).toEqual([2, 1, 2, 1]);
   });
   it("counts partners, beneficiaries, funders, proposals and people by type, and keeps the latest sign-in", () => {
-    expect([m.partners, m.activePartners, m.beneficiaries, m.funders, m.proposals]).toEqual([2, 1, 3, 1, 2]);
+    expect([m.partners, m.activePartners, m.served, m.funders, m.proposals]).toEqual([2, 1, 3, 1, 2]);
     expect(m.people).toEqual({ organisation: 1, partner: 1, funder: 1 });
     expect(m.lastSignIn).toBe("2026-12-02T08:00:00Z");
   });
