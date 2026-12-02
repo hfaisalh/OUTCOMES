@@ -13,7 +13,7 @@ import type { View } from "../shared/pages";
 import { switchHtml } from "../shared/switch";
 
 export const settingsPage = (v: View): string => `
-    <h1>Settings</h1><p class="sub">Connector settings for this organisation. Roles and who may sign in are not set here: they come from the CRM (DECISIONS 32).</p>
+    <h1>Organisation</h1><p class="sub">This organisation's connection to its CRM, its sample data and its features. The people who sign in are on Users.</p>
     <div class="card"><h2>CRM connector (MWF CRM)</h2><table><tbody>
       <tr><td>Trigger column (item needs feedback)</td><td><code>${esc(v.config.triggerColumn)}</code></td></tr>
       <tr><td>Values that mean yes</td><td>${v.config.yesValues.map((x) => `<code>${esc(x)}</code>`).join(" ")}</td></tr>
