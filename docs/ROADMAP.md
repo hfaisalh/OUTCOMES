@@ -63,6 +63,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | SP1i | Withdraw a pending super partner request, with an are-you-sure popup | Small | Done 02/12/26 (DECISIONS 446) |
 | 19p | Platform console: filter the Organisations list by kind (All, Production, Sandbox) | Small | Done 02/12/26 (DECISIONS 447) |
 | 19q | Short codes: made by OUTCOMES from a few characters of the name, not asked for, not shown in lists; deleting asks for the word DELETE | Small | Done 02/12/26 (DECISIONS 448) |
+| 19r | The Getting started card is removed from the Dashboard; the Home page's Set up guide is the one place | Small | Done 02/12/26 (DECISIONS 449) |
 | SP2 | Super partners: progress, the beneficiary or outcome and the report flowing back to the funding organisation's gift, with its review before its donor is told | Large | Agreed, not built |
 | SP3 | Super partners: a recurring gift's later payments, pauses and stops reaching the super partner | Medium | Agreed, not built |
 | SP4 | Super partners: the transfer on a proposal with payment terms; taking a gift back; the whole chain on one screen; what "sees its partners" shows | Medium, in steps | Agreed, not built |

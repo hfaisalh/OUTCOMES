@@ -1858,3 +1858,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Where the code is still seen: one line in an organisation's Details on the platform console ("Organisation code"), because asking an organisation that already exists to be a super partner needs something to name it by. The popup now says "Its organisation code, from the OUTCOMES administrator".
 - Existing organisations keep the codes they have. A code is never changed once made.
 
+
+449. (02/12/26) The Dashboard no longer has the "Getting started" card (Faisal: we do not need this on the Dashboard, the Home page already has the wizard). This replaces decision 296.
+- The six-step card is removed from the top of the Dashboard. The Dashboard starts with its own figures.
+- Getting set up is done in one place: the **Set up** door on the Home page, with its guide.
+- Its progress bar style is kept, because the Home guide uses it.

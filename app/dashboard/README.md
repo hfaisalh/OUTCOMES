@@ -23,7 +23,6 @@ Where things are in this folder. Each file's own header says what it does, who c
 | river-chart.ts | draws the river chart (DECISIONS 406, 408, 411, five phases from 434): columns joined by flowing bands, thick in proportion to the number of gifts or to... |
 | scatter-chart.ts | "Gift age against stage" on the Dashboard (DECISIONS 311): a scatter of numbers |
 | scatter-open.ts | a click (or Enter, or Space) on a bubble of the "Gift age against stage" chart opens the Gifts list with only the gifts counted in that bubble (DECISIONS 312) |
-| setup-card.ts | the "Getting started" card at the top of the Dashboard (DECISIONS 296): six steps from an empty organisation to gifts reaching beneficiaries, each ticked... |
 | trends-card.ts | the "Is delivery improving?" part of the Dashboard (DECISIONS 304): what changed since last month in five measures, and four monthly charts (the fulfilment... |
 | trends-data.ts | builds each gift's dates from what the screens already hold (when it was paid, assigned, answered, allocated, delivered and completed) and hands them to the... |
 | trends-session.ts | what happens on the trends part of the Dashboard (DECISIONS 304): choosing 6 or 12 months and choosing a benefit |

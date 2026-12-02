@@ -27,7 +27,6 @@ import { workflowsPage } from "../setup/workflows-page";
 import { rulesPage } from "../setup/rules-page";
 import { areasCard } from "../dashboard/areas-page";
 import { costsCard } from "../dashboard/costs-card";
-import { withSetupCard } from "../dashboard/setup-card";
 import { dashboardPage } from "../dashboard/dashboard-page";
 import { trendsView } from "../dashboard/trends-session";
 import { areasView } from "../dashboard/areas-session";
@@ -89,7 +88,7 @@ function pageOf(v: View, menuCount: number): string {
     : state.page === "audit" ? auditPage(v)
     // Rule (DECISIONS 379): a dashboard-only person sees the figures, with no way into pages they may not open.
     : state.page === "dashboard" && !permissions().includes(PERMISSIONS.viewWorkOrders) ? readOnlyDashboard(dashboardPage(v, trendsView, { places: areasCard(v, areasView), costs: costsCard(v) }))
-    : state.page === "dashboard" ? withSetupCard(dashboardPage(v, trendsView, { places: areasCard(v, areasView), costs: costsCard(v) }), v)
+    : state.page === "dashboard" ? dashboardPage(v, trendsView, { places: areasCard(v, areasView), costs: costsCard(v) })
     : state.page === "categories" ? categoriesPage(v)
     : state.page === "sources" ? mapping.html()
     : settingsPage(v);
