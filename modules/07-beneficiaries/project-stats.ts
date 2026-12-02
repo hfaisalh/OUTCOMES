@@ -27,7 +27,7 @@ export interface ProjectStats {
   roles: number; // roles the clusters need, added up
   benefits: number; // benefits it offers, 0 meaning any
   partners: number;
-  setup: "ready" | "automatic" | "no-partner"; // what needs doing, if anything
+  setup: "ready" | "sample" | "automatic" | "no-partner"; // what needs doing, if anything. sample: made from a gift and equipped by the sample setup, so nothing needs doing
 }
 
 export function projectStats(g: GiftProject, enr: Enrolments, reg?: Register): ProjectStats {
@@ -52,6 +52,7 @@ export function projectStats(g: GiftProject, enr: Enrolments, reg?: Register): P
     roles: live.reduce((n, c) => n + (c.roles?.length ?? 0), 0),
     benefits: (g.itemIds ?? []).length,
     partners: g.partnerIds.length,
-    setup: g.partnerIds.length === 0 ? "no-partner" : g.auto ? "automatic" : "ready",
+    // Rule (DECISIONS 443): a project made from a gift that the sample setup gave partners and places works as it is, so it does not ask for set-up.
+    setup: g.partnerIds.length === 0 ? "no-partner" : g.auto && g.sampleAttached ? "sample" : g.auto ? "automatic" : "ready",
   };
 }

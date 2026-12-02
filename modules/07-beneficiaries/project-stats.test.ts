@@ -46,6 +46,8 @@ describe("the figures of a project", () => {
     expect(s.vacant).toBeUndefined();
     expect(s.setup).toBe("no-partner");
     expect(projectStats(gp({ auto: true }), enr([])).setup).toBe("automatic");
+    // A project made from a gift that the sample setup equipped works as it is (DECISIONS 443).
+    expect(projectStats(gp({ auto: true, sampleAttached: { partnerIds: ["p1"], clusters: false } }), enr([])).setup).toBe("sample");
     expect(projectStats(gp({ clusters: undefined, itemIds: undefined }), enr([])).benefits).toBe(0);
   });
   it("counts who is waiting (ready, not enrolled) and who needs a person to look first, from the register (DECISIONS 246)", () => {

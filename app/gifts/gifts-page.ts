@@ -108,7 +108,7 @@ export function giftListHtml(v: View): string {
       ["kind", `<td class="c"><span class="kindcell">${kindIcon(g)}${carried(g) ? legacyIcon : ""}</span></td>`],
       ["recid", `<td class="num muted">${g.kind === "recurring" ? esc(g.key) : ""}</td>`],
       ["site", `<td class="c">${siteChip(siteOf(g), g.payments[0]?.currency)}</td>`],
-      ["donor", `<td class="clip" title="${esc(g.supporterName)} ${esc(g.supporterId)}">${esc(g.supporterName)} <span class="muted">${esc(g.supporterId)}</span></td>`],
+      ["donor", `<td class="clip" title="${esc(g.supporterName)} ${esc(g.supporterId)}">${esc(g.supporterName)} <span class="muted">${esc(g.supporterId)}</span>${g.payments[0]?.upstream ? ' <span class="pill" title="Delegated to you by the organisation that funds you as its super partner. Its donor stays with that organisation.">Delegated to you</span>' : ""}</td>`], // Rule (DECISIONS 443): a gift handed over by a funding organisation says so in the list
       ["item", `<td class="clip" title="${esc(g.itemName)}">${giftIcon(v, g)} ${esc(g.itemName)}${g.parts > 1 ? ` <span class="muted">\u00D7${g.parts}</span>` : ""}${eachAmount(g)}${g.unrouted && first ? ` ${workflowPicker(v, first.itemId)}` : ""}</td>`],
       ["project", `<td class="clip" title="${esc([g.projectName, first?.cause ? `Cause: ${first.cause}` : ""].filter((x) => x !== "").join(". "))}">${projectCell(g.projectName, first?.cause ?? "")}</td>`],
       ["origin", `<td class="c">${carried(g) ? legacyIcon : ""}</td>`],

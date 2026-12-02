@@ -15,7 +15,7 @@ import { esc, type View } from "../shared/pages";
 export type ProjectFilter = "all" | "setup" | "vacant" | "full";
 
 // Rule: a project needs set-up when it was made automatically or has no partner. It has vacant places when a top cluster has room, and is full when it has places and none is free.
-const matches = (s: ProjectStats, f: ProjectFilter): boolean => f === "all" || (f === "setup" ? s.setup !== "ready" : f === "vacant" ? (s.vacant ?? 0) > 0 : s.capacity !== undefined && s.vacant === 0);
+const matches = (s: ProjectStats, f: ProjectFilter): boolean => f === "all" || (f === "setup" ? s.setup === "automatic" || s.setup === "no-partner" : f === "vacant" ? (s.vacant ?? 0) > 0 : s.capacity !== undefined && s.vacant === 0);
 
 export function projectsPage(v: View): string {
   const gps = v.giftProjects ?? [];
@@ -49,7 +49,8 @@ export function projectsPage(v: View): string {
   // Rule (DECISIONS 245): the list shows figures, one line a project. The names of the benefits and partners are in a tooltip and in the project's own window (open the row).
   const dash = '<span class="muted">–</span>';
   const status = (x: (typeof all)[number]): string => x.s.setup === "no-partner" ? '<span class="pill review" title="No partner delivers it, so its gifts wait for a person to decide.">No partner</span>'
-    : x.s.setup === "automatic" ? '<span class="pill review" title="Made automatically from the project name on a gift. Open it to set its benefits, vendors and clusters. Saving it makes it yours.">Needs set-up</span>' : '<span class="pill ready">Ready</span>';
+    : x.s.setup === "automatic" ? '<span class="pill review" title="Made automatically from the project name on a gift. Open it to set its benefits, vendors and clusters. Saving it makes it yours.">Needs set-up</span>'
+    : x.s.setup === "sample" ? '<span class="pill ready" title="Made from the project name on a gift. The sample setup gave it partners and places, so its gifts can be tried as it is.">Ready (sample)</span>' : '<span class="pill ready">Ready</span>';
   const row = (x: (typeof all)[number]): string => {
     const { g, s } = x;
     const crm = crmLink(g);

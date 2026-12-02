@@ -26,6 +26,7 @@ import { defaultConfig } from "./store.js";
 export const WORLD_STEPS = ["make", "scenario", "super", "delegate", "fill", "follow"] as const;
 type Step = (typeof WORLD_STEPS)[number];
 const funderOf = (n: number): string => `world${n}`;
+const OWN_PARTNER_NAME = "Sample Field Partner"; // the name given, in the super partner's own sandbox, to the sample partner that carries the super partner's name
 
 // A request made as "Test world" inside one sandbox, with every permission, as its administrator would make it.
 function asWorld(d: Deps, org: string, body: Record<string, unknown>): HttpRequest {
@@ -96,6 +97,12 @@ export async function worldApi(b: Record<string, unknown>, d: Deps, log: (org: s
   }
   if (step === "fill") {
     const r = await outcomes(own, "sample-load");
+    // Rule (DECISIONS 443): both sandboxes load the same sample set, so the super partner's sandbox would hold a partner with the super partner's own name. It is renamed, with its sample people, so no one reads it as the organisation itself.
+    const filled = await d.store.getConfig(own);
+    if (r.status === 200 && filled) {
+      const renamed = (text: string): string => text.split(partner.name).join(OWN_PARTNER_NAME);
+      await d.store.putConfig(own, { ...filled, projects: (filled.projects ?? []).map((p) => (p.name === partner.name ? { ...p, name: OWN_PARTNER_NAME, ...(p.officialName ? { officialName: renamed(p.officialName) } : {}) } : p)), logins: (filled.logins ?? []).map((l) => (l.name.includes(partner.name) && l.email.endsWith(SAMPLE_LOGIN_DOMAIN) ? { ...l, name: renamed(l.name) } : l)) });
+    }
     return r.status === 200 ? done(`The super partner's sandbox was given its own partners, projects and beneficiaries. ${said(r)}`) : json(400, { error: `The super partner's sandbox could not be filled: ${said(r)}` });
   }
   const r = await outcomes(own, "sample-scenario-load");

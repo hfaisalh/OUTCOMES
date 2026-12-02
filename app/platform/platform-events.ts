@@ -58,6 +58,7 @@ document.addEventListener("click", (e) => {
     const id = b.dataset.org ?? "";
     if (platformUi.detail?.id === id) { platformUi.detail = null; return shell.draw(); }
     platformUi.detail = { id, people: [], loaded: false }; platformUi.creating = false; shell.draw();
+    document.querySelector(".pf-detail")?.scrollIntoView?.({ behavior: "smooth", block: "nearest" }); // the details open under the table, so they are brought into view
     void platformPeople(id).then((r) => { if (platformUi.detail?.id === id) { platformUi.detail = { id, people: r.people, loaded: true }; shell.draw(); } }).catch(fail);
   }
   else if (what === "delete") {

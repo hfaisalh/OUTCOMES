@@ -60,6 +60,16 @@ describe("a test world", () => {
     expect((cfg.logins ?? []).filter((l) => l.email.includes(".staff@sample.example")).map((l) => l.role).sort()).toEqual(["admin", "agent", "gifts", "manager", "viewer"]);
     expect((cfg.logins ?? []).every((l) => !l.email.includes(".staff@") || l.mustChange === true)).toBe(true);
   });
+  it("gives no partner in the super partner's own sandbox the super partner's name, and no project made from a gift asks for set-up", async () => {
+    const link = ((await d.store.getConfig("_platform"))?.links?.records ?? [])[0]!;
+    const superName = ((await d.store.getConfig(funder))?.projects ?? []).find((p) => p.id === link.partnerId)!.name;
+    const cfg = (await d.store.getConfig(own))!;
+    expect((cfg.projects ?? []).some((p) => p.name === superName)).toBe(false);
+    expect((cfg.projects ?? []).some((p) => p.name === "Sample Field Partner")).toBe(true);
+    expect((cfg.logins ?? []).some((l) => l.name.includes(superName) && l.email.endsWith("@sample.example"))).toBe(false);
+    // Every project made from a gift that has partners was equipped by the sample setup, so it reads Ready (sample), not Needs set-up.
+    for (const c of [cfg, (await d.store.getConfig(funder))!]) expect((c.giftProjects ?? []).filter((g) => g.auto && g.partnerIds.length > 0 && !g.sampleAttached).map((g) => g.name)).toEqual([]);
+  });
   it("delegates some of the super partner's gifts and leaves others waiting, to try by hand", async () => {
     const cfg = (await d.store.getConfig(funder))!;
     const link = ((await d.store.getConfig("_platform"))?.links?.records ?? [])[0]!;

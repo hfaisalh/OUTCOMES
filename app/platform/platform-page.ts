@@ -86,9 +86,10 @@ export function platformPage(ui: PlatformUi): string {
   return `${head}
     ${ui.message ? `<div class="note" role="status">${esc(ui.message)}</div>` : ""}${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
     ${ui.invite ? inviteCardHtml(ui.invite, signInLink(), "data-plat") : ""}
+    ${ui.creating ? form() : ""}
     <div class="card pfd"><div class="pf-head"><h2 title="${TOTALS_NOTE}">Organisations <span class="muted">(${ui.orgs.length})</span> <span class="pv-i" aria-hidden="true">i</span><span class="sr-only">${TOTALS_NOTE}</span></h2><span class="actions"><button type="button" data-plat="world"${ui.worldBusy ? " disabled" : ""} title="Two sandboxes filled with invented data: a funding organisation and its super partner, with gifts at every stage">${ui.worldBusy ? "Making the test world…" : "Make a test world"}</button><button class="primary" type="button" data-plat="new">Make an organisation</button></span></div>
       ${ui.world.length ? `<ol class="pf-world" aria-live="polite">${ui.world.map((w) => `<li>${esc(w)}</li>`).join("")}</ol>` : ""}
       ${ui.loaded ? platformTilesHtml(ui.orgs) : ""}
       ${!ui.loaded ? '<div class="empty">Loading the organisations.</div>' : ui.orgs.length === 0 ? '<div class="empty">No organisation yet.</div>' : `<div class="tablewrap"><table class="pf-table"><thead><tr><th>Organisation</th>${FIGURE_HEADS}<th>Last CRM pick-up</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${ui.orgs.map((o) => row(o, o.id === ui.detail?.id)).join("")}</tbody></table></div>`}</div>
-    ${ui.detail && open ? detail(open, ui.detail) : ""}${ui.creating ? form() : ""}`;
+    ${ui.detail && open ? detail(open, ui.detail) : ""}`; // Rule: the form to make an organisation opens above the list, beside the button that asked for it, never below the table out of sight
 }

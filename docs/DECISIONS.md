@@ -1818,3 +1818,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Still open: Projects in a test world lists two sets, seven from the gifts marked "Needs set-up" beside four sample projects that are ready; the footer's CRM wording in a sandbox; the sample partner named like the super partner; no mark on delegated gifts in the super partner's Gifts list.
 - Not tested: signing in as a sample person (a password is the person's own to choose), the Switch button, a funder's view, and phone widths.
 
+443. (02/12/26) Fixes after the live click-through (Faisal: the make organisation button is not working; do the open items).
+- **Make an organisation** did work, but its form opened under the table, out of sight, since the two tables became one. The form now opens above the list, beside the button. An organisation's Details, which open under the table, are scrolled into view.
+- A project made from a gift that the sample setup gave partners and places no longer says "Needs set-up" beside the sample's own projects. It says **Ready (sample)**, with why on hover, and is not counted under Need set-up. A project from a gift that nothing equipped still says Needs set-up.
+- The foot of the menu says "Sandbox: invented data only." in a sandbox, in place of "Live data from your CRM."
+- In a test world, the super partner's own sandbox no longer holds a sample partner with the super partner's name. That partner is named Sample Field Partner there, and its sample people with it.
+- A gift handed over by a funding organisation says **Delegated to you** beside its supporter in the super partner's Gifts list.
+

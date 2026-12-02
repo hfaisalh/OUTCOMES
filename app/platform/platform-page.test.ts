@@ -104,3 +104,11 @@ describe("a refused delete", () => {
     expect(html.slice(html.indexOf("Delete this sandbox"))).toContain("Type the short code (world1) to confirm.");
   });
 });
+
+describe("making an organisation", () => {
+  it("opens its form above the list, beside the button, not below the table", () => {
+    const html = platformPage({ ...noPlatformUi(), loaded: true, creating: true, orgs: [{ id: "a", name: "A", kind: "test", gifts: 0, users: 0, partners: 0, features: {}, lastPickup: "", lastRun: "" }] as never });
+    expect(html.indexOf('data-plat="create-form"')).toBeGreaterThan(-1);
+    expect(html.indexOf('data-plat="create-form"')).toBeLessThan(html.indexOf("pf-table"));
+  });
+});
