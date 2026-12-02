@@ -75,8 +75,8 @@ export function pageBody(v: View, menuCount: number): string {
     : state.page === "outcome-list" ? beneficiariesPage(v)
     : state.page === "audit" ? auditPage(v)
     // Rule (DECISIONS 379): a dashboard-only person sees the figures, with no way into pages they may not open.
-    : state.page === "dashboard" && !permissions().includes(PERMISSIONS.viewWorkOrders) ? readOnlyDashboard(dashboardPage(v, trendsView) + areasCard(v, areasView) + costsCard(v))
-    : state.page === "dashboard" ? withSetupCard(dashboardPage(v, trendsView), v) + areasCard(v, areasView) + costsCard(v)
+    : state.page === "dashboard" && !permissions().includes(PERMISSIONS.viewWorkOrders) ? readOnlyDashboard(dashboardPage(v, trendsView, { places: areasCard(v, areasView), costs: costsCard(v) }))
+    : state.page === "dashboard" ? withSetupCard(dashboardPage(v, trendsView, { places: areasCard(v, areasView), costs: costsCard(v) }), v)
     : state.page === "categories" ? categoriesPage(v)
     : state.page === "sources" ? mapping.html()
     : settingsPage(v);

@@ -1703,3 +1703,7 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 
 424. (02/12/26) Rules shows one group at a time (Faisal's review: a crowded screen becomes tabs).
 - The index down the left chooses the one group of rules shown, the first by default; the tiles at the top open their group. "Every group at once" shows the whole set, to read or print it all. The Rules page was about ten screens long; it is now one group long.
+
+425. (02/12/26) The Dashboard is in tabs below the gift journey (Faisal's review).
+- The setup guide and the gift journey stay on top. The rest is in four tabs: How gifts flow (the river and orders won), Benefits (each benefit's share and journey, and whether delivery is improving), Figures (the tiles and partner costs) and Beneficiaries (how it divides and where beneficiaries are). The page went from about five screens to two.
+- Every tab is drawn and only hidden, so switching is instant and a chart keeps its choices; the tab chosen is kept while the person stays.

@@ -7,6 +7,7 @@
  * UX: one idea per block, the journey first because it answers "is the work getting done"; every number has its words; a late count is a pill with an icon and the word, never colour alone; a stage with nothing to measure says so instead of showing 0%; 2D grids that add columns as the room allows and fall to one column on a phone.
  */
 
+import { windowTabs, winPanel, winTabOf } from "../shared/window-tabs";
 import type { DashData } from "./dashboard-data";
 import { dashboardData } from "./dashboard-data";
 import { donutHtml, dashIcon, kpiHtml, paint, ringHtml, type Kpi } from "./dash-charts";
@@ -126,11 +127,17 @@ function splitsHtml(d: DashData): string {
     ${donutHtml({ title: "By partner", centre: String(sum(s.partners)), centreLabel: "enrolled", parts: paint(s.partners, "categorical") })}</div></section>`;
 }
 
-export function dashboardPage(v: View, trends: TrendsView = noTrendsView()): string {
-  return dashboardHtml(dashboardData(v), trendsCard(v, trends), v.orderTypes, v.flowBy);
+export function dashboardPage(v: View, trends: TrendsView = noTrendsView(), extra: { places?: string; costs?: string } = {}): string {
+  return dashboardHtml(dashboardData(v), trendsCard(v, trends), v.orderTypes, v.flowBy, extra, v.winTabs?.["dash"]);
 }
 
 // The page from its figures, so it can be tested and looked at with any numbers.
-export function dashboardHtml(d: DashData, trends = "", chosen?: readonly string[], flowBy?: string): string {
-  return `<h1>Dashboard</h1><p class="sub">The work at a glance: where gifts are on their way to an outcome, who and what is funded, and what needs a person.</p>${journeyCard(d)}${flowHtml(d, chosen, flowBy)}${benefitsHtml(d)}${trends}${tilesHtml(d)}${splitsHtml(d)}`;
+// Rule (DECISIONS 425): the journey stays on top; the rest is in tabs, so the page is one screen at a time. Every tab is drawn and only hidden, so switching is instant and a chart keeps its choices.
+export function dashboardHtml(d: DashData, trends = "", chosen?: readonly string[], flowBy?: string, extra: { places?: string; costs?: string } = {}, tabChoice?: { subject: string; tab: string }): string {
+  const tabs = [{ id: "flow", label: "How gifts flow" }, { id: "benefits", label: "Benefits" }, { id: "figures", label: "Figures" }, { id: "people", label: "Beneficiaries" }];
+  const current = winTabOf(tabChoice, "dashboard", tabs);
+  const panel = (id: string, html: string) => `<div class="dash-panel" ${winPanel("dash", id, current)}>${html}</div>`;
+  return `<h1>Dashboard</h1><p class="sub">The work at a glance: where gifts are on their way to an outcome, who and what is funded, and what needs a person.</p>${journeyCard(d)}
+    <div class="dash-tabs">${windowTabs("dash", "dashboard", tabs, current, "Parts of the dashboard", "pf-tabs win-tabs dash-tabstrip")}
+      ${panel("flow", flowHtml(d, chosen, flowBy))}${panel("benefits", benefitsHtml(d) + trends)}${panel("figures", tilesHtml(d) + (extra.costs ?? ""))}${panel("people", splitsHtml(d) + (extra.places ?? ""))}</div>`;
 }
