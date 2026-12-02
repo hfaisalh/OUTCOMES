@@ -73,4 +73,3 @@ export interface TimelineState {
   stepLabels?: Record<string, string>; // by phase id: the words a workflow gave the step
 }
 
-export const emptyTimeline = (): Timeline => ({ events: [], notes: [] });

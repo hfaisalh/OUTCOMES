@@ -36,7 +36,6 @@ export const ICONS: IconInfo[] = [
 ];
 
 export const ICON_IDS = ICONS.map((i) => i.id);
-export const iconLabel = (id: string): string => ICONS.find((i) => i.id === id)?.label ?? "";
 
 // Rule: the icon for a name, from words in it. The first match wins, so the more specific words come first. Blank when nothing fits.
 const HINTS: [RegExp, string][] = [

@@ -14,11 +14,7 @@
  */
 
 import type { WorkOrder } from "../01c-crm-connector/work-orders.js";
-import { payRulesOf, USUAL, type SavedPayRules } from "./pay-rules.js";
-
-// The usual numbers. An organisation can change both on the Rules page (DECISIONS 395).
-export const HOLD_DAYS = USUAL.holdDays;
-export const MATCH_DAYS = USUAL.matchDays;
+import { payRulesOf, type SavedPayRules } from "./pay-rules.js";
 
 export interface Continuation { oldSub: string; newSub: string; supporterName: string; itemName: string; oldAmount: number; newAmount: number; currency: string; expected: string; holdUntil: string; newFirstPaid: string }
 

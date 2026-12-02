@@ -42,10 +42,6 @@ export const FULFILLED_LABELS: Record<Fulfilled, string> = { allocated: "Allocat
 export const FULFILLED_STAGE: Record<Fulfilled, number> = { allocated: 3, delivered: 4, complete: 5 }; // the number of the journey stage
 export type InstalmentRule = "per_period" | "share_of_whole";
 
-export const INSTALMENT_LABELS: Record<InstalmentRule, string> = {
-  per_period: "One period of the item (for example a month of sponsorship)",
-  share_of_whole: "A share of one whole item (for example 1/10 of a pump)",
-};
 
 // The settings that decide the flow of an order. Before decision 59 these were held inside each category (the "legacy" shape, still read and migrated).
 export interface Framework extends TemplateChoice {

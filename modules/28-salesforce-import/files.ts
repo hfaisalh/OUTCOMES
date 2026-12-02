@@ -19,7 +19,6 @@ export const GIFT_COLUMNS = [
   "Outcome Activity: Name", "Outcome Activity: Benefit: Benefit Name", "Intention", "Website Order Id", "Gift Commitment: Name", "Quantity",
 ] as const;
 // The gift designations report that carries the implementable tag.
-export const TAG_COLUMNS = ["Gift Transaction Designation Name", "Is Implementable?"] as const;
 
 export interface SfFiles { gifts: SfRecord[]; tags: SfRecord[]; problems: string[] }
 

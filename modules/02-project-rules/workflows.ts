@@ -17,7 +17,7 @@
 
 import type { Changed, Cycle, Fulfilled, FrameworkTemplate, ImplStage, InstalmentRule, Setup, WorkflowTask } from "./categories.js";
 import { FULFILLED_LABELS, resolveFrameworkId } from "./categories.js";
-import { typeForFramework, type OutcomeType } from "../05-outcomes/outcome-types.js";
+import type { OutcomeType } from "../05-outcomes/outcome-types.js";
 
 export type { WorkflowTask };
 
@@ -260,7 +260,6 @@ export function suggestWorkflowFor(itemName: string, existingIds: string[]): str
   return "";
 }
 
-export const outcomeTypeOf = (types: OutcomeType[], frameworkId: string): OutcomeType | undefined => typeForFramework(types, frameworkId);
 
 /**
  * Rule: after the starting workflows were added to the setup, add the outcome types they need and link each to its workflow. Only a workflow that exists is linked, and

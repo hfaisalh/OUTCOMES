@@ -32,7 +32,6 @@ export type PublicLogin = Omit<Login, "hash">;
 export const PARTNER_ROLE = "partner";
 export const PLATFORM_ROLE = "platform"; // a platform administrator (DECISIONS 333): made only by the command line, never by an organisation
 export const PLATFORM_ORG = "_platform"; // the reserved place the platform administrators are kept, apart from every organisation
-export const MIN_PASSWORD = 10;
 export const MIN_PASSWORD_NEW = 12; // Rule (DECISIONS 338): a password set from now on needs 12 characters
 
 // --- Password ---

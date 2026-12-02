@@ -11,7 +11,6 @@ import { starterOutcomeTypes } from "../05-outcomes/outcome-types.js";
 import type { ProgressEntry } from "../12-progress/progress.js";
 import { applyTemplateAction, emptyTemplates, type Templates } from "../22-templates/templates.js";
 import type { BuildInput } from "./build.js";
-import { emptyOutbox } from "./types.js";
 
 export const TODAY = "2026-11-29";
 export const NOW = "2026-11-29T09:00:00.000Z";
@@ -55,4 +54,3 @@ export function world(over: Partial<BuildInput> = {}): BuildInput {
     ...over,
   } as BuildInput;
 }
-export const emptyBox = emptyOutbox;

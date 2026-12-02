@@ -1,10 +1,10 @@
 /**
  * outcome-types-card.ts
  *
- * What it does: the Outcome types card on the Categories and frameworks page (DECISIONS 103). For each type: its name, how a gift gets its outcome
- * (picks an existing one or creates a new draft), whether it is assigned to a partner automatically or only suggested, the frameworks that use it, and
- * its profile fields (kind, required, in the donor report). Staff add types and fields here, with no code.
- * Who calls it: app/shared/pages.ts (categoriesPage). Depends on: modules/05-outcomes/outcome-types.ts. Pure: it takes types and returns HTML.
+ * What it does: the editor of one outcome type (DECISIONS 103): its name, how a gift gets its outcome (picks an existing one or creates a new draft),
+ * whether it is assigned to a partner automatically or only suggested, the frameworks that use it, and its profile fields (kind, required, in the
+ * donor report). Staff add types and fields with it, with no code. The card that once listed every type is gone: each workflow now shows its own type.
+ * Who calls it: app/setup/workflows-page.ts. Depends on: modules/05-outcomes/outcome-types.ts. Pure: it takes a type and returns HTML.
  */
 
 import { switchHtml } from "../shared/switch";
@@ -37,9 +37,3 @@ export function outcomeTypeEditor(t: OutcomeType, frameworks: FrameworkTemplate[
   </div>`;
 }
 
-export function outcomeTypesCard(types: OutcomeType[], frameworks: FrameworkTemplate[], used: Record<string, number>): string {
-  return `<div class="card"><h2>Outcome types <span class="muted">(${types.length})</span></h2>
-    <p class="muted">An outcome is the specific thing a gift becomes: an orphan, a pump, a house, animals, furniture, an activity. Each outcome gets an ID from its type's prefix (such as ORP-0007), and so does every allocation (AL-0012). Changing a prefix changes new IDs only. Each type has its own profile and report. "Needed first" fields are the minimum before a partner takes it. An outcome can be created and receive gifts with the profile still incomplete. A framework belongs to one type.</p>
-    ${types.map((t) => outcomeTypeEditor(t, frameworks, used)).join("")}
-    <div class="actions"><input id="newot" placeholder="New outcome type, for example House build"><button data-ot-act="add">Add outcome type</button></div></div>`;
-}
