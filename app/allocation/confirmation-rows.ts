@@ -14,7 +14,7 @@ import { SYM } from "../shared/symbols";
 import { esc, type View } from "../shared/pages";
 
 // --- The rows: one for each live assignment, with its answer worked out by the rules ---
-export interface Row { key: string; gift: string; site: string; currency: string; partnerId: string; partner: string; batch: number | undefined; assigned: string; st: ConfirmStatus; onBehalf: boolean; by: string }
+export interface Row { key: string; gift: string; site: string; currency: string; partnerId: string; partner: string; batch: number | undefined; assigned: string; st: ConfirmStatus; onBehalf: boolean; by: string; delegated?: boolean } // delegated: a super partner took it to its own organisation (DECISIONS 437)
 
 export function rowsOf(v: View): Row[] {
   const today = v.today ?? "2026-01-01";
@@ -27,7 +27,7 @@ export function rowsOf(v: View): Row[] {
     const fw = (v.frameworks ?? []).find((f) => f.id === (u?.w.frameworkId ?? ""));
     const st = confirmationOf(a, answers, fw ? confirmDaysOf(fw) : DEFAULT_CONFIRM_DAYS, today);
     const ans = answers.filter((r) => r.key === a.key && r.partnerId === a.partnerId && r.at >= a.at).sort((x, y) => y.at.localeCompare(x.at))[0];
-    return { key: a.key, partnerId: a.partnerId, gift: u ? `${u.w.supporterName} · ${u.w.itemName}` : a.key, site: u?.w.site ?? "", currency: u?.w.currency ?? "", partner: partners.find((p) => p.id === a.partnerId)?.name ?? a.partnerId, batch: a.batch, assigned: a.at.slice(0, 10), st, onBehalf: ans?.onBehalf === true, by: ans?.by ?? "" };
+    return { key: a.key, partnerId: a.partnerId, gift: u ? `${u.w.supporterName} · ${u.w.itemName}` : a.key, site: u?.w.site ?? "", currency: u?.w.currency ?? "", partner: partners.find((p) => p.id === a.partnerId)?.name ?? a.partnerId, batch: a.batch, assigned: a.at.slice(0, 10), st, onBehalf: ans?.onBehalf === true, ...(ans?.delegated ? { delegated: true } : {}), by: ans?.by ?? "" };
   });
 }
 
@@ -36,7 +36,7 @@ export const isLate = (r: Row): boolean => r.st.state === "waiting" && r.st.late
 
 // --- The answer cell and the buttons ---
 export function answerCell(r: Row): string {
-  if (r.st.state === "confirmed") return `<span class="pill ready" title="${esc(`Confirmed ${shortDate(r.st.answeredAt.slice(0, 10))}${r.by ? ` by ${r.by}` : ""}`)}">${SYM.ok} Confirmed</span>${r.onBehalf ? ` <span class="muted" title="The partner holds a parked outcome ready for this benefit, so OUTCOMES confirmed for it.">for the partner</span>` : ""}`;
+  if (r.st.state === "confirmed") return `<span class="pill ready" title="${esc(`Confirmed ${shortDate(r.st.answeredAt.slice(0, 10))}${r.by ? ` by ${r.by}` : ""}`)}">${SYM.ok} Confirmed</span>${r.delegated ? ` <span class="pill blue" title="The super partner took this gift to its own organisation, to deliver through its own partners. Its progress there does not show here yet.">Delegated</span>` : ""}${r.onBehalf ? ` <span class="muted" title="The partner holds a parked outcome ready for this benefit, so OUTCOMES confirmed for it.">for the partner</span>` : ""}`;
   if (r.st.state === "rejected") return `<span class="pill review" title="${esc(r.st.reason)}">${SYM.cancelled} Rejected</span> <span class="muted">${esc(r.st.reason)}</span>`;
   if (isLate(r)) return `<span class="pill unrouted" title="Past the last day to answer. Open Assignment to move it to another partner.">${SYM.pastDue} Late ${r.st.lateDays} day${r.st.lateDays === 1 ? "" : "s"}</span>`;
   return `<span class="pill">${SYM.waiting} Waiting</span>`;

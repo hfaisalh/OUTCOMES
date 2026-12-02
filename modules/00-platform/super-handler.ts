@@ -99,7 +99,8 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
     let id = slug(partner.name);
     for (let n = 2; orgs.includes(id) || id === PLATFORM_ORG; n++) id = `${slug(partner.name)}-${n}`;
     const logins: Login[] = admins.map((l) => ({ email: l.email, name: l.name, role: "admin", hash: l.hash, ...(l.mustChange ? { mustChange: true } : {}) }));
-    const fresh: OrgConfig = { ...defaultConfig(), orgName: partner.name, orgKind: config.orgKind ?? "production", crm: { kind: "upload" }, logins };
+    // Rule (DECISIONS 439): the new organisation starts with the same features switched on or off as the organisation that funds it, so it has the same pages to work with.
+    const fresh: OrgConfig = { ...defaultConfig(), orgName: partner.name, orgKind: config.orgKind ?? "production", crm: { kind: "upload" }, logins, ...(config.features ? { features: config.features } : {}) };
     const made = withFunder(fresh, nameOf(config, c.org), b["currency"]);
     if ("error" in made) return json(400, { error: made.error });
     const r = addLink(links, { upOrg: c.org, partnerId: partner.id, downOrg: id, funderId: made.value.id }, c.name, at);

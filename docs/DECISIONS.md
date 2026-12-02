@@ -1789,3 +1789,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - A gift handed over by a sandbox is marked as invented (`upstream.sample`), so a sandbox's sample scenario may follow it. A gift handed over by a real organisation is never touched by a scenario.
 - Each world takes the next free number. Removing a world is a developer's job for now (`scripts/db-delete-org.mjs`), since the console cannot delete an organisation.
 
+439. (02/12/26) What the first click-through of a test world found, and what was put right (Faisal: test as long as it takes).
+- How it was tested: the built app and the real server code, on this machine, over a throwaway memory store with one invented platform sign-in, clicked through in a hidden browser: sign in, Make a test world, the platform's four tabs, the funding sandbox (Gifts, Dashboard, Confirmation, a partner's profile, Users with Roles and Access), the super partner's partner view (Delegate), and its own sandbox. It was not run on the live site or its database.
+- A delegated gift now says **Delegated** beside Confirmed on the staff's Confirmation tab, with what that means on hover.
+- A new organisation has some features switched off, the Users page among them, so Roles and Access could not be reached in a test world. A test world now has every feature on, and a super partner's new organisation starts with the same feature switches as the organisation that funds it.
+- The name under the logo was fixed text. It now shows the name of the organisation that is open.
+- The seven tiles of the gift journey wrapped to two rows on an ordinary laptop screen. They now fit one row.
+- A test world's funding sandbox had no staff to try roles with. It now has one sample person for each staff role.
+- Still open, found in the same pass: the footer says "Live data from your CRM" in a sandbox that has no CRM; the super partner's sandbox holds a sample partner with the super partner's own name, because both use the same sample set; delegated gifts are not marked in the super partner's Gifts list; a test world cannot be removed from the console.
+

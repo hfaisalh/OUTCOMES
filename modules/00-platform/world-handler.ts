@@ -12,10 +12,13 @@
  */
 
 import { PERMISSIONS as P } from "../../app/menu.js";
+import { FEATURES } from "../20-platform/features.js";
 import { emptyLinks, linkOfPartner } from "../31-super-partners/links.js";
 import { json, nowSeconds, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { SESSION_COOKIE, signToken, type Claims } from "./launch-token.js";
-import { PARTNER_ROLE, PLATFORM_ORG } from "./logins.js";
+import { hashPassword, PARTNER_ROLE, PLATFORM_ORG } from "./logins.js";
+import { ROLES } from "./roles.js";
+import { SAMPLE_LOGIN_DOMAIN } from "./sample-logins.js";
 import { handleOutcomes } from "./outcomes-handler.js";
 import { partnerDelegate, superOrgApi } from "./super-handler.js";
 import { defaultConfig } from "./store.js";
@@ -45,9 +48,13 @@ export async function worldApi(b: Record<string, unknown>, d: Deps, log: (org: s
   const outcomes = async (org: string, action: string): Promise<HttpResponse> => handleOutcomes(asWorld(d, org, { action }), d);
 
   if (step === "make") {
-    await d.store.putConfig(funder, { ...defaultConfig(), orgName: `Test world ${n}: Funding organisation`, orgKind: "test", crm: { kind: "upload" } });
+    // Rule: a test world is for trying everything, so every feature is switched on in it (a new organisation has some off, the Users page among them).
+    await d.store.putConfig(funder, { ...defaultConfig(), orgName: `Test world ${n}: Funding organisation`, orgKind: "test", crm: { kind: "upload" }, features: Object.fromEntries(FEATURES.map((f) => [f.id, true])) });
     await log(funder, "platform-world", `Test world ${n} started: the funding sandbox was made`);
     const r = await outcomes(funder, "sample-load");
+    // Rule (DECISIONS 439): one sample person for each staff role, so roles and access can be tried by signing in as them. Like every sample sign-in, none works until an administrator gives it a temporary password.
+    const loaded = await d.store.getConfig(funder);
+    if (r.status === 200 && loaded) await d.store.putConfig(funder, { ...loaded, logins: [...(loaded.logins ?? []), ...ROLES.filter((role) => role.id !== "none").map((role) => ({ email: `${role.id}.staff${SAMPLE_LOGIN_DOMAIN}`, name: `${role.name} (sample user)`, role: role.id, hash: hashPassword(d.newId() + d.newId()), mustChange: true }))] });
     return r.status === 200 ? done(`Funding sandbox made, with the sample gifts, partners, funders and proposals. ${said(r)}`) : json(400, { error: `The sample data could not be loaded: ${said(r)}` });
   }
   if (step === "scenario") {

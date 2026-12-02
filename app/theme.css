@@ -1169,7 +1169,7 @@ button.primary{background:linear-gradient(135deg,rgb(var(--primary-rgb)),#4a3ac0
 .dash-journey .dash-score .dash-ring-text{fill:#fff}.dash-journey .dash-score circle{stroke:rgba(255,255,255,.24)}.dash-journey .dash-score circle+circle{stroke:#fff}
 .dash-journey .dash-stage{color:var(--text);border:0}
 .dash-card{box-shadow:0 2px 10px rgba(40,56,130,.06);min-width:0}
-.dash-journey .dash-stages{grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}
+.dash-journey .dash-stages{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
 /* The river and the monthly bars (DECISIONS 408): text is page text at the app's sizes, only the shapes stretch. Two cards side by side, one above the other when the room is narrow. */
 .dash-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px;align-items:stretch}.dash-flow>.dash-card{display:flex;flex-direction:column}.dash-flow .dash-tbl{margin-top:auto;padding-top:8px}
 .dash-flow>.dash-card{container-type:inline-size;min-width:0}.flow-heads{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}

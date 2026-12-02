@@ -45,6 +45,9 @@ describe("a test world", () => {
     expect((await d.store.getConfig(funder))).toMatchObject({ orgName: "Test world 1: Funding organisation", orgKind: "test" });
     expect((await d.store.getConfig(own))?.orgName).toMatch(/^Test world 1: .+ \(super partner\)$/);
     expect((await d.store.getConfig(own))?.orgKind).toBe("test");
+    // Every feature is on in both, the Users page among them, so nothing has to be switched on before testing.
+    expect((await d.store.getConfig(funder))?.features?.["users"]).toBe(true);
+    expect((await d.store.getConfig(own))?.features).toEqual((await d.store.getConfig(funder))?.features);
   });
   it("fills the funding sandbox: gifts, partners, funders and proposals, with gifts at every stage", async () => {
     const cfg = (await d.store.getConfig(funder))!;
@@ -53,6 +56,9 @@ describe("a test world", () => {
     expect((cfg.proposals as { records: unknown[] }).records.length).toBe(4);
     expect((cfg.assignments?.records ?? []).length).toBeGreaterThan(10);
     expect((cfg.progress?.records ?? []).some((p) => p.id === "complete")).toBe(true);
+    // One sample person for each staff role, to try roles and access by signing in as them.
+    expect((cfg.logins ?? []).filter((l) => l.email.includes(".staff@sample.example")).map((l) => l.role).sort()).toEqual(["admin", "agent", "gifts", "manager", "viewer"]);
+    expect((cfg.logins ?? []).every((l) => !l.email.includes(".staff@") || l.mustChange === true)).toBe(true);
   });
   it("delegates some of the super partner's gifts and leaves others waiting, to try by hand", async () => {
     const cfg = (await d.store.getConfig(funder))!;
