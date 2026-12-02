@@ -1,9 +1,11 @@
 # Roadmap
 
 One module at a time. Each ends with: working screen, tests, module README, decisions logged, Faisal's sign-off.
-Last brought in line with the app: 29/11/26 (decisions up to 349). **Kept up to date as we go:** every piece of work ends with this file changed in the same commit. Detail for each module is in its README and in `docs/DECISIONS.md`.
+Last brought in line with the app: 02/12/26 (decisions up to 426). **Kept up to date as we go:** every piece of work ends with this file changed in the same commit. Detail for each module is in its README and in `docs/DECISIONS.md`.
 
 ## Where we are
+
+Since 01/12/26: Proposals for B2B funding (funders, price lists, amendments, payment terms that release work orders), sign-in for funders and partners with roles of their type, Users by type, the OUTCOMES administrator dashboard, and a less crowded Dashboard, Rules and Communications (tabs). See the Proposals and Users blocks below.
 
 The gift journey is built from the CRM feed to a closed batch: work order, Assign, Confirm, Allocate, Progress (phases, review, report, complete), Feedback recorded by a person, and the reporting loop for living sponsorships. Around it are the Dashboard, the partner portal and dashboard, Automation, Home with the setup guide, the platform console and Users. The Workflows page now shows the agreed flow chart (rules above, needs below), the side menu folds to icons, and the app's two largest files are split into feature files (see Quality and handover). The agreed order of work now is: **finish the engine (the rules and the earlier stages) before the donor feedback report.**
 

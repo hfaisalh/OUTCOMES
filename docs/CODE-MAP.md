@@ -30,6 +30,7 @@ The same pure rules run in the browser in demo mode (`app/outcomes/demo-change.t
 | 20-platform, 21-standards | Features and organisations; the tests that keep the code tidy |
 | 22 to 27 | Templates, outbox, history, report page, senders, email |
 | 28-salesforce-import | The Salesforce preset. Salesforce names belong here, not in the core |
+| 29-proposals | B2B funding: funders and price lists, proposals with add-only lines and amendments, payment terms, price requests, the release protocol, close-out, the funder's own view and roles, the sandbox funder scenarios |
 
 ## Screens (`app/`)
 
@@ -40,6 +41,7 @@ The same pure rules run in the browser in demo mode (`app/outcomes/demo-change.t
 | setup | Settings pages: Needs attention, Rules, Workflows, Benefits, Categories, Organisation, Audit, Salesforce upload card |
 | gifts, partners, projects, beneficiaries, allocation, dashboard | One folder per area of work |
 | communications, templates, timeline, portal, platform, users, home | The same |
+| proposals, funder | Proposals and funders (staff), and a funder's own screen |
 
 ## Where to change common things
 
