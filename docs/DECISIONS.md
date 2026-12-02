@@ -1707,3 +1707,5 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 425. (02/12/26) The Dashboard is in tabs below the gift journey (Faisal's review).
 - The setup guide and the gift journey stay on top. The rest is in four tabs: How gifts flow (the river and orders won), Benefits (each benefit's share and journey, and whether delivery is improving), Figures (the tiles and partner costs) and Beneficiaries (how it divides and where beneficiaries are). The page went from about five screens to two.
 - Every tab is drawn and only hidden, so switching is instant and a chart keeps its choices; the tab chosen is kept while the person stays.
+
+426. (02/12/26) Communications is in tabs: Messages (the day's work, first), Senders, Email sending and Report links (set up once). Every tab is drawn and only hidden, so typed settings survive a change of tab.

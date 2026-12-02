@@ -10,6 +10,7 @@
  * - Rule: a status is said in words as well as colour.
  */
 
+import { windowTabs, winPanel, winTabOf } from "../shared/window-tabs";
 import { introHtml } from "../shared/intro";
 import { reportFieldsOf } from "../../modules/22-templates/report-fields";
 import type { SavedFeatures } from "../../modules/02-project-rules/kind-features";
@@ -46,6 +47,12 @@ function settingsCard(s: { baseUrl: string; givingUrl: string; organisation: str
     <button type="button" data-obx="save-settings">Save</button></div>`;
 }
 
+// Rule (DECISIONS 426): the day's work (the messages) and the setup that is done once (senders, email sending, report links) are tabs, so the page is one subject at a time. Every tab is drawn and only hidden, so typed settings survive a change of tab.
+function commsTabs(v: View, parts: { id: string; label: string; count?: number; html: string }[]): string {
+  const current = winTabOf(v.winTabs?.["obx"], "communications", parts);
+  return `<div class="obx-tabs">${windowTabs("obx", "communications", parts.map(({ id, label, count }) => ({ id, label, ...(count !== undefined ? { count } : {}) })), current, "Parts of Communications", "pf-tabs win-tabs dash-tabstrip")}${parts.map((p) => `<div ${winPanel("obx", p.id, current)}>${p.html}</div>`).join("")}</div>`;
+}
+
 export function communicationsPage(v: View, ui: ObxUi): string {
   const box = v.outbox ?? { records: [], settings: { baseUrl: "", givingUrl: "", organisation: "" } } as NonNullable<View["outbox"]>;
   const all = [...box.records].sort((a, b) => b.sendDate.localeCompare(a.sendDate) || a.id.localeCompare(b.id));
@@ -61,11 +68,13 @@ export function communicationsPage(v: View, ui: ObxUi): string {
   return `<h1>Communications</h1>
     ${introHtml(`The messages to send to donors: a progress report, a payment reminder, a notice when a place is released, an invitation to renew, a request for feedback. OUTCOMES makes the instructions and keeps track. Another system sends them.`)}
     ${notes(ui)}
-    <div class="metrics">${STATUSES.map((s) => tile(s.id, s.label)).join("")}</div>
+    ${commsTabs(v, [
+      { id: "messages", label: "Messages", count: box.records.length, html: `<div class="metrics">${STATUSES.map((s) => tile(s.id, s.label)).join("")}</div>
     ${toolbarHtml(ui, count("queued"), box.host?.ready === true)}
     <div class="card"><h2>Messages <span class="muted">(${shown.length}${ui.filter === "all" ? "" : ` ${ui.filter}`})</span>${ui.filter === "all" ? "" : ` <button type="button" data-obx="tile" data-s="all">Show all</button>`}</h2>${list}</div>
-    ${open ? detailHtml(open, v.templates?.records ?? [], extras, ui) : ""}
-    ${sendersCard(box, ui.senders)}
-    ${emailCard(box.host, ui.emailDraft)}
-    ${settingsCard(box.settings, box.host?.codesByEmail === true)}`;
+    ${open ? detailHtml(open, v.templates?.records ?? [], extras, ui) : ""}` },
+      { id: "senders", label: "Senders", html: sendersCard(box, ui.senders) },
+      { id: "email", label: "Email sending", html: emailCard(box.host, ui.emailDraft) },
+      { id: "links", label: "Report links", html: settingsCard(box.settings, box.host?.codesByEmail === true) },
+    ])}`;
 }
