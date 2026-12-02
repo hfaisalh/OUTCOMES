@@ -50,7 +50,7 @@ await ev(readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8
 // --- The scenes ---
 const go = (p) => `(()=>{const b=document.createElement('button');b.dataset.page=${JSON.stringify(p)};document.body.appendChild(b);b.click();b.remove();return 1})()`;
 const click = (sel) => `(()=>{const r=document.querySelector(${JSON.stringify(sel)});if(r)r.click();return !!r})()`;
-const PAGES = ["work-orders", "projects", "partners", "beneficiaries", "outcome-records", "assignment", "confirmation", "allocate", "progress", "dashboard", "workflows", "rules", "benefits", "settings", "data-feed", "data-files", "audit", "attention", "sources"];
+const PAGES = ["work-orders", "proposals", "projects", "partners", "beneficiaries", "outcome-records", "assignment", "confirmation", "allocate", "progress", "dashboard", "workflows", "rules", "benefits", "settings", "data-feed", "data-files", "audit", "attention", "sources"];
 const scenes = [{ name: "settings", js: go("settings") }, { name: "load the sample setup", js: click("[data-sample=load]") }, ...PAGES.map((p) => ({ name: p, js: go(p) })),
   { name: "gifts, gift window", js: `${go("work-orders")};${click("tr[data-gift-open]")}` }, { name: "gift window, History tab", js: click("[data-wtab='gift:history']") }, { name: "close the gift window", js: click("[data-gift-close]") },
   { name: "templates, empty", js: go("templates") }, { name: "templates, the starters added", js: click("[data-tpl=starters]") }, { name: "templates, one open with its preview", js: click("[data-tpl=open][data-id=TPL-0001]") },
@@ -58,6 +58,11 @@ const scenes = [{ name: "settings", js: go("settings") }, { name: "load the samp
   // The Communications page (DECISIONS 352): empty, and after Build when nothing is due. The demo has no gift taken as far as its report, so the list and the open message are checked in the click-through against the server (see modules/23-outbox/README.md).
   { name: "communications, empty", js: go("communications") }, { name: "communications, nothing due yet", js: click("[data-obx=build]") },
   { name: "workflows, the Report panel with its template rows", js: `${go("workflows")};${click("[data-wf-stage='6']")}` }, { name: "workflows, the Feedback panel with its template row", js: click("[data-wf-stage='7']") },
+  // The new screens of 01 and 02/12/26 (DECISIONS 414 to 426): the Funders tab and a new funder, a new proposal, the Dashboard's and Communications' tabs, and one group of Rules.
+  { name: "proposals, Funders tab", js: `${go("proposals")};${click("[data-prp=page][data-page-tab=funders]")}` }, { name: "proposals, a new funder", js: click("[data-prp=new-funder]") }, { name: "close the funder window", js: click("#prp-root [data-prp=close]") },
+  { name: "dashboard, Figures tab", js: `${go("dashboard")};${click("[data-wtab='dash:figures']")}` }, { name: "dashboard, Beneficiaries tab", js: click("[data-wtab='dash:people']") },
+  { name: "communications, Senders tab", js: `${go("communications")};${click("[data-wtab='obx:senders']")}` }, { name: "communications, Email sending tab", js: click("[data-wtab='obx:email']") },
+  { name: "rules, another group", js: `${go("rules")};${click("[data-ru-section=allocate]")}` },
   { name: "beneficiaries, person window", js: `${go("beneficiaries")};${click("[data-bn=open]")}` }, { name: "person window, History tab", js: click("[data-wtab='ben:history']") }, { name: "close", js: click("[data-bn=cancel]") },
   { name: "outcomes, the history window of one outcome", js: `${go("outcome-records")};${click("[data-tl-open]")}` }, { name: "close the history window", js: click("[data-tl-close=x]") }];
 let broken = 0;

@@ -154,7 +154,7 @@ describe("opening the gifts behind a chart (decision 412)", () => {
   });
   it("lets each month and each legend entry of the orders chart take the keyboard", () => {
     const html = dashboardHtml(data({ today: "2026-01-20" }));
-    expect(html).toContain('data-mb-month="2026-01" tabindex="0" role="button"');
-    expect(html).toContain('data-mb-series="Sample benefit" tabindex="0" role="button"');
+    expect(html).toMatch(/<button type="button" class="mb-month mb-open" data-mb-month="2026-01" aria-label="Jan: open its 1 gifts">Jan<\/button>/);
+    expect(html).toContain('<button type="button" class="mb-key" data-mb-series="Sample benefit"');
   });
 });
