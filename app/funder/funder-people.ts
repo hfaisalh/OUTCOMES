@@ -19,12 +19,12 @@ export function peopleCardHtml(s: FunderScreen): string {
   const rows = s.people.map((p) => {
     const on = p.active !== false;
     return `<li class="fu-row"><div><b>${esc(p.name)}</b> <span class="muted">${esc(p.email)}</span><div class="muted">${p.lastSignIn ? `Last signed in ${shortDateTime(p.lastSignIn)}` : "Not signed in yet"}${on ? "" : ". Switched off"}</div></div>
-      <div class="actions">${levels(p.access ?? "viewer", p.email)}<button type="button" data-action="fnu-active" data-email="${esc(p.email)}" data-on="${on ? "1" : "0"}">${on ? "Switch off" : "Switch on"}</button><button type="button" data-action="fnu-reset-open" data-email="${esc(p.email)}">New password</button><button type="button" data-action="fnu-remove" data-email="${esc(p.email)}">Remove</button></div>
+      <div class="actions">${levels(p.access ?? "compliance", p.email)}<button type="button" data-action="fnu-active" data-email="${esc(p.email)}" data-on="${on ? "1" : "0"}">${on ? "Switch off" : "Switch on"}</button><button type="button" data-action="fnu-reset-open" data-email="${esc(p.email)}">New password</button><button type="button" data-action="fnu-remove" data-email="${esc(p.email)}">Remove</button></div>
       ${funderUi.resetFor === p.email ? `<div class="prp-form prp-row"><label>Temporary password (12 or more characters)<input id="fnu-temp" type="password" autocomplete="new-password"></label><button type="button" data-action="fnu-reset" data-email="${esc(p.email)}">Set it</button><button type="button" data-action="fnu-reset-cancel">Cancel</button></div>` : ""}</li>`;
   }).join("");
   const add = funderUi.adding ? `<div class="prp-form" role="group" aria-labelledby="fnu-add-h"><h3 id="fnu-add-h">Add a person</h3>
     <div class="prp-row"><label>Name<input id="fnu-name" autocomplete="off"></label><label>Email<input id="fnu-email" type="email" autocomplete="off"></label>
-      <label>Access<select id="fnu-access">${FUNDER_ACCESS.map((a) => `<option value="${a.id}"${a.id === "viewer" ? " selected" : ""}>${a.name}</option>`).join("")}</select></label>
+      <label>Access<select id="fnu-access">${FUNDER_ACCESS.map((a) => `<option value="${a.id}"${a.id === "compliance" ? " selected" : ""}>${a.name}</option>`).join("")}</select></label>
       <label>Temporary password (12 or more characters)<input id="fnu-pass" type="password" autocomplete="new-password"></label></div>
     <div class="actions"><button type="button" class="primary" data-action="fnu-add">Add the person</button><button type="button" data-action="fnu-add-cancel">Cancel</button></div>
     <p class="muted">Tell them the temporary password in person or by phone. They choose their own at their first sign-in.</p></div>` : `<div class="actions"><button type="button" data-action="fnu-add-open">Add a person</button></div>`;

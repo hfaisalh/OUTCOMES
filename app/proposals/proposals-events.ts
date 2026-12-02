@@ -36,7 +36,7 @@ export function renderProposals(): void {
   if (!root) { root = document.createElement("div"); root.id = "prp-root"; document.body.appendChild(root); }
   const ui = proposalsUi;
   if (ui.open === "") return dropWindow(root);
-  const html = ui.open === "funders" ? fundersWindowHtml(state.proposals, ui.funderId, knownItems(), ui.error)
+  const html = ui.open === "funders" ? fundersWindowHtml(state.proposals, ui.funderId, knownItems(), ui.error, (id) => (state.me?.logins ?? []).some((l) => l.role === "funder" && l.funderId === id))
     : ui.open === "new" ? newProposalHtml(state.proposals, ui.error)
     : proposalWindowHtml({ stageOf: stageReader(), proposals: state.proposals, id: ui.id, chosenTab: state.winTabs["prp"], partners: partners(), workOrders: state.workOrders, assignedTo: (key) => { const a = state.assignments.records.find((x) => x.key === key); return a ? partners().find((p) => p.id === a.partnerId)?.name ?? a.partnerId : ""; }, canApprove: canApprove(), today: new Date().toISOString().slice(0, 10), error: ui.error });
   putWindow(root, html);

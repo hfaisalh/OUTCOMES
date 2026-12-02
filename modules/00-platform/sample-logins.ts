@@ -24,8 +24,12 @@ export function sampleLogins(existing: Login[], partners: { id: string; name: st
   const taken = new Set(existing.map((l) => l.email));
   const out: Login[] = [];
   const add = (l: Omit<Login, "hash" | "mustChange">) => { if (!taken.has(l.email)) { taken.add(l.email); out.push({ ...l, hash: secret(), mustChange: true }); } };
-  for (const p of partners) add({ email: `partner.${slug(p.name)}${SAMPLE_LOGIN_DOMAIN}`, name: `${p.name} (sample user)`, role: PARTNER_ROLE, partnerId: p.id });
-  const levels: [FunderAccess, string][] = [["admin", "Administrator"], ["approver", "Approver"], ["viewer", "Viewer"]];
+  // Rule (DECISIONS 421): each sample partner has an administrator and a field officer.
+  for (const p of partners) {
+    add({ email: `admin.${slug(p.name)}${SAMPLE_LOGIN_DOMAIN}`, name: `${p.name} Administrator (sample user)`, role: PARTNER_ROLE, partnerId: p.id, access: "admin" });
+    add({ email: `field.${slug(p.name)}${SAMPLE_LOGIN_DOMAIN}`, name: `${p.name} Field officer (sample user)`, role: PARTNER_ROLE, partnerId: p.id, access: "field" });
+  }
+  const levels: [FunderAccess, string][] = [["admin", "Administrator"], ["programmes", "Programmes manager"], ["compliance", "Compliance manager"]];
   for (const f of funders) for (const [access, word] of levels) add({ email: `${access}.${slug(f.name)}${SAMPLE_LOGIN_DOMAIN}`, name: `${f.name} ${word} (sample user)`, role: FUNDER_ROLE, funderId: f.id, access });
   return out;
 }

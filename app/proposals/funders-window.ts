@@ -11,7 +11,7 @@ import type { Proposals } from "../../modules/29-proposals/types";
 import { money } from "../gifts/gift-money";
 import { esc } from "../shared/pages";
 
-export function fundersWindowHtml(ps: Proposals, chosen: string, items: { id: string; name: string }[], error: string): string {
+export function fundersWindowHtml(ps: Proposals, chosen: string, items: { id: string; name: string }[], error: string, hasAdmin: (funderId: string) => boolean = () => false): string {
   const f = ps.funders.find((x) => x.id === chosen) ?? ps.funders[0];
   const list = ps.funders.map((x) => `<li><button type="button" class="prp-fpick${x.id === f?.id ? " on" : ""}" data-prp="pick-funder" data-id="${esc(x.id)}" aria-current="${x.id === f?.id}">${esc(x.name)} <span class="muted">${esc(x.currency)}, ${x.catalogue.length} item${x.catalogue.length === 1 ? "" : "s"}</span></button></li>`).join("");
   const add = `<form class="prp-form" data-prp-form="funder-add"><h3>Add a funder</h3>
@@ -21,6 +21,7 @@ export function fundersWindowHtml(ps: Proposals, chosen: string, items: { id: st
   const used = new Set(f?.catalogue.map((c) => c.itemId) ?? []);
   const detail = !f ? `<div class="empty">No funders yet. Add the first one on the left: its name and the currency it pays in.</div>` : `
     <form class="prp-form" data-prp-form="funder-edit" data-id="${esc(f.id)}"><h3>${esc(f.name)} <span class="muted">${esc(f.id)}</span></h3>
+      ${hasAdmin(f.id) ? "" : `<p><button type="button" class="linkbtn" data-invite-admin="funder" data-id="${esc(f.id)}" title="Make a sign-in for this funder's administrator, who then adds its own people">Invite their administrator</button></p>`}
       <div class="prp-row"><label>Name<input name="name" value="${esc(f.name)}" required autocomplete="off"></label><label>Currency<input name="currency" value="${esc(f.currency)}" maxlength="3" required autocomplete="off"></label></div>
       <label>Other names its payments come from <span class="muted">(one a line: a finance office, a director)</span><textarea name="contacts" rows="2">${esc(f.contacts.join("\n"))}</textarea></label>
       <button type="submit">Save funder</button></form>

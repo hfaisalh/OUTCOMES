@@ -67,7 +67,7 @@ describe("a funder's sign-in", () => {
     if ("error" in first) throw new Error(first.error);
     await d.store.putConfig("sample-org", { ...c!, logins: first.value });
     const added = await handleOutcomes(post(funder("admin"), { action: "fnu-add", email: "finance@sample.example", name: "Sample Finance", access: "viewer", password: "a-long-password-2" }), d);
-    expect((added.body as { people: { email: string; access: string }[] }).people.map((p) => [p.email, p.access])).toEqual([["admin@sample.example", "admin"], ["finance@sample.example", "viewer"]]);
+    expect((added.body as { people: { email: string; access: string }[] }).people.map((p) => [p.email, p.access])).toEqual([["admin@sample.example", "admin"], ["finance@sample.example", "compliance"]]); // the older name "viewer" is read as Compliance manager
     expect(((await handleOutcomes(post(funder("admin"), { action: "fnu-access", email: "admin@sample.example", access: "viewer" }), d)).body as { error: string }).error).toMatch(/at least one active administrator/);
     expect((await handleOutcomes(post(funder("approver"), { action: "fnu-add", email: "x@sample.example", name: "X", access: "admin", password: "a-long-password-3" }), d)).status).toBe(403);
   });

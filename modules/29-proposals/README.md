@@ -26,7 +26,7 @@
 | actions.ts | every request the Proposals screens make (prp-*) and the partner's answer to a price request (prq-answer), applied by one pure function so the server and... |
 | approval.ts | the funder's approval of a proposal and of each amendment (DECISIONS 414) |
 | close-out.ts | closing a proposal (DECISIONS 414): what each partner actually spent (from its completion report, PCR), its admin charge, and what happens to money left over |
-| funder-access.ts | what a funder's sign-in may do (DECISIONS 417) |
+| funder-access.ts | the roles of a funder's people and what each may do (DECISIONS 417, roles from DECISIONS 421) |
 | funder-view.ts | everything a funder's sign-in is given (DECISIONS 417): its own proposals, what is waiting for its approval, the money agreed and received, each line's... |
 | funders.ts | the funders and their price lists (DECISIONS 414) |
 | proposals.ts | a proposal and its lines (DECISIONS 414): making one for a funder, adding lines from the funder's catalogue, and changing an approved proposal only through... |

@@ -12,22 +12,29 @@ const view = (over: Partial<View> = {}): View => ({ live: true, projects: [{ id:
 
 describe("the Users page", () => {
   const html = usersPage(view(), noUsersUi(), "ada@a.org");
-  it("lists each person with role, status in words, last sign-in and the actions that apply", () => {
+  it("puts each type in its own tab, with one simple row a person (DECISIONS 421)", () => {
     expect(html).toContain("<h1>Users</h1>");
-    expect(html).toContain("People <span");
+    expect(html).toMatch(/data-tab="organisation">Organisation <span class="muted">\(2\)/);
+    expect(html).toMatch(/data-tab="partner">Partners <span class="muted">\(1\)/);
+    expect(html).toContain("<th>Name</th><th>Email</th><th>Role</th><th>Organisation</th><th>Status</th><th>Last sign-in</th>");
     expect(html).toContain('<span class="pill ready">Active</span>');
-    expect(html).toContain('<span class="pill review">Switched off</span>');
-    expect(html).toContain("Has not chosen a password yet");
+    expect(html).toContain('<span class="pill review">Paused</span>');
+    expect(html).toContain("No password chosen yet");
     expect(html).toContain("28/11/26");
-    expect(html).toContain('data-user="toggle" data-email="ben@a.org" data-on="0">Switch on');
-    expect(html).toContain('data-user-role="ben@a.org"');
-    expect(html).toContain('data-user-partner="pia@a.org"'); // a partner account shows its partner
+    expect(html).not.toContain("Pia"); // a partner's person is on the Partners tab
+    const partners = usersPage(view(), { ...noUsersUi(), tab: "partner" }, "ada@a.org");
+    expect(partners).toContain("Alpha Trust");
+    expect(partners).toContain('<option value="admin" selected');
+  });
+  it("labels each square button for a hover and a screen reader, and asks before a delete", () => {
+    expect(html).toContain('title="Resume: they can sign in again" aria-label="Resume: they can sign in again" data-on="0"');
+    expect(html).toContain('aria-label="Reset password: set a temporary one"');
+    expect(html).toContain('aria-label="Delete this person"');
   });
   it("gives you no buttons on your own account, so you cannot switch yourself off", () => {
-    expect(html).toContain("This is your account");
     expect(html).not.toContain('data-email="ada@a.org"');
     expect(html).not.toContain('data-user-role="ada@a.org"');
-    expect(html).toContain('<span class="pill">You</span>');
+    expect(html).toContain('<span class="muted">You</span>');
   });
   it("never shows a password or a hash, and shows the add form and the temporary password box only when asked", () => {
     expect(html).not.toMatch(/hash|scrypt/i);

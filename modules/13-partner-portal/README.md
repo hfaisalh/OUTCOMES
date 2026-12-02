@@ -27,6 +27,7 @@
 | gift-details.ts | what a partner may know about a gift assigned to it, so it can decide whether to accept (DECISIONS 259): what the gift is, how big, one-off or recurring,... |
 | import.ts | lets a partner add many beneficiaries at once from a CSV file (DECISIONS 271) |
 | outcomes.ts | shows a partner how outcomes work for it (DECISIONS 251) |
+| partner-access.ts | the roles of a partner's own people (DECISIONS 421): an Administrator (everything, including answering batches and managing the partner's people), a Field... |
 | profile.ts | the one partner profile, seen in two ways (DECISIONS 281) |
 | scope.ts | the "only their data" rule of the partner portal (DECISIONS 249) |
 <!-- files:end -->

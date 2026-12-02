@@ -81,7 +81,8 @@ describe("sample data in an empty sandbox", () => {
     const logins = (await d.store.getConfig("demo"))!.logins!;
     const sample = logins.filter((l) => l.email.endsWith("@sample.example"));
     expect(sample.filter((l) => l.role === "partner").length).toBeGreaterThanOrEqual(3);
-    expect(sample.filter((l) => l.role === "funder").map((l) => l.access)).toEqual(["admin", "approver", "viewer", "admin", "approver", "viewer"]);
+    expect(sample.filter((l) => l.role === "funder").map((l) => l.access)).toEqual(["admin", "programmes", "compliance", "admin", "programmes", "compliance"]);
+    expect(new Set(sample.filter((l) => l.role === "partner").map((l) => l.access))).toEqual(new Set(["admin", "field"])); // an administrator and a field officer for each sample partner
     expect(sample.every((l) => l.mustChange === true)).toBe(true);
     await post("sample-load"); // loading again adds no one twice (it is refused while loaded)
     expect((await d.store.getConfig("demo"))!.logins!.length).toBe(logins.length);

@@ -9,7 +9,7 @@
 import { changePassword, fetchMe, userAction } from "../shared/api";
 import { shell } from "../shell";
 import { state } from "../state";
-import { noUsersUi } from "./users-page";
+import { noUsersUi, typeOf, type AccountType } from "./users-page";
 
 export const usersUi = noUsersUi();
 export const pwUi = { error: "" };
@@ -33,20 +33,30 @@ async function run(body: Record<string, unknown>, done: string): Promise<boolean
 
 document.addEventListener("change", (e) => {
   const t = e.target as HTMLSelectElement | null;
-  const email = t?.dataset?.userRole ?? t?.dataset?.userPartner ?? t?.dataset?.userFunder ?? t?.dataset?.userAccess;
-  if (!t || email === undefined) return;
+  if (!t) return;
+  // Rule (DECISIONS 421): the type comes first; changing it brings that type's roles and organisation fields.
+  if (t.dataset?.userType !== undefined) { usersUi.addType = t.value as AccountType; return shell.draw(); }
+  if (t.id === "us-org") { for (const el of document.querySelectorAll<HTMLElement>(".us-new")) el.hidden = t.value !== "new"; return; }
+  const email = t.dataset?.userRole;
+  if (email === undefined) return;
   const cur = state.me?.logins?.find((l) => l.email === email);
   if (!cur) return;
-  const role = t.dataset.userRole !== undefined ? t.value : cur.role;
-  const partnerId = t.dataset.userPartner !== undefined ? t.value : cur.partnerId ?? "";
-  // A funder account (DECISIONS 417): its funder and its level. A new funder account starts with the first funder, so it is never left without one.
-  const funderId = t.dataset.userFunder !== undefined ? t.value : cur.funderId ?? (role === "funder" ? state.proposals.funders[0]?.id ?? "" : "");
-  const access = t.dataset.userAccess !== undefined ? t.value : cur.access ?? "viewer";
-  void run({ action: "user-update", email, role, partnerId, funderId, access }, "Saved.");
+  // A role is chosen within the person's own type: a staff role for the organisation's people, the access of a partner's or funder's person.
+  const body = typeOf(cur) === "organisation" ? { role: t.value } : { role: cur.role, partnerId: cur.partnerId ?? "", funderId: cur.funderId ?? "", access: t.value };
+  void run({ action: "user-update", email, ...body }, "Saved.");
 });
 
 document.addEventListener("click", (e) => {
   const t = e.target as HTMLElement;
+  // Rule (DECISIONS 421): a partner or funder made outside Users can have its administrator invited from its profile: Users opens with the add form ready for it.
+  const inv = t.closest?.("[data-invite-admin]") as HTMLElement | null;
+  if (inv) {
+    document.querySelector<HTMLElement>('[data-pf="cancel"], #prp-root [data-prp="close"]')?.click(); // the window it was pressed in closes
+    const type = inv.dataset.inviteAdmin === "funder" ? "funder" : "partner";
+    Object.assign(usersUi, { adding: true, addType: type, addOrg: inv.dataset.id ?? "", tab: type, invite: null, message: "", error: "" });
+    state.page = "users";
+    return shell.draw();
+  }
   const pw = t.closest?.("[data-pw]") as HTMLElement | null;
   if (pw) {
     if (pw.dataset.pw === "cancel") { state.gate = "app"; return shell.draw(); }
@@ -59,11 +69,16 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const email = b.dataset.email ?? "";
   switch (b.dataset.user) {
-    case "add-open": usersUi.adding = true; usersUi.invite = null; usersUi.message = ""; usersUi.error = ""; return shell.draw();
+    case "tab": usersUi.tab = (b.dataset.tab as AccountType) ?? "organisation"; usersUi.resetFor = ""; return shell.draw();
+    case "add-open": usersUi.adding = true; usersUi.addType = usersUi.tab; usersUi.addOrg = ""; usersUi.invite = null; usersUi.message = ""; usersUi.error = ""; return shell.draw();
     case "add-cancel": usersUi.adding = false; return shell.draw();
     case "add": {
       const who = { name: value("us-name").trim(), email: value("us-email").trim().toLowerCase() };
-      return void run({ action: "user-add", ...who, role: value("us-role"), partnerId: value("us-partner"), funderId: value("us-funder"), access: value("us-access"), password: value("us-pass") }, "").then((ok) => { if (ok) { usersUi.adding = false; usersUi.invite = who; shell.draw(); } });
+      // Rule (DECISIONS 421): a partner or funder person is the organisation's administrator or another of its roles; "new" makes the partner or funder too.
+      const t = usersUi.addType, org = value("us-org");
+      const typed = t === "organisation" ? { role: value("us-role") }
+        : { role: t, access: value("us-role"), ...(org === "new" ? { newOrgName: value("us-org-name").trim(), newOrgCurrency: value("us-org-cur").trim() } : t === "partner" ? { partnerId: org } : { funderId: org }) };
+      return void run({ action: "user-add", ...who, ...typed, password: value("us-pass") }, "").then((ok) => { if (ok) { usersUi.adding = false; usersUi.tab = t; usersUi.invite = who; shell.draw(); } });
     }
     // Rule: if the browser will not copy, the words are selected so the person can copy them.
     case "invite-copy": { const box = document.getElementById("us-invite-text") as HTMLTextAreaElement | null; if (!box) return; return void (navigator.clipboard?.writeText(box.value) ?? Promise.reject(new Error("no clipboard"))).then(() => { b.textContent = "Copied"; }).catch(() => box.select()); }

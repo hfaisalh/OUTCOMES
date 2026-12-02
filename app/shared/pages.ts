@@ -60,6 +60,7 @@ export interface View {
   agrBase?: string; // the agreement a new one is a version of (DECISIONS 344). Absent: the latest
   agrEdit?: string; // "" none, "new" a new agreement, or the ID being corrected
   proposals?: import("../../modules/29-proposals/types").Proposals; // funders, catalogues and proposals (DECISIONS 414)
+  orgName?: string; // this organisation's name, for the Organisation column on Users (DECISIONS 421)
   agrDraft?: { from: string; note: string; rates: import("../../modules/19-agreements/agreements").Rate[]; revises?: string; dropOk?: boolean }; // what was typed and not saved yet
   agrError?: string;
   canSendAgreements?: boolean; // false for a person who may not approve for MWF

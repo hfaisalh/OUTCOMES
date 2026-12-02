@@ -1,7 +1,7 @@
 /**
  * funder-users.ts
  *
- * What it does: a funder managing its own people (DECISIONS 417). A funder is an organisation, so its administrator can add people, set each one's level (administrator, approver, viewer), switch them off or on, give a temporary password, and remove them.
+ * What it does: a funder managing its own people (DECISIONS 417, 421). A funder is an organisation, so its administrator can add people, set each one's role (administrator, programmes manager, manager, compliance manager), switch them off or on, give a temporary password, and remove them.
  * Who calls it: the funder handler (funder-handler.ts) and the tests. Depends on: logins.ts (the accounts and passwords) and the funder levels. Pure apart from hashing a password.
  * Data flow: every account of the organisation, the funder's id and the request in; every account (changed) and a message out.
  *
@@ -11,7 +11,7 @@
  * - Rule: a new person chooses their own password at their first sign-in, as everywhere.
  */
 
-import { FUNDER_ROLE, isFunderAccess } from "../29-proposals/funder-access.js";
+import { FUNDER_ROLE, funderAccessOf, isFunderAccess } from "../29-proposals/funder-access.js";
 import { addLogin, isActive, normEmail, publicOf, removeLogin, resetPassword, type Login, type PublicLogin } from "./logins.js";
 
 const mineOf = (all: Login[], funderId: string): Login[] => all.filter((l) => l.role === FUNDER_ROLE && l.funderId === funderId);
@@ -33,8 +33,8 @@ export function applyFunderUserAction(all: Login[], funderId: string, b: Record<
   let next: Login[];
   let message: string;
   if (action === "fnu-access") {
-    if (!isFunderAccess(b["access"])) return { error: "Choose administrator, approver or viewer." };
-    next = all.map((l) => (l === cur ? { ...l, access: b["access"] as Login["access"] } : l)); message = "Saved.";
+    if (!isFunderAccess(b["access"])) return { error: "Choose a role." };
+    next = all.map((l) => (l === cur ? { ...l, access: funderAccessOf(b["access"]) } : l)); message = "Saved.";
   } else if (action === "fnu-active") {
     if (typeof b["active"] !== "boolean") return { error: "A person is on or off." };
     next = all.map((l) => (l === cur ? { ...l, active: b["active"] as boolean } : l)); message = b["active"] ? "Switched on." : "Switched off: they can no longer sign in.";

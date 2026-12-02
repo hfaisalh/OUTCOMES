@@ -87,7 +87,7 @@ describe("signing in with an email", () => {
     const r = await handleSignIn(post({ email: " SARA@alpha.org ", password: "correct horse battery" }), d);
     expect(r.status).toBe(200);
     const c = cookieOf(r);
-    expect((await handleMe(as(c), d)).body).toMatchObject({ name: "Sara", partner: "p1", perms: ["outcomes.access", "outcomes.partner"] });
+    expect((await handleMe(as(c), d)).body).toMatchObject({ name: "Sara", partner: "p1", perms: ["outcomes.access", "outcomes.partner", "outcomes.partner_field", "outcomes.partner_manage", "outcomes.partner_users"] }); // a partner account made before roles is its Administrator (DECISIONS 421)
     const body = (await handleOutcomes(as(c), d)).body as { beneficiaries: { name: string }[] };
     expect(body.beneficiaries.map((b) => b.name)).toEqual(["Amina Khan"]);
     expect((await handleConfig(as(c), d)).status).toBe(403);
@@ -308,6 +308,16 @@ describe("the Users page actions (decision 338)", () => {
   const act = (body: Record<string, unknown>, cookie = owner) => handleSignIn(by(cookie, body), d);
   const signIn = (email: string, password: string) => handleSignIn(post({ email, password }), d);
 
+  it("makes a new partner or funder together with its administrator, and lists it where it belongs (DECISIONS 421)", async () => {
+    expect((await act({ action: "user-add", email: "head@newtrust.example", name: "Head", role: "partner", access: "admin", newOrgName: "New Trust", password: "a-temporary-pass-12" })).status).toBe(200);
+    expect((await act({ action: "user-add", email: "fin@newfund.example", name: "Fin", role: "funder", access: "admin", newOrgName: "New Fund", newOrgCurrency: "CAD", password: "a-temporary-pass-12" })).status).toBe(200);
+    const c = (await d.store.getConfig("mwf"))!;
+    const partner = (c.projects ?? []).find((p) => p.name === "New Trust");
+    const funder = (c.proposals?.funders as { id: string; name: string; currency: string }[]).find((f) => f.name === "New Fund");
+    expect([partner?.status, funder?.currency]).toEqual(["pending", "CAD"]);
+    expect(c.logins!.filter((l) => l.email.endsWith(".example")).map((l) => [l.email, l.role, l.partnerId ?? l.funderId, l.access])).toEqual([["head@newtrust.example", "partner", partner!.id, "admin"], ["fin@newfund.example", "funder", funder!.id, "admin"]]);
+    expect((await act({ action: "user-add", email: "x@newtrust.example", name: "X", role: "partner", access: "admin", newOrgName: "New Trust", password: "a-temporary-pass-12" })).status).toBe(400); // the same name twice is refused
+  });
   it("adds a person with a temporary password they must change before anything else, then they choose their own", async () => {
     expect((await act({ action: "user-add", email: "tim@alpha.org", name: "Tim", role: "agent", password: "a-temporary-pass-12" })).status).toBe(200);
     const c = cookieOf(await signIn("tim@alpha.org", "a-temporary-pass-12"));

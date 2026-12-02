@@ -1237,3 +1237,12 @@ button.flow-label{font:inherit;font-size:12px;color:inherit;border:0;margin:0;te
 .fg-list .fg-item summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:32px}
 .fg-steps{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:13px}.fg-steps li.done span[aria-hidden]{color:var(--ok)}.fg-steps li.due{font-weight:500}
 .fu-row{display:grid;gap:6px}.fu-row .actions{flex-wrap:wrap}
+/* --- Users by type (DECISIONS 421): tabs, simple rows, square buttons with hover labels --- */
+.us-tabs{display:flex;flex-wrap:wrap;gap:4px}.us-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.us-table td,.us-table th{vertical-align:middle}
+.us-act{white-space:nowrap}
+.us-sq{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;margin:0 4px 0 0;border-radius:8px}
+.us-sq.danger{color:var(--bad);border-color:var(--line)}.us-sq.danger:hover{border-color:var(--bad);background:var(--bad-bg)}
+.us-sq:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (pointer:coarse){.us-sq{width:44px;height:44px}}
+.us-form [hidden]{display:none!important}.us-tabs button.on .muted{color:inherit;opacity:.85}

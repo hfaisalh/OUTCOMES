@@ -6,12 +6,15 @@
  * Rules: an account signs in only to the organisation that holds it. A wrong email and a wrong password give the same answer. A plain form post gets redirects, a script gets JSON.
  */
 
+import { addProject } from "../06-projects/structure.js";
+import { addFunder } from "../29-proposals/funders.js";
+import { emptyProposals, type Proposals } from "../29-proposals/types.js";
 import { funderPermsFor } from "../29-proposals/funder-access.js";
 import { accountLimit, callerOf, signInLimit, tooMany } from "./guard.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
 import { addLogin, changeOwnPassword, findLogin, PLATFORM_ORG, removeLoginSafely, resetPassword, sessionPartsFor, setActive, updateLogin } from "./logins.js";
 import { sessionCookie, sessionFrom, SESSION_SECONDS, signToken, type Claims } from "./launch-token.js";
-import { defaultConfig } from "./store.js";
+import { defaultConfig, type OrgConfig } from "./store.js";
 import { DEMO_ORG, OWNER_ORG } from "./handlers.js";
 import { resolvedFeatures, setFeature } from "../20-platform/features.js";
 import { PARTNER_PERMISSIONS } from "../13-partner-portal/scope.js";
@@ -41,18 +44,40 @@ async function manage(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"], password: b["password"] }, partnerIds, funderIds);
     if ("error" in r) error = r.error; else next = r.value;
   } else if (b["action"] === "user-add") {
-    // The Users page (DECISIONS 338): the password given is temporary, so the person must choose their own at the first sign-in.
-    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"], password: b["password"] }, partnerIds, funderIds);
-    if ("error" in r) error = r.error; else next = r.value.map((l) => (l.email === String(b["email"]).trim().toLowerCase() ? { ...l, mustChange: true } : l));
+    // Rule (DECISIONS 421): adding a partner's or funder's person may make the partner or funder too, from its name. The record is the one source: it then appears in Partners or Funders for the rest of its setup.
+    const made = typeof b["newOrgName"] === "string" && b["newOrgName"].trim() !== "" ? newOrgFor(config, String(b["role"]), b["newOrgName"], b["newOrgCurrency"]) : null;
+    if (made && "error" in made) error = made.error;
+    else {
+      const cfg = made ? made.config : config;
+      const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: made?.partnerId ?? b["partnerId"], funderId: made?.funderId ?? b["funderId"], access: b["access"], password: b["password"] }, (cfg.projects ?? []).map((p) => p.id), ((cfg.proposals?.funders ?? []) as { id: string }[]).map((f) => f.id));
+      // The Users page (DECISIONS 338): the password given is temporary, so the person must choose their own at the first sign-in.
+      if ("error" in r) error = r.error; else { next = r.value.map((l) => (l.email === String(b["email"]).trim().toLowerCase() ? { ...l, mustChange: true } : l)); if (made) Object.assign(config, made.config); }
+    }
   } else if (self && ["login-remove", "user-update", "user-active", "user-reset"].includes(String(b["action"]))) error = "You cannot change your own account here. Ask another administrator, or use Change password in your account menu.";
   else if (b["action"] === "login-remove" || b["action"] === "user-remove") { const r = removeLoginSafely(existing, b["email"]); if ("error" in r) error = r.error; else next = r.value; }
   else if (b["action"] === "user-update") { const r = updateLogin(existing, b["email"], { name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"] }, partnerIds, funderIds); if ("error" in r) error = r.error; else next = r.value; }
   else if (b["action"] === "user-active") { const r = setActive(existing, b["email"], b["active"]); if ("error" in r) error = r.error; else next = r.value; }
   else if (b["action"] === "user-reset") { const r = resetPassword(existing, b["email"], b["password"]); if ("error" in r) error = r.error; else next = r.value; }
   else return json(400, { error: "That request is not known." });
-  if (error === "") await d.store.putConfig(a.claims.org, { ...config, logins: next });
+  if (error === "") await d.store.putConfig(a.claims.org, { ...config, logins: next }); // a new partner or funder made with the person is in config already
   if (isForm(req)) return back(error === "" ? "/app/#settings" : `/app/?account=${encodeURIComponent(error)}#settings`);
   return error === "" ? json(200, { ok: true }) : json(400, { error });
+}
+
+// Makes the partner or funder a new person belongs to (DECISIONS 421), with the same rules as the Partners page and the funders window.
+function newOrgFor(config: OrgConfig, role: string, name: unknown, currency: unknown): { config: OrgConfig; partnerId?: string; funderId?: string } | { error: string } {
+  if (role === "partner") {
+    const r = addProject(config.projects ?? [], String(name));
+    if (r.error) return { error: r.error };
+    const made = r.value[r.value.length - 1]!;
+    return { config: { ...config, projects: r.value }, partnerId: made.id };
+  }
+  if (role === "funder") {
+    const r = addFunder((config.proposals as Proposals | undefined) ?? emptyProposals(), { name, currency: typeof currency === "string" && currency.trim() !== "" ? currency : "GBP" });
+    if ("error" in r) return r;
+    return { config: { ...config, proposals: r.value.proposals }, funderId: r.value.id };
+  }
+  return { error: "Only a partner or a funder is made from here." };
 }
 
 // --- Sign in with an email and password ---
