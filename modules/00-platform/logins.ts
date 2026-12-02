@@ -14,7 +14,7 @@ import { PERMISSIONS as P } from "../../app/menu.js";
 import { ROLES } from "./roles.js";
 import { FUNDER_ROLE, funderAccessOf, isFunderAccess } from "../29-proposals/funder-access.js";
 import { isPartnerAccess, partnerAccessOf } from "../13-partner-portal/partner-access.js";
-import { permsFor, type SavedPrivileges } from "../30-privileges/role-sets.js";
+import { isAddedId, permsFor, type AddedIds, type SavedPrivileges } from "../30-privileges/role-sets.js";
 
 // --- Types ---
 export interface Login {
@@ -53,12 +53,18 @@ export function checkPassword(password: string, stored: string): boolean {
 export const normEmail = (s: unknown): string => (typeof s === "string" ? s.trim().toLowerCase() : "");
 export const validEmail = (s: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) && s.length <= 120;
 export const isActive = (l: Login): boolean => l.active !== false;
-export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}), ...(l.funderId ? { funderId: l.funderId, access: funderAccessOf(l.access) } : {}), ...(l.role === PARTNER_ROLE ? { access: partnerAccessOf(l.access) } : {}), active: isActive(l), ...(l.lastSignIn ? { lastSignIn: l.lastSignIn } : {}), ...(l.mustChange ? { mustChange: true } : {}) });
+// Rule (DECISIONS 430): an added role is shown as it is kept; an older or unknown value is read as its type reads it.
+const accessShown = (l: Login, read: (x: unknown) => string): string => (isAddedId(l.access) ? l.access : read(l.access));
+export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}), ...(l.funderId ? { funderId: l.funderId, access: accessShown(l, funderAccessOf) } : {}), ...(l.role === PARTNER_ROLE ? { access: accessShown(l, partnerAccessOf) } : {}), active: isActive(l), ...(l.lastSignIn ? { lastSignIn: l.lastSignIn } : {}), ...(l.mustChange ? { mustChange: true } : {}) });
 
 type Result = { value: Login[] } | { error: string };
 
+// The roles a person can be given beside the built-in ones: the roles added by the platform or by this organisation (DECISIONS 430).
+const NO_ADDED: AddedIds = { organisation: [], partner: [], funder: [] };
+const has = (list: string[], x: unknown): x is string => typeof x === "string" && list.includes(x);
+
 // Adds an account. `partnerIds` are the partners that exist, so an account cannot point at one that does not.
-export function addLogin(existing: Login[], raw: { email: unknown; name: unknown; role: unknown; partnerId?: unknown; funderId?: unknown; access?: unknown; password: unknown }, partnerIds: string[], funderIds: string[] = []): Result {
+export function addLogin(existing: Login[], raw: { email: unknown; name: unknown; role: unknown; partnerId?: unknown; funderId?: unknown; access?: unknown; password: unknown }, partnerIds: string[], funderIds: string[] = [], added: AddedIds = NO_ADDED): Result {
   const email = normEmail(raw.email);
   const name = typeof raw.name === "string" ? raw.name.trim().replace(/\s+/g, " ").slice(0, 80) : "";
   const role = typeof raw.role === "string" ? raw.role : "";
@@ -68,20 +74,20 @@ export function addLogin(existing: Login[], raw: { email: unknown; name: unknown
   if (name === "") return { error: "Enter a name." };
   if (existing.some((l) => l.email === email)) return { error: "That email already has an account." };
   if (password.length < MIN_PASSWORD_NEW) return { error: `The password needs at least ${MIN_PASSWORD_NEW} characters.` };
-  const funder = funderPartOf(role, raw.funderId, raw.access, funderIds);
+  const funder = funderPartOf(role, raw.funderId, raw.access, funderIds, added.funder);
   if ("error" in funder) return funder;
   if (role === PARTNER_ROLE) {
     if (!partnerIds.includes(partnerId)) return { error: "Choose the partner this account belongs to." };
-  } else if (role !== FUNDER_ROLE && !ROLES.some((r) => r.id === role)) return { error: "Choose what this account signs in as." };
-  return { value: [...existing, { email, name, role, ...(role === PARTNER_ROLE ? { partnerId, access: isPartnerAccess(raw.access) ? raw.access : "admin" } : {}), ...funder.value, hash: hashPassword(password) }] };
+  } else if (role !== FUNDER_ROLE && !ROLES.some((r) => r.id === role) && !has(added.organisation, role)) return { error: "Choose what this account signs in as." };
+  return { value: [...existing, { email, name, role, ...(role === PARTNER_ROLE ? { partnerId, access: isPartnerAccess(raw.access) || has(added.partner, raw.access) ? raw.access : "admin" } : {}), ...funder.value, hash: hashPassword(password) }] };
 }
 
 // Rule (DECISIONS 417): a funder account belongs to a funder that exists, at one access level. Any other account has neither.
-function funderPartOf(role: string, funderId: unknown, access: unknown, funderIds: string[]): { value: { funderId?: string; access?: string } } | { error: string } {
+function funderPartOf(role: string, funderId: unknown, access: unknown, funderIds: string[], addedRoles: string[] = []): { value: { funderId?: string; access?: string } } | { error: string } {
   if (role !== FUNDER_ROLE) return { value: {} };
   const id = typeof funderId === "string" ? funderId : "";
   if (!funderIds.includes(id)) return { error: "Choose the funder this account belongs to." };
-  return { value: { funderId: id, access: isFunderAccess(access) ? funderAccessOf(access) : "compliance" } };
+  return { value: { funderId: id, access: has(addedRoles, access) ? access : isFunderAccess(access) ? funderAccessOf(access) : "compliance" } };
 }
 
 export const removeLogin = (existing: Login[], email: unknown): Login[] => existing.filter((l) => l.email !== normEmail(email));
@@ -95,14 +101,14 @@ export function findLogin(existing: Login[], email: unknown, password: unknown):
 }
 
 // What the account holds when signed in. Partner: only the partner's own permissions and its id. Staff: the role's permissions.
-// Rule (DECISIONS 428): a role is a set of privileges the OUTCOMES administrator may have changed; `saved` is those changes, read from the platform's own place at sign-in.
-export function sessionPartsFor(l: Login, saved?: SavedPrivileges): { perms: string[]; partner?: string; funder?: string; platform?: true } {
+// Rule (DECISIONS 428): a role is a set of privileges that may have been changed; `saved` is those changes, the platform's first and then the organisation's own (DECISIONS 430), read at sign-in.
+export function sessionPartsFor(l: Login, ...saved: (SavedPrivileges | undefined)[]): { perms: string[]; partner?: string; funder?: string; platform?: true } {
   // Rule (DECISIONS 333): a platform administrator holds every permission and may switch organisation; it is checked by the account being in the reserved platform place, not by what the role says.
   if (l.role === PLATFORM_ROLE) return { perms: Object.values(P), platform: true };
   // Rule (DECISIONS 417): a funder account holds only the funder permissions of its level, and its funder's id.
-  if (l.role === FUNDER_ROLE && l.funderId) return { perms: permsFor("funder", l.access, saved), funder: l.funderId };
+  if (l.role === FUNDER_ROLE && l.funderId) return { perms: permsFor("funder", l.access, ...saved), funder: l.funderId };
   // Rule (DECISIONS 421): a partner account holds the partner's own permissions plus what its role adds.
-  return l.role === PARTNER_ROLE && l.partnerId ? { perms: permsFor("partner", l.access, saved), partner: l.partnerId } : { perms: permsFor("organisation", l.role, saved) };
+  return l.role === PARTNER_ROLE && l.partnerId ? { perms: permsFor("partner", l.access, ...saved), partner: l.partnerId } : { perms: permsFor("organisation", l.role, ...saved) };
 }
 
 // --- Managing the accounts of an organisation (DECISIONS 338) ---
@@ -112,19 +118,19 @@ const guard = (before: Login[], after: Login[]): Result => (keepsAdmin(after) ||
 const find = (existing: Login[], email: unknown): Login | undefined => existing.find((l) => l.email === normEmail(email));
 
 // Changes a person's name, role or partner. A partner account needs its partner; a staff role has none.
-export function updateLogin(existing: Login[], email: unknown, patch: { name?: unknown; role?: unknown; partnerId?: unknown; funderId?: unknown; access?: unknown }, partnerIds: string[], funderIds: string[] = []): Result {
+export function updateLogin(existing: Login[], email: unknown, patch: { name?: unknown; role?: unknown; partnerId?: unknown; funderId?: unknown; access?: unknown }, partnerIds: string[], funderIds: string[] = [], added: AddedIds = NO_ADDED): Result {
   const cur = find(existing, email);
   if (!cur) return { error: "That account was not found." };
   const name = patch.name === undefined ? cur.name : typeof patch.name === "string" ? patch.name.trim().replace(/\s+/g, " ").slice(0, 80) : "";
   const role = patch.role === undefined ? cur.role : typeof patch.role === "string" ? patch.role : "";
   if (name === "") return { error: "Enter a name." };
   const partnerId = role === PARTNER_ROLE ? (typeof patch.partnerId === "string" ? patch.partnerId : cur.partnerId ?? "") : "";
-  const funder = funderPartOf(role, patch.funderId ?? cur.funderId, patch.access ?? cur.access, funderIds);
+  const funder = funderPartOf(role, patch.funderId ?? cur.funderId, patch.access ?? cur.access, funderIds, added.funder);
   if ("error" in funder) return funder;
   if (role === PARTNER_ROLE) { if (!partnerIds.includes(partnerId)) return { error: "Choose the partner this account belongs to." }; }
-  else if (role !== FUNDER_ROLE && !ROLES.some((r) => r.id === role)) return { error: "Choose what this account signs in as." };
+  else if (role !== FUNDER_ROLE && !ROLES.some((r) => r.id === role) && !has(added.organisation, role)) return { error: "Choose what this account signs in as." };
   const { partnerId: _gone, funderId: _f, access: _a, ...rest } = cur;
-  const partnerAccess = isPartnerAccess(patch.access) ? patch.access : partnerAccessOf(cur.role === PARTNER_ROLE ? cur.access : undefined);
+  const partnerAccess = isPartnerAccess(patch.access) || has(added.partner, patch.access) ? patch.access : cur.role === PARTNER_ROLE && isAddedId(cur.access) ? cur.access : partnerAccessOf(cur.role === PARTNER_ROLE ? cur.access : undefined);
   return guard(existing, existing.map((l) => (l === cur ? { ...rest, name, role, ...(role === PARTNER_ROLE ? { partnerId, access: partnerAccess } : {}), ...funder.value } : l)));
 }
 

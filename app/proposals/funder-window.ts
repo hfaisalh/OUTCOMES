@@ -16,7 +16,7 @@ import { shortDateTime } from "../shared/dates";
 import { esc } from "../shared/pages";
 import { windowTabs, winPanel, winTabOf } from "../shared/window-tabs";
 
-export interface FunderWindowData { proposals: Proposals; id: string; items: { id: string; name: string }[]; people: { email: string; name: string; access?: string; active?: boolean; lastSignIn?: string }[]; chosenTab?: { subject: string; tab: string }; error: string }
+export interface FunderWindowData { proposals: Proposals; id: string; items: { id: string; name: string }[]; people: { email: string; name: string; access?: string; active?: boolean; lastSignIn?: string }[]; chosenTab?: { subject: string; tab: string }; error: string; roleNames?: Record<string, string> } // roleNames: the names of the roles this organisation added (DECISIONS 430)
 
 // --- A new funder: its name and currency ---
 function newFunderHtml(error: string): string {
@@ -51,7 +51,7 @@ export function funderWindowHtml(d: FunderWindowData): string {
       <button type="submit">Save price</button></form>
     <p class="muted">A proposal copies the price when a line is added, so changing a price here never changes a proposal already made.</p>`;
   const props = mine.length ? `<div class="twrap"><table><thead><tr><th>Proposal</th><th>Where it stands</th><th class="num">Agreed</th><th class="num">Received</th></tr></thead><tbody>${mine.map((p) => `<tr class="rowlink" data-prp="open" data-id="${esc(p.id)}" tabindex="0"><td><b>${esc(p.name)}</b> <span class="muted">${esc(p.id)}</span></td><td>${STATUS_WORDS[statusOf(p)]}</td><td class="num">${money(agreedValue(p), p.currency)}</td><td class="num">${money(receivedValue(p), p.currency)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No proposals yet.</p>`;
-  const people = d.people.length ? `<ul class="phome-list">${d.people.map((p) => `<li><b>${esc(p.name)}</b> <span class="muted">${esc(p.email)}</span> ${esc(FUNDER_ACCESS.find((a) => a.id === funderAccessOf(p.access))?.name ?? "")}${p.active === false ? ", paused" : ""} <span class="muted">${p.lastSignIn ? `last signed in ${shortDateTime(p.lastSignIn)}` : "not signed in yet"}</span></li>`).join("")}</ul><p class="muted">The funder's administrator adds and manages its own people on its screen. Manage them here on Users, Funders tab.</p>` : `<p class="muted">No one signs in for this funder yet.</p>${invite}`;
+  const people = d.people.length ? `<ul class="phome-list">${d.people.map((p) => `<li><b>${esc(p.name)}</b> <span class="muted">${esc(p.email)}</span> ${esc(d.roleNames?.[p.access ?? ""] ?? FUNDER_ACCESS.find((a) => a.id === funderAccessOf(p.access))?.name ?? "")}${p.active === false ? ", paused" : ""} <span class="muted">${p.lastSignIn ? `last signed in ${shortDateTime(p.lastSignIn)}` : "not signed in yet"}</span></li>`).join("")}</ul><p class="muted">The funder's administrator adds and manages its own people on its screen. Manage them here on Users, Funders tab.</p>` : `<p class="muted">No one signs in for this funder yet.</p>${invite}`;
   return `<div class="pf-overlay" role="dialog" aria-modal="true" aria-labelledby="fnw-title"><div class="pf-box prp-box">
     <header role="none" class="gw-head"><div><h2 id="fnw-title">${esc(f.name)}</h2><div class="gw-sub muted">${esc(f.id)}, in ${esc(f.currency)}. ${mine.length} proposal${mine.length === 1 ? "" : "s"}.</div></div><button type="button" data-prp="close" aria-label="Close">Close</button></header>
     ${d.error ? `<p class="prp-error" role="alert">${esc(d.error)}</p>` : ""}

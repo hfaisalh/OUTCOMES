@@ -65,3 +65,18 @@ describe("the password screen", () => {
     expect(passwordHtml("<b>x</b>", true, "")).toContain("&lt;b&gt;x&lt;/b&gt;");
   });
 });
+
+describe("roles on the Users page (decision 430)", () => {
+  const privileges = { platform: {}, org: { added: { organisation: [{ id: "o-finance", name: "Finance reviewer" }] }, roles: { organisation: { "o-finance": ["outcomes.dashboards"] } } } };
+  it("offers the roles this organisation added when a role is chosen, and names a person's added role", () => {
+    const html = usersPage(view({ privileges, logins: [{ email: "ada@a.org", name: "Ada", role: "admin" }, { email: "fin@a.org", name: "Fin", role: "o-finance" }] } as never), noUsersUi(), "ada@a.org");
+    expect(html).toContain('<option value="o-finance" selected title="See the Dashboard.">Finance reviewer</option>');
+    expect(html).toContain('data-tab="roles">Roles</button>');
+  });
+  it("opens the organisation's roles in the Roles tab, and shows no Roles tab when the roles were not sent", () => {
+    const html = usersPage(view({ privileges } as never), { ...noUsersUi(), tab: "roles" }, "ada@a.org");
+    expect(html).toMatch(/aria-selected="true"[^>]*data-tab="roles"/);
+    expect(html).not.toContain("<th>Email</th>");
+    expect(usersPage(view(), noUsersUi(), "ada@a.org")).not.toContain('data-tab="roles"');
+  });
+});

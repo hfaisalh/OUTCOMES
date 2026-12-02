@@ -10,6 +10,7 @@ import { changePassword, fetchMe, userAction } from "../shared/api";
 import { shell } from "../shell";
 import { state } from "../state";
 import { noUsersUi, typeOf, type AccountType } from "./users-page";
+import { openOrgRoles } from "../platform/privileges-events";
 
 export const usersUi = noUsersUi();
 export const pwUi = { error: "" };
@@ -69,8 +70,8 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const email = b.dataset.email ?? "";
   switch (b.dataset.user) {
-    case "tab": usersUi.tab = (b.dataset.tab as AccountType) ?? "organisation"; usersUi.resetFor = ""; return shell.draw();
-    case "add-open": usersUi.adding = true; usersUi.addType = usersUi.tab; usersUi.addOrg = ""; usersUi.invite = null; usersUi.message = ""; usersUi.error = ""; return shell.draw();
+    case "tab": usersUi.tab = (b.dataset.tab as AccountType | "roles") ?? "organisation"; usersUi.resetFor = ""; usersUi.adding = false; if (usersUi.tab === "roles") openOrgRoles(); return shell.draw();
+    case "add-open": usersUi.adding = true; usersUi.addType = usersUi.tab === "roles" ? "organisation" : usersUi.tab; usersUi.addOrg = ""; usersUi.invite = null; usersUi.message = ""; usersUi.error = ""; return shell.draw();
     case "add-cancel": usersUi.adding = false; return shell.draw();
     case "add": {
       const who = { name: value("us-name").trim(), email: value("us-email").trim().toLowerCase() };

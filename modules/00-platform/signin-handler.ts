@@ -19,7 +19,8 @@ import { sessionCookie, sessionFrom, SESSION_SECONDS, signToken, type Claims } f
 import { defaultConfig, type OrgConfig } from "./store.js";
 import { DEMO_ORG, OWNER_ORG } from "./handlers.js";
 import { resolvedFeatures, setFeature } from "../20-platform/features.js";
-import { privilegesApi } from "./privileges-handler.js";
+import { layersOf, orgPrivilegesApi, privilegesApi } from "./privileges-handler.js";
+import { addedIdsOf } from "../30-privileges/role-sets.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 
 const isForm = (req: HttpRequest): boolean => (req.headers["content-type"] ?? "").includes("application/x-www-form-urlencoded");
@@ -41,9 +42,10 @@ async function manage(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   let error = "";
   const partnerIds = (config.projects ?? []).map((p) => p.id);
   const funderIds = ((config.proposals?.funders ?? []) as { id: string }[]).map((f) => f.id); // a funder account belongs to a funder that exists (DECISIONS 417)
+  const added = addedIdsOf(...(await layersOf(d, config))); // the added roles a person can be given (DECISIONS 430)
   const self = a.claims.sub === `login-${typeof b["email"] === "string" ? b["email"].trim().toLowerCase() : ""}`;
   if (b["action"] === "login-add") {
-    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"], password: b["password"] }, partnerIds, funderIds);
+    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"], password: b["password"] }, partnerIds, funderIds, added);
     if ("error" in r) error = r.error; else next = r.value;
   } else if (b["action"] === "user-add") {
     // Rule (DECISIONS 421): adding a partner's or funder's person may make the partner or funder too, from its name. The record is the one source: it then appears in Partners or Funders for the rest of its setup.
@@ -51,13 +53,13 @@ async function manage(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     if (made && "error" in made) error = made.error;
     else {
       const cfg = made ? made.config : config;
-      const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: made?.partnerId ?? b["partnerId"], funderId: made?.funderId ?? b["funderId"], access: b["access"], password: b["password"] }, (cfg.projects ?? []).map((p) => p.id), ((cfg.proposals?.funders ?? []) as { id: string }[]).map((f) => f.id));
+      const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: made?.partnerId ?? b["partnerId"], funderId: made?.funderId ?? b["funderId"], access: b["access"], password: b["password"] }, (cfg.projects ?? []).map((p) => p.id), ((cfg.proposals?.funders ?? []) as { id: string }[]).map((f) => f.id), added);
       // The Users page (DECISIONS 338): the password given is temporary, so the person must choose their own at the first sign-in.
       if ("error" in r) error = r.error; else { next = r.value.map((l) => (l.email === String(b["email"]).trim().toLowerCase() ? { ...l, mustChange: true } : l)); if (made) Object.assign(config, made.config); }
     }
   } else if (self && ["login-remove", "user-update", "user-active", "user-reset"].includes(String(b["action"]))) error = "You cannot change your own account here. Ask another administrator, or use Change password in your account menu.";
   else if (b["action"] === "login-remove" || b["action"] === "user-remove") { const r = removeLoginSafely(existing, b["email"]); if ("error" in r) error = r.error; else next = r.value; }
-  else if (b["action"] === "user-update") { const r = updateLogin(existing, b["email"], { name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"] }, partnerIds, funderIds); if ("error" in r) error = r.error; else next = r.value; }
+  else if (b["action"] === "user-update") { const r = updateLogin(existing, b["email"], { name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"] }, partnerIds, funderIds, added); if ("error" in r) error = r.error; else next = r.value; }
   else if (b["action"] === "user-active") { const r = setActive(existing, b["email"], b["active"]); if ("error" in r) error = r.error; else next = r.value; }
   else if (b["action"] === "user-reset") { const r = resetPassword(existing, b["email"], b["password"]); if ("error" in r) error = r.error; else next = r.value; }
   else return json(400, { error: "That request is not known." });
@@ -101,7 +103,7 @@ async function signInWithAccount(req: HttpRequest, d: Deps): Promise<HttpRespons
     const config = await d.store.getConfig(org);
     const login = findLogin(config?.logins ?? [], b["email"], b["password"]);
     if (!login) continue;
-    const parts0 = sessionPartsFor(login, privileges);
+    const parts0 = sessionPartsFor(login, privileges, config?.privileges); // the platform's roles, then this organisation's own (DECISIONS 430)
     if ((parts0.platform === true) !== (org === PLATFORM_ORG)) continue; // Rule: only the reserved platform place makes a platform administrator, and nothing else is kept there
     signInLimit.clear(addr);
     accountLimit.clear(acct);
@@ -262,6 +264,7 @@ export async function handleSignIn(req: HttpRequest, d: Deps): Promise<HttpRespo
   if (b["action"] === "switch-org") return switchOrg(req, d);
   if (b["action"] === "password-change") return passwordChange(req, d);
   if (typeof b["action"] === "string" && b["action"].startsWith("platform-")) return platformApi(req, d);
+  if (b["action"] === "org-privilege-change") return withConflictRetry(orgPrivilegesApi, req, d);
   if (typeof b["action"] === "string") return withConflictRetry(manage, req, d);
   if (typeof b["email"] === "string") return signInWithAccount(req, d);
   return json(400, { error: "That request is not known." }); // Rule (DECISIONS 334): there is no passphrase sign-in

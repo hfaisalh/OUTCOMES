@@ -19,6 +19,8 @@ import { emptyProposals, type Proposals } from "../29-proposals/types.js";
 import { batchSizeOf } from "../08-assignment/batches.js";
 import { changesBetween } from "./change-log.js";
 import { applyFunderUserAction, funderPeople } from "./funder-users.js";
+import { layersOf } from "./privileges-handler.js";
+import { addedIdsOf, roleChoices } from "../30-privileges/role-sets.js";
 import { json, need, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { saveReleases } from "./outcomes/proposals.js";
 import { newState } from "./outcomes/state.js";
@@ -58,7 +60,7 @@ export async function handleFunder(req: HttpRequest, d: Deps): Promise<HttpRespo
       message = r.message;
     } else if (action.startsWith("fnu-")) {
       if (!perms.includes(FUNDER_USERS)) return json(403, { error: "Only your administrator can manage your people." });
-      const r = applyFunderUserAction(config.logins ?? [], funderId, body);
+      const r = applyFunderUserAction(config.logins ?? [], funderId, body, addedIdsOf(...(await layersOf(d, config))).funder);
       if (!r) return json(400, { error: "That request is not understood." });
       if ("error" in r) return json(400, { error: r.error });
       await save({ ...config, logins: r.value }, action);
@@ -68,5 +70,5 @@ export async function handleFunder(req: HttpRequest, d: Deps): Promise<HttpRespo
   const { gifts, facts } = await factsOf(d, org, config, at.slice(0, 10), at);
   const slice = funderSlice((config.proposals as Proposals | undefined) ?? emptyProposals(), funderId, gifts, facts);
   if (!slice) return json(404, { error: "This funder was not found." });
-  return json(200, { ...slice, orgName: config.orgName ?? "", canApprove: perms.includes(FUNDER_APPROVE), ...(perms.includes(FUNDER_USERS) ? { people: funderPeople(config.logins ?? [], funderId) } : {}), ...(message ? { message } : {}) }, { "cache-control": "no-store" });
+  return json(200, { ...slice, orgName: config.orgName ?? "", canApprove: perms.includes(FUNDER_APPROVE), ...(perms.includes(FUNDER_USERS) ? { people: funderPeople(config.logins ?? [], funderId), roles: roleChoices("funder", ...(await layersOf(d, config))) } : {}), ...(message ? { message } : {}) }, { "cache-control": "no-store" });
 }

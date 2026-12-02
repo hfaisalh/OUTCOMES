@@ -10,6 +10,7 @@ import { isPartnerAccess, partnerAccessOf } from "../13-partner-portal/partner-a
 import { PARTNER_ROLE, type Login, type PublicLogin } from "./logins.js";
 import { applyPeopleAction, peopleOf, type Kind } from "./org-people.js";
 
-const kindOf = (partnerId: string): Kind => ({ role: PARTNER_ROLE, id: partnerId, idField: "partnerId", prefix: "pnu-", isAccess: isPartnerAccess, accessOf: partnerAccessOf });
+// Rule (DECISIONS 430): a role added by the platform or the organisation can be given beside the built-in ones.
+const kindOf = (partnerId: string, added: string[] = []): Kind => ({ role: PARTNER_ROLE, id: partnerId, idField: "partnerId", prefix: "pnu-", isAccess: (x) => isPartnerAccess(x) || (typeof x === "string" && added.includes(x)), accessOf: (x) => (typeof x === "string" && added.includes(x) ? x : partnerAccessOf(x)) });
 export const partnerPeople = (all: Login[], partnerId: string): PublicLogin[] => peopleOf(all, kindOf(partnerId));
-export const applyPartnerUserAction = (all: Login[], partnerId: string, b: Record<string, unknown>) => applyPeopleAction(all, kindOf(partnerId), b);
+export const applyPartnerUserAction = (all: Login[], partnerId: string, b: Record<string, unknown>, added: string[] = []) => applyPeopleAction(all, kindOf(partnerId, added), b);

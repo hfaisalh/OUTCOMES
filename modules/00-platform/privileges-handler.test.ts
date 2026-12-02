@@ -75,3 +75,43 @@ describe("the Privileges screen's server actions", () => {
     expect((await change(owner, { op: "set", type: "funder", role: "manager", privilege: FUNDER_APPROVE, on: false })).status).toBe(403);
   });
 });
+
+describe("an organisation's own roles (decision 430)", () => {
+  const org = (cookie: string, body: Record<string, unknown>) => handleSignIn(post({ action: "org-privilege-change", ...body }, cookie), d);
+  const users = (cookie: string, body: Record<string, unknown>) => handleSignIn(post(body, cookie), d);
+  it("lets the organisation's administrator add a role, set it, and give it to a person, who signs in with it", async () => {
+    const owner = await signIn("owner@alpha.org");
+    expect((await org(owner, { op: "add", type: "organisation", name: "Finance reviewer" })).status).toBe(200);
+    await org(owner, { op: "set", type: "organisation", role: "o-finance-reviewer", privilege: P.dashboards, on: true });
+    expect((await users(owner, { action: "user-update", email: "agent@alpha.org", role: "o-finance-reviewer" })).status).toBe(200);
+    expect(await permsOf(await signIn("agent@alpha.org"))).toEqual([P.access, P.dashboards]);
+    const log = await d.store.listChanges("mwf", 10);
+    expect(log.some((e) => e.action === "privileges" && String((e.record as { note?: string }).note).includes('role "Finance reviewer" added'))).toBe(true);
+  });
+  it("sends the Users page both layers, and keeps the role in this organisation only", async () => {
+    const owner = await signIn("owner@alpha.org");
+    await org(owner, { op: "add", type: "funder", name: "Board member", from: "compliance" });
+    const me = (await handleMe({ method: "GET", query: {}, headers: { cookie: owner } }, d)).body as { privileges: { platform: unknown; org: { added: { funder: { id: string }[] } } } };
+    expect(me.privileges.platform).toEqual({});
+    expect(me.privileges.org.added.funder[0]?.id).toBe("o-board-member");
+    expect((await d.store.getConfig("_platform"))?.privileges).toBeUndefined();
+  });
+  it("gives a funder's person an added role, and refuses to remove the role while they hold it", async () => {
+    const owner = await signIn("owner@alpha.org");
+    await org(owner, { op: "add", type: "funder", name: "Board member", from: "compliance" });
+    expect((await users(owner, { action: "user-update", email: "mina@funder.example", role: "funder", funderId: "F1", access: "o-board-member" })).status).toBe(200);
+    expect((await d.store.getConfig("mwf"))?.logins?.find((l) => l.email === "mina@funder.example")?.access).toBe("o-board-member");
+    expect(await permsOf(await signIn("mina@funder.example"))).not.toContain(FUNDER_APPROVE);
+    const r = await org(owner, { op: "remove", type: "funder", role: "o-board-member" });
+    expect(r.status).toBe(400);
+    expect((r.body as { error: string }).error).toBe("1 person holds this role. Give them another role first.");
+  });
+  it("refuses a role that does not exist when giving one to a person", async () => {
+    const owner = await signIn("owner@alpha.org");
+    expect((await users(owner, { action: "user-update", email: "agent@alpha.org", role: "o-invented" })).status).toBe(400);
+  });
+  it("is closed to a person who may not change settings, and to a funder's own sign-in", async () => {
+    expect((await org(await signIn("agent@alpha.org"), { op: "add", type: "organisation", name: "Mine" })).status).toBe(403);
+    expect((await org(await signIn("mina@funder.example"), { op: "add", type: "funder", name: "Mine" })).status).toBe(403);
+  });
+});

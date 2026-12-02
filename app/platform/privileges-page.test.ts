@@ -58,4 +58,30 @@ describe("the Privileges tab", () => {
   it("shows the server's refusal in words", () => {
     expect(privilegesHtml(ui({ error: "That role was not found." }))).toContain('role="alert">That role was not found.');
   });
+  it("offers to add a role, with a name and a role to start from", () => {
+    expect(privilegesHtml(ui())).toContain('data-priv="add-open"');
+    const html = privilegesHtml(ui({ adding: true, type: "funder" }));
+    expect(html).toContain("Add a funder role");
+    expect(html).toContain('id="pv-new-name"');
+    expect(html).toContain('<option value="compliance">The privileges of Compliance manager</option>');
+    expect(html).not.toContain('data-priv="add-open"');
+  });
+  it("lets a role added here be renamed and removed, and never a standard one", () => {
+    const saved = { added: { funder: [{ id: "p-board", name: "Board member" }] } };
+    const html = privilegesHtml(ui({ type: "funder", open: "p-board", saved }));
+    expect(html).toContain('<span class="pill blue">Added here</span>');
+    expect(html).toContain('id="pv-rename" value="Board member"');
+    expect(html).toContain('data-priv="remove" data-role="p-board"');
+    expect(privilegesHtml(ui({ type: "funder", open: "manager", saved }))).not.toContain('data-priv="remove"');
+  });
+  it("shows an organisation its own roles over the platform's: a standard added role is set but not removed there", () => {
+    const below = { added: { funder: [{ id: "p-board", name: "Board member" }] }, roles: { funder: { manager: [] } } };
+    const html = privilegesHtml(ui({ scope: "org", type: "funder", open: "p-board", below, saved: { roles: { funder: { "p-board": ["outcomes.funder_approve"] } } } }));
+    expect(html).toContain('data-priv-scope="org"');
+    expect(html).toContain("in this organisation");
+    expect(html).toContain("Board member");
+    expect(html).toContain('<span class="pill unrouted">Changed</span>');
+    expect(html).not.toContain('data-priv="remove"');
+    expect(html).toContain("kept in this organisation's history");
+  });
 });

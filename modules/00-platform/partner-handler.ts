@@ -8,6 +8,8 @@
 
 import { NEEDS_WORDS, PARTNER_FIELD, PARTNER_USERS, partnerActionNeeds } from "../13-partner-portal/partner-access.js";
 import { applyPartnerUserAction, partnerPeople } from "./partner-users.js";
+import { layersOf } from "./privileges-handler.js";
+import { addedIdsOf, roleChoices } from "../30-privileges/role-sets.js";
 import { migrateGiftProjects } from "../06-projects/projects.js";
 import { emptyRegister, type Register } from "../07-beneficiaries/beneficiaries.js";
 import { emptyEnrolments, itemRulesOf } from "../07-beneficiaries/enrolments.js";
@@ -59,7 +61,7 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
   }
   if (req.method === "POST" && typeof body["action"] === "string" && body["action"].startsWith("pnu-")) {
     // Rule (DECISIONS 421): the partner's administrator manages the partner's own people, and only them.
-    const r = applyPartnerUserAction(config.logins ?? [], a.claims.partner as string, body);
+    const r = applyPartnerUserAction(config.logins ?? [], a.claims.partner as string, body, addedIdsOf(...(await layersOf(d, config))).partner);
     if (!r) return json(400, { error: "That request is not understood." });
     if ("error" in r) return json(400, { error: r.error });
     const next = { ...config, logins: r.value };
@@ -210,6 +212,6 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
   // Rule (DECISIONS 414): the price requests sent to this partner, without the funder or any price but its own.
   const priceRequests = partnerRequests((config.proposals as Proposals | undefined) ?? emptyProposals(), a.claims.partner as string);
   // Rule (DECISIONS 421): the role of the person signed in, so the screen shows only what it may do; and, for the administrator, the partner's people.
-  const mine = { role: a.claims.perms.includes(PARTNER_USERS) ? "admin" : a.claims.perms.includes(PARTNER_FIELD) ? "field" : "viewer", ...(a.claims.perms.includes(PARTNER_USERS) ? { people: partnerPeople(config.logins ?? [], a.claims.partner as string) } : {}) };
+  const mine = { role: a.claims.perms.includes(PARTNER_USERS) ? "admin" : a.claims.perms.includes(PARTNER_FIELD) ? "field" : "viewer", ...(a.claims.perms.includes(PARTNER_USERS) ? { people: partnerPeople(config.logins ?? [], a.claims.partner as string), roles: roleChoices("partner", ...(await layersOf(d, config))) } : {}) }; // the roles its people can be given, added ones included (DECISIONS 430)
   return slice ? json(200, message ? { ...slice, priceRequests, ...mine, features: resolvedFeatures(config.features), message, ...(upload ? { upload } : {}) } : { ...slice, priceRequests, ...mine, features: resolvedFeatures(config.features) }, { "cache-control": "no-store" }) : json(404, { error: "This partner was not found." });
 }

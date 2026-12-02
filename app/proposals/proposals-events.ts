@@ -6,6 +6,7 @@
  * Data flow: a click or a submitted form -> a request -> the new proposals in the state -> the page and the open window drawn again. When work orders were released, Gifts is reloaded so they show at once.
  */
 
+import { roleChoices } from "../../modules/30-privileges/role-sets";
 import { PERMISSIONS } from "../menu";
 import { lastError, outcomeChange } from "../outcomes/outcome-change";
 import { reloadLive } from "../session/live";
@@ -36,7 +37,7 @@ export function renderProposals(): void {
   if (!root) { root = document.createElement("div"); root.id = "prp-root"; document.body.appendChild(root); }
   const ui = proposalsUi;
   if (ui.open === "") return dropWindow(root);
-  const html = ui.open === "funder" ? funderWindowHtml({ proposals: state.proposals, id: ui.funderId, items: knownItems(), people: (state.me?.logins ?? []).filter((l) => l.role === "funder" && l.funderId === ui.funderId), chosenTab: state.winTabs["fnd"], error: ui.error })
+  const html = ui.open === "funder" ? funderWindowHtml({ proposals: state.proposals, id: ui.funderId, items: knownItems(), people: (state.me?.logins ?? []).filter((l) => l.role === "funder" && l.funderId === ui.funderId), chosenTab: state.winTabs["fnd"], error: ui.error, roleNames: Object.fromEntries(roleChoices("funder", state.me?.privileges?.platform, state.me?.privileges?.org).map((r) => [r.id, r.name])) })
     : ui.open === "new" ? newProposalHtml(state.proposals, ui.error)
     : proposalWindowHtml({ stageOf: stageReader(), proposals: state.proposals, id: ui.id, chosenTab: state.winTabs["prp"], partners: partners(), workOrders: state.workOrders, assignedTo: (key) => { const a = state.assignments.records.find((x) => x.key === key); return a ? partners().find((p) => p.id === a.partnerId)?.name ?? a.partnerId : ""; }, canApprove: canApprove(), today: new Date().toISOString().slice(0, 10), error: ui.error });
   putWindow(root, html);

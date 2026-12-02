@@ -10,4 +10,4 @@ import type { FunderScreen } from "../shared/api";
 import { peopleCardHtml as card } from "../shared/people-card";
 import { funderUi } from "./funder-ui";
 
-export const peopleCardHtml = (s: FunderScreen, me = ""): string => card(s.people, FUNDER_ACCESS, "fnu", funderUi, me);
+export const peopleCardHtml = (s: FunderScreen, me = ""): string => card(s.people, s.roles ?? FUNDER_ACCESS, "fnu", funderUi, me);

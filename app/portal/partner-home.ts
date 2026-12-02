@@ -62,7 +62,7 @@ export function partnerHomeHtml(slice: PartnerSlice, who: string, version: strin
           ${costsCardHtml(slice, ui, today)}</div>
         <aside class="phome-side">
           <section class="card"><h2>Your projects</h2>${projects ? `<ul class="phome-list">${projects}</ul>` : `<div class="empty">No project has been given to you yet.</div>`}</section>
-          ${peopleCardHtml(slice.people, PARTNER_ACCESS, "pnu", pnuUi)}
+          ${peopleCardHtml(slice.people, slice.roles ?? PARTNER_ACCESS, "pnu", pnuUi)}
           ${profileCardHtml(slice, ui.profile, ui.message)}
         </aside>
       </div>

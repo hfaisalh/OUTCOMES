@@ -50,6 +50,7 @@ export interface Me {
   canReturn?: boolean; // true while a staff person is looking at the app as a partner
   email?: string; // set for a person who signs in with an email and password here (not from the CRM)
   mustChange?: boolean; // the password was set by someone else: it must be changed first (DECISIONS 338)
+  privileges?: { platform: SavedPrivileges; org: SavedPrivileges }; // the saved roles, the platform's and this organisation's own, for a person who may change settings (DECISIONS 430)
   logins?: { email: string; name: string; role: string; partnerId?: string; funderId?: string; access?: string; active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; // the test accounts, for a person who may change settings (DECISIONS 250)
 }
 export interface ServerConfig {
@@ -99,7 +100,7 @@ export const loadPartner = () => call<PartnerSlice>("/api/outcomes");
 export const partnerHistoryRead = (kind: string, id: string) => call<{ history: { events: import("../../modules/24-timeline/types").TimelineEvent[] } }>(`/api/outcomes?history=${encodeURIComponent(`${kind}:${id}`)}`);
 export const partnerAnswer = (body: Record<string, unknown>) => call<PartnerSlice & { message?: string }>("/api/outcomes", { method: "POST", body });
 // A funder's own screen (DECISIONS 417): its slice, and its answers (approve, decline, its own people). Each answer returns the fresh slice with a message.
-export type FunderScreen = import("../../modules/29-proposals/funder-view").FunderSlice & { orgName: string; canApprove: boolean; people?: { email: string; name: string; access?: string; active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; message?: string };
+export type FunderScreen = import("../../modules/29-proposals/funder-view").FunderSlice & { orgName: string; canApprove: boolean; roles?: { id: string; name: string; what: string }[]; people?: { email: string; name: string; access?: string; active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; message?: string };
 export const loadFunder = () => call<FunderScreen>("/api/outcomes");
 export const funderAnswer = (body: Record<string, unknown>) => call<FunderScreen>("/api/outcomes", { method: "POST", body });
 // Switch between the staff view and a partner's view, for testing (DECISIONS 255). An empty id goes back to staff.
@@ -115,6 +116,7 @@ export const platformCreateOrg = (body: Record<string, unknown>) => platformCall
 // The Privileges tab (DECISIONS 428): the roles whose privileges were changed, and one change to a role.
 export const platformPrivileges = () => platformCall<{ saved: SavedPrivileges }>({ action: "platform-privileges" });
 export const platformPrivilegeChange = (body: Record<string, unknown>) => platformCall<{ saved: SavedPrivileges }>({ action: "platform-privilege-change", ...body });
+export const orgPrivilegeChange = (body: Record<string, unknown>) => platformCall<{ saved: SavedPrivileges }>({ action: "org-privilege-change", ...body });
 export const platformFeature = (org: string, id: string, on: boolean) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-feature", org, id, on });
 export const userAction = (body: Record<string, unknown>) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body });
 export const changePassword = (current: string, next: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "password-change", current, next } });

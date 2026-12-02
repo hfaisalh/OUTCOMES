@@ -1,29 +1,44 @@
 /**
  * privileges-events.ts
  *
- * What it does: what happens on the Privileges tab of the platform console (DECISIONS 428): load what was changed, choose an account type, open a role, switch a privilege on or off, and put a role back to its usual set.
- * Who calls it: loaded by platform-events.ts, which also calls loadPrivileges when the tab opens. Depends on: the server calls (app/shared/api.ts), the screen state (privileges-ui.ts) and the shell's draw.
- * Data flow: a click or a switch asks the server, which answers with the saved changes; they are kept in `privilegesUi` and the page is drawn again. Nothing is kept in the browser.
+ * What it does: what happens on the roles screen (DECISIONS 428, 430), in the platform console's Privileges tab and in the Roles tab of Users: load what was changed, choose an account type, open a role, switch a privilege on or off, put a role back to its usual set, add a role, rename it and remove it.
+ * Who calls it: loaded by platform-events.ts, which also calls loadPrivileges when the Privileges tab opens; app/users/users-events.ts calls openOrgRoles when the Roles tab opens. Depends on: the server calls (app/shared/api.ts), the screen state (privileges-ui.ts), the app state (for the organisation's own roles) and the shell's draw.
+ * Data flow: a click or a switch asks the server, which answers with the saved layer; it is kept in `privilegesUi` (and, for an organisation, in what the Users page reads) and the page is drawn again. The screen says whose roles it shows in data-priv-scope, and the change goes to that place. Nothing is kept in the browser.
  */
 
 import { isAccountType } from "../../modules/30-privileges/catalogue";
-import { platformPrivilegeChange, platformPrivileges } from "../shared/api";
+import { orgPrivilegeChange, platformPrivilegeChange, platformPrivileges } from "../shared/api";
 import { shell } from "../shell";
+import { state } from "../state";
 import { privilegesUi as ui } from "./privileges-ui";
 
 const fail = (e: unknown): void => { ui.error = e instanceof Error ? e.message : "That did not work."; ui.message = ""; shell.draw(); };
 const SAVED = "Saved. It applies the next time a person with this role signs in.";
+const value = (id: string): string => (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
 
+// The platform console: the standard roles, read from the server.
 export async function loadPrivileges(): Promise<void> {
-  try { ui.saved = (await platformPrivileges()).saved; ui.loaded = true; ui.error = ""; } catch (e) { return fail(e); }
+  Object.assign(ui, { scope: "platform", below: {}, adding: false, open: "", message: "", error: "" });
+  try { ui.saved = (await platformPrivileges()).saved; ui.loaded = true; } catch (e) { return fail(e); }
   shell.draw();
 }
+// The Roles tab of Users: this organisation's own roles over the platform's, as /api/me sent them.
+export function openOrgRoles(): void {
+  const p = state.me?.privileges;
+  Object.assign(ui, { scope: "org", loaded: p !== undefined, saved: p?.org ?? {}, below: p?.platform ?? {}, adding: false, open: "", message: "", error: "" });
+}
 
-// Sends one change, then draws again and puts the keyboard back where it was (the page is redrawn, so the control is a new element).
-async function change(body: Record<string, unknown>, focusId: string): Promise<void> {
-  try { ui.saved = (await platformPrivilegeChange({ type: ui.type, ...body })).saved; ui.message = SAVED; ui.error = ""; } catch (e) { fail(e); }
+// Sends one change to the place the screen shows, then draws again and puts the keyboard back where it was (the page is redrawn, so the control is a new element).
+async function change(body: Record<string, unknown>, done: string, focusId = ""): Promise<boolean> {
+  try {
+    const send = ui.scope === "org" ? orgPrivilegeChange : platformPrivilegeChange;
+    ui.saved = (await send({ type: ui.type, ...body })).saved;
+    if (ui.scope === "org" && state.me?.privileges) state.me.privileges.org = ui.saved; // the Users page reads the roles from here
+    ui.message = done; ui.error = "";
+  } catch (e) { fail(e); return false; }
   shell.draw();
-  document.getElementById(focusId)?.focus();
+  if (focusId) document.getElementById(focusId)?.focus();
+  return true;
 }
 
 document.addEventListener("change", (e) => {
@@ -31,14 +46,20 @@ document.addEventListener("change", (e) => {
   const set = t?.dataset?.privSet;
   if (!t || set === undefined) return;
   const [role, privilege] = set.split("|");
-  void change({ op: "set", role, privilege, on: t.checked }, t.id);
+  void change({ op: "set", role, privilege, on: t.checked }, SAVED, t.id);
 });
 
 document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest?.("[data-priv]") as HTMLElement | null;
   if (!b) return;
-  const what = b.dataset.priv;
-  if (what === "type" && isAccountType(b.dataset.type)) { ui.type = b.dataset.type; ui.open = ""; ui.message = ""; ui.error = ""; shell.draw(); }
-  else if (what === "open") { const id = b.dataset.role ?? ""; ui.open = ui.open === id ? "" : id; shell.draw(); (document.querySelector(`[data-priv="open"][data-role="${CSS.escape(id)}"]`) as HTMLElement | null)?.focus(); }
-  else if (what === "reset") void change({ op: "reset", role: b.dataset.role ?? "" }, "");
+  const what = b.dataset.priv, role = b.dataset.role ?? "";
+  if (what === "type" && isAccountType(b.dataset.type)) { Object.assign(ui, { type: b.dataset.type, open: "", adding: false, message: "", error: "" }); shell.draw(); }
+  else if (what === "open") { ui.open = ui.open === role ? "" : role; shell.draw(); (document.querySelector(`[data-priv="open"][data-role="${CSS.escape(role)}"]`) as HTMLElement | null)?.focus(); }
+  else if (what === "reset") void change({ op: "reset", role }, SAVED);
+  else if (what === "add-open") { ui.adding = true; ui.message = ""; ui.error = ""; shell.draw(); document.getElementById("pv-new-name")?.focus(); }
+  else if (what === "add-cancel") { ui.adding = false; shell.draw(); }
+  else if (what === "add") { const name = value("pv-new-name").trim(); void change({ op: "add", name, from: value("pv-new-from") }, `The role "${name}" was added. Open it to set what it can do.`).then((ok) => { if (ok) { ui.adding = false; shell.draw(); } }); }
+  else if (what === "rename") void change({ op: "rename", role, name: value("pv-rename") }, "The name was saved.");
+  // Rule: removing asks first. The server refuses while anyone holds the role.
+  else if (what === "remove") { if (globalThis.confirm?.(`Remove the role "${b.dataset.name ?? ""}"?`) === false) return; void change({ op: "remove", role }, "The role was removed.").then((ok) => { if (ok) { ui.open = ""; shell.draw(); } }); }
 });

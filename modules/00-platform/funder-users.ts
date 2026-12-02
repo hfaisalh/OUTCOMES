@@ -10,6 +10,7 @@ import { FUNDER_ROLE, funderAccessOf, isFunderAccess } from "../29-proposals/fun
 import type { Login, PublicLogin } from "./logins.js";
 import { applyPeopleAction, peopleOf, type Kind } from "./org-people.js";
 
-const kindOf = (funderId: string): Kind => ({ role: FUNDER_ROLE, id: funderId, idField: "funderId", prefix: "fnu-", isAccess: isFunderAccess, accessOf: funderAccessOf });
+// Rule (DECISIONS 430): a role added by the platform or the organisation can be given beside the built-in ones.
+const kindOf = (funderId: string, added: string[] = []): Kind => ({ role: FUNDER_ROLE, id: funderId, idField: "funderId", prefix: "fnu-", isAccess: (x) => isFunderAccess(x) || (typeof x === "string" && added.includes(x)), accessOf: (x) => (typeof x === "string" && added.includes(x) ? x : funderAccessOf(x)) });
 export const funderPeople = (all: Login[], funderId: string): PublicLogin[] => peopleOf(all, kindOf(funderId));
-export const applyFunderUserAction = (all: Login[], funderId: string, b: Record<string, unknown>) => applyPeopleAction(all, kindOf(funderId), b);
+export const applyFunderUserAction = (all: Login[], funderId: string, b: Record<string, unknown>, added: string[] = []) => applyPeopleAction(all, kindOf(funderId, added), b);
