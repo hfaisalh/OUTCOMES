@@ -41,7 +41,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | U1 | Users by type: tabs, roles of each type, simple columns, square buttons, Organisation administrator (DECISIONS 421) | Medium | Built 02/12/26 |
 | U2 | Make a partner or funder from Users with its administrator; Invite their administrator on partner and funder profiles (DECISIONS 421) | Small | Built 02/12/26 |
 | U3 | Partners manage their own people; partner roles enforced on the partner's screen | Medium | Built 02/12/26 |
-| U4 | Funders list with profile tabs in Proposals (details, price list, proposals, people) | Medium | To do |
+| U4 | Funders list with profile tabs in Proposals (details, price list, proposals, people) | Medium | Built 02/12/26 |
 | U5 | Partner list metrics in the one-line rows | Small | To do |
 | U6 | OUTCOMES administrator dashboard across organisations | Large | Later |
 | PR9 | Funders sign in with their CRM credentials | Small | Waits for the CRM |

@@ -1,7 +1,7 @@
 /**
  * proposals-page.ts
  *
- * What it does: the Proposals page (DECISIONS 414): one row per proposal with its funder, where it stands, what is agreed and received, and the next step. A click opens the proposal's window. Funders and their price lists open from a button.
+ * What it does: the Proposals page (DECISIONS 414, tabs in DECISIONS 421). Proposals: one row per proposal with its funder, where it stands, what is agreed and received, and the next step; a click opens the proposal's window. Funders: one row per funder with its currency, price list, proposals, money and people; a click opens the funder's profile.
  * Who calls it: app/draw/page-body.ts. Depends on: modules/29-proposals (status and totals), the money and date helpers, and the View. Pure: a View in, HTML out.
  *
  * UX: one main action (New proposal); an empty page says what to do first (a funder, then a proposal); a status is always a word, never colour alone.
@@ -12,6 +12,7 @@ import { amendmentNote, nextStep, statusOf, STATUS_WORDS, type ProposalStatus } 
 import { money } from "../gifts/gift-money";
 import { introHtml } from "../shared/intro";
 import { esc, type View } from "../shared/pages";
+import { proposalsUi } from "./proposals-ui";
 
 // The colour of a status pill, always beside its word.
 const TONE: Record<ProposalStatus, string> = { draft: "unrouted", "with-funder": "blue", declined: "review", "choosing-partners": "unrouted", "waiting-payment": "blue", "in-delivery": "ready", closed: "done" };
@@ -22,9 +23,11 @@ export function proposalsPage(v: View): string {
   const head = `<h1>Proposals</h1>
     ${introHtml("A proposal is what a funder (a B2B organisation or a sister entity) agrees to pay for: items from the funder's own price list, how many, and the payment terms. Partners price the lines and you choose who delivers each. When the funder pays, the work orders that payment covers go into Gifts and their workflows, like any gift.")}
     ${v.message ? `<div class="note" role="status">${esc(v.message)}</div>` : ""}
-    <div class="actions"><button class="primary" data-prp="new"${ps.funders.length ? "" : " disabled title=\"Add a funder first\""}>New proposal</button><button data-prp="funders">Funders and price lists <span class="muted">(${ps.funders.length})</span></button></div>`;
+    <div class="pf-head"><nav class="tabs us-tabs" role="tablist" aria-label="Proposals and funders"><button type="button" role="tab" aria-selected="${proposalsUi.page === "proposals"}" class="${proposalsUi.page === "proposals" ? "on" : ""}" data-prp="page" data-page-tab="proposals">Proposals <span class="muted">(${ps.records.length})</span></button><button type="button" role="tab" aria-selected="${proposalsUi.page === "funders"}" class="${proposalsUi.page === "funders" ? "on" : ""}" data-prp="page" data-page-tab="funders">Funders <span class="muted">(${ps.funders.length})</span></button></nav>
+      ${proposalsUi.page === "funders" ? `<button class="primary" data-prp="new-funder">New funder</button>` : `<button class="primary" data-prp="new"${ps.funders.length ? "" : " disabled title=\"Add a funder first\""}>New proposal</button>`}</div>`;
+  if (proposalsUi.page === "funders") return head + fundersList(v);
   if (ps.records.length === 0) {
-    return `${head}<div class="card empty">${ps.funders.length ? "No proposals yet. Click New proposal, choose the funder and give it a name." : "No funders yet. Click Funders and price lists to add the first funder and what you offer it, then make a proposal."}</div>`;
+    return `${head}<div class="card empty">${ps.funders.length ? "No proposals yet. Click New proposal, choose the funder and give it a name." : "No funders yet. Open the Funders tab to add the first funder and what you offer it, then make a proposal."}</div>`;
   }
   const rows = [...ps.records].reverse().map((p) => {
     const s = statusOf(p), amend = amendmentNote(p);
@@ -38,4 +41,18 @@ export function proposalsPage(v: View): string {
   }).join("");
   return `${head}<div class="card"><div class="twrap"><table class="ptable"><thead><tr><th>Proposal</th><th>Funder</th><th>Where it stands</th><th class="num">Agreed</th><th class="num">Received</th><th class="num">Payments released</th><th>Next</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="muted">Money is shown for reference only. OUTCOMES records what was agreed and paid; it never moves money.</p></div>`;
+}
+
+// --- The Funders tab (DECISIONS 421): one row a funder ---
+function fundersList(v: View): string {
+  const ps = v.proposals ?? { funders: [], records: [], counter: 0, funderCounter: 0 };
+  if (ps.funders.length === 0) return `<div class="card empty">No funders yet. Click New funder, or add a funder's administrator on Users with a new funder.</div>`;
+  const people = (id: string) => (v.logins ?? []).filter((l) => l.role === "funder" && l.funderId === id).length;
+  const rows = ps.funders.map((f) => {
+    const mine = ps.records.filter((p) => p.funderId === f.id);
+    const agreed = mine.reduce((t, p) => t + agreedValue(p), 0), received = mine.reduce((t, p) => t + receivedValue(p), 0);
+    const waiting = mine.filter((p) => statusOf(p) === "with-funder").length;
+    return `<tr class="rowlink" data-prp="open-funder" data-id="${esc(f.id)}" tabindex="0"><td><b>${esc(f.name)}</b> <span class="muted">${esc(f.id)}</span></td><td>${esc(f.currency)}</td><td class="num">${f.catalogue.length}</td><td class="num">${mine.length}${waiting ? ` <span class="pill blue">${waiting} with them</span>` : ""}</td><td class="num">${money(agreed, f.currency)}</td><td class="num">${money(received, f.currency)}</td><td class="num">${people(f.id) || '<span class="muted">None</span>'}</td></tr>`;
+  }).join("");
+  return `<div class="card"><div class="twrap"><table class="ptable"><thead><tr><th>Funder</th><th>Currency</th><th class="num">Price list</th><th class="num">Proposals</th><th class="num">Agreed</th><th class="num">Received</th><th class="num">People</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }

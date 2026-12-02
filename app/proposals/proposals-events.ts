@@ -16,7 +16,7 @@ import { forgetWindowTab } from "../shared/window-tabs-events";
 import { state } from "../state";
 import { deliveryFlags } from "../../modules/12-progress/progress";
 import { standingsOf } from "../allocation/progress-page";
-import { fundersWindowHtml } from "./funders-window";
+import { funderWindowHtml } from "./funder-window";
 import { newProposalHtml, proposalWindowHtml } from "./proposal-window";
 import { proposalsUi } from "./proposals-ui";
 
@@ -36,7 +36,7 @@ export function renderProposals(): void {
   if (!root) { root = document.createElement("div"); root.id = "prp-root"; document.body.appendChild(root); }
   const ui = proposalsUi;
   if (ui.open === "") return dropWindow(root);
-  const html = ui.open === "funders" ? fundersWindowHtml(state.proposals, ui.funderId, knownItems(), ui.error, (id) => (state.me?.logins ?? []).some((l) => l.role === "funder" && l.funderId === id))
+  const html = ui.open === "funder" ? funderWindowHtml({ proposals: state.proposals, id: ui.funderId, items: knownItems(), people: (state.me?.logins ?? []).filter((l) => l.role === "funder" && l.funderId === ui.funderId), chosenTab: state.winTabs["fnd"], error: ui.error })
     : ui.open === "new" ? newProposalHtml(state.proposals, ui.error)
     : proposalWindowHtml({ stageOf: stageReader(), proposals: state.proposals, id: ui.id, chosenTab: state.winTabs["prp"], partners: partners(), workOrders: state.workOrders, assignedTo: (key) => { const a = state.assignments.records.find((x) => x.key === key); return a ? partners().find((p) => p.id === a.partnerId)?.name ?? a.partnerId : ""; }, canApprove: canApprove(), today: new Date().toISOString().slice(0, 10), error: ui.error });
   putWindow(root, html);
@@ -47,7 +47,7 @@ function stageReader(): (key: string) => { delivered: boolean; complete: boolean
   const byKey = new Map(standingsOf(view()).map((s) => [s.key, s]));
   return (key) => { const s = byKey.get(key); return { delivered: !!s && deliveryFlags(s).delivered, complete: s?.complete === true }; };
 }
-function close(): void { proposalsUi.open = ""; proposalsUi.error = ""; forgetWindowTab("prp"); dropWindow(document.getElementById("prp-root")); }
+function close(): void { proposalsUi.open = ""; proposalsUi.error = ""; forgetWindowTab("prp"); forgetWindowTab("fnd"); dropWindow(document.getElementById("prp-root")); }
 // Months is asked only for a line that runs monthly.
 function showMonths(kind: HTMLSelectElement): void { const m = kind.form?.querySelector<HTMLElement>(".prp-months"); if (m) m.hidden = kind.value !== "living"; }
 
@@ -106,20 +106,22 @@ export function installProposalsEvents(): void {
     const kind = form.dataset.prpForm;
     void send(body, () => {
       if (kind === "create") { proposalsUi.open = "proposal"; proposalsUi.id = state.proposals.records.at(-1)?.id ?? ""; }
-      if (kind === "funder-add") proposalsUi.funderId = state.proposals.funders.at(-1)?.id ?? "";
+      if (kind === "funder-add") { proposalsUi.open = "funder"; proposalsUi.funderId = state.proposals.funders.at(-1)?.id ?? ""; } // the new funder's profile opens
     });
   });
-  document.addEventListener("keydown", (e) => { const row = (e.target as HTMLElement).closest?.("[data-prp=open]") as HTMLElement | null; if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); row.click(); } });
+  document.addEventListener("keydown", (e) => { const row = (e.target as HTMLElement).closest?.("[data-prp=open],[data-prp=open-funder]") as HTMLElement | null; if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); row.click(); } });
   document.addEventListener("click", (e) => {
     const el = (e.target as HTMLElement).closest?.("[data-prp]") as HTMLElement | null;
     if (!el) return;
     const what = el.dataset.prp, id = el.dataset.id ?? "";
     proposalsUi.error = "";
     if (what === "new") { proposalsUi.open = "new"; return renderProposals(); }
-    if (what === "funders") { proposalsUi.open = "funders"; return renderProposals(); }
+    // Rule (DECISIONS 421): the page has two tabs, Proposals and Funders; a funder opens as a profile in tabs.
+    if (what === "page") { proposalsUi.page = el.dataset.pageTab === "funders" ? "funders" : "proposals"; return shell.draw(); }
+    if (what === "open-funder") { proposalsUi.open = "funder"; proposalsUi.funderId = id; return renderProposals(); }
+    if (what === "new-funder") { proposalsUi.open = "funder"; proposalsUi.funderId = ""; return renderProposals(); }
     if (what === "open") { proposalsUi.open = "proposal"; proposalsUi.id = id; return renderProposals(); }
     if (what === "close") return close();
-    if (what === "pick-funder") { proposalsUi.funderId = id; return renderProposals(); }
     if (what === "copy-notice") return copy("prp-notice");
     if (what === "copy-report") return copy("prp-report");
     if (what === "open-gifts") { close(); return shell.openGifts(el.dataset.label ?? "", (el.dataset.keys ?? "").split(",").filter((k) => k !== "")); }

@@ -10,7 +10,8 @@ import { sampleApproved, sampleDraft, step } from "../../modules/29-proposals/sa
 import { partnerRequests } from "../../modules/29-proposals/quotes";
 import { priceRequestsCardHtml } from "../portal/partner-prices";
 import type { View } from "../shared/pages";
-import { fundersWindowHtml } from "./funders-window";
+import { funderWindowHtml } from "./funder-window";
+import { proposalsUi } from "./proposals-ui";
 import { proposalsPage } from "./proposals-page";
 import { newProposalHtml, proposalWindowHtml } from "./proposal-window";
 import { funderReport, progressRows } from "./proposal-progress";
@@ -57,11 +58,21 @@ describe("the proposal window", () => {
   });
 });
 
-describe("the funders window", () => {
-  it("shows the chosen funder's price list in its currency", () => {
-    const html = fundersWindowHtml(sampleDraft(), "FND-0001", [{ id: "PUMP", name: "Small Pump" }], "");
+describe("funders as a list and a profile (DECISIONS 421)", () => {
+  it("lists each funder on the Funders tab with its price list, proposals and people", () => {
+    proposalsUi.page = "funders";
+    const html = proposalsPage({ proposals: sampleApproved(), workOrders: [], logins: [{ email: "a@x.example", name: "A", role: "funder", funderId: "FND-0001" }] } as never);
+    proposalsUi.page = "proposals";
+    expect(html).toContain('data-prp="open-funder" data-id="FND-0001"');
+    expect(html).toContain("New funder");
+  });
+  it("opens a funder's profile in four tabs, its price list in its currency, and offers to invite its administrator while it has none", () => {
+    const html = funderWindowHtml({ proposals: sampleDraft(), id: "FND-0001", items: [{ id: "PUMP", name: "Small Pump" }], people: [], error: "" });
+    for (const t of ["Details", "Price list", "Proposals", "People"]) expect(html).toContain(`>${t}`);
     expect(html).toContain("£150");
     expect(html).toContain("Small Pump (change its price)");
+    expect(html).toContain('data-invite-admin="funder"');
+    expect(funderWindowHtml({ proposals: sampleDraft(), id: "", items: [], people: [], error: "" })).toContain("New funder");
   });
 });
 

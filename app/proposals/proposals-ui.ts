@@ -8,11 +8,12 @@
 
 export type ProposalTab = "overview" | "items" | "partners" | "payments" | "progress" | "log";
 export interface ProposalsUi {
-  open: "" | "proposal" | "funders" | "new"; // the window open, "" for none
+  page: "proposals" | "funders"; // the tab of the page (DECISIONS 421)
+  open: "" | "proposal" | "funder" | "new"; // the window open, "" for none; a funder's profile with funderId "" is a new funder
   id: string; // the proposal open
   tab: ProposalTab;
-  funderId: string; // the funder whose catalogue is shown in the funders window
+  funderId: string; // the funder whose profile is open
   error: string; // shown inside the open window, under its form
 }
 
-export const proposalsUi: ProposalsUi = { open: "", id: "", tab: "overview", funderId: "", error: "" };
+export const proposalsUi: ProposalsUi = { page: "proposals", open: "", id: "", tab: "overview", funderId: "", error: "" };
