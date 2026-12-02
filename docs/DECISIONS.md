@@ -1709,3 +1709,5 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Every tab is drawn and only hidden, so switching is instant and a chart keeps its choices; the tab chosen is kept while the person stays.
 
 426. (02/12/26) Communications is in tabs: Messages (the day's work, first), Senders, Email sending and Report links (set up once). Every tab is drawn and only hidden, so typed settings survive a change of tab.
+
+427. (02/12/26) Today's work on Home lists "Proposals waiting for you": those the funder declined (to put right), those whose lines still need a partner, and those with an amendment not sent yet. Proposals waiting for the funder are not counted, since there is nothing for MWF to do.

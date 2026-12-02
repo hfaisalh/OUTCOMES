@@ -107,7 +107,7 @@ describe("the Work today door (DECISIONS 359)", () => {
     const html = homePage(v, { door: "today", step: "" });
     expect(html).toContain("2 things need you");
     expect(html).toContain('<span class="sg-badge">2</span>');
-    expect(html).toContain("Step 7 of 8"); // the release step is the first with work
+    expect(html).toContain("Step 7 of 9"); // the release step is the first with work
   });
   it("leaves out the messages step where the outbox is off", () => {
     expect(todaySteps(empty()).map((x) => x.id)).not.toContain("t-tell");

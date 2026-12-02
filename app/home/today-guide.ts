@@ -11,6 +11,7 @@
  * - Rule: the steps about releases and messages are there only where the person can act on them (the feature is on and there is something to approve or send).
  */
 
+import { amendmentNote, statusOf } from "../../modules/29-proposals/status";
 import { featureOn } from "../../modules/20-platform/features";
 import { waitingCount } from "../../modules/23-outbox/waiting";
 import { dashboardData, type DashData } from "../dashboard/dashboard-data";
@@ -55,6 +56,13 @@ export function todaySteps(v: View, d: DashData = dashboardData(v)): GuideStep[]
     steps.push(step("t-tell", "Messages to send to donors", "communications", "Open Communications", queued, ["No message is waiting.", `${plural(queued, "message is", "messages are")} waiting to be sent to donors.`],
       "OUTCOMES makes the message for each thing a donor should hear, such as a progress report or a payment reminder. A message waits here until it is sent.",
       ["Open Communications and build today's instructions.", "Download the file for your mailing tool, or send by email.", "Upload the results so each message shows Sent."]));
+  }
+  // Rule (DECISIONS 427): proposals that wait for MWF, not for the funder: declined and to put right, partners still to choose, or an amendment not sent yet.
+  if (featureOn(v.features, "proposals")) {
+    const mine = (v.proposals?.records ?? []).filter((p) => { const s = statusOf(p); return s === "declined" || s === "choosing-partners" || (amendmentNote(p).endsWith("in draft") && !p.closeOut); }).length;
+    steps.push(step("t-proposals", "Proposals waiting for you", "proposals", "Open Proposals", mine, ["No proposal is waiting for you.", `${plural(mine, "proposal needs", "proposals need")} you: declined by the funder, partners to choose, or an amendment to send.`],
+      "A funder's proposal moves on when MWF does its part: putting right what the funder declined, choosing a partner for each line, or sending an amendment for approval.",
+      ["Open Proposals and look at the Next column.", "Open a proposal and follow its Overview."]));
   }
   return steps;
 }
