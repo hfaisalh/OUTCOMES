@@ -1825,3 +1825,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - In a test world, the super partner's own sandbox no longer holds a sample partner with the super partner's name. That partner is named Sample Field Partner there, and its sample people with it.
 - A gift handed over by a funding organisation says **Delegated to you** beside its supporter in the super partner's Gifts list.
 
+444. (02/12/26) Super partner is a switch at the top of a partner's window (Faisal: a switch at the top that opens a popup for the details, orange while pending approval, green when approved).
+- The block at the foot of the profile is replaced by one **Super partner** switch in the window's heading, beside the partner's status and due diligence.
+- Off: an ordinary partner. Switching it on opens a popup with the two ways (give it its own organisation, or ask one it already has by its short code). The switch itself changes nothing and stays off until the server answers.
+- Orange, "Pending approval" with the organisation's name: an existing organisation was asked and its administrator has not accepted yet.
+- Green, "Approved" with the organisation's name: it is a super partner. Giving a partner its own organisation is approved at once, since no one else has to accept.
+- Rule: the state is said by position, colour and words together, never colour alone. A refusal (a wrong short code) is said inside the popup, which stays open.
+- Rule, unchanged: the organisation cannot remove a link, so an orange or green switch is locked and says that the OUTCOMES administrator removes it on Platform settings, Links. Withdrawing a pending request from here is not built.
+

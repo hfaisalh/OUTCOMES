@@ -1337,8 +1337,7 @@ button.ru-tile{font:inherit;text-align:left;cursor:pointer}
 .sup-batch{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}.sup-batch h3{font-size:14px;margin:0}.sup-batch h3 .muted{font-weight:400;margin-left:6px}
 .sup-batch .actions{margin:0}.sup-batch .tablewrap{margin-top:8px}.sup-refuse{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.sup-refuse .wf-field{max-width:520px}
 /* Super partners (DECISIONS 437): the block on a partner's profile */
-.sup-wrap{padding-top:0}.sup-block{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px}.sup-block summary{cursor:pointer;font-weight:500}
-.sup-ask{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.sup-ask .wf-field{margin:0;flex:1 1 240px;max-width:360px}
+.sup-wrap{padding-top:0}
 /* The steps of a test world as they finish (DECISIONS 438) */
 .pf-world{margin:10px 0;padding:10px 14px 10px 32px;background:var(--accent-bg);border-radius:10px;font-size:12.5px}.pf-world li{margin:3px 0}
 /* Deleting a sandbox from the platform console (DECISIONS 440) */
@@ -1346,3 +1345,10 @@ button.ru-tile{font:inherit;text-align:left;cursor:pointer}
 .pf-del{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:8px}.pf-del .wf-field{margin:0;flex:1 1 260px;max-width:360px}
 .pf-del .danger{border-color:#d23b3b;color:#b02a2a;background:none}.pf-del .danger:hover{background:rgba(210,59,59,.1)}
 .pf-check{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+
+/* --- Super partner switch and its popup (DECISIONS 444): off, orange while pending, green once approved --- */
+.sup-sw{display:inline-flex;align-items:center;gap:8px;margin-left:6px;padding-left:10px;border-left:1px solid var(--line)}.sup-sw .tg{min-height:28px}
+.sup-sw.pending .tg-in:checked+.tg-track{background:#e08a1e}.sup-sw.approved .tg-in:checked+.tg-track{background:#1f8a4c}.sup-sw .tg.tg-off{opacity:1;cursor:default}.sup-sw .tg-off .tg-in{cursor:default}
+dialog.sup-pop{border:0;border-radius:14px;padding:20px 22px;width:min(520px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(16,24,40,.28);color:inherit;background:var(--card,#fff)}dialog.sup-pop::backdrop{background:rgba(16,24,40,.45)}
+.sup-pop h3{margin:0 0 6px;font-size:17px}.sup-pop .sup-way{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}.sup-pop .sup-way p{margin:4px 0 10px}.sup-pop .sup-way .wf-field{margin:8px 0 0}.sup-pop>.actions{margin-top:14px;justify-content:flex-end}.sup-pop .note{margin:12px 0 0}
+@media (prefers-reduced-motion:no-preference){dialog.sup-pop[open]{animation:sup-pop-in .2s var(--ease-out)}}@keyframes sup-pop-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}

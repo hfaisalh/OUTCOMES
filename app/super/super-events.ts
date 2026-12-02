@@ -1,7 +1,7 @@
 /**
  * super-events.ts
  *
- * What it does: what happens around super partners (DECISIONS 436, 437): on the "Sent to you" card, delegate a batch, say it cannot be taken, and accept or decline a request to be a super partner; on a partner's profile, give it its own organisation or ask one it already has; and anywhere, switch between a person's two views.
+ * What it does: what happens around super partners (DECISIONS 436, 437): on the "Sent to you" card, delegate a batch, say it cannot be taken, and accept or decline a request to be a super partner; in a partner's window, the Super partner switch opens its popup, where it is given its own organisation or one it already has is asked (DECISIONS 444); and anywhere, switch between a person's two views.
  * Who calls it: loaded by app/main.ts. Depends on: the server call for changes (app/shared/api.ts), the app state, reloading everything (app/session/live.ts) and the shell's draw.
  * Data flow: a click sends `sup-accept` or `sup-refuse` with the keys of the batch's waiting gifts. After the answer everything is read again, so the accepted gifts show in Gifts and the card shows only what still waits.
  */
@@ -31,9 +31,14 @@ document.addEventListener("click", (e) => {
   // A partner's profile: make it a super partner.
   const o = t.closest?.("[data-sup-org]") as HTMLElement | null;
   if (o) {
-    const partnerId = o.dataset.partner ?? "", say = (words: string): void => { state.message = words; };
-    if (o.dataset.supOrg === "make") { if (globalThis.confirm?.("Give this partner its own organisation? Its administrator will run it. This cannot be undone from here.") === false) return; return void linkChange({ action: "super-make", partnerId }, say); }
-    return void linkChange({ action: "super-request", partnerId, code: (document.getElementById(`sup-code-${partnerId}`) as HTMLInputElement | null)?.value ?? "" }, say);
+    const partnerId = o.dataset.partner ?? "", what = o.dataset.supOrg;
+    const pop = document.getElementById(`sup-pop-${partnerId}`) as HTMLDialogElement | null, err = document.getElementById(`sup-pop-err-${partnerId}`);
+    // Rule (DECISIONS 444): the switch itself changes nothing. It opens the popup and stays off until the server says pending or approved.
+    if (what === "open") { e.preventDefault(); if (err) err.hidden = true; return void pop?.showModal?.(); }
+    if (what === "close") return void pop?.close?.();
+    const body = what === "make" ? { action: "super-make", partnerId } : { action: "super-request", partnerId, code: (document.getElementById(`sup-code-${partnerId}`) as HTMLInputElement | null)?.value ?? "" };
+    // A refusal is said inside the popup, which stays open to put it right. A yes closes it: everything is read again and the switch is drawn orange or green.
+    return void superOrgAction(body).then(async (r) => { state.message = r.message ?? "Done."; await reloadLive(); shell.draw(); }).catch((x: unknown) => { const words = x instanceof Error ? x.message : "That did not work."; if (err) { err.textContent = words; err.hidden = false; } else { state.message = words; shell.draw(); } });
   }
   const b = t.closest?.("[data-sup]") as HTMLElement | null;
   if (!b) return;

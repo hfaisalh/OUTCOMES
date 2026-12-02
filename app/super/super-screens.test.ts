@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { linksHtml, noLinksUi } from "../platform/links-page";
 import { noPlatformUi, platformPage } from "../platform/platform-page";
 import { incomingCard } from "./incoming-card";
-import { superBlock } from "./partner-block";
+import { superPopup, superSwitch } from "./partner-block";
 
 const gift = (over = {}) => ({ key: "a1", itemId: "PUMP", itemName: "Small Pump", units: 2, recurring: false, payments: 1, tribute: "For an invented well", projectName: "", state: "waiting" as const, ...over });
 const batch = (gifts = [gift()]) => ({ link: "L1", from: "Alpha Trust", batch: 3, gifts });
@@ -47,20 +47,35 @@ describe("a request to be a super partner (decision 437)", () => {
   });
 });
 
-describe("the Super partner block on a partner's profile (decision 437)", () => {
-  it("offers both ways for an ordinary partner, and the first only when it has an administrator to run its organisation", () => {
-    const html = superBlock({ partners: [], requests: [] }, "p1", true);
-    expect(html).toContain('data-sup-org="make" data-partner="p1">Give it its own organisation</button>');
-    expect(html).toContain('id="sup-code-p1"');
-    expect(html).toContain('data-sup-org="request" data-partner="p1"');
-    expect(superBlock(undefined, "p1", false)).toMatch(/data-sup-org="make" data-partner="p1" disabled/);
+describe("the Super partner switch in a partner's window, and its popup (decisions 437, 444)", () => {
+  const asked = { partners: [{ partnerId: "p1", org: "beta", name: "Beta Relief", pending: true }], requests: [] };
+  const approved = { partners: [{ partnerId: "p1", org: "beta", name: "Beta Relief", pending: false }], requests: [] };
+  it("is off for an ordinary partner, and opens the popup that offers both ways", () => {
+    const sw = superSwitch({ partners: [], requests: [] }, "p1");
+    expect(sw).toContain('role="switch"');
+    expect(sw).toContain('data-sup-org="open" data-partner="p1"');
+    expect(sw).not.toContain(" checked");
+    const pop = superPopup({ partners: [], requests: [] }, "p1", true);
+    expect(pop).toContain('<dialog class="sup-pop" id="sup-pop-p1"');
+    expect(pop).toContain('data-sup-org="make" data-partner="p1">Give it its own organisation</button>');
+    expect(pop).toContain('id="sup-code-p1"');
+    expect(pop).toContain('data-sup-org="request" data-partner="p1"');
+    // Its own organisation needs the partner's administrator to run it.
+    expect(superPopup(undefined, "p1", false)).toMatch(/data-sup-org="make" data-partner="p1" disabled/);
   });
-  it("says in words when it was asked, and when it is a super partner, with no button left", () => {
-    expect(superBlock({ partners: [{ partnerId: "p1", org: "beta", name: "Beta Relief", pending: true }], requests: [] }, "p1", true)).toContain("It is a super partner once its administrator accepts.");
-    const on = superBlock({ partners: [{ partnerId: "p1", org: "beta", name: "Beta Relief", pending: false }], requests: [] }, "p1", true);
-    expect(on).toContain('<span class="pill blue">Super partner</span>');
-    expect(on).toContain("deliver the work itself or to delegate it");
-    expect(on).not.toContain("data-sup-org");
+  it("is on and orange, in words Pending approval, while the organisation asked has not accepted", () => {
+    const sw = superSwitch(asked, "p1");
+    expect(sw).toContain('class="sup-sw pending"');
+    expect(sw).toContain("Pending approval: Beta Relief");
+    expect(sw).toMatch(/checked disabled/);
+  });
+  it("is on and green, in words Approved, once it is a super partner, with no popup and nothing left to press", () => {
+    const sw = superSwitch(approved, "p1");
+    expect(sw).toContain('class="sup-sw approved"');
+    expect(sw).toContain("Approved: Beta Relief");
+    expect(sw).not.toContain("data-sup-org");
+    expect(superPopup(approved, "p1", true)).toBe("");
+    expect(superPopup(asked, "p1", true)).toBe("");
   });
 });
 

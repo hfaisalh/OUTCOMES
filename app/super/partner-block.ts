@@ -1,23 +1,44 @@
 /**
  * partner-block.ts
  *
- * What it does: the Super partner block on a partner's profile (DECISIONS 437). For an ordinary partner it offers the two ways to make it a super partner: give it its own organisation, or ask an organisation it already has, by its short code. For one that was asked it says who is waiting. For a super partner it names its organisation.
- * Who calls it: app/partners/partner-window.ts, under the partner's name. Depends on: the organisation's super partner links as the server sent them (View.superLinks) and esc. Pure: the links and the partner in, HTML out.
- * Data flow: the buttons are handled in app/super/super-events.ts, which asks the server and reads everything again.
+ * What it does: the Super partner switch at the top of a partner's window, and the popup it opens (DECISIONS 437, 444). Off: an ordinary partner; switching it on opens the popup with the two ways to make it a super partner (give it its own organisation, or ask one it already has by its short code). Orange: asked, pending the approval of that organisation's administrator. Green: approved, it is a super partner.
+ * Who calls it: app/partners/partner-window.ts, in the window's heading. Depends on: the organisation's super partner links as the server sent them (View.superLinks), the shared switch and esc. Pure: the links and the partner in, HTML out.
+ * Data flow: the switch and the popup's buttons are handled in app/super/super-events.ts, which asks the server and reads everything again, so the switch is redrawn orange or green.
  *
- * UX: the state is said in words; the main way (its own organisation) is one button; the other needs only the code the partner gives; nothing here can be undone by the organisation, so each button says what it does.
+ * UX: one switch says the state by position, colour and words together (never colour alone); the details are asked in a popup only when wanted, so the profile stays short; the popup is a native dialog, so focus is kept inside it and Escape closes it; a link cannot be removed by the organisation, so an orange or green switch is locked and says who can remove it.
  */
 
 import type { View } from "../shared/pages";
 import { esc } from "../shared/pages";
+import { switchHtml } from "../shared/switch";
 
-export function superBlock(links: View["superLinks"], partnerId: string, hasAdmin: boolean): string {
-  const mine = (links?.partners ?? []).find((p) => p.partnerId === partnerId);
-  if (mine && !mine.pending) return `<div class="sup-block"><span class="pill blue">Super partner</span> Runs its own organisation, <b>${esc(mine.name)}</b>. For each batch it chooses to deliver the work itself or to delegate it to its own partners.</div>`;
-  if (mine) return `<div class="sup-block"><span class="pill unrouted">Asked</span> <b>${esc(mine.name)}</b> has been asked to be this partner's own organisation. It is a super partner once its administrator accepts.</div>`;
-  return `<details class="sup-block"><summary>Make this partner a super partner</summary>
+type Mine = NonNullable<NonNullable<View["superLinks"]>["partners"]>[number] | undefined;
+const mineOf = (links: View["superLinks"], partnerId: string): Mine => (links?.partners ?? []).find((p) => p.partnerId === partnerId);
+const LOCKED = "Only the OUTCOMES administrator can remove this (Platform settings, Links).";
+
+// --- The switch, in the heading of the partner's window ---
+// Rule (DECISIONS 444): off, orange while its organisation's administrator has not accepted, green once approved.
+export function superSwitch(links: View["superLinks"], partnerId: string): string {
+  const mine = mineOf(links, partnerId);
+  if (!mine) return `<span class="sup-sw">${switchHtml({ label: "Super partner", on: false, attrs: `data-sup-org="open" data-partner="${esc(partnerId)}" aria-haspopup="dialog"`, hint: "Switch on to make this partner a super partner: a partner that runs its own organisation on OUTCOMES" })}</span>`;
+  const pending = mine.pending === true;
+  return `<span class="sup-sw ${pending ? "pending" : "approved"}">${switchHtml({ label: "Super partner", on: true, disabled: true, hint: LOCKED })}<span class="pill ${pending ? "unrouted" : "ready"}" title="${pending ? `${esc(mine.name)} has been asked. It is a super partner once that organisation's administrator accepts.` : `Runs its own organisation, ${esc(mine.name)}. For each batch it chooses to deliver the work itself or to delegate it to its own partners.`}">${pending ? "Pending approval" : "Approved"}: ${esc(mine.name)}</span></span>`;
+}
+
+// --- The popup the switch opens ---
+// Rule (DECISIONS 437): the two ways to make a partner a super partner. Its own organisation needs the partner's administrator, who will run it.
+export function superPopup(links: View["superLinks"], partnerId: string, hasAdmin: boolean): string {
+  if (mineOf(links, partnerId)) return "";
+  const id = esc(partnerId);
+  return `<dialog class="sup-pop" id="sup-pop-${id}" aria-labelledby="sup-pop-h-${id}"><h3 id="sup-pop-h-${id}">Make this partner a super partner</h3>
     <p class="muted">A super partner runs its own organisation on OUTCOMES. For each batch it chooses to deliver the work itself, as now, or to delegate it to its own partners there. It never sees your donors.</p>
-    <div class="actions"><button type="button" data-sup-org="make" data-partner="${esc(partnerId)}"${hasAdmin ? "" : ' disabled title="Add this partner\'s administrator on Users first"'}>Give it its own organisation</button></div>
-    ${hasAdmin ? "" : '<p class="muted">Add this partner\'s administrator on Users first, so there is someone to run its organisation.</p>'}
-    <div class="sup-ask"><label class="wf-field"><span>It already has an organisation: its short code</span><input id="sup-code-${esc(partnerId)}" autocomplete="off" placeholder="given by the partner's administrator"></label><button type="button" data-sup-org="request" data-partner="${esc(partnerId)}">Ask it to accept</button></div></details>`;
+    <div class="sup-way"><b>It has no organisation yet</b>
+      <p class="muted">${hasAdmin ? "Its administrator will run the new organisation. This is approved at once, and cannot be undone from here." : "Add this partner's administrator on Users first, so there is someone to run its organisation."}</p>
+      <button type="button" class="primary" data-sup-org="make" data-partner="${id}"${hasAdmin ? "" : " disabled"}>Give it its own organisation</button></div>
+    <div class="sup-way"><b>It already has an organisation</b>
+      <label class="wf-field"><span>Its short code, given by the partner's administrator</span><input id="sup-code-${id}" autocomplete="off"></label>
+      <p class="muted">It stays pending until that organisation's administrator accepts.</p>
+      <button type="button" data-sup-org="request" data-partner="${id}">Ask it to accept</button></div>
+    <p class="note warnnote" id="sup-pop-err-${id}" role="alert" hidden></p>
+    <div class="actions"><button type="button" data-sup-org="close" data-partner="${id}">Cancel</button></div></dialog>`;
 }
