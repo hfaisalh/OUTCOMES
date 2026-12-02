@@ -15,6 +15,7 @@ import { introHtml } from "../shared/intro";
 import { inviteCardHtml, type Invite } from "./invite";
 import { shortDateTime } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
+import { personButtons } from "../shared/square-button";
 
 // --- Types and screen state ---
 export type AccountType = "organisation" | "partner" | "funder";
@@ -37,15 +38,6 @@ function roleOptions(type: AccountType, current: string): string {
 }
 const roleOf = (l: Person): string => (typeOf(l) === "partner" ? partnerAccessOf(l.access) : typeOf(l) === "funder" ? funderAccessOf(l.access) : l.role);
 
-// --- The square buttons (DECISIONS 421): an icon, a hover label and a screen-reader name ---
-const ICON = {
-  pause: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`,
-  resume: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>`,
-  key: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>`,
-  bin: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>`,
-};
-const square = (what: string, label: string, icon: string, email: string, extra = ""): string => `<button type="button" class="us-sq${what === "remove" ? " danger" : ""}" data-user="${what}" data-email="${esc(email)}" title="${esc(label)}" aria-label="${esc(label)}"${extra}>${icon}</button>`;
-
 // --- The page ---
 export function usersPage(v: View, ui: UsersUi, me: string): string {
   const people = v.logins ?? [];
@@ -59,7 +51,7 @@ export function usersPage(v: View, ui: UsersUi, me: string): string {
   const rows = shown.map((l) => {
     const you = l.email === me, on = l.active !== false, t = typeOf(l);
     const role = you ? esc(t === "organisation" ? ROLES.find((r) => r.id === l.role)?.name ?? l.role : roleOf(l)) : `<select data-user-role="${esc(l.email)}" data-type="${t}" aria-label="Role of ${esc(l.name)}">${roleOptions(t, roleOf(l))}</select>`;
-    const buttons = you ? '<span class="muted">You</span>' : `${on ? square("toggle", "Pause: they cannot sign in until resumed", ICON.pause, l.email, ' data-on="1"') : square("toggle", "Resume: they can sign in again", ICON.resume, l.email, ' data-on="0"')}${square("reset-open", "Reset password: set a temporary one", ICON.key, l.email)}${square("remove", "Delete this person", ICON.bin, l.email)}`;
+    const buttons = you ? '<span class="muted">You</span>' : personButtons("data-user", "", l.email, on);
     return `<tr${on ? "" : ' class="off"'}><th scope="row"><b>${esc(l.name)}</b></th><td>${esc(l.email)}</td><td>${role}</td><td>${esc(orgOf(l))}</td>
       <td>${on ? '<span class="pill ready">Active</span>' : '<span class="pill review">Paused</span>'}${l.mustChange ? '<div class="muted">No password chosen yet</div>' : ""}</td>
       <td>${l.lastSignIn ? esc(shortDateTime(l.lastSignIn)) : '<span class="muted">Never</span>'}</td><td class="us-act">${buttons}</td></tr>

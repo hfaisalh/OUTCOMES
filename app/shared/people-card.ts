@@ -10,13 +10,11 @@
 
 import { shortDateTime } from "./dates";
 import { esc } from "./pages";
+import { personButtons } from "./square-button";
 
 export interface PeopleCardState { adding: boolean; resetFor: string }
 export interface Person { email: string; name: string; access?: string; active?: boolean; lastSignIn?: string; mustChange?: boolean }
 type Role = { id: string; name: string; what: string };
-
-const sq = (action: string, label: string, icon: string, email: string, extra = ""): string => `<button type="button" class="us-sq${action.endsWith("remove") ? " danger" : ""}" data-action="${action}" data-email="${esc(email)}" title="${esc(label)}" aria-label="${esc(label)}"${extra}>${icon}</button>`;
-const ICON = { pause: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`, resume: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>`, key: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>`, bin: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>` };
 
 export function peopleCardHtml(people: Person[] | undefined, roles: Role[], prefix: string, ui: PeopleCardState, me = ""): string {
   if (!people) return "";
@@ -24,7 +22,7 @@ export function peopleCardHtml(people: Person[] | undefined, roles: Role[], pref
   const rows = people.map((p) => {
     const on = p.active !== false, you = p.email === me;
     return `<li class="fu-row"><div><b>${esc(p.name)}</b> <span class="muted">${esc(p.email)}</span><div class="muted">${p.lastSignIn ? `Last signed in ${shortDateTime(p.lastSignIn)}` : "Not signed in yet"}${on ? "" : ". Paused"}</div></div>
-      <div class="actions">${you ? `<span class="muted">${esc(roles.find((r) => r.id === p.access)?.name ?? "")} (you)</span>` : `${pick(p.access ?? roles[roles.length - 1]!.id, p.email)}${on ? sq(`${prefix}-active`, "Pause: they cannot sign in until resumed", ICON.pause, p.email, ' data-on="1"') : sq(`${prefix}-active`, "Resume: they can sign in again", ICON.resume, p.email, ' data-on="0"')}${sq(`${prefix}-reset-open`, "Reset password: set a temporary one", ICON.key, p.email)}${sq(`${prefix}-remove`, "Delete this person", ICON.bin, p.email)}`}</div>
+      <div class="actions">${you ? `<span class="muted">${esc(roles.find((r) => r.id === p.access)?.name ?? "")} (you)</span>` : `${pick(p.access ?? roles[roles.length - 1]!.id, p.email)}${personButtons("data-action", prefix, p.email, on)}`}</div>
       ${ui.resetFor === p.email ? `<div class="prp-form prp-row"><label>Temporary password (12 or more characters)<input id="${prefix}-temp" type="password" autocomplete="new-password"></label><button type="button" data-action="${prefix}-reset" data-email="${esc(p.email)}">Set it</button><button type="button" data-action="${prefix}-reset-cancel">Cancel</button></div>` : ""}</li>`;
   }).join("");
   const add = ui.adding ? `<div class="prp-form" role="group" aria-labelledby="${prefix}-add-h"><h3 id="${prefix}-add-h">Add a person</h3>
