@@ -4,7 +4,7 @@
  * What it does: the Workflows page (DECISIONS 130). A workflow is what happens to a kind of gift from payment to donor report. The page lists the workflows, shows the chosen one as
  * a plain sentence and a flow of six stages (click a stage to edit its rules), a sample gift that draws the units the way Allocation does, and the items with their workflow,
  * icon. Items are dragged onto workflows, and an item is in one workflow only. There is no category here. One page replaces the framework cards, the outcome types card and the icons card.
- * Who calls it: app/main.ts. Depends on: modules/02-project-rules/workflows.ts, app/setup/outcome-types-card.ts, app/shared/icons.ts and the helpers in pages.ts. Pure: it takes a View and returns HTML.
+ * Who calls it: app/main.ts. Depends on: modules/02-project-rules/workflows.ts, app/shared/icons.ts and the helpers in pages.ts. Pure: it takes a View and returns HTML.
  */
 
 import { switchHtml } from "../shared/switch";

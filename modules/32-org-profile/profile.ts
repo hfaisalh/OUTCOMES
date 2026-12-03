@@ -25,7 +25,6 @@ export interface OrgProfile {
   logo?: string; // a small picture as a data URL
 }
 export const MAX_LOGO_CHARS = 280_000; // about 200 KB once written as text
-export const NEEDED = ["name", "country", "currency"] as const;
 const LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 
 const text = (v: unknown, max: number): string => (typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, max) : "");

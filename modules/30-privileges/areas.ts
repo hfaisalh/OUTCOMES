@@ -35,7 +35,6 @@ export const AREAS: { id: AreaId; name: string; view: string; edit: string; dele
   { id: "communications", name: "Donor communications", view: "Templates and Communications: what donors are told, to read it.", edit: "Write and change the report templates, build and send the messages to donors, and set who they come from.", delete: "Remove a template or a message." },
   { id: "setup", name: "Setup", view: "Workflows, Rules and Benefits, to read them.", edit: "Sort items into categories, change workflows, rules and benefits, the automatic work, the organisation's profile, and load or remove sample data in a sandbox.", delete: "Remove a type or a custom field, and remove the sample data from a sandbox." },
 ];
-export const isAreaId = (x: unknown): x is AreaId => AREAS.some((a) => a.id === x);
 export const areaPerm = (area: AreaId, level: AreaStep): string => `outcomes.area.${area}.${level}`;
 const isAreaPerm = (p: string): boolean => p.startsWith("outcomes.area.");
 
