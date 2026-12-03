@@ -50,6 +50,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 |---|---|
 | catalogue-handler.ts | lets an organisation keep its catalogue of items on its own, before any gift has arrived (DECISIONS 450), so workflows and benefits can be set up first |
 | change-log.ts | works out what a save changed, for the change log (DECISIONS 235 step 2, docs/DATABASE-REVIEW.md) |
+| crm-connection.ts | checks and applies the two requests about an organisation's direct CRM connection (DECISIONS 467): set it, and try it |
 | dashboard-view.ts | what a person who may only see dashboards is sent (DECISIONS 379): the same records the figures are counted from, with everything that identifies a donor, a... |
 | funder-handler.ts | a funder's sign-in on /api/outcomes (DECISIONS 417) |
 | funder-users.ts | a funder managing its own people (DECISIONS 417, 421), with the funder's roles (administrator, programmes manager, manager, compliance manager) |

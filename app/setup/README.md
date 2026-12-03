@@ -12,6 +12,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | benefits-events.ts | the one button of the Benefits page that is not a field: Accept the suggested types (DECISIONS 456) |
 | benefits-page.ts | the Benefits page (DECISIONS 143), in Settings beside Workflows |
 | categories-page.ts | draws the Categories page: the items to sort and the categories they go into (DECISIONS 59) |
+| crm-connection-card.ts | the card where an organisation's direct CRM connection is set and tried (DECISIONS 467): the address, the names of the two server settings that hold the... |
 | data-page.ts | the Data area (DECISIONS 92) |
 | donor-finder-section.ts | the "Find the same donors" part of the Salesforce card: choose the CRM files, see how many were found and send them to Needs attention (DECISIONS 403) |
 | mapping-controller.ts | runs the Other sources page inside the OUTCOMES shell (DECISIONS 93) |

@@ -33,7 +33,7 @@ import type { PartnerCosts } from "../15-partner-costs/costs.js";
 // How this organisation reads its CRM (DECISIONS 30). The token itself is never stored here, only the name of the setting that holds it.
 // "demo" is the pretend CRM of Module 1d, for testing with live input before a real CRM is connected.
 // "upload" means lines arrive by uploading CRM export files (Module 1e, DECISIONS 42, 43), no live connection.
-export type CrmSetting = { kind: "none" } | { kind: "demo" } | { kind: "upload" } | { kind: "api"; baseUrl: string; tokenEnv: string };
+export type CrmSetting = { kind: "none" } | { kind: "demo" } | { kind: "upload" } | { kind: "api"; baseUrl: string; tokenEnv: string; reportTokenEnv?: string }; // the names of the server settings that hold the read key and the report-back key, never the keys themselves
 
 // Everything an organisation sets up in OUTCOMES.
 export interface OrgConfig {

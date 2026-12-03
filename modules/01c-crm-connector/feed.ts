@@ -97,7 +97,7 @@ export interface FeedLine {
 export interface SkippedRow {
   row: number;
   lineId: string;
-  reason: "not_paid" | "deleted" | "superseded";
+  reason: "not_paid" | "deleted" | "superseded" | "not_a_gift";
 }
 
 export type FeedIssueCode = "trigger_column_missing" | "missing_line_id" | "missing_transaction_ref" | "bad_date" | "bad_amount";
@@ -178,6 +178,8 @@ export function readFeed(rows: FeedRow[], config: FeedConfig = MWF_CRM_CONFIG): 
       issues.push({ row, lineId, code: "missing_line_id", message: "The row has no line_id, so it was left out." });
       return;
     }
+    // Rule: an order that is not a donation is never a gift: an event booking (2), or the opening order of a carried plan, which took no payment (3). Blank means a donation.
+    if (!["", "1"].includes((r["order_type"] ?? "").trim())) return void skipped.push({ row, lineId, reason: "not_a_gift" });
     if (!config.paidValues.map(lower).includes(lower(r["status"]))) return void skipped.push({ row, lineId, reason: "not_paid" });
     if (isYes(r["is_deleted"], ["1", "yes", "true", "y"])) return void skipped.push({ row, lineId, reason: "deleted" });
     if ((r["superseded_by"] ?? "").trim() !== "") return void skipped.push({ row, lineId, reason: "superseded" });

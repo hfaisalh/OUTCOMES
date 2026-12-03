@@ -43,21 +43,81 @@ function failure(status: number): ConnectorError {
   return new ConnectorError(`The CRM answered with an error (${status}). Try again later.`);
 }
 
-// Reads the feed from an API that answers { rows: [ ... ] }.
+// Everything is handled as text, whatever the CRM sent.
+const asText = (rows: unknown[]): FeedRow[] => (rows as Record<string, unknown>[]).map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v == null ? "" : String(v)])));
+
+export const PAGE_SIZE = 1000; // the most rows the CRM gives in one page (docs/CRM-API-BRIEF.md)
+export const MAX_PAGES = 200; // a guard: a feed that never ends is stopped and reported, not followed for ever
+
+// One page of the feed: its rows and the cursor of the next page ("" on the last one).
+async function feedPage(config: ApiConfig, fetchImpl: FetchLike, since: string | undefined, cursor: string, limit: number): Promise<{ rows: FeedRow[]; next: string }> {
+  const query = [`limit=${limit}`, since ? `since=${encodeURIComponent(since)}` : "", cursor ? `cursor=${encodeURIComponent(cursor)}` : ""].filter((x) => x !== "").join("&");
+  const res = await fetchImpl(`${clean(config.baseUrl)}/feed?${query}`, { headers: { Authorization: `Bearer ${config.token}` } }).catch(() => {
+    throw new ConnectorError("Could not reach the CRM. Check the connection and the connector address.");
+  });
+  if (!res.ok) throw failure(res.status);
+  const body = (await res.json()) as { rows?: unknown; next?: unknown };
+  if (!Array.isArray(body.rows)) throw new ConnectorError("The CRM answer did not contain a list of rows.");
+  return { rows: asText(body.rows), next: typeof body.next === "string" ? body.next : "" };
+}
+
+// Reads the feed from an API that answers { rows: [ ... ], next: "" }, page after page until `next` is empty.
+// Rule: the same `since` goes with every page. A row may come twice across pages; the feed reader keeps one line per line_id.
 export function apiReader(config: ApiConfig, fetchImpl: FetchLike): CrmReader {
   return {
     async readFeed(since) {
-      const url = `${clean(config.baseUrl)}/feed${since ? `?since=${encodeURIComponent(since)}` : ""}`;
-      const res = await fetchImpl(url, { headers: { Authorization: `Bearer ${config.token}` } }).catch(() => {
-        throw new ConnectorError("Could not reach the CRM. Check the connection and the connector address.");
-      });
-      if (!res.ok) throw failure(res.status);
-      const body = (await res.json()) as { rows?: unknown };
-      if (!Array.isArray(body.rows)) throw new ConnectorError("The CRM answer did not contain a list of rows.");
-      // Everything is handled as text, whatever the CRM sent.
-      return (body.rows as Record<string, unknown>[]).map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v == null ? "" : String(v)])));
+      const all: FeedRow[] = [];
+      let cursor = "";
+      for (let page = 0; page < MAX_PAGES; page++) {
+        const got = await feedPage(config, fetchImpl, since, cursor, PAGE_SIZE);
+        all.push(...got.rows);
+        if (got.next === "" || got.next === cursor) return all;
+        cursor = got.next;
+      }
+      throw new ConnectorError(`The CRM feed did not end after ${MAX_PAGES} pages. Nothing was saved.`);
     },
   };
+}
+
+// --- Trying a connection without saving anything ---
+
+export interface ConnectionCheck { name: string; ok: boolean; detail: string }
+export interface ConnectionTest { ok: boolean; checks: ConnectionCheck[] }
+// The columns OUTCOMES cannot work without.
+export const NEEDED_COLUMNS = ["line_id", "transaction_ref", "status", "paid_at", "supporter_id", "supporter_name", "item_id", "item_name", "item_feedback", "is_recurring", "subscription_id", "amount", "quantity"];
+
+/**
+ * Tries the connection: asks for the schema and for five rows, and says what it found.
+ * Rule: it returns names and counts only. No row, no donor and no value from a row leaves this function.
+ */
+export async function testConnection(config: ApiConfig, fetchImpl: FetchLike): Promise<ConnectionTest> {
+  const checks: ConnectionCheck[] = [];
+  const say = (name: string, ok: boolean, detail: string): void => void checks.push({ name, ok, detail });
+  const headers = { Authorization: `Bearer ${config.token}` };
+  try {
+    const res = await fetchImpl(`${clean(config.baseUrl)}/schema`, { headers });
+    if (!res.ok) say("The CRM answers and accepts the key", false, failure(res.status).message);
+    else {
+      const body = (await res.json()) as { version?: unknown; resources?: { fields?: { name?: unknown }[] }[] };
+      const names = (body.resources?.[0]?.fields ?? []).map((f) => String(f.name ?? ""));
+      say("The CRM answers and accepts the key", true, `API version ${String(body.version ?? "not given")}.`);
+      const lost = NEEDED_COLUMNS.filter((c) => !names.includes(c));
+      say("The feed has the columns OUTCOMES needs", lost.length === 0, lost.length === 0 ? `${names.length} columns are offered.` : `Missing: ${lost.join(", ")}.`);
+    }
+  } catch {
+    say("The CRM answers and accepts the key", false, "Could not reach the CRM. Check the address.");
+    return { ok: false, checks };
+  }
+  if (checks.some((c) => !c.ok)) return { ok: false, checks };
+  try {
+    const got = await feedPage(config, fetchImpl, undefined, "", 5);
+    const lost = got.rows.length === 0 ? [] : NEEDED_COLUMNS.filter((c) => !(c in got.rows[0]!));
+    say("The feed gives rows", lost.length === 0, got.rows.length === 0 ? "It answered with no rows. That is right for an empty CRM." : lost.length === 0 ? `${got.rows.length} rows came, each with ${Object.keys(got.rows[0]!).length} columns.` : `Rows came without: ${lost.join(", ")}.`);
+    say("The feed comes in pages", true, got.next !== "" ? "A next page is offered, so the whole feed can be read." : "Everything fitted in one page.");
+  } catch (e) {
+    say("The feed gives rows", false, e instanceof ConnectorError ? e.message : "The feed could not be read.");
+  }
+  return { ok: checks.every((c) => c.ok), checks };
 }
 
 // Sends report-back items to an API that accepts { items: [ ... ] }.

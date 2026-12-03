@@ -9,7 +9,7 @@ The server parts run as Vercel functions in `api/` (the logic is in `modules/00-
 | `CRON_SECRET` | Lets Vercel's scheduled job call `/api/pickup` | Set |
 | `DATABASE_URL` | The Postgres database (Neon, set through the Vercel integration) | Set. The page says whether storage is the database or temporary |
 | `DEMO_LOGIN` | Test sign-in for the pretend CRM (Module 1d). Set to `1` on a protected test server only | Remove it to switch the test sign-in off |
-| `<TOKEN NAME>` | The read token for an organisation's CRM, named in that organisation's setup (`crm.tokenEnv`) | Not set |
+| `CRM_...` | The read key and the report-back key of an organisation's CRM, each under the name typed on its CRM connection card | Not set |
 
 ## Add the database
 1. Accept the Neon terms at `https://vercel.com/hfaisalh/~/integrations/accept-terms/neon?source=cli` (a legal step only the account owner can do).
@@ -22,8 +22,15 @@ The server parts run as Vercel functions in `api/` (the logic is in `modules/00-
 2. Create the audit table: `vercel env pull .env.local` then `npm run db:init` (safe to run again, it only adds what is missing).
 3. Open `/app/`, sign in as the owner on the Work orders page, then choose the three CRM export files and press Load. Work orders and an audit record are saved. Come back later and load fresh exports: the Audit page shows what changed since the last import.
 
-## Connect an organisation's CRM
-An organisation's setup holds `crm: { kind: "api", baseUrl, tokenEnv }`. Set the variable named by `tokenEnv` to the read token, and give the CRM developers `docs/CRM-FEED-SPEC.md`. The scheduled job runs daily at 03:00 UTC (the free Vercel plan allows once a day). "Run pickup now" on the Work orders page runs one at any time.
+## Connect an organisation's CRM (DECISIONS 467)
+The CRM developer gives an address and two keys: one to read, one to report back. A key is never typed into OUTCOMES.
+
+1. **In Vercel** (Project, Settings, Environment Variables) add each key under a name of your choosing that starts with `CRM_`, for example `CRM_READ_MWF_SANDBOX` and `CRM_REPORT_MWF_SANDBOX`. Then redeploy, so the server sees them.
+2. **In OUTCOMES**, signed in as a platform administrator and switched to the organisation: Data, CRM connection, "Read the CRM directly". Type the address and the two names, and save.
+3. Press **Test the connection**. It asks the CRM for its schema and five rows, shows what passed, and saves nothing.
+4. Press **Run pickup now** to read the gifts. The scheduled job then runs daily at 03:00 UTC (the free Vercel plan allows once a day).
+
+An organisation that reads its CRM directly does not accept uploaded CRM files. To go back, empty the address and save.
 
 ## Send email from OUTCOMES (DECISIONS 357, 358)
 ### Microsoft 365 through Graph (recommended for MWF)

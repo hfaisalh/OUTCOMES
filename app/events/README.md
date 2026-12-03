@@ -11,6 +11,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | attention-events.ts | the filter chips of Needs attention (DECISIONS 404) |
 | button-events.ts | the buttons that save a decision: the Agreements tab of the partner window (DECISIONS 343), the release approvals (DECISIONS 339) and the sample setup... |
 | change-events.ts | the one listener for fields that change: priority switches, the require-ID setting, tick boxes, the file box, and every setting of the workflows,... |
+| crm-connection-events.ts | listens to the CRM connection card (DECISIONS 467): typing in its three boxes, Save and Test |
 | dashboard-events.ts | the switches of the Dashboard's orders card (DECISIONS 409) and the Value or Gifts switch of the river (DECISIONS 411) |
 | donor-events.ts | the clicks and file choice for finding and answering the same donor (DECISIONS 403) |
 | drag-events.ts | drag and drop: an item chip onto a category or Unsorted, and a waiting gift onto a place (DECISIONS 66) |

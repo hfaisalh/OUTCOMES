@@ -6,6 +6,7 @@
  */
 
 import { handlePickup } from "../modules/00-platform/handlers.js";
+import { withCrmConnection } from "../modules/00-platform/crm-connection.js";
 import { node } from "./_server.js";
 
-export default node(handlePickup);
+export default node(withCrmConnection(handlePickup));

@@ -13,14 +13,14 @@
  *   CRON_SECRET     lets the scheduled job call /api/pickup
  *   DEMO_LOGIN      set to 1 only on a test server: switches on /api/demo-login (the pretend CRM)
  *   DATABASE_URL    the Postgres database. Without it a memory store is used and nothing is kept
- *   <TOKEN_ENV>     the read token for an organisation's CRM, named in its setup
+ *   CRM_...         the read key and the report-back key for an organisation's CRM, each under the name its setup gives (DECISIONS 467)
  */
 
 import { smtpMailerFor } from "../modules/00-platform/mailer.js";
 import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { apiReader, apiReporter, ConnectorError, type CrmReader, type CrmReporter } from "../modules/01c-crm-connector/reader.js";
+import { apiReader, apiReporter, ConnectorError, testConnection, type CrmReporter } from "../modules/01c-crm-connector/reader.js";
 import type { Deps, HttpRequest, HttpResponse } from "../modules/00-platform/handlers.js";
 import { refuseCrossSite } from "../modules/00-platform/guard.js";
 import { withConflictRetry } from "../modules/00-platform/http.js";
@@ -45,18 +45,29 @@ function getStore(): { store: Store; kind: Deps["storage"] } {
 }
 
 // The connection to an organisation's CRM, from its setup and the token held in the environment.
-function connector(config: OrgConfig): { reader: CrmReader; reporter: CrmReporter } | null {
+function connector(config: OrgConfig): ReturnType<Deps["connector"]> {
   // The pretend CRM (Module 1d): new gifts arrive as time passes. It accepts report-back and forgets it.
   if (config.crm.kind === "demo") return { reader: { readFeed: async () => mockFeed(Date.now()) }, reporter: { send: async () => undefined } };
   if (config.crm.kind !== "api") return null; // "upload" and "none" have no connection to read
   const token = process.env[config.crm.tokenEnv] ?? "";
+  const reportToken = config.crm.reportTokenEnv ? process.env[config.crm.reportTokenEnv] ?? "" : "";
+  const f = fetch as unknown as Parameters<typeof apiReader>[1];
+  // Rule (DECISIONS 467): reading and reporting back use two different keys. With no report-back key, nothing is sent back and nothing fails.
+  const reporter: CrmReporter = reportToken === "" ? { send: async () => undefined } : apiReporter({ baseUrl: config.crm.baseUrl, token: reportToken }, f);
   if (token === "") {
     const fail = () => Promise.reject(new ConnectorError("The CRM access token is not set on the server."));
-    return { reader: { readFeed: fail }, reporter: { send: fail } };
+    return { reader: { readFeed: fail }, reporter, test: async () => ({ ok: false, checks: [{ name: "The read key is on the server", ok: false, detail: `No setting named ${config.crm.kind === "api" ? config.crm.tokenEnv : ""} was found. Add it in Vercel, then deploy again.` }] }) };
   }
   const cfg = { baseUrl: config.crm.baseUrl, token };
-  const f = fetch as unknown as Parameters<typeof apiReader>[1];
-  return { reader: apiReader(cfg, f), reporter: apiReporter(cfg, f) };
+  return {
+    reader: apiReader(cfg, f), reporter,
+    test: async () => {
+      const t = await testConnection(cfg, f);
+      const named = config.crm.kind === "api" ? config.crm.reportTokenEnv ?? "" : "";
+      const report = { name: "The report-back key is on the server", ok: true, detail: named === "" ? "No report-back key is named, so nothing is sent back to the CRM yet." : reportToken === "" ? `No setting named ${named} was found, so nothing is sent back yet.` : "Found. It is used only when a status is sent back." };
+      return { ok: t.ok, checks: [{ name: "The read key is on the server", ok: true, detail: "Found." }, ...t.checks, report] };
+    },
+  };
 }
 
 export function deps(): Deps {

@@ -6,6 +6,8 @@
  * Depends on: every page file under app/.
  */
 
+import { crmConnectionCard } from "../setup/crm-connection-card";
+import { crmConnectionUi } from "../session/crm-connection";
 import { incomingCard } from "../super/incoming-card";
 import { giftsPage } from "../gifts/gifts-page";
 import { partnersPage } from "../partners/partners-page";
@@ -69,7 +71,7 @@ function pageOf(v: View, menuCount: number): string {
     : state.page === "templates" ? templatesPage(v, state.tplUi)
     : state.page === "communications" ? communicationsPage(v, state.obxUi)
     : state.page === "work-orders" ? incomingCard(v.incoming ?? [], v.incomingNote ?? "", v.superLinks?.requests ?? []) + giftsPage(v)
-    : state.page === "data-feed" ? dataFeedPage(v)
+    : state.page === "data-feed" ? dataFeedPage(v) + (state.live() ? crmConnectionCard(crmConnectionUi()) : "")
     : state.page === "data-files" ? dataFilesPage(v) + (state.live() && featureOn(state.features, "salesforceImport") ? salesforceCard(sfView()) : "")
     : state.page === "workflows" ? workflowsPage(v)
     : state.page === "rules" ? rulesPage(v)

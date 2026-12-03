@@ -2017,3 +2017,15 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Left for later: the other screens that still use the browser's box (roadmap UP4).
 - Code: `app/setup/salesforce-card.ts` (`sure`), `app/events/salesforce-events.ts`.
 
+467. (03/12/26) Reading the CRM directly: the reader follows the CRM developer's API as built, a connection is set and tried on screen, and only a platform administrator may set it.
+- The CRM developer built the API of `docs/CRM-API-BRIEF.md` (the CRM's `api/outcomes/index.php`, merged 03/12/26). Read from its code: `feed`, `schema` and `report-back` under `/api/outcomes/v1`, a bearer key for each of reading and reporting back, pages of up to 1,000 rows with a `next` cursor and a `server_time`, status as words, and the newer columns (order type, segment, bundle and price list line IDs, plate name, donor note).
+- Both the sandbox and the live address answer, and both refuse a call with no key (checked 03/12/26, no key used).
+- Changed in OUTCOMES to fit it: the reader follows `next` to the last page, with the same `since` on every page; reporting back uses its own key, and with no report-back key nothing is sent and nothing fails; an order that is not a donation (`order_type` 2 or 3) is never a gift.
+- Rule: a key is never typed into OUTCOMES, never saved in its database and never sent to a page. The server's settings hold the keys; an organisation's setup holds the NAME of each setting. A name must start with `CRM_`, so no other secret of the server can be named.
+- Rule: only an OUTCOMES platform administrator may set a connection. Otherwise one organisation's administrator could name another organisation's key and an address of their own, and be sent that key.
+- Rule: the address and the setting names are sent to a platform administrator only. Everyone else is told only that a direct connection exists (this keeps an older rule: the CRM setting stays out of what a page receives).
+- Test the connection: asks the CRM for its schema and for five rows, and returns names and counts only. It saves nothing and reads no gift into OUTCOMES. Anyone who may change settings can run it.
+- Order agreed with Faisal: the CRM sandbox into an OUTCOMES sandbox first; then the live CRM into MWF Rehearsal, compared with the file upload of the same day; the real MWF stays empty until both pass.
+- Not built: remembering `server_time` as the next `since` (a full read is used; about eight pages for MWF today), the columns marked "Not read yet" in `docs/CRM-FEED-SPEC.md`, and switching an organisation from uploaded files to the connection with its saved gifts recognised (to be checked in the rehearsal: both use the CRM's line ID as the key, so they should match).
+- Code: `modules/01c-crm-connector/reader.ts` (pages, `testConnection`), `feed.ts` (`not_a_gift`); `modules/00-platform/crm-connection.ts`; `api/_server.ts`, `api/pickup.ts`, `api/config.ts`; `app/setup/crm-connection-card.ts`, `app/session/crm-connection.ts`, `app/events/crm-connection-events.ts`.
+

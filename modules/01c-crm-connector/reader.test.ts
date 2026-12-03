@@ -24,7 +24,7 @@ describe("apiReader", () => {
       return { ok: true, status: 200, json: async () => ({ rows: [] }) };
     };
     await apiReader(config, spy).readFeed("2026-11-18T00:00:00Z");
-    expect(seen.url).toBe("https://crm.example.org/api/outcomes/feed?since=2026-11-18T00%3A00%3A00Z");
+    expect(seen.url).toBe("https://crm.example.org/api/outcomes/feed?limit=1000&since=2026-11-18T00%3A00%3A00Z"); // a full page is asked for, with the since
     expect(seen.auth).toBe("Bearer secret-token");
     expect(seen.url).not.toContain("secret-token");
   });

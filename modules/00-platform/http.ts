@@ -8,7 +8,7 @@
 
 import { areaName, canArea, type AreaId } from "../30-privileges/areas.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
-import type { CrmReader, CrmReporter } from "../01c-crm-connector/reader.js";
+import type { ConnectionTest, CrmReader, CrmReporter } from "../01c-crm-connector/reader.js";
 import { PARTNER_PERMISSION } from "../13-partner-portal/scope.js";
 import { FUNDER_PERMISSION } from "../29-proposals/funder-access.js";
 import type { CodeSender } from "../25-report-page/sender.js";
@@ -34,7 +34,7 @@ export interface Deps {
   nowMs: () => number;
   newId: () => string;
   // The reader and reporter for an organisation's CRM, or null when it has none set up.
-  connector: (config: OrgConfig) => { reader: CrmReader; reporter: CrmReporter } | null;
+  connector: (config: OrgConfig) => { reader: CrmReader; reporter: CrmReporter; test?: () => Promise<ConnectionTest> } | null; // test: try the connection, saving nothing (DECISIONS 467)
   storage: "database" | "memory"; // shown to staff, so nobody trusts the memory version with real work
   fetch?: (url: string, init?: { signal?: AbortSignal; headers?: Record<string, string> }) => Promise<{ ok: boolean; json(): Promise<unknown> }>; // the place search reaches the internet through this; tests pass a fake
   mailer?: (config: OrgConfig) => Mailer | null; // the organisation's mail server, or null when its sending is off or its password is not on the host (DECISIONS 357). Tests pass a fake

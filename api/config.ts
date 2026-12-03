@@ -6,6 +6,7 @@
  */
 
 import { handleConfig } from "../modules/00-platform/handlers.js";
+import { withCrmView } from "../modules/00-platform/crm-connection.js";
 import { node } from "./_server.js";
 
-export default node(handleConfig);
+export default node(withCrmView(handleConfig));
