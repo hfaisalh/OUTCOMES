@@ -2102,3 +2102,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Gifts already read from the earlier address stay, and the card says so. They are keyed by the CRM's line ID, and a sandbox CRM and a live one number their lines separately, so a test gift left in place could be taken for a live gift with the same number. Test gifts are removed before the move.
 - Code: `modules/00-platform/crm-connection.ts` (`forgetLastRead`), `app/session/crm-connection.ts`.
 
+475. (03/12/26) The first live read through the CRM's API, checked line by line against the same day's files; an item is known by its code.
+- Faisal's Stage read the live CRM: 8,546 lines, 427 gifts, in one run. Compared with the files uploaded the same day into the rehearsal organisation (431 CRM gifts): all 427 are the same lines, with the same amount, donor and quantity. None came only from the API.
+- Difference 1: 4 gifts are in the files and not in the API read. All four are from the USA site. The live connection in the CRM covers the UK website only. To be switched on in the CRM (Integrations, Connections, Outcomes: the websites the feed covers).
+- Difference 2: the API gives an item its own number (53) and its code (MWF-ORP-001) in two columns; the files give the code as the item. So the same item had two IDs depending on the route, and a setup built on one would not have fitted the other.
+- Rule: an item is known by its code wherever the feed gives one. The code never changes (the CRM's rule), it is what the files, the catalogue and people use, and it reads as what it is. A feed with no code column uses the item's own ID as before.
+- A gift already saved keeps the item it was saved with, so an organisation read before this rule is cleared and read again. Only Faisal's new Stage was, and it held no setup yet.
+- Difference 3: the files carry the order number another system holds for an order (the Export Centre's Order No, the CRM's receipt number), which is how a Salesforce copy of a website gift is recognised. The API feed does not send it. Asked of the CRM developer as `receipt_no` (`docs/CRM-API-NEXT.md`); OUTCOMES reads it under either name. Until it arrives, a Salesforce upload into an organisation fed by the API recognises copies only by look-alike (item, price, date, donor).
+- Code: `modules/01c-crm-connector/feed.ts`.
+

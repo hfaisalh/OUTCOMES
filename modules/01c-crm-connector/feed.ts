@@ -214,7 +214,9 @@ export function readFeed(rows: FeedRow[], config: FeedConfig = MWF_CRM_CONFIG): 
       channel: (r["channel"] ?? "").trim(),
       merchant: (r["merchant"] ?? "").trim(),
       method: (r["payment_mode"] ?? "").trim(),
-      itemId: (r["item_id"] ?? "").trim(),
+      // Rule (DECISIONS 475): an item is known by its code (MWF-WTR-002) wherever the feed gives one, since the code never changes and is what the
+      // CRM's files and catalogue use. A feed with no code column uses the item's own ID, as before.
+      itemId: (r["item_code"] ?? "").trim() || (r["item_id"] ?? "").trim(),
       itemName: (r["item_name"] ?? "").trim(),
       amount: amount ?? 0,
       lineTotal: num(r["line_total"]),
@@ -226,7 +228,7 @@ export function readFeed(rows: FeedRow[], config: FeedConfig = MWF_CRM_CONFIG): 
       cause: (r["cause"] ?? "").trim(),
       site: (r["site"] ?? "").trim().toUpperCase().slice(0, 12),
       tribute: (r["tribute"] ?? "").trim().slice(0, 500),
-      orderNo: (r["order_no"] ?? "").trim().slice(0, 60),
+      orderNo: ((r["order_no"] ?? "").trim() || (r["receipt_no"] ?? "").trim()).slice(0, 60), // the number another system holds for the same order: the CRM's files call it Order No, its API receipt_no (DECISIONS 475)
       source: (r["source"] ?? "").trim().slice(0, 30),
       customAmount: isYes(r["custom_amount"], ["1", "yes", "true", "y"]),
       intention: (r["intention"] ?? "").trim(),

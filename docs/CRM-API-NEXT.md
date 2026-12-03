@@ -65,6 +65,13 @@ It answers in the shape `feed` already uses, so our reader needs nothing new:
 
 **How we will check it:** every `item_id`, `segment_id`, `bundle_id` and `price_line_id` that appears in the feed is found in the matching resource; the number of rows of `items` equals the number of items in the CRM, deleted ones included; switch an item off on the sandbox and it comes in the next `since` read, marked.
 
+## 1b. Two small things on the feed, found on the first live read (03/12/2026)
+
+The first live read worked: 8,546 lines in one run, and every gift matched the Export Centre files of the same day, line for line. Two gaps:
+
+1. **Please add `receipt_no` to the feed** (`crm_transaction.receipt_no`, the Export Centre's "Order No"). It is the number Salesforce holds for a website order, so it is how OUTCOMES recognises that a Salesforce gift is a copy of a CRM gift. `transaction_ref` gives it only for an older order with no reference, so today we cannot rely on it.
+2. **The live connection covers the UK website only.** Four USA gifts that are in the files did not come through. Please tick the USA website on Integrations > Connections > Outcomes for live (or tell MWF where to do it).
+
 ## 2. Three questions about the feed you built
 
 Short answers are enough.
