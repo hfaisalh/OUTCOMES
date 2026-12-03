@@ -16,7 +16,7 @@ export interface FormContext {
   types: string[]; // the organisation's own partner types
   fields: string[]; // the organisation's own extra fields
   items: { id: string; name: string }[]; // CRM items that need feedback, for "items it delivers"
-  others: { id: string; name: string }[]; // partners that have a structure to copy
+  others: { id: string; name: string }[]; // partners that have an older structure to copy; the choice is offered only when there is one (DECISIONS 462)
 }
 
 // Document titles suggested when a link is added, from the VerifiAid checklist (DECISIONS 151). Any title can still be typed.
@@ -61,7 +61,7 @@ function profileHtml(p: Partial<Project>, id: string, ctx: FormContext, error = 
       <section><h3>Contacts</h3><div id="pf-contacts">${contacts.map(contactRow).join("")}</div><button data-pf="add-contact">Add a contact</button></section>
       <!--sub:delivery-->
       <section><h3>Where they work</h3><div class="pf-grid">${input("pf-countries", "Countries of operation", p.countries ?? "")}${input("pf-regions", "Regions and cities", p.regions ?? "")}</div>
-        <p class="muted">Branches and their addresses are part of the structure, which you build on the partner's page.</p></section>
+        <p class="muted">Branches, regions and classrooms are clusters. They are set on the project: Projects, a project, then its Clusters tab.</p></section>
       <section><h3>Benefits they are active for</h3>
         <p class="muted">Add the benefits (gift items) this partner can fulfil, one line each. With none added it can take any item.</p><details class="more"><summary>How capacity and rates work</summary><p class="muted">A gift for an item is only offered to partners active for it. For each, you can set its capacity (how many at once) and the cost per unit agreed with this partner, for reference only. A capacity of 0 stops new work orders for that item. Without one, the capacity below is used. For a sponsorship benefit (where a beneficiary comes first) the room is worked out from the partner's own enrolled beneficiaries, so leave the capacity empty: a number typed here is only a ceiling that can hold the partner below what it has registered.</p></details>
         ${ctx.items.length ? `<div class="pf-bentable"><table><thead><tr><th>Benefit</th><th class="num">Capacity</th><th class="num">Agreed rate per unit</th><th>Currency</th><th class="c">All inclusive</th><th>Note</th><th class="actcol"><span class="sr-only">Actions</span></th></tr></thead><tbody id="pf-bentbody">${ctx.items.filter((i) => picked.has(i.id)).map((i) => benefitRow(i.id, i.name, p.benefitTerms?.[i.id])).join("")}</tbody></table>
@@ -81,7 +81,7 @@ function profileHtml(p: Partial<Project>, id: string, ctx: FormContext, error = 
       <section><h3>Notes and documents</h3>${area("pf-notes", "Notes", p.notes ?? "")}<div id="pf-docs">${docs.map(docRow).join("")}</div><datalist id="pf-doctitles">${SUGGESTED_DOCS.map((d) => `<option value="${esc(d)}"></option>`).join("")}</datalist><button data-pf="add-doc">Add a document link</button></section>
       <section><h3>Extra fields</h3>${ctx.fields.length ? `<div class="pf-grid">${ctx.fields.map((f) => `<label class="pf-field"><span>${esc(f)} <button class="linkbtn" data-pf="remove-field" data-name="${esc(f)}" title="Remove this field from every partner">remove</button></span><input data-custom="${esc(f)}" value="${esc(p.custom?.[f] ?? "")}" /></label>`).join("")}</div>` : `<p class="muted">None yet. Add any field you want on every partner.</p>`}
         <div class="actions"><input id="pf-newfield" placeholder="Name of a new field" /><button data-pf="add-field">Add field</button></div></section>
-      ${id ? "" : `<section><h3>Structure</h3><label class="pf-field"><span>Start the structure from</span><select id="pf-copy"><option value="">Nothing, I will build it</option>${ctx.others.map((o) => `<option value="${esc(o.id)}">A copy of ${esc(o.name)}</option>`).join("")}</select></label></section>`}
+      ${id || ctx.others.length === 0 ? "" : `<section><h3>Structure (older)</h3><label class="pf-field"><span>Start the older structure from</span><select id="pf-copy"><option value="">Nothing</option>${ctx.others.map((o) => `<option value="${esc(o.id)}">A copy of ${esc(o.name)}</option>`).join("")}</select></label></section>`}
   `;
   return `<div class="pf-profile">
     <div class="pf-body">

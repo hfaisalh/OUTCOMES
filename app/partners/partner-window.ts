@@ -1,7 +1,7 @@
 /**
  * partner-window.ts
  *
- * What it does: draws the partner window (DECISIONS 70, 76). One partner, in tabs: the profile form and the structure (levels, the types of beneficiary,
+ * What it does: draws the partner window (DECISIONS 70, 76). One partner, in tabs: the profile form, its agreements and, only where a partner still has one (DECISIONS 462), the older structure (levels, the types of beneficiary,
  * the places and groups), with tables. The projects it delivers and its beneficiaries are shown in the header and have their own pages. Pure: it takes a View and returns HTML.
  * Who calls it: app/main.ts. Depends on: Modules 4b, 5 and 6, partner-form.ts, and esc and View from pages.ts.
  */
@@ -15,7 +15,15 @@ import { partnerProfileHtml, type FormContext } from "./partner-form";
 import { esc, type View } from "../shared/pages";
 
 export type PartnerTab = "profile" | "agreements" | "structure";
-const TABS: { id: PartnerTab; label: string }[] = [{ id: "profile", label: "Profile" }, { id: "agreements", label: "Agreements" }, { id: "structure", label: "Structure (optional)" }];
+const TABS: { id: PartnerTab; label: string }[] = [{ id: "profile", label: "Profile" }, { id: "agreements", label: "Agreements" }, { id: "structure", label: "Structure (older)" }];
+
+/**
+ * Rule (DECISIONS 462): the Structure tab is the older way of grouping beneficiaries, replaced by a project's clusters (DECISIONS 158).
+ * It is shown only for a partner that still has something in it (a level, a type, a place or an older outcome record), so nothing is hidden
+ * from a partner that used it, and no other partner meets a tab it has no use for.
+ */
+export const hasOlderStructure = (v: View, project: Project | undefined): boolean =>
+  !!project && (project.levels.length > 0 || project.types.length > 0 || (v.nodes ?? []).some((n) => n.projectId === project.id) || (v.outcomes ?? []).some((o) => o.projectId === project.id));
 const MAX_ROWS = 300;
 const meter = (used: number, places: number) => `<span class="meter" aria-hidden="true"><i style="width:${places > 0 ? Math.min(Math.round((used / places) * 100), 100) : 0}%"></i></span>`;
 
@@ -77,7 +85,7 @@ function structureHtml(v: View, project: Project): string {
 }
 
 /**
- * The whole window for one partner, or a new one when the id is empty. The structure and the beneficiaries wait until the partner is saved.
+ * The whole window for one partner, or a new one when the id is empty. The agreements wait until the partner is saved.
  * `profile` is what the profile form shows (the saved partner, or what was typed and not yet saved).
  */
 export function partnerWindowHtml(v: View, id: string, tab: PartnerTab, ctx: FormContext, profile: Partial<Project>, error = ""): string {
@@ -88,10 +96,12 @@ export function partnerWindowHtml(v: View, id: string, tab: PartnerTab, ctx: For
   const delivers = project ? (v.giftProjects ?? []).filter((g) => g.partnerIds.includes(project.id)).map((g) => g.name) : [];
   const count = project ? (v.outcomes ?? []).filter((o) => o.projectId === project.id).length : 0;
   const head = `<header role="none" class="gw-head"><div><h2>${project ? esc(project.name) : "New partner"}</h2>${project ? `<div class="gw-sub"><span class="muted">${esc(project.type ?? "No type")}</span> <span class="pill ${live ? "ok" : "review"}">${esc(status)}</span> <span class="pill ${project.ddStatus === "approved" ? "ok" : "review"}">Due diligence: ${esc(dd)}</span>${superSwitch(v.superLinks, project.id)}</div>
-    <div class="muted small">Delivers: ${delivers.length ? esc(delivers.join(", ")) : "no project yet"} (set on the Projects page). <button class="linkbtn" data-nav="outcome-list" data-partner="${esc(project.id)}">${count} beneficiar${count === 1 ? "y" : "ies"}</button>${(v.logins ?? []).some((l) => l.role === "partner" && l.partnerId === project.id) ? "" : ` <button class="linkbtn" data-invite-admin="partner" data-id="${esc(project.id)}" title="Make a sign-in for this partner's administrator, who then adds its own people">Invite their administrator</button>`}</div>` : `<div class="gw-sub"><span class="muted">Save the profile first. The structure comes after.</span>${superSwitch(undefined, NEW_PARTNER)}</div>`}</div><button data-pf="cancel" aria-label="Close">Close</button></header>`;
+    <div class="muted small">Delivers: ${delivers.length ? esc(delivers.join(", ")) : "no project yet"} (set on the Projects page). <button class="linkbtn" data-nav="outcome-list" data-partner="${esc(project.id)}">${count} beneficiar${count === 1 ? "y" : "ies"}</button>${(v.logins ?? []).some((l) => l.role === "partner" && l.partnerId === project.id) ? "" : ` <button class="linkbtn" data-invite-admin="partner" data-id="${esc(project.id)}" title="Make a sign-in for this partner's administrator, who then adds its own people">Invite their administrator</button>`}</div>` : `<div class="gw-sub"><span class="muted">Save the profile first. Its agreements come after.</span>${superSwitch(undefined, NEW_PARTNER)}</div>`}</div><button data-pf="cancel" aria-label="Close">Close</button></header>`;
   // Rule (DECISIONS 437, 444): a partner is made a super partner from the switch in its window's heading; the popup it opens is drawn here, closed.
   const superPart = superPopup(v.superLinks, project?.id ?? NEW_PARTNER, project ? (v.logins ?? []).filter((l) => l.role === "partner" && l.partnerId === project.id && l.active !== false && (l.access === undefined || l.access === "admin")).map((l) => l.name) : []);
-  const tabs = `<nav class="pf-tabs">${TABS.map((t) => `<button data-pf-tab="${t.id}" class="${t.id === tab ? "on" : ""}"${!project && t.id !== "profile" ? " disabled" : ""}>${t.label}</button>`).join("")}</nav>`;
+  const older = hasOlderStructure(v, project);
+  if (tab === "structure" && !older) tab = "profile"; // the tab is not there to be on
+  const tabs = `<nav class="pf-tabs">${TABS.filter((t) => t.id !== "structure" || older).map((t) => `<button data-pf-tab="${t.id}" class="${t.id === tab ? "on" : ""}"${!project && t.id !== "profile" ? " disabled" : ""}>${t.label}</button>`).join("")}</nav>`;
   const message = v.message ? `<div class="note">${esc(v.message)}</div>` : "";
   // Rule (DECISIONS 343): the benefits an agreement can set a rate for are those the partner delivers, from its profile, its projects and the rates it already has.
   const offered = project ? new Set([...(project.itemIds ?? []), ...(v.giftProjects ?? []).filter((g) => g.partnerIds.includes(project.id)).flatMap((g) => g.itemIds ?? []), ...Object.keys(project.benefitTerms ?? {})]) : new Set<string>();

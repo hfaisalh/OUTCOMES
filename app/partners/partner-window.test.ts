@@ -36,7 +36,8 @@ describe("partnerWindowHtml", () => {
     const html = partnerWindowHtml(base(), "", "profile", ctx, {});
     expect(html).toContain("New partner");
     expect(html).toContain("Save the profile first");
-    expect(html).toMatch(/data-pf-tab="structure"[^>]*disabled/);
+    expect(html).toMatch(/data-pf-tab="agreements"[^>]*disabled/);
+    expect(html).not.toContain('data-pf-tab="structure"'); // the older Structure tab is not offered to a new partner (DECISIONS 462)
         expect(html).toContain("Who they are");
   });
   it("shows the partner's name, type, status and due diligence in the header, and the tabs", () => {
@@ -64,11 +65,19 @@ describe("partnerWindowHtml", () => {
     expect(html).toContain('data-action="remove-level" data-id="house"');
     expect(html).not.toContain('data-action="remove-level" data-id="branch"'); // Class and House are under it
   });
-  it("has two tabs, the profile and an optional structure, and shows the projects it delivers and a link to its beneficiaries", () => {
+  it("shows the older Structure tab only for a partner that still has something in it (DECISIONS 462)", () => {
+    const fresh = addProject([], "Sample Care Partners").value;
+    const none = partnerWindowHtml(base({ projects: fresh }), fresh[0]!.id, "structure", ctx, fresh[0]!);
+    expect(none).not.toContain('data-pf-tab="structure"');
+    expect(none).toContain("Who they are"); // asked for the tab that is not there, the window shows the profile
+    const { projects, nodes, outcomes, id } = built();
+    expect(partnerWindowHtml(base({ projects, nodes, outcomes }), id, "profile", ctx, projects[0]!)).toContain('data-pf-tab="structure"');
+  });
+  it("has its tabs, with the structure marked as the older way, and shows the projects it delivers and a link to its beneficiaries", () => {
     const { projects, nodes, outcomes, id } = built();
     const p = { ...projects[0]!, type: "Institute", status: "active" as const, ddStatus: "approved" as const };
     const html = partnerWindowHtml(base({ projects: [p], nodes, outcomes, giftProjects: [{ id: "aghosh", name: "Aghosh", crmNames: [], partnerIds: [id] }] }), id, "profile", ctx, p);
-    expect(html).toContain("Structure (optional)");
+    expect(html).toContain("Structure (older)");
     expect(html).not.toContain('data-pf-tab="beneficiaries"');
     expect(html).toContain("Delivers: Aghosh");
     expect(html).toContain('data-nav="outcome-list"');

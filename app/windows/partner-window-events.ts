@@ -178,8 +178,8 @@ export function installPartnerWindowEvents(): void {
         const wasNew = w.id === "";
         if (made) { w.id = made.id; state.openProject = made.id; }
         w.draft = null;
-        // A new partner goes on to its structure. An edited one stays where it is and says it was saved.
-        if (wasNew) w.tab = "structure";
+        // A new partner goes on to its agreements (DECISIONS 462: the older Structure tab is no longer a step). An edited one stays where it is and says it was saved.
+        if (wasNew) w.tab = "agreements";
         renderPartnerWindow(wasNew ? "" : "Saved.", !wasNew);
         // Rule (DECISIONS 445): a new partner whose Super partner popup was filled in is made a super partner now that it has its id.
         if (made) void runSuperPlan(made.id).then(() => renderPartnerWindow("")); else dropSuperPlan();

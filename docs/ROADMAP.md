@@ -75,6 +75,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | 19z2 | Progress list one line a row with compact actions; the older outcome records tab hidden where there are none | Small | Done 03/12/26 (DECISIONS 458) |
 | 19z3 | A directly connected organisation may keep a catalogue; suggestions know more building words (MWF's catalogue: 28 of 34 workflows and 30 of 34 types suggested) | Small | Done 03/12/26 (DECISIONS 459, 460) |
 | 19z4 | Possible match: a new partner, project or funder whose name looks like one already saved is asked about first, with Save as new | Small | Done 03/12/26 (DECISIONS 461) |
+| 19z6 | The older Structure tab of a partner shown only where it is still used; a new partner goes on to its agreements | Small | Done 03/12/26 (DECISIONS 462) |
 | 19z5 | Possible match, the rest: partners and funders made on Users, benefits and catalogue items, places, users, and a list of possible duplicates already saved | Small, in steps | Planned |
 | 19y | Where a person works: limiting one person to some partners, projects or clusters (the cluster manager) | Medium | Discussed, not built |
 | SP2 | Super partners: progress, the beneficiary or outcome and the report flowing back to the funding organisation's gift, with its review before its donor is told | Large | Agreed, not built |
