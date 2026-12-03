@@ -55,9 +55,9 @@ describe("runPickup", () => {
   it("records a failure in plain English and does not move the last good time", async () => {
     const store = await setup();
     await runPickup("mwf", { store, reader: rowsReader(sampleRows()), reporter, nowIso: "2026-11-19T09:00:00Z" });
-    const broken: CrmReader = { readFeed: () => Promise.reject(new ConnectorError("The CRM refused the connection. Check the access token in the connector settings.")) };
+    const broken: CrmReader = { readFeed: () => Promise.reject(new ConnectorError("The CRM refused the key. Check that the read key is the right one for this address, and that the connection is switched on in the CRM.")) };
     const run = await runPickup("mwf", { store, reader: broken, reporter, nowIso: "2026-11-19T10:00:00Z" });
-    expect([run.ok, run.error, run.lastSuccessAt]).toEqual([false, "The CRM refused the connection. Check the access token in the connector settings.", "2026-11-19T09:00:00Z"]);
+    expect([run.ok, run.error, run.lastSuccessAt]).toEqual([false, "The CRM refused the key. Check that the read key is the right one for this address, and that the connection is switched on in the CRM.", "2026-11-19T09:00:00Z"]);
     expect(await store.listWorkOrders("mwf")).toHaveLength(4); // earlier work is kept
   });
 

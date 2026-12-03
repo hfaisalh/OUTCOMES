@@ -36,11 +36,15 @@ const n = (x: number): string => x.toLocaleString("en-GB");
 
 // --- The tabs ---
 
-/** The reasons that have lines to look at, most lines first. */
+// Rule: a reason a person must act on comes first, then the rest by how many lines they hold.
+const ACT_FIRST: LeftOut[] = ["unknownBenefit", "mayBelongToPlan", "severalMonths", "looksFromCrm", "websiteNotInCrm"];
+const rank = (k: LeftOut): number => (ACT_FIRST.includes(k) ? ACT_FIRST.indexOf(k) : ACT_FIRST.length);
+
+/** The reasons that have lines to look at: those needing a decision first, then most lines first. */
 export const diagnosticTabs = (r: SfResult): LeftOut[] => {
   const count = new Map<LeftOut, number>();
   for (const h of r.held) count.set(h.reason, (count.get(h.reason) ?? 0) + 1);
-  return [...count].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  return [...count].sort((a, b) => rank(a[0]) - rank(b[0]) || b[1] - a[1]).map(([k]) => k);
 };
 
 export function diagnostics(r: SfResult, chosen: string): string {

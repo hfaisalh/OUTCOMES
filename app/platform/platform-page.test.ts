@@ -160,11 +160,16 @@ describe("the three states of an organisation (decision 469)", () => {
     expect(asking).toContain("with everything in it?");
   });
   it("never offers a sandbox another kind, or a Stage the Live kind in its list", () => {
+    // With nothing to choose, the kind is said in words and no list is drawn.
     const sandbox = platformPage(loaded({ orgs: [org({ id: "alpha", kind: "test" })], detail: { id: "alpha", loaded: true, people: [] } }));
-    expect(sandbox.match(/<select id="plat-dkind">(.*?)<\/select>/s)?.[1]).not.toMatch(/Stage|Live/);
+    expect(sandbox).not.toContain('<select id="plat-dkind">');
+    expect(sandbox).toContain('<input type="hidden" id="plat-dkind" value="test">');
     expect(sandbox).not.toContain('data-plat="go-live"');
     const st = platformPage(loaded({ orgs: [stage], detail: { id: "alpha", loaded: true, people: [] } }));
-    expect(st.match(/<select id="plat-dkind">(.*?)<\/select>/s)?.[1]).not.toContain("Live");
+    expect(st).not.toContain('<select id="plat-dkind">');
+    // A Live organisation may be moved back to Stage, so it has the list.
+    const live = platformPage(loaded({ orgs: [org()], detail: { id: "alpha", loaded: true, people: [] } }));
+    expect(live.match(/<select id="plat-dkind">(.*?)<\/select>/s)?.[1]).toMatch(/Live.*Stage|Stage.*Live/s);
   });
   it("starts a new organisation as a Stage unless another kind is chosen", () => {
     expect(platformPage(loaded({ orgs: [], creating: true } as never))).toMatch(/<option value="stage" selected>Stage/);

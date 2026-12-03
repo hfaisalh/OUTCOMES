@@ -60,6 +60,6 @@ describe("trying a connection", () => {
   });
   it("fails with what to check when the key is refused", async () => {
     const t = await testConnection({ ...config, token: "wrong" }, crm(3));
-    expect([t.ok, t.checks[0]!.detail]).toEqual([false, "The CRM refused the connection. Check the access token in the connector settings."]);
+    expect([t.ok, t.checks[0]!.detail]).toEqual([false, "The CRM refused the key. Check that the read key is the right one for this address, and that the connection is switched on in the CRM."]);
   });
 });

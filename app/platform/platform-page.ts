@@ -41,7 +41,7 @@ function detail(o: PlatformOrg, d: Detail): string {
   return `<section class="card pf-detail" aria-labelledby="pf-dh"><div class="pf-head"><h2 id="pf-dh">${esc(o.name)}</h2><button type="button" data-plat="close">Close</button></div>
     <div class="pf-two"><div><h3>Name and kind</h3>
       <label class="wf-field"><span>Name</span><input id="plat-dname" value="${esc(o.name)}" autocomplete="off"></label>
-      <label class="wf-field"><span>Kind</span><select id="plat-dkind">${kindChoices(o.kind)}</select></label>
+      ${o.kind === "production" ? `<label class="wf-field"><span>Kind</span><select id="plat-dkind">${kindChoices(o.kind)}</select></label>` : `<input type="hidden" id="plat-dkind" value="${o.kind}"><div class="wf-field"><span>Kind</span><div>${kindPill(o.kind)}</div></div>`}
       <p class="muted">${o.kind === "test" ? "A sandbox holds invented data, so it never becomes a Stage or a Live organisation. Sample data can only be loaded here." : o.kind === "stage" ? "A Stage holds real data and the real setup. Nothing leaves it: no message to a donor, nothing reported back to the CRM." : "Live: real data, in use. It can be moved back to Stage."}</p>
       <p class="muted">Last automatic run: ${when(o.lastRun)}</p>
       <p class="muted" title="Only needed when another organisation asks this one to be its super partner: they type this code in the Super partner popup.">Organisation code: <b>${esc(o.id)}</b></p>

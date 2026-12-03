@@ -70,7 +70,7 @@ function connector(config: OrgConfig): ReturnType<Deps["connector"]> {
     reader: apiReader(cfg, f), reporter,
     test: async () => {
       const t = await testConnection(cfg, f);
-      const report = { name: "The report-back key is saved", ok: true, detail: reportToken === "" ? "No report-back key is saved, so nothing is sent back to the CRM yet." : "Found. It is used only when a status is sent back." };
+      const report = { name: "Reporting back to the CRM", ok: true, detail: !sendsOut(config.orgKind) ? "This organisation is a Stage, so nothing is sent back until it is made live." : reportToken === "" ? "Not set up: no report-back key is saved, so nothing is sent back yet. Reading still works." : "Ready: the report-back key is saved. It is used only when a delivery status is sent back." };
       return { ok: t.ok, checks: [{ name: "The read key is saved", ok: true, detail: "Found and unlocked." }, ...t.checks, report] };
     },
   };

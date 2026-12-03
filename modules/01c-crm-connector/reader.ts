@@ -38,7 +38,7 @@ const clean = (url: string) => url.replace(/\/+$/, "");
 
 // Plain English for what went wrong, without ever including the token.
 function failure(status: number): ConnectorError {
-  if (status === 401 || status === 403) return new ConnectorError("The CRM refused the connection. Check the access token in the connector settings.");
+  if (status === 401 || status === 403) return new ConnectorError("The CRM refused the key. Check that the read key is the right one for this address, and that the connection is switched on in the CRM.");
   if (status === 404) return new ConnectorError("The CRM address was not found. Check the connector address.");
   return new ConnectorError(`The CRM answered with an error (${status}). Try again later.`);
 }

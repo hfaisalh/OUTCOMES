@@ -86,8 +86,8 @@ function preview(r: SfResult, ui: SfUi): string {
     <div class="metrics">${metric(n(r.read), "Lines read")}${metric(n(r.rows.length), "Gifts to load")}${metric(n(r.leftOut.fromCrm), "Already from the CRM")}${metric(n(r.held.length), "To check", r.held.length ? "warn" : "")}</div>
     <div class="sf-grid">${leftOutTable(r)}${checksList(r, ui)}</div>
     ${benefitTable(r)}
-    ${ui.saved > 0 ? donorFinderSection(ui.finder ?? { names: [], problems: [], found: null, busy: "" }) : donorList(r, ui)}
     ${diagnostics(r, ui.tab)}
+    ${ui.saved > 0 ? donorFinderSection(ui.finder ?? { names: [], problems: [], found: null, busy: "" }) : donorList(r, ui)}
     ${ui.confirm === "load" ? sure(`Load ${n(r.rows.length)} gifts from Salesforce? You can remove them later while no work has started on them.`, "load-yes", "Yes, load them") : ""}
     <div class="actions loadbox"><button type="button" class="primary" data-sf="load"${r.rows.length === 0 || r.unchosen > 0 || ui.busy || ui.confirm !== "" ? " disabled" : ""}>Load ${n(r.rows.length)} gifts</button>${r.unchosen > 0 ? ` <span class="muted">First choose what ${r.unchosen} benefit${r.unchosen === 1 ? "" : "s"} become${r.unchosen === 1 ? "s" : ""}.</span>` : ""}</div>
     <p class="muted">Nothing is sent to donors or partners. No contact details are read from the files.</p>`;
