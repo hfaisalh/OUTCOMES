@@ -37,6 +37,8 @@ export const AREAS: { id: AreaId; name: string; view: string; edit: string; dele
 ];
 export const areaPerm = (area: AreaId, level: AreaStep): string => `outcomes.area.${area}.${level}`;
 const isAreaPerm = (p: string): boolean => p.startsWith("outcomes.area.");
+// Does this sign-in carry areas of the work at all? One from the CRM, or the automatic work, does not, and is read by the two broad permissions.
+export const hasAreas = (perms: string[]): boolean => perms.some(isAreaPerm);
 
 // --- May this person view, edit, or delete in an area? ---
 export function canArea(perms: string[], area: AreaId, level: AreaStep): boolean {

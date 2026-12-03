@@ -19,6 +19,7 @@ export const PERMISSIONS = {
   viewWorkOrders: "outcomes.view_work_orders",
   mapFrameworks: "outcomes.map_frameworks",
   dashboards: "outcomes.dashboards",
+  seeCosts: "outcomes.see_costs", // sees partner costs and rates (DECISIONS 457, modules/30-privileges/costs.ts)
   otherSources: "outcomes.other_sources",
   settings: "outcomes.settings",
   approveRelease: "outcomes.approve_release", // a manager may approve releasing a sponsor's place after a missed payment (DECISIONS 74), and approve an agreement for MWF (DECISIONS 343)

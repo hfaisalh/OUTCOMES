@@ -22,6 +22,7 @@ import { FUNDER_ACCESS, funderAccessOf, funderPermsFor } from "../29-proposals/f
 import { PERMISSIONS as P } from "../../app/menu.js";
 import { fromLegacy, fromSeven, isOlderSet, STEPS, withLegacy } from "./areas.js";
 import { ALWAYS, privilegesOfType, type AccountType } from "./catalogue.js";
+import { isBeforeCosts, withCosts } from "./costs.js";
 
 // --- Types ---
 export interface AddedRole { id: string; name: string }
@@ -31,7 +32,7 @@ export interface SavedPrivileges {
   added?: Partial<Record<AccountType, AddedRole[]>>;
   renamed?: Partial<Record<AccountType, Record<string, string>>>; // a standard role's own name in this layer, by role id (DECISIONS 454)
   hidden?: Partial<Record<AccountType, string[]>>; // the standard roles this layer removed (DECISIONS 454)
-  areas?: number; // how many areas of the work there were when the sets were saved. Absent: seven, before Donor communications left Setup (DECISIONS 453)
+  areas?: number; // a mark of when the sets were saved, so an older set keeps what it held: absent means before Donor communications left Setup (DECISIONS 453), 8 before partner costs became a privilege (DECISIONS 457), 9 since
 }
 type Layer = SavedPrivileges | undefined;
 
@@ -50,6 +51,10 @@ export interface RoleSet {
 const ADMIN = "admin";
 // An added role's id: "p-" when the platform added it, "o-" when an organisation did.
 export const isAddedId = (x: unknown): x is string => typeof x === "string" && /^[op]-[a-z0-9-]{1,48}$/.test(x);
+
+// --- A set saved before a later privilege or area existed ---
+// Rule (DECISIONS 453, 457): it keeps what it held: for Donor communications what it held for Setup, and sight of partner costs if it could view Partners and projects.
+export const upToDate = (ids: string[], mark: unknown): string[] => { const a = isOlderSet(mark) ? fromSeven(ids) : ids; return isBeforeCosts(mark) ? withCosts(a) : a; };
 
 // --- The built-in roles of each type ---
 // Rule (DECISIONS 433): a set written before the areas of the work holds the two broad permissions; each is read as the area privileges it stood for. A higher step brings the lower ones: Delete includes Edit, and Edit includes View.
@@ -71,7 +76,7 @@ export function roleSetsOf(type: AccountType, ...layers: Layer[]): RoleSet[] {
   const all = privilegesOfType(type).map((p) => p.id);
   // The set a role holds, reading the layers from the highest of the first `upto` down to its starting set.
   const held = (id: string, start: string[], upto: number): string[] => {
-    for (let i = upto - 1; i >= 0; i--) { const kept = L[i]?.roles?.[type]?.[id]; if (Array.isArray(kept)) return inOrder(type, isOlderSet(L[i]?.areas) ? fromSeven(kept) : kept); } // an older set holds for Donor communications what it held for Setup
+    for (let i = upto - 1; i >= 0; i--) { const kept = L[i]?.roles?.[type]?.[id]; if (Array.isArray(kept)) return inOrder(type, upToDate(kept, L[i]?.areas)); } // an older set holds for Donor communications what it held for Setup
     return start;
   };
   // Rule (DECISIONS 454): a standard role a layer removed is gone, and one a layer renamed carries the highest layer's name.

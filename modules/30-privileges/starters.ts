@@ -8,6 +8,7 @@
  * Rules:
  * - Rule: a starting point is only a shortcut. Nothing is kept of it: afterwards the role is simply the privileges it holds.
  * - Rule: nothing sensitive is given by accident. No starting point gives Approve, or Settings, data and people (which can make another administrator), and only the one for beneficiary records gives sight of the Beneficiary register, where the children are.
+ * - Rule (DECISIONS 457): only Programmes and delivery, and Finance and funders, see partner costs and rates.
  * - Rule: no starting point gives Delete. Removing records is a choice the organisation makes for a role itself.
  * - Rule: starting points are for organisation roles. A partner's and a funder's roles have two or three privileges each and need none.
  */
@@ -34,10 +35,10 @@ function fill(levels: Partial<Record<AreaId, AreaLevel>>, extra: string[] = []):
 
 // --- The starting points, in the order they are offered ---
 export const STARTERS: Starter[] = [
-  { id: "programmes", group: "work", name: "Programmes and delivery", what: "Runs the work with partners: assigns gifts, follows progress, looks after partners, projects and beneficiaries.", privileges: fill({ gifts: "view", assignment: "edit", progress: "edit", beneficiaries: "edit", partners: "edit" }, [P.dashboards]) },
+  { id: "programmes", group: "work", name: "Programmes and delivery", what: "Runs the work with partners: assigns gifts, follows progress, looks after partners, projects and beneficiaries.", privileges: fill({ gifts: "view", assignment: "edit", progress: "edit", beneficiaries: "edit", partners: "edit" }, [P.dashboards, P.seeCosts]) },
   { id: "donor-care", group: "work", name: "Donor care", what: "Answers donors: looks after gifts, reads progress and sends what donors are told. Does not see the Beneficiary register.", privileges: fill({ gifts: "edit", assignment: "view", progress: "view", communications: "edit" }, [P.dashboards]) },
   { id: "safeguarding", group: "work", name: "Beneficiary records and safeguarding", what: "Keeps the Beneficiary register and enrolments, and sees the partners and projects they belong to. Nothing else.", privileges: fill({ beneficiaries: "edit", partners: "view" }) },
-  { id: "finance", group: "work", name: "Finance and funders", what: "Funders, price lists, proposals and payments, with sight of gifts and partners. Approving is switched on separately.", privileges: fill({ gifts: "view", partners: "view", proposals: "edit" }, [P.dashboards]) },
+  { id: "finance", group: "work", name: "Finance and funders", what: "Funders, price lists, proposals and payments, with sight of gifts and partners. Approving is switched on separately.", privileges: fill({ gifts: "view", partners: "view", proposals: "edit" }, [P.dashboards, P.seeCosts]) },
   { id: "reports", group: "work", name: "Reports and communications", what: "Writes the report templates and the messages to donors, and reads the progress they are written from.", privileges: fill({ gifts: "view", progress: "view", communications: "edit" }) },
   { id: "systems", group: "work", name: "Data and systems", what: "Workflows, rules, benefits and other sources of gifts. Managing people and the CRM connection is switched on separately.", privileges: fill({ gifts: "view", setup: "edit" }, [P.otherSources]) },
   { id: "looks", group: "reach", name: "Looks only", what: "Sees the Dashboard and every area except the Beneficiary register, and changes nothing.", privileges: fill({ gifts: "view", assignment: "view", progress: "view", partners: "view", proposals: "view", communications: "view", setup: "view" }, [P.dashboards]) },

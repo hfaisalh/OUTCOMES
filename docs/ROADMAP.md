@@ -71,7 +71,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | 19w | Only the Administrator is a fixed role: a new organisation starts with it alone, existing roles can be renamed and removed, and a new role starts from a starting point (by what a person does, or how much they may do), empty, or as a copy | Medium | Done 02/12/26 (DECISIONS 454) |
 | 19w2 | A partner's and a funder's standard roles can be renamed and removed too; only each type's Administrator is fixed | Small | Done 03/12/26 (DECISIONS 455) |
 | 19z | First pass over a new organisation's screens: no MWF wording, Users on by default, Organisation page reordered, Accept the suggested types, Benefits table fits | Medium | Done 03/12/26 (DECISIONS 456) |
-| 19x | A "sees costs and prices" switch for a role: costs withheld on the server from a person without it | Medium | Agreed, not built |
+| 19x | A "See partner costs and rates" switch for a role: the figures are not sent to a person without it, agreements cannot be changed, and saved rates are kept | Medium | Done 03/12/26 (DECISIONS 457) |
 | 19y | Where a person works: limiting one person to some partners, projects or clusters (the cluster manager) | Medium | Discussed, not built |
 | SP2 | Super partners: progress, the beneficiary or outcome and the report flowing back to the funding organisation's gift, with its review before its donor is told | Large | Agreed, not built |
 | SP3 | Super partners: a recurring gift's later payments, pauses and stops reaching the super partner | Medium | Agreed, not built |

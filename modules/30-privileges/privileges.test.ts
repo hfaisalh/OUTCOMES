@@ -30,7 +30,7 @@ describe("the catalogue of privileges", () => {
     expect(ids.filter((id) => id.startsWith("outcomes.area.")).length).toBe(24); // eight areas, each view, edit and delete
   });
   it("lists a type's areas once each, in order", () => {
-    expect(areasOf("organisation")).toEqual(["The work", "Dashboard", "Data", "Administration", "Approvals"]);
+    expect(areasOf("organisation")).toEqual(["The work", "Dashboard", "Data", "Money", "Administration", "Approvals"]);
     expect(areasOf("partner")).toEqual(["Delivery", "Answers", "People"]);
     expect(areasOf("funder")).toEqual(["Approvals", "People"]);
   });

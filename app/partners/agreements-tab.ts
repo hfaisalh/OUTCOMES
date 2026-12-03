@@ -68,6 +68,8 @@ export function readAgreementForm(root: ParentNode): AgreementDraft {
 
 // --- The tab ---
 export function agreementsTabHtml(v: View, partnerId: string, benefits: { id: string; name: string }[]): string {
+  // Rule (DECISIONS 457): agreements are rates. A person whose role does not show partner costs is told so, and is sent none.
+  if (v.canCosts === false) return '<div class="note" role="status">Your role does not show partner costs and rates, so agreements are not shown. Ask your administrator if you need them.</div>';
   const today = v.today ?? "2026-01-01";
   const list = [...(v.agreements?.records ?? [])].filter((a) => a.partnerId === partnerId).sort((x, y) => y.from.localeCompare(x.from));
   const editing = v.agrEdit ?? "";

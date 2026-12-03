@@ -146,7 +146,7 @@ describe("Donor communications, once part of Setup (DECISIONS 453)", () => {
     const older = { roles: { organisation: { agent: [setup("view"), setup("edit")] } } };
     const r = applyPrivilegeAction(older, { type: "organisation", role: "agent", op: "level", subject: "gifts", level: "view" });
     if ("error" in r) throw new Error(r.error);
-    expect(r.value.areas).toBe(8);
+    expect(r.value.areas).toBe(9); // the mark of today's sets (DECISIONS 457)
     expect(r.value.roles?.organisation?.["agent"]).toEqual([areaPerm("gifts", "view"), comms("view"), comms("edit"), setup("view"), setup("edit")]);
   });
   it("reads a person's older exception for Setup as one for Donor communications too, and a newer one on its own", () => {

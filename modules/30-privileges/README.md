@@ -24,6 +24,8 @@
 
 **Areas of the work (DECISIONS 433, 453):** `areas.ts` names the eight areas (Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, Donor communications, Setup), each with a level (None, View, Edit, Delete; DECISIONS 435), says which area every server change belongs to, and reads an older sign-in by the two broad permissions. Edit is checked on the server for every change, and Delete for one that removes a record (a name holding remove, erase, delete or clear); View decides the menu, and for Beneficiaries and Proposals what is sent, and for Donor communications whether the outbox is sent. Donor communications was part of Setup: a set saved with seven areas keeps for it what it held for Setup (`fromSeven`), and is brought up to date at its next change.
 
+**Partner costs and rates (DECISIONS 457):** `costs.ts` holds the "See partner costs and rates" privilege: who may see them (`canSeeCosts`), what the server leaves out of a reply for a person who may not (`withoutCosts`), and how the saved rates are kept when such a person saves a partner (`keepCosts`). A saved set carries a mark (`areas`: 9 today) so an older one keeps what it held.
+
 **How to add a change to an area:** a new action name goes in `EXACT` or `PREFIXED` in `areas.ts`; one that is not listed belongs to Partners and projects.
 
 **Not built yet:** hiding an area's buttons from a View only person, and withholding the records of the other areas from a person with None.
@@ -38,6 +40,7 @@
 | actions.ts | the changes that can be made to roles (DECISIONS 428, 430, 433): switch one privilege on or off for a role, set the level of one area of the work (None,... |
 | areas.ts | the areas of the work and the level a role holds in each (DECISIONS 433, Delete from DECISIONS 435): None, View, Edit or Delete |
 | catalogue.ts | the list of privileges OUTCOMES knows (DECISIONS 428): for each account type (organisation, partner, funder) what a role can be allowed to do, the area of... |
+| costs.ts | the "See partner costs and rates" privilege (DECISIONS 457) |
 | exceptions.ts | one person's own exceptions to their role (DECISIONS 431) |
 | role-sets.ts | a role as a set of privileges (DECISIONS 428, 430) |
 | starters.ts | the starting points for a new organisation role (DECISIONS 454) |

@@ -14,6 +14,7 @@ const MAX_LATEST = 10;
 const figures = (r: CostRow): string => esc(totalText(r.totals));
 
 export function costsCard(v: View): string {
+  if (v.canCosts === false) return ""; // not sent to this person (DECISIONS 457)
   const costs = v.partnerCosts ?? [];
   const item = (id: string): string => v.flaggedItems?.find((i) => i.id === id)?.name ?? id;
   const name = (id: string): string => v.projects?.find((p) => p.id === id)?.name ?? id;

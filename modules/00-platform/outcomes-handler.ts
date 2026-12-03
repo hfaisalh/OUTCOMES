@@ -16,8 +16,9 @@ import { handlePartner } from "./partner-handler.js";
 import { handleFunder } from "./funder-handler.js";
 import { handlePlaces } from "./places-handler.js";
 import { handleReport } from "./report-handler.js";
-import { needEdit, needView, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
+import { json, needEdit, needView, sessionOf, text, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { areaOfAction, canArea, isDeleteAction, withoutHiddenAreas } from "../30-privileges/areas.js";
+import { canSeeCosts, keepCosts, withoutCosts } from "../30-privileges/costs.js";
 import { superFor } from "./super-handler.js";
 import { defaultConfig, setupOf } from "./store.js";
 import { writeContext } from "./outcomes/context.js";
@@ -66,10 +67,16 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   const S = newState(config, migrated, new Date(d.nowMs()).toISOString());
   const whole = replier(S, config, behind, todayStr, featureOn(config.features, "outbox") && canArea(a.claims.perms, "communications", "view"), emailHostOf(d, config)); // Rule (DECISIONS 453): the outbox is sent only to a person who may view Donor communications. It holds report links (DECISIONS 352)
   // Rule (DECISIONS 433): a person with no view of Beneficiaries or of Proposals is not sent those records, in the answer to a read or to a change. Its Dashboard then counts none of them.
-  const reply: typeof whole = (over) => { const r = whole(over); return dashboardOnly ? r : { ...r, body: withoutHiddenAreas(r.body as Record<string, unknown>, a.claims.perms) }; }; // a dashboard-only account is sent its own trimmed records below
+  const reply: typeof whole = (over) => { const r = whole(over); return dashboardOnly ? r : { ...r, body: withoutCosts(withoutHiddenAreas(r.body as Record<string, unknown>, a.claims.perms), a.claims.perms) }; }; // Rule (DECISIONS 457): partner costs and rates are not sent to a person who may not see them // a dashboard-only account is sent its own trimmed records below
 
   if (write) {
     const c = writeContext({ req, d, org, a, config, S, behind, todayStr, reply });
+    // Rule (DECISIONS 457): a person who cannot see rates cannot change them. Agreement changes are refused, and a partner they save keeps the rates it had.
+    if (!canSeeCosts(a.claims.perms)) {
+      if (typeof c.b["action"] === "string" && c.b["action"].startsWith("agr-")) return json(403, { error: "Your role does not show partner costs and rates, so it cannot change agreements. Ask your administrator." });
+      const save = c.save;
+      c.save = (next) => save({ ...next, ...(next.projects ? { projects: keepCosts(config.projects ?? [], next.projects) } : {}) });
+    }
     // One action does the change and either answers or carries on to the common save below.
     const answer = await actionFor(c.b["action"])(c);
     if (answer) return answer;

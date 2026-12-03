@@ -123,7 +123,8 @@ export interface View {
   itemFrameworkSuggestions?: Record<string, string>; // suggested item frameworks, for a person to accept
   suggestions: Record<string, string>; // item id to suggested category id, for items not yet sorted
   live: boolean; // true when signed in from the CRM, false for the demo
-  canPickup: boolean; testOrg?: boolean; canDashboard?: boolean; // the person may run a pick-up now; may see the Dashboard, so the Home doors that read its figures are shown (DECISIONS 359, absent: shown)
+  canPickup: boolean; testOrg?: boolean; canDashboard?: boolean; canCosts?: boolean; // canCosts false: partner costs and rates are not sent to this person, so the screens say so instead of showing empty fields (DECISIONS 457)
+  // // the person may run a pick-up now; may see the Dashboard, so the Home doors that read its figures are shown (DECISIONS 359, absent: shown)
   run: RunInfo | null; // what the last pick-up did (live only)
   selectedItem: string; // item picked by tapping, waiting to be tapped onto a category ("" when none)
   pendingFiles?: string[]; // names of the export files chosen but not loaded yet (demo only)

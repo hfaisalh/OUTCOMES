@@ -14,9 +14,10 @@
  * - Rule: a role's name is used once in its account type, so two roles are never confused.
  */
 
-import { AREAS_NOW, fromSeven, isOlderSet, LEVEL_WORDS, STEPS, type AreaLevel, type AreaStep } from "./areas.js";
+import { LEVEL_WORDS, STEPS, type AreaLevel, type AreaStep } from "./areas.js";
+import { SETS_WITH_COSTS } from "./costs.js";
 import { ACCOUNT_TYPES, isAccountType, privilegesOfType, type AccountType } from "./catalogue.js";
-import { roleSetsOf, standardName, type AddedRole, type SavedPrivileges } from "./role-sets.js";
+import { roleSetsOf, standardName, upToDate, type AddedRole, type SavedPrivileges } from "./role-sets.js";
 import { starterById } from "./starters.js";
 
 export type PrivilegeResult = { value: SavedPrivileges; note: string } | { error: string };
@@ -34,7 +35,7 @@ function tidy(roles: SavedPrivileges["roles"], added: SavedPrivileges["added"], 
   const filled = <T,>(x: Partial<Record<AccountType, T>> | undefined, has: (v: T) => boolean): Partial<Record<AccountType, T>> => Object.fromEntries(Object.entries(x ?? {}).filter(([, v]) => v !== undefined && has(v as T))) as Partial<Record<AccountType, T>>;
   const r = filled(roles, (v) => Object.keys(v).length > 0), a = filled(added, (v) => v.length > 0);
   const n = filled(rest.renamed, (v) => Object.keys(v).length > 0), h = filled(rest.hidden, (v) => v.length > 0);
-  if (Object.keys(r).length > 0) { out.roles = r; out.areas = AREAS_NOW; } // saved sets say how many areas they were written with (DECISIONS 453)
+  if (Object.keys(r).length > 0) { out.roles = r; out.areas = SETS_WITH_COSTS; } // saved sets carry the mark of when they were written (DECISIONS 453, 457)
   if (Object.keys(a).length > 0) out.added = a;
   if (Object.keys(n).length > 0) out.renamed = n;
   if (Object.keys(h).length > 0) out.hidden = h;
@@ -52,11 +53,11 @@ function withName(saved: SavedPrivileges, type: AccountType, role: string, name:
   if (name === null) delete ofType[role]; else ofType[role] = name;
   return tidy(saved.roles, saved.added, { ...saved, renamed: { ...(saved.renamed ?? {}), [type]: ofType } });
 }
-// Rule (DECISIONS 453): a layer saved while there were seven areas is brought up to date before it is changed, so its sets keep for Donor communications what they held for Setup.
+// Rule (DECISIONS 453, 457): an older layer is brought up to date before it is changed, so its sets keep what they held.
 function current(saved: SavedPrivileges): SavedPrivileges {
-  if (!saved.roles || !isOlderSet(saved.areas)) return saved;
-  const roles = Object.fromEntries(Object.entries(saved.roles).map(([type, sets]) => [type, Object.fromEntries(Object.entries(sets ?? {}).map(([role, ids]) => [role, fromSeven(ids)]))]));
-  return { ...saved, roles, areas: AREAS_NOW };
+  if (!saved.roles || saved.areas === SETS_WITH_COSTS) return saved;
+  const roles = Object.fromEntries(Object.entries(saved.roles).map(([type, sets]) => [type, Object.fromEntries(Object.entries(sets ?? {}).map(([role, ids]) => [role, type === "organisation" ? upToDate(ids, saved.areas) : ids]))]));
+  return { ...saved, roles, areas: SETS_WITH_COSTS };
 }
 const withAdded = (saved: SavedPrivileges, type: AccountType, list: AddedRole[]): SavedPrivileges => tidy(saved.roles, { ...(saved.added ?? {}), [type]: list }, saved);
 

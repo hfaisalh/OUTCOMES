@@ -22,6 +22,7 @@ import { reducedMotion } from "../shared/windows";
 import { renderPrgWindow } from "../allocation/progress-window-session";
 import { state, keepPageInAddress } from "../state";
 import { featureOn, permissions } from "../session/live";
+import { canSeeCosts } from "../../modules/30-privileges/costs";
 import { view } from "../session/view";
 import { buildLabel } from "./build-label";
 import { platformShellHtml } from "./platform-shell";
@@ -47,6 +48,8 @@ export function fitFlow(): void {
 
 // --- Draw ---
 export function draw(): void {
+  // Rule (DECISIONS 457): a person whose role does not show partner costs has the rate fields of the partner form hidden (theme.css, .no-costs). The server does not send the figures and keeps the saved ones.
+  (globalThis as { document?: Document }).document?.body?.classList?.toggle("no-costs", state.live() && !canSeeCosts(permissions()));
   // Rule (DECISIONS 91): until a session is found, or the demo is chosen, only the sign-in screen is shown.
   if (state.gate === "password" && state.me) {
     (document.getElementById("shell") as HTMLElement).innerHTML = passwordHtml(state.me.name, state.me.mustChange === true, pwUi.error);

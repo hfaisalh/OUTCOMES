@@ -827,6 +827,8 @@ tr.clickrow{cursor:pointer}tr.clickrow:hover{background:color-mix(in srgb,var(--
 .sg-step h3{font-size:20px;margin:0 0 6px}.sg-why{font-size:14.5px;line-height:1.55;max-width:70ch;margin:0 0 12px}.sg-step h4{font-size:13px;margin:0 0 4px;color:var(--muted)}
 .sg-todo{margin:0 0 12px;padding-left:20px;display:grid;gap:4px;font-size:14px;line-height:1.5;max-width:70ch}.sg-found{padding:8px 12px;background:var(--bg,#f6f8fc);border-radius:10px;font-size:13.5px;max-width:70ch}
 .sg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* A person whose role does not show partner costs (DECISIONS 457): the rate, currency and all-inclusive columns of the partner form are hidden */
+.no-costs .pf-bentable th:nth-child(3),.no-costs .pf-bentable th:nth-child(4),.no-costs .pf-bentable th:nth-child(5),.no-costs .pf-bentable td:nth-child(3),.no-costs .pf-bentable td:nth-child(4),.no-costs .pf-bentable td:nth-child(5){display:none}
 /* Tidier setup pages (DECISIONS 456): feature tiles, the folded technical card, Benefits hints, and text areas in the page's own type */
 textarea{font:inherit}
 .ft-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin-top:10px}.ft-tile{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}.ft-tile.on{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--accent-bg)}.ft-tile p{margin:8px 0 0;font-size:13px;line-height:1.5}
