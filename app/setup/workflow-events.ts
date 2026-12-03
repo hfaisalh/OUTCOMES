@@ -6,6 +6,7 @@
  * Data flow: a click or a change builds the new setup with the pure rules, or sends a request through the shell, then asks the shell to save and draw again.
  */
 
+import { applyStageSet } from "../../modules/02-project-rules/stage-sets";
 import { shell } from "../shell";
 import { state } from "../state";
 import { updateTemplate, type FrameworkTemplate } from "../../modules/02-project-rules/categories";
@@ -133,7 +134,8 @@ document.addEventListener("click", (e) => {
   else if (act.dataset.wfAct === "sub-add") {
     const val = (i: string) => (document.getElementById(i) as HTMLInputElement | null);
     set(addStage(state.frameworks, id, val("wf-sub-label")?.value ?? "", Number(val("wf-sub-days")?.value ?? "14")));
-  } else if (act.dataset.wfAct === "sub-remove") set(removeStage(state.frameworks, id, act.dataset.sub ?? ""));
+  } else if (act.dataset.wfAct === "sub-set") set(applyStageSet(state.frameworks, id, act.dataset.set ?? "")); // a ready-made set, for a workflow with no sections (DECISIONS 471)
+  else if (act.dataset.wfAct === "sub-remove") set(removeStage(state.frameworks, id, act.dataset.sub ?? ""));
   else if (act.dataset.wfAct === "sub-up") set(moveStage(state.frameworks, id, act.dataset.sub ?? "", -1));
   else if (act.dataset.wfAct === "sub-down") set(moveStage(state.frameworks, id, act.dataset.sub ?? "", 1));
 });

@@ -80,7 +80,8 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | 19z8 | The CRM, Salesforce and OUTCOMES compared, from the CRM's code and Salesforce Setup (read only): the crosswalk, 16 misalignments, what the programme model is really used for, what to borrow (`docs/SYSTEMS-COMPARISON.md`) | Small | Written 03/12/26, for Faisal and both developer teams |
 | SL0 | A Salesforce gift held by a rep is loaded as received and marked with an icon; a Money column filters to them (DECISIONS 464) | Small | Done 03/12/26 |
 | SL0b | Trusted or Caution for each rep: a cautioned rep's held gifts are parked until approved, singly or many at once | Medium | Proposed by Faisal 03/12/26. Needs the rep on every gift first |
-| SL1 | Lessons from Salesforce (DECISIONS 463): stage names for a delivery and for a batch; Failing then Lapsed; Waitlisted | Medium, in steps | Agreed, not built |
+| SL1a | Ready-made sets of sections for a workflow, one in the words Salesforce uses for a delivery (DECISIONS 471) | Small | Done 03/12/26 |
+| SL1 | Lessons from Salesforce (DECISIONS 463), the rest: step names for a batch; Failing then Lapsed; Waitlisted | Medium, in steps | Agreed, not built |
 | SL2 | Three guard rules as workflow switches: stages in order, a plate name before ordering, a closed delivery stays closed | Small | Agreed, not built |
 | SL3 | A Process again action on an item held in Needs attention | Small | Agreed, not built |
 | SL4 | Capacity per month and districts on a partner, used by the suggested partner | Medium | Agreed, not built |

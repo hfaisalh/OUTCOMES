@@ -51,6 +51,7 @@ The screen is the Categories page in `app/` (`pages.ts`, `main.ts`). `app/main.t
 | benefits.ts | the types of benefit (DECISIONS 143) and which type each gift item has |
 | categories.ts | the categories an organisation delivers through (Sponsorship, Transactional and so on) and the rules for sorting CRM items into them: add, rename and remove... |
 | kind-features.ts | the features of each type of benefit (DECISIONS 146) |
+| stage-sets.ts | ready-made sets of outcome profile sections (a workflow's implementation stages) that a person can start a workflow from (DECISIONS 471) |
 | timeline.ts | the time a benefit has to be fulfilled, and when a gift's journey starts (DECISIONS 316, which replaces the first version in 314) |
 | workflows.ts | workflows (DECISIONS 130) |
 <!-- files:end -->

@@ -1139,6 +1139,7 @@ details.pe-more{margin-top:12px}details.pe-more>.pe-grid{padding-top:6px;margin-
 .sf-chips{margin-bottom:8px;max-height:132px;overflow:auto}.sf-card tr[data-sf-drop]:hover td{background:var(--accent-bg)}
 .sf-check{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px}
 .crm-form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:12px 0}.crm-form small{display:block;margin-top:4px}.crm-checks{margin:8px 0 0;padding-left:18px}.crm-checks .bad b{color:#b42318}.crm-checks .ok b{color:#1f8a4c} /* the direct CRM connection card (DECISIONS 467) */
+.wf-sets{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:8px}.wf-sets button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;height:auto;padding:10px 12px;white-space:normal} /* ready-made sets of sections (DECISIONS 471) */
 .sf-sure{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}.sf-tabs{flex-wrap:wrap;margin:8px 0}.sf-diag{margin-top:16px} /* lines not loaded, tabbed by reason (DECISIONS 465) */
 .sf-know,.sf-donors{padding-left:18px;margin:8px 0}.sf-donors{list-style:none;padding-left:0;max-height:320px;overflow:auto}
 .sf-undo{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}

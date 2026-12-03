@@ -2066,3 +2066,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Agreed the same day: going live is Make this stage live as it is (decision 469), since the checking done in a Stage is the work to keep; MWF Rehearsal is kept until a new Stage works, with its setup copied across.
 - Code: `modules/00-platform/backups.ts`, `store.ts`, `pg-store.ts`; `api/pickup.ts`; `app/setup/backups-card.ts`, `app/session/backups.ts`, `app/events/backups-events.ts`.
 
+471. (03/12/26) Ready-made sets of sections for a workflow, one in the words Salesforce uses for a delivery (agreed with Faisal, decision 463).
+- A workflow with no outcome profile sections offers two sets to start from: Simple delivery (basic details, in delivery, delivered) and Delivery with evidence (plate confirmed, ordered, evidence in, evidence verified).
+- Why: MWF's Salesforce tracks a delivery through named steps, and staff work in both systems. The same words in both means less to learn.
+- Salesforce's other steps are not sections, because OUTCOMES already has them as steps of its own: Registered and Allocated are the gift arriving and Allocation; Report ready and Donor informed are Review and Report.
+- Rule: a set is a starting point: every section can then be renamed, moved, changed or removed. It is applied only to a workflow with no sections, so gifts in progress are never counted against sections that changed under them.
+- Not built: the batch steps (draft, order sent, in progress, evidence complete, verified, reported, final payment, closed), the three guard rules, Failing and Lapsed, Waitlisted (roadmap SL1, SL2).
+- Code: `modules/02-project-rules/stage-sets.ts`; `app/setup/workflows-page.ts`, `workflow-events.ts`.
+
