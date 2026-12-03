@@ -23,6 +23,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | people-card.ts | the "Your people" card a partner's or funder's administrator uses to manage its own people (DECISIONS 417, 421): each person with their role, pause or... |
 | place-picker.ts | the Area field with place suggestions (DECISIONS 274) |
 | popover.ts | the one drop-down panel the lists use for "filter this column by its values" and "choose the columns" (DECISIONS 229) |
+| save-as-new.ts | shows what a save answered in a window's message box |
 | site-chip.ts | the small country code chip (GB, US, NO) that shows where a gift came from (DECISIONS 261), so the flow of a gift can be followed by country |
 | square-button.ts | the small square icon buttons of a row (DECISIONS 421): pause, resume, reset password and delete |
 | sub-tabs.ts | splits a long form into sections shown one at a time, as a row of small tabs above the form (DECISIONS 369) |

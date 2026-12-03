@@ -64,7 +64,7 @@ export function buildSampleProposals(start: Proposals, input: { items: { id: str
   go({ action: "prp-funder-add", name: `${SAMPLE_FUNDER_PREFIX} Foundation`, currency: "GBP" });
   go({ action: "prp-funder-edit", funderId: fund(0), name: `${SAMPLE_FUNDER_PREFIX} Foundation`, currency: "GBP", contacts: `${SAMPLE_FUNDER_PREFIX} Foundation Finance Office` });
   for (const [item, price] of [[pump, 150], [orphan, 30], [camp, 900], [hifz, 40]] as const) go({ action: "prp-cat-set", funderId: fund(0), itemId: item.id, itemName: item.name, price });
-  go({ action: "prp-funder-add", name: `${SAMPLE_FUNDER_PREFIX} Trust Canada`, currency: "CAD" });
+  go({ action: "prp-funder-add", name: `${SAMPLE_FUNDER_PREFIX} Trust Canada`, currency: "CAD", allowSimilar: true }); // a different funder, although its name looks like the first (DECISIONS 461)
   for (const [item, price] of [[pump, 260], [orphan, 55]] as const) go({ action: "prp-cat-set", funderId: fund(1), itemId: item.id, itemName: item.name, price });
 
   // --- SAMPLE-P1: in delivery, with an amendment in draft ---

@@ -9,6 +9,7 @@
 import type { FrameworkTemplate } from "../02-project-rules/categories.js";
 import { DEFAULT_GRACE_DAYS } from "../05-outcomes/outcomes.js";
 import type { AllocOptions, Outcome, Policy } from "../05-outcomes/outcomes.js";
+import { ORG_WORDS, possibleMatch } from "../33-look-alike/look-alike.js";
 import { applyClusterAction, clusterStateOf } from "./clusters.js";
 import { assignCrmName, partnersForGift, removeGiftProject, saveGiftProject } from "./gift-projects.js";
 import type { GiftProject } from "./gift-projects.js";
@@ -99,6 +100,9 @@ export function applyProjectAction(s: ProjectState, fw: FrameworkTemplate[], bod
       return r.error ? fail(r.error) : done({ ...s, outcomes: r.value });
     }
     case "save-gift-project": {
+      // Rule (DECISIONS 461): a new or renamed project whose name looks like another is asked about first. "It is a different one" (allowSimilar) saves it.
+      const ask = body["allowSimilar"] === true ? "" : possibleMatch("project", String(((body["profile"] ?? {}) as Record<string, unknown>)["name"] ?? ""), s.giftProjects, str("giftProjectId"));
+      if (ask !== "") return fail(ask);
       const r = saveGiftProject(s.giftProjects, s.projects, (body["profile"] ?? {}) as Record<string, unknown>, str("giftProjectId"));
       return r.error ? fail(r.error) : done({ ...s, giftProjects: r.value });
     }
@@ -109,6 +113,9 @@ export function applyProjectAction(s: ProjectState, fw: FrameworkTemplate[], bod
       return r.error ? fail(r.error) : done({ ...s, giftProjects: r.value });
     }
     case "save-partner": {
+      // Rule (DECISIONS 461): the same question for a partner. Words most organisations carry (Foundation, Trust) do not tell two partners apart.
+      const ask = body["allowSimilar"] === true ? "" : possibleMatch("partner", String(((body["profile"] ?? {}) as Record<string, unknown>)["name"] ?? ""), s.projects, str("projectId"), ORG_WORDS);
+      if (ask !== "") return fail(ask);
       const r = savePartner(s, (body["profile"] ?? {}) as Record<string, unknown>, str("projectId"), str("copyFrom"), today);
       return r.error ? fail(r.error) : done(r.value);
     }

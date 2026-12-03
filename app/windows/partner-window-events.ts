@@ -19,6 +19,7 @@ import { lastError, outcomeChange } from "../outcomes/outcome-change";
 import { draw } from "../draw/draw";
 import { renderPartnerWindow, openPartnerWindow, closePartnerWindow, syncNewType, readForm } from "./partner-window-view";
 import { dropSuperPlan, runSuperPlan } from "../super/after-save";
+import { showSaveAnswer } from "../shared/save-as-new";
 
 // --- Lists that hide the options that do not fit ---
 // Hides the options of a list that do not fit, and says so when none do.
@@ -166,10 +167,10 @@ export function installPartnerWindowEvents(): void {
       const profile = readForm();
       const w = state.partnerWin;
       const copyFrom = (document.getElementById("pf-copy") as HTMLSelectElement | null)?.value ?? "";
-      void outcomeChange({ action: "save-partner", projectId: w.id, copyFrom, profile }).then(() => {
+      // Rule (DECISIONS 461): when the name looks like another partner's, the answer is a question with a "Save as new" button, which sends the same save again.
+      const send = (allowSimilar: boolean): void => void outcomeChange({ action: "save-partner", projectId: w.id, copyFrom, profile, ...(allowSimilar ? { allowSimilar: true } : {}) }).then(() => {
         if (lastError() !== "") {
-          const box = document.getElementById("pf-error");
-          if (box) box.textContent = lastError();
+          showSaveAnswer(document.getElementById("pf-error"), lastError(), () => send(true));
           dropSuperPlan(); // the partner was not saved, so it is not made a super partner either
           return;
         }
@@ -183,6 +184,7 @@ export function installPartnerWindowEvents(): void {
         // Rule (DECISIONS 445): a new partner whose Super partner popup was filled in is made a super partner now that it has its id.
         if (made) void runSuperPlan(made.id).then(() => renderPartnerWindow("")); else dropSuperPlan();
       });
+      send(false);
     }
   });
   // In the partner's benefits (line by line): choosing a benefit from the list adds its line, and the x takes a line off and puts the benefit back in the list.

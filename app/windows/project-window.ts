@@ -15,6 +15,9 @@ import { dropWindow, putWindow } from "../shared/windows";
 import { state } from "../state";
 import { view } from "../session/view";
 import { lastError, outcomeChange } from "../outcomes/outcome-change";
+import { showSaveAnswer } from "../shared/save-as-new";
+import { draw } from "../draw/draw";
+import { isPossibleMatch } from "../../modules/33-look-alike/look-alike";
 
 // Rule (DECISIONS 234): the list of people to enrol shows only those the chosen benefit can go to (a person benefit, a household benefit), and those that match what is typed. An option that does not fit is hidden and cannot be chosen.
 function filterEnrolList(): void {
@@ -49,6 +52,17 @@ function closeProjectWindow(): void {
   dropWindow(document.getElementById("project-root"));
 }
 
+// --- Saving ---
+// Rule (DECISIONS 461): when the name looks like another project's, the answer is a question with a "Save as new" button, which sends the same save again as a different project.
+function saveProject(allowSimilar: boolean): void {
+  const root = document.getElementById("project-root");
+  if (!root) return;
+  void outcomeChange({ action: "save-gift-project", giftProjectId: state.projectWin.id, profile: readProjectForm(root), ...(allowSimilar ? { allowSimilar: true } : {}) }).then(() => {
+    if (lastError() !== "") return showSaveAnswer(document.getElementById("pr-error"), lastError(), () => saveProject(true));
+    closeProjectWindow();
+  });
+}
+
 // --- The events ---
 export function installProjectWindowEvents(): void {
   document.addEventListener("input", (e) => { if ((e.target as HTMLElement | null)?.id === "en-search") filterEnrolList(); });
@@ -62,7 +76,19 @@ export function installProjectWindowEvents(): void {
     // A new project from a CRM name: the form opens with that name filled in and ticked.
     if (what === "from-name") { state.projectWin = { open: true, id: "" }; return renderProjectWindow("", { name: el.dataset.name ?? "", partnerIds: [], itemIds: (el.dataset.items ?? "").split(",").filter((x) => x !== "") }); }
     // Create the project at once from a CRM name, offering the benefits seen on its gifts. Vendors are added afterwards.
-    if (what === "create-now") return void outcomeChange({ action: "save-gift-project", giftProjectId: "", profile: { name: el.dataset.name ?? "", crmName: el.dataset.name ?? "", partnerIds: [], itemIds: (el.dataset.items ?? "").split(",").filter((x) => x !== "") } });
+    // Rule (DECISIONS 461): if the name looks like a project already made, the form opens with the question, so the person can link the name to that project or save it as new.
+    if (what === "create-now") {
+      const profile = { name: el.dataset.name ?? "", crmName: el.dataset.name ?? "", partnerIds: [], itemIds: (el.dataset.items ?? "").split(",").filter((x) => x !== "") };
+      return void outcomeChange({ action: "save-gift-project", giftProjectId: "", profile }).then(() => {
+        const answer = lastError();
+        if (!isPossibleMatch(answer)) return;
+        state.message = ""; // the question is put in the form, not above the page
+        draw();
+        state.projectWin = { open: true, id: "" };
+        renderProjectWindow("", profile);
+        showSaveAnswer(document.getElementById("pr-error"), answer, () => saveProject(true));
+      });
+    }
     // A vendor moves up or down in the priority order: the row moves in the form, and the order is read back from the form when it is saved.
     if (what === "vup" || what === "vdown") {
       const row = el.closest(".pf-vendor") as HTMLElement | null;
@@ -79,15 +105,7 @@ export function installProjectWindowEvents(): void {
       return;
     }
     if (what === "save") {
-      const profile = readProjectForm(root);
-      void outcomeChange({ action: "save-gift-project", giftProjectId: state.projectWin.id, profile }).then(() => {
-        if (lastError() !== "") {
-          const box = document.getElementById("pr-error");
-          if (box) box.textContent = lastError();
-          return;
-        }
-        closeProjectWindow();
-      });
+      saveProject(false);
     }
   });
   document.addEventListener("keydown", (e) => {

@@ -20,6 +20,8 @@ import { standingsOf } from "../allocation/progress-page";
 import { funderWindowHtml } from "./funder-window";
 import { newProposalHtml, proposalWindowHtml } from "./proposal-window";
 import { proposalsUi } from "./proposals-ui";
+import { showSaveAnswer } from "../shared/save-as-new";
+import { isPossibleMatch } from "../../modules/33-look-alike/look-alike";
 
 // --- Drawing the open window ---
 const canApprove = (): boolean => !state.live() || (state.me?.perms ?? []).includes(PERMISSIONS.approveRelease);
@@ -60,6 +62,21 @@ async function send(body: Record<string, unknown>, after?: () => void): Promise<
   // Released work orders are new gifts: reload them, so Gifts and Assignment show them now.
   if (!proposalsUi.error && state.live() && state.proposalReleased > 0) await reloadLive();
   renderProposals();
+}
+
+// Rule (DECISIONS 461): a funder whose name looks like another's is asked about in the form itself, with a "Save as new" button, so what was typed stays.
+async function saveFunder(form: HTMLFormElement, body: Record<string, unknown>, allowSimilar: boolean): Promise<void> {
+  await outcomeChange({ ...body, ...(allowSimilar ? { allowSimilar: true } : {}) });
+  if (!isPossibleMatch(lastError()) || !form.isConnected) {
+    proposalsUi.error = lastError();
+    if (!proposalsUi.error && body["action"] === "prp-funder-add") { proposalsUi.open = "funder"; proposalsUi.funderId = state.proposals.funders.at(-1)?.id ?? ""; } // the new funder's profile opens
+    return renderProposals();
+  }
+  state.message = ""; // the question is put in the form, not above the page
+  shell.draw();
+  let box = form.querySelector<HTMLElement>(".prp-error");
+  if (!box) { box = document.createElement("p"); box.className = "prp-error"; box.setAttribute("role", "alert"); const before = form.querySelector(".actions") ?? form.querySelector("button[type=submit]"); if (before) before.before(box); else form.append(box); }
+  showSaveAnswer(box, lastError(), () => void saveFunder(form, body, true));
 }
 
 // --- Reading a form ---
@@ -105,9 +122,9 @@ export function installProposalsEvents(): void {
     const body = bodyOf(form, (e as SubmitEvent).submitter as HTMLElement | null);
     if (!body) return;
     const kind = form.dataset.prpForm;
+    if (kind === "funder-add" || kind === "funder-edit") return void saveFunder(form, body, false);
     void send(body, () => {
       if (kind === "create") { proposalsUi.open = "proposal"; proposalsUi.id = state.proposals.records.at(-1)?.id ?? ""; }
-      if (kind === "funder-add") { proposalsUi.open = "funder"; proposalsUi.funderId = state.proposals.funders.at(-1)?.id ?? ""; } // the new funder's profile opens
     });
   });
   document.addEventListener("keydown", (e) => { const row = (e.target as HTMLElement).closest?.("[data-prp=open],[data-prp=open-funder]") as HTMLElement | null; if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); row.click(); } });

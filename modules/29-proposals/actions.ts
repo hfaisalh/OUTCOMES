@@ -15,6 +15,7 @@ import { addLine, closeLine, createProposal, editDetails, proposalOf, removeLine
 import { answerQuote, choosePartner, requestQuotes } from "./quotes.js";
 import { dueToRelease, releaseTranche, type Release } from "./release.js";
 import { addTranche, markMilestone, recordPayment, removeTranche } from "./terms.js";
+import { ORG_WORDS, possibleMatch } from "../33-look-alike/look-alike.js";
 import type { Proposals } from "./types.js";
 
 export type Who = { side: "org"; name: string; canApprove: boolean } | { side: "partner"; name: string; partnerId: string };
@@ -61,8 +62,9 @@ export function applyProposalAction(ps: Proposals, b: Record<string, unknown>, w
   if (!action.startsWith("prp-")) return null;
   if (MANAGER_ACTIONS.includes(action) && !who.canApprove) return { error: "Only a manager can do this." };
   switch (action) {
-    case "prp-funder-add": { const r = addFunder(ps, { name: b["name"], currency: b["currency"] }); return "error" in r ? r : { value: r.value.proposals, message: "Funder added.", releases: [], id: r.value.id }; }
-    case "prp-funder-edit": return plain(editFunder(ps, s(b, "funderId"), { name: b["name"], currency: b["currency"], contacts: b["contacts"] }), "Funder saved.");
+    // Rule (DECISIONS 461): a new or renamed funder whose name looks like another is asked about first. "It is a different one" (allowSimilar) saves it.
+    case "prp-funder-add": { const ask = b["allowSimilar"] === true ? "" : possibleMatch("funder", String(b["name"] ?? ""), ps.funders, "", ORG_WORDS); if (ask !== "") return { error: ask }; const r = addFunder(ps, { name: b["name"], currency: b["currency"] }); return "error" in r ? r : { value: r.value.proposals, message: "Funder added.", releases: [], id: r.value.id }; }
+    case "prp-funder-edit": { const ask = b["allowSimilar"] === true ? "" : possibleMatch("funder", String(b["name"] ?? ""), ps.funders, s(b, "funderId"), ORG_WORDS); if (ask !== "") return { error: ask }; return plain(editFunder(ps, s(b, "funderId"), { name: b["name"], currency: b["currency"], contacts: b["contacts"] }), "Funder saved."); }
     case "prp-cat-set": return plain(setCatalogueItem(ps, s(b, "funderId"), { itemId: b["itemId"], itemName: b["itemName"], price: b["price"] }), "Price saved in the funder's catalogue.");
     case "prp-cat-remove": return plain(removeCatalogueItem(ps, s(b, "funderId"), s(b, "itemId")), "Taken out of the catalogue.");
     case "prp-create": { const r = createProposal(ps, { name: b["name"], funderId: b["funderId"], start: b["start"], end: b["end"], id: b["proposalId"] }, who.name, at); return "error" in r ? r : { value: r.value.proposals, message: `Proposal ${r.value.id} made.`, releases: [], id: r.value.id }; }
