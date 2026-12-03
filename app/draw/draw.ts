@@ -68,7 +68,8 @@ export function draw(): void {
     if (state.gate === "partner") ensureVisibleHistories(); // a History on an open tab is read once (DECISIONS 354)
     return;
   }
-  const menu = visibleMenu(permissions(), featureOn);
+  // Rule (DECISIONS 458): the older outcome records tab is shown only where such records exist. A new organisation has none, so it never sees a tab marked "older".
+  const menu = visibleMenu(permissions(), featureOn).filter((m) => m.id !== "outcome-list" || state.outcomes.length > 0 || state.page === "outcome-list");
   // Rule: if the current page is not allowed for this role, go to the first allowed page.
   if (!menu.some((m) => m.id === state.page)) state.page = landingPage(permissions(), featureOn) ?? state.page;
   keepPageInAddress(state.page);

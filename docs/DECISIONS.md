@@ -1943,3 +1943,7 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Not covered: prices on proposals. They belong to the Proposals area, which is set on its own.
 - Checked on a local server in a browser: a person with Partners at Edit and no sight of costs was sent 0 of 6 rates, was refused an agreement change, changed a partner's capacity and saved, and all 6 rates were still there for the administrator.
 - Code: `modules/30-privileges/costs.ts` (`canSeeCosts`, `withoutCosts`, `keepCosts`), `modules/00-platform/outcomes-handler.ts`, `app/partners/agreements-tab.ts`, `app/dashboard/costs-card.ts`, `app/theme.css` (`.no-costs`).
+
+458. (03/12/26) Two small tidy-ups from walking a gift's whole journey in a sandbox (assign, confirm, allocate, progress), which ran with no errors.
+- **Progress list:** one line a row. The stage, the next step and the due date no longer wrap, and a row's action is a compact button, so a list of twenty gifts is no longer a wall of large buttons.
+- **"Outcome records (older)"** is shown under Allocation only where outcome records exist. A new organisation has none, so it does not meet a tab marked "older". The page itself is unchanged. Whether to retire it altogether (decision at 163 said it goes once Allocation was rewired, which is done) is left for Faisal.
