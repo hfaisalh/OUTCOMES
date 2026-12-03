@@ -67,6 +67,10 @@ describe("which workflow suits an item", () => {
     for (const n of ["Hifz Scholarship: Day Student", "Aalim Scholarship", "School Scholarship", "Uni Scholarship"]) expect(pick(n)).toBe("student-sponsorship");
     for (const n of ["Small Pump", "Large Pump", "Deep Solar Well", "Water Tanker"]) expect(pick(n)).toBe("water-pump");
     for (const n of ["Build A Home", "Build for Education"]) expect(pick(n)).toBe("house-build");
+    // Rule (DECISIONS 460): other buildings follow the build workflow too, and a filtration plant is a water project. A person still confirms each one.
+    for (const n of ["Green Mosque (100-150 Worshippers)", "Classroom", "Community Kitchen", "Lab & Library", "Boarding Facilities", "Tandoor / Bread Factory"]) expect(pick(n)).toBe("house-build");
+    expect(pick("Filtration Plant")).toBe("water-pump");
+    for (const n of ["Ambulance", "IT Equipment", "Marriage Support", "Micro Finance"]) expect(pick(n)).toBe(""); // nothing fits, so nothing is guessed
     for (const n of ["Rickshaw", "Trade Startup", "Family Startup"]) expect(pick(n)).toBe("livelihood-start");
     expect(pick("Medical Camp (One Day)")).toBe("activity");
     expect(pick("Orphan Care Home")).toBe(""); // no starting workflow fits, so nothing is guessed

@@ -1952,3 +1952,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The catalogue is only a list of item names, so keeping it mixes no gifts from two sources. The organisation's connection is left exactly as it is, and gift uploads are still refused there.
 - Why now: MWF's plan is to connect OUTCOMES to the CRM and still set everything up before the first gift. A read-only look at MWF HQ on the live site showed it takes uploads today, so it is not affected yet; this keeps the same setup path open once it is connected.
 - Still to do when an organisation is connected directly: the Upload files page shows its file box only to organisations that take uploads, so a directly connected one has no screen to choose the catalogue file from yet.
+
+460. (03/12/26) Suggestions know more everyday words, so fewer items are left for a person to match by hand.
+- A workflow is suggested for other buildings as well as homes (mosque, classroom, accommodation, boarding, kitchen, factory, lab, library), and a filtration plant is suggested the water workflow. A type is suggested for the same buildings (Build) and for marriage support (Person).
+- Nothing is guessed where no standard workflow fits: an ambulance, IT equipment, marriage support, micro finance and an orphan care home are still left for a person, as before.
+- Checked against the item names of MWF's own catalogue, locally, names only: of its 34 items that need feedback, a workflow is now suggested for 28 (it was 19) and a type for 30 (it was 22). Every suggestion is still confirmed by a person.

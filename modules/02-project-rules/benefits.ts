@@ -42,8 +42,8 @@ const HINTS: [RegExp, BenefitKind][] = [
   [/qurbani|sacrifice|aqiqah|food pack|ration|clothing|blanket|\btent|distribution|hamper/i, "distribution"],
   [/camp|iftar|event|training|workshop|seminar/i, "activity"],
   [/feeding|clinic service|mobile clinic|running cost|programme|program\b/i, "programme"],
-  [/pump|well|tanker|filtration|\bplant\b|home|house|shelter|school build|mosque|masjid|construct|build/i, "build"],
-  [/sponsor|scholarship|orphan|student|hifz|aalim|alim|uni(versity)?\b|patient|surgery|rickshaw|startup|start-up|trade|livelihood|widow|family/i, "person"],
+  [/pump|well|tanker|filtration|\bplant\b|home|house|shelter|school build|mosque|masjid|construct|build|classroom|accommodation|boarding|kitchen|factory|\blab\b|library/i, "build"],
+  [/sponsor|scholarship|orphan|student|hifz|aalim|alim|uni(versity)?\b|patient|surgery|rickshaw|startup|start-up|trade|livelihood|widow|family|marriage|wedding/i, "person"],
 ];
 export function suggestKind(itemName: string): BenefitKind | "" {
   for (const [re, kind] of HINTS) if (re.test(itemName)) return kind;
