@@ -27,6 +27,7 @@ import { addLogin, isActive, normEmail, PARTNER_ROLE, PLATFORM_ORG, sessionParts
 import type { OutCtx } from "./outcomes/context.js";
 import { saveReleases } from "./outcomes/proposals.js";
 import { defaultConfig, type OrgConfig } from "./store.js";
+import { adminOnly } from "../30-privileges/role-sets.js";
 import { orgCode } from "../20-platform/org-code.js";
 
 const platformOf = async (d: Deps): Promise<OrgConfig> => (await d.store.getConfig(PLATFORM_ORG)) ?? defaultConfig();
@@ -110,7 +111,7 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
     const id = orgCode(orgName, [...orgs, PLATFORM_ORG]); // Rule (DECISIONS 448): a short code from the name, never the whole name
     const logins: Login[] = admins.map((l) => ({ email: l.email, name: l.name, role: "admin", hash: l.hash, ...(l.mustChange ? { mustChange: true } : {}) }));
     // Rule (DECISIONS 439): the new organisation starts with the same features switched on or off as the organisation that funds it, so it has the same pages to work with.
-    const fresh: OrgConfig = { ...defaultConfig(), orgName, orgKind: config.orgKind ?? "production", crm: { kind: "upload" }, logins, ...(config.features ? { features: config.features } : {}) };
+    const fresh: OrgConfig = { ...defaultConfig(), orgName, orgKind: config.orgKind ?? "production", crm: { kind: "upload" }, privileges: adminOnly(), logins, ...(config.features ? { features: config.features } : {}) };
     const made = withFunder(fresh, nameOf(config, c.org), b["currency"]);
     if ("error" in made) return json(400, { error: made.error });
     const r = addLink(links, { upOrg: c.org, partnerId: partner.id, downOrg: id, funderId: made.value.id }, c.name, at);

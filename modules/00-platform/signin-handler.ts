@@ -23,7 +23,7 @@ import { layersOf, orgPrivilegesApi, privilegesApi, withException } from "./priv
 import { linksApi, superOrgApi, switchSide } from "./super-handler.js";
 import { deleteOrgApi, linkedSandboxes } from "./org-delete-handler.js";
 import { worldApi } from "./world-handler.js";
-import { addedIdsOf } from "../30-privileges/role-sets.js";
+import { addedIdsOf, adminOnly } from "../30-privileges/role-sets.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { orgCode } from "../20-platform/org-code.js";
 
@@ -222,7 +222,7 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     if (pw.length < 12) return json(400, { error: "The first administrator's password needs at least 12 characters." });
     const first = addLogin([], { email: b["adminEmail"], name: b["adminName"], role: "admin", password: pw }, []);
     if ("error" in first) return json(400, { error: first.error });
-    await d.store.putConfig(id, { ...defaultConfig(), orgName: name, orgKind: kind, crm: { kind: "upload" }, logins: first.value.map((l) => ({ ...l, mustChange: true })) }); // the temporary password must be changed at the first sign-in (DECISIONS 338)
+    await d.store.putConfig(id, { ...defaultConfig(), orgName: name, orgKind: kind, crm: { kind: "upload" }, privileges: adminOnly(), logins: first.value.map((l) => ({ ...l, mustChange: true })) }); // the temporary password must be changed at the first sign-in (DECISIONS 338)
     await log(id, "platform-create-org", `Organisation made: ${name} (${kind})`);
     return json(200, { ok: true, orgs: await summaries() });
   }

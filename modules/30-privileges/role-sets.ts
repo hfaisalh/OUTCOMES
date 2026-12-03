@@ -12,6 +12,7 @@
  * - Rule: only a changed role is saved. A role nobody changed follows the layer below it, down to its built-in set.
  * - Rule: a saved set can only hold privileges of its own account type; anything else in it is ignored.
  * - Rule: an unknown or older role is read as each type already reads it: nothing for the organisation, Compliance manager for a funder, and Administrator for a partner account made before partner roles (partner-access.ts).
+ * - Rule (DECISIONS 454): only the Administrator is fixed. Every other organisation role belongs to the organisation: a standard one can be renamed, or removed once nobody holds it, in a layer (`renamed`, `hidden`). A new organisation starts with the Administrator only (`adminOnly`).
  * - Rule: an added role that no longer exists gives the least of its type (nothing, Viewer, Compliance manager), never the Administrator.
  */
 
@@ -28,6 +29,8 @@ export interface AddedRole { id: string; name: string }
 export interface SavedPrivileges {
   roles?: Partial<Record<AccountType, Record<string, string[]>>>;
   added?: Partial<Record<AccountType, AddedRole[]>>;
+  renamed?: Partial<Record<AccountType, Record<string, string>>>; // a standard role's own name in this layer, by role id (DECISIONS 454)
+  hidden?: Partial<Record<AccountType, string[]>>; // the standard roles this layer removed (DECISIONS 454)
   areas?: number; // how many areas of the work there were when the sets were saved. Absent: seven, before Donor communications left Setup (DECISIONS 453)
 }
 type Layer = SavedPrivileges | undefined;
@@ -40,7 +43,8 @@ export interface RoleSet {
   locked: boolean; // the Administrator: always everything
   changed: boolean; // differs from its usual set
   added: boolean; // not a built-in role
-  own: boolean; // added in the layer being edited, so it can be renamed and removed there
+  own: boolean; // added in the layer being edited
+  editable: boolean; // can be renamed and removed in the layer being edited: one added there, or a standard organisation role other than the Administrator (DECISIONS 454)
 }
 
 const ADMIN = "admin";
@@ -70,7 +74,10 @@ export function roleSetsOf(type: AccountType, ...layers: Layer[]): RoleSet[] {
     for (let i = upto - 1; i >= 0; i--) { const kept = L[i]?.roles?.[type]?.[id]; if (Array.isArray(kept)) return inOrder(type, isOlderSet(L[i]?.areas) ? fromSeven(kept) : kept); } // an older set holds for Donor communications what it held for Setup
     return start;
   };
-  const roles = builtIn(type).map((r) => ({ ...r, added: false, own: false }));
+  // Rule (DECISIONS 454): a standard role a layer removed is gone, and one a layer renamed carries the highest layer's name.
+  const hidden = new Set(L.flatMap((l) => l.hidden?.[type] ?? []));
+  const nameOf = (id: string, name: string): string => { for (let i = L.length - 1; i >= 0; i--) { const n = L[i]?.renamed?.[type]?.[id]; if (typeof n === "string" && n !== "") return n; } return name; };
+  const roles = builtIn(type).filter((r) => r.id === ADMIN || !hidden.has(r.id)).map((r) => ({ ...r, name: nameOf(r.id, r.name), added: false, own: false }));
   L.forEach((layer, i) => {
     for (const a of layer.added?.[type] ?? []) if (isAddedId(a?.id) && typeof a.name === "string" && !roles.some((r) => r.id === a.id)) roles.push({ id: a.id, name: a.name, usual: [], added: true, own: i === L.length - 1 });
   });
@@ -78,9 +85,15 @@ export function roleSetsOf(type: AccountType, ...layers: Layer[]): RoleSet[] {
     const locked = !r.added && r.id === ADMIN;
     const privileges = locked ? all : held(r.id, r.usual, L.length);
     const usual = locked ? all : r.own ? [] : held(r.id, r.usual, L.length - 1);
-    return { id: r.id, name: r.name, privileges, usual, locked, changed: !locked && !r.own && privileges.join("|") !== usual.join("|"), added: r.added, own: r.own };
+    return { id: r.id, name: r.name, privileges, usual, locked, changed: !locked && !r.own && privileges.join("|") !== usual.join("|"), added: r.added, own: r.own, editable: r.own || (!r.added && !locked && type === "organisation") };
   });
 }
+
+// --- A new organisation's roles ---
+// Rule (DECISIONS 454): the only role an organisation must have is its Administrator. The other standard roles are MWF's own job titles, so a new organisation starts without them and makes the roles it needs.
+export const STANDARD_ROLE_IDS: string[] = ROLES.filter((r) => r.id !== ADMIN && r.id !== "none").map((r) => r.id);
+export const adminOnly = (): SavedPrivileges => ({ hidden: { organisation: [...STANDARD_ROLE_IDS] } });
+export const standardName = (type: AccountType, id: string): string | undefined => builtIn(type).find((r) => r.id === id)?.name;
 
 // The role an account's saved value means: an added role that exists, else the older and unknown values as each type reads them.
 export function roleIdOf(type: AccountType, role: unknown, ...layers: Layer[]): string {

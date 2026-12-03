@@ -1317,7 +1317,7 @@ button.ru-tile{font:inherit;text-align:left;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.pv-chev{transition:none}}
 /* Roles: adding a role, and renaming or removing one that was added (DECISIONS 430) */
 .pv-add{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;background:var(--page)}.pv-add h3{font-size:13px;margin:0 0 8px}
-.pv-add-row,.pv-own{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.pv-add-row .wf-field,.pv-own .wf-field{margin:0;flex:1 1 220px;max-width:340px}.pv-add-row .actions{margin:0}
+.pv-add-what{margin:6px 0 0;font-size:13px;max-width:80ch}.pv-add-row,.pv-own{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.pv-add-row .wf-field,.pv-own .wf-field{margin:0;flex:1 1 220px;max-width:340px}.pv-add-row .actions{margin:0}
 .pv-own{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .pv-own .danger{border-color:#d23b3b;color:#b02a2a;background:none}.pv-own .danger:hover{background:rgba(210,59,59,.1)}
 .pv-tabs{padding:10px 16px}.pv-tabs .tabs{margin:0}

@@ -1897,3 +1897,25 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Nobody gains or loses anything by the split. A role, or one person's exception, saved while there were seven areas holds for Donor communications exactly what it held for Setup. It is brought up to date at its next change, and from then on the two are set separately. A saved set says how many areas it was written with (`areas` on the saved roles, `exAreas` on a person).
 - An older sign-in with the broad edit permission still reaches both; one with only the broad view permission reaches neither, as before.
 - Code: `modules/30-privileges/areas.ts` (`fromSeven`, `isOlderSet`), `role-sets.ts`, `actions.ts`, `exceptions.ts`, `app/menu.ts`.
+
+454. (02/12/26) Only the Administrator is a fixed role. Every other role belongs to the organisation (Faisal: the predefined roles are very specific; an organisation may not have them; the only role it has to have is the organisation administrator).
+- The Administrator always holds everything and cannot be changed, renamed or removed, so nobody can be locked out.
+- **A new organisation starts with the Administrator only.** Fulfilment manager, Gifts officer, Fulfilment agent and Dashboard viewer are MWF's own job titles, so they are no longer given to a new organisation (one made on the platform console, or a super partner's).
+- **Organisations that already exist keep their roles and the people who hold them.** Those roles are now ordinary: the organisation can rename one (its people keep it) or remove one once nobody holds it.
+- **A role is never set field by field.** It is the eight areas of the work, each None, View, Edit or Delete, plus the few switches beside them (Dashboard, Other sources, Settings and people, Approve).
+- **Adding a role:** name it in your own words, then choose where it starts from. The new role opens at once so what it holds can be checked and changed.
+
+| By what they do | By how much they may do |
+|---|---|
+| Programmes and delivery | Looks only |
+| Donor care | Dashboard only |
+| Beneficiary records and safeguarding | Start empty |
+| Finance and funders | Copy one of your roles |
+| Reports and communications | |
+| Data and systems | |
+
+- A starting point is only a shortcut: nothing is kept of it, and afterwards the role is simply what it holds.
+- Nothing sensitive is given by accident. No starting point gives Approve, Settings and people (which can make another administrator), or Delete. Only Programmes and delivery, and Beneficiary records and safeguarding, give sight of the Beneficiary register, where the children are. Looks only sees every area except that register.
+- Partners' and funders' roles are unchanged for now: their standard roles can have what they hold changed, and roles can be added, as before.
+- Not built: where a person works (which partners, projects or clusters they see) belongs on the person, not the role; and a "sees costs and prices" switch, which needs costs withheld on the server across about two dozen screens and is its own piece of work.
+- Code: `modules/30-privileges/role-sets.ts` (`adminOnly`, `renamed`, `hidden`, `editable`), `actions.ts`, `starters.ts`, `app/platform/privileges-page.ts`.

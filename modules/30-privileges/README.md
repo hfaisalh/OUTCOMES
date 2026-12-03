@@ -4,7 +4,7 @@
 
 **Words:** a **privilege** is one thing a person may be allowed to do, and it is always a permission the server checks. A **role** is a named set of privileges. An **account type** says whose person it is: the organisation's, a partner's or a funder's.
 
-**Inputs:** the saved layers, lowest first: the platform's (`privileges` in the platform's own saved setup, the standard roles of every organisation) and the organisation's own (`privileges` in its saved setup: its changes and the roles it added, DECISIONS 430). Each layer holds only the roles that were changed and the roles that were added. Also the requests of the Privileges tab of the platform console and of the Roles tab of Users.
+**Inputs:** the saved layers (each may also hold `renamed` and `hidden` for standard roles, DECISIONS 454), lowest first: the platform's (`privileges` in the platform's own saved setup, the standard roles of every organisation) and the organisation's own (`privileges` in its saved setup: its changes and the roles it added, DECISIONS 430). Each layer holds only the roles that were changed and the roles that were added. Also the requests of the Privileges tab of the platform console and of the Roles tab of Users.
 
 **Outputs:** the roles of a type with what each holds now (`roleSetsOf`), the permissions a person signs in with (`permsFor`, used by `modules/00-platform/logins.ts`), and the new saved changes after one change (`applyPrivilegeAction`).
 
@@ -14,7 +14,9 @@
 - A role can only hold privileges of its own account type.
 - What every account of a type always holds (a partner sees only its own partner's work, a funder only its own proposals) is not a privilege and cannot be switched.
 - Only a changed role is saved. A higher layer wins: an organisation's set replaces the platform's in that organisation only. A change reaches a person the next time they sign in.
-- Only a role added in a layer can be renamed or removed there, and never while people hold it. A missing added role is read as the least of its type, never the Administrator.
+- Only the Administrator is fixed (DECISIONS 454). Every other organisation role belongs to the organisation: a role added in a layer, or a standard organisation role, can be renamed or removed there, and never while people hold it. A partner's or a funder's standard role can only have what it holds changed. A missing added role is read as the least of its type, never the Administrator.
+- A new organisation starts with the Administrator only (`adminOnly` in `role-sets.ts`): the other standard roles are MWF's own job titles. Organisations that already exist keep theirs.
+- A new organisation role starts empty, from a starting point (`starters.ts`: by what the person does, or by how much they may do), or as a copy of a role that exists. A starting point is only a shortcut and never gives Approve, Settings and people, or Delete.
 
 **How to add a finer privilege:** add its check on the server (a new permission name where the action is handled), add one line to `PRIVILEGES` in `catalogue.ts` with its area, name and explanation, and add it to the built-in roles that should hold it. The screen draws it with no other change.
 
@@ -38,4 +40,5 @@
 | catalogue.ts | the list of privileges OUTCOMES knows (DECISIONS 428): for each account type (organisation, partner, funder) what a role can be allowed to do, the area of... |
 | exceptions.ts | one person's own exceptions to their role (DECISIONS 431) |
 | role-sets.ts | a role as a set of privileges (DECISIONS 428, 430) |
+| starters.ts | the starting points for a new organisation role (DECISIONS 454) |
 <!-- files:end -->

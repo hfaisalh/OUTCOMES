@@ -59,13 +59,31 @@ describe("the Privileges tab", () => {
   it("shows the server's refusal in words", () => {
     expect(privilegesHtml(ui({ error: "That role was not found." }))).toContain('role="alert">That role was not found.');
   });
-  it("offers to add a role, with a name and a role to start from", () => {
+  it("offers to add a role, with a name and a role to copy", () => {
     expect(privilegesHtml(ui())).toContain('data-priv="add-open"');
     const html = privilegesHtml(ui({ adding: true, type: "funder" }));
     expect(html).toContain("Add a funder role");
     expect(html).toContain('id="pv-new-name"');
-    expect(html).toContain('<option value="compliance">The privileges of Compliance manager</option>');
+    expect(html).toContain('<optgroup label="Copy one of your roles">');
+    expect(html).toMatch(/<option value="compliance" data-what="[^"]+">Compliance manager<\/option>/);
+    expect(html).not.toContain("By what they do"); // starting points are for organisation roles
     expect(html).not.toContain('data-priv="add-open"');
+  });
+  it("offers an organisation the starting points by what a person does and by how much they may do (DECISIONS 454)", () => {
+    const html = privilegesHtml(ui({ adding: true, type: "organisation" }));
+    for (const group of ["By what they do", "By how much they may do", "Copy one of your roles"]) expect(html).toContain(`<optgroup label="${group}">`);
+    for (const name of ["Programmes and delivery", "Donor care", "Beneficiary records and safeguarding", "Finance and funders", "Reports and communications", "Data and systems", "Looks only", "Dashboard only"]) expect(html).toContain(`>${name}</option>`);
+    expect(html).toContain('<option value="start:donor-care"');
+    expect(html).toContain(">Start empty</option>");
+    expect(html).not.toMatch(/<option value="admin"/); // the Administrator is never copied
+  });
+  it("lets an organisation rename and remove any of its roles but the Administrator, and tells one with only the Administrator what to do next (DECISIONS 454)", () => {
+    const open = (role: string, saved = {}) => privilegesHtml(ui({ scope: "org", type: "organisation", open: role, saved }));
+    expect(open("manager")).toContain('data-priv="remove" data-role="manager"');
+    expect(open("admin")).not.toContain('data-priv="remove"');
+    const only = open("", { hidden: { organisation: ["manager", "gifts", "agent", "viewer"] } });
+    expect(only).toContain("The Administrator is the only role an organisation must have.");
+    expect(open("")).not.toContain("is the only role an organisation must have");
   });
   it("lets a role added here be renamed and removed, and never a standard one", () => {
     const saved = { added: { funder: [{ id: "p-board", name: "Board member" }] } };
