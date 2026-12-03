@@ -85,13 +85,14 @@ describe("the Privileges tab", () => {
     expect(only).toContain("The Administrator is the only role an organisation must have.");
     expect(open("")).not.toContain("is the only role an organisation must have");
   });
-  it("lets a role added here be renamed and removed, and never a standard one", () => {
+  it("lets a role added here and a standard role be renamed and removed, and never the Administrator", () => {
     const saved = { added: { funder: [{ id: "p-board", name: "Board member" }] } };
     const html = privilegesHtml(ui({ type: "funder", open: "p-board", saved }));
     expect(html).toContain('<span class="pill blue">Added here</span>');
     expect(html).toContain('id="pv-rename" value="Board member"');
     expect(html).toContain('data-priv="remove" data-role="p-board"');
-    expect(privilegesHtml(ui({ type: "funder", open: "manager", saved }))).not.toContain('data-priv="remove"');
+    expect(privilegesHtml(ui({ type: "funder", open: "manager", saved }))).toContain('data-priv="remove" data-role="manager"'); // a standard role can be removed too (DECISIONS 455)
+    expect(privilegesHtml(ui({ type: "funder", open: "admin", saved }))).not.toContain('data-priv="remove"');
   });
   it("shows an organisation its own roles over the platform's: a standard added role is set but not removed there", () => {
     const below = { added: { funder: [{ id: "p-board", name: "Board member" }] }, roles: { funder: { manager: [] } } };

@@ -8,7 +8,7 @@
  * - Rule: the Administrator of each type cannot be changed (role-sets.ts).
  * - Rule: a role can only be given a privilege of its own account type.
  * - Rule: a role put back to exactly its usual set is no longer kept as changed.
- * - Rule (DECISIONS 454): a role added in this layer can be renamed or removed here, and so can a standard organisation role other than the Administrator. A partner's or a funder's standard role can only have what it holds changed.
+ * - Rule (DECISIONS 454, 455): a role added in this layer can be renamed or removed here, and so can any standard role other than the Administrator, of the organisation, a partner or a funder. A role added in the layer below can only have what it holds changed.
  * - Rule (DECISIONS 454): a new role starts empty, from one of the starting points (starters.ts), or as a copy of a role that exists.
  * - Rule: a role that people hold cannot be removed. They are given another role first, so nobody is left with less than was meant.
  * - Rule: a role's name is used once in its account type, so two roles are never confused.
@@ -91,7 +91,7 @@ export function applyPrivilegeAction(saved: SavedPrivileges | undefined, raw: Re
   if (role.locked) return { error: "The Administrator always holds every privilege, so nobody can be locked out." };
   const label = `${typeName(type)}, ${role.name}`;
 
-  // --- Rename or remove a role: one added here, or a standard organisation role (DECISIONS 454) ---
+  // --- Rename or remove a role: one added here, or a standard role other than the Administrator (DECISIONS 454, 455) ---
   if (raw["op"] === "rename" || raw["op"] === "remove") {
     if (!role.editable) return { error: "This role can only have what it holds changed." };
     if (raw["op"] === "rename") {

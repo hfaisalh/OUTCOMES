@@ -12,7 +12,7 @@
  * - Rule: only a changed role is saved. A role nobody changed follows the layer below it, down to its built-in set.
  * - Rule: a saved set can only hold privileges of its own account type; anything else in it is ignored.
  * - Rule: an unknown or older role is read as each type already reads it: nothing for the organisation, Compliance manager for a funder, and Administrator for a partner account made before partner roles (partner-access.ts).
- * - Rule (DECISIONS 454): only the Administrator is fixed. Every other organisation role belongs to the organisation: a standard one can be renamed, or removed once nobody holds it, in a layer (`renamed`, `hidden`). A new organisation starts with the Administrator only (`adminOnly`).
+ * - Rule (DECISIONS 454, 455): only the Administrator of each type is fixed. Every other role, of the organisation, a partner or a funder, belongs to the organisation: a standard one can be renamed, or removed once nobody holds it, in a layer (`renamed`, `hidden`). A new organisation starts with the Administrator only (`adminOnly`).
  * - Rule: an added role that no longer exists gives the least of its type (nothing, Viewer, Compliance manager), never the Administrator.
  */
 
@@ -44,7 +44,7 @@ export interface RoleSet {
   changed: boolean; // differs from its usual set
   added: boolean; // not a built-in role
   own: boolean; // added in the layer being edited
-  editable: boolean; // can be renamed and removed in the layer being edited: one added there, or a standard organisation role other than the Administrator (DECISIONS 454)
+  editable: boolean; // can be renamed and removed in the layer being edited: one added there, or any standard role other than the Administrator (DECISIONS 454, 455)
 }
 
 const ADMIN = "admin";
@@ -85,7 +85,7 @@ export function roleSetsOf(type: AccountType, ...layers: Layer[]): RoleSet[] {
     const locked = !r.added && r.id === ADMIN;
     const privileges = locked ? all : held(r.id, r.usual, L.length);
     const usual = locked ? all : r.own ? [] : held(r.id, r.usual, L.length - 1);
-    return { id: r.id, name: r.name, privileges, usual, locked, changed: !locked && !r.own && privileges.join("|") !== usual.join("|"), added: r.added, own: r.own, editable: r.own || (!r.added && !locked && type === "organisation") };
+    return { id: r.id, name: r.name, privileges, usual, locked, changed: !locked && !r.own && privileges.join("|") !== usual.join("|"), added: r.added, own: r.own, editable: r.own || (!r.added && !locked) };
   });
 }
 

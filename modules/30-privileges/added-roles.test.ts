@@ -59,9 +59,13 @@ describe("renaming and removing a role", () => {
     expect(act(saved, { op: "remove", type: "partner", role: "o-auditor" }, ORG)).toEqual({});
     expect(refusal(saved, { op: "remove", type: "partner", role: "o-auditor" }, { ...ORG, holders: () => 2 })).toBe("2 people hold this role. Give them another role first.");
   });
-  it("never renames or removes a partner's or a funder's built-in role, and has no usual set for an added one", () => {
-    expect(refusal(saved, { op: "remove", type: "partner", role: "viewer" }, ORG)).toBe("This role can only have what it holds changed.");
-    expect(refusal(saved, { op: "rename", type: "partner", role: "field", name: "Worker" }, ORG)).toBe("This role can only have what it holds changed.");
+  it("renames and removes a partner's or a funder's standard role too, never its Administrator, and has no usual set for an added one (DECISIONS 455)", () => {
+    expect(act(saved, { op: "rename", type: "partner", role: "field", name: "Worker" }, ORG).renamed).toEqual({ partner: { field: "Worker" } });
+    const gone = act(saved, { op: "remove", type: "partner", role: "viewer" }, ORG);
+    expect(gone.hidden).toEqual({ partner: ["viewer"] });
+    expect(permsFor("partner", "viewer", gone)).toEqual(partnerPermsFor("viewer")); // a person left on it still sees their partner's work and changes nothing
+    expect(refusal(saved, { op: "remove", type: "partner", role: "admin" }, ORG)).toBe("The Administrator always holds every privilege, so nobody can be locked out.");
+    expect(refusal(saved, { op: "remove", type: "funder", role: "manager" }, { ...ORG, holders: () => 1 })).toBe("1 person holds this role. Give them another role first.");
     expect(refusal(saved, { op: "reset", type: "partner", role: "o-auditor" }, ORG)).toBe("A role added here has no usual set to go back to.");
   });
   it("reads a removed role as the least of its type, never the Administrator", () => {

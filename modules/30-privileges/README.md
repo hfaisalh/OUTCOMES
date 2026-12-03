@@ -14,7 +14,7 @@
 - A role can only hold privileges of its own account type.
 - What every account of a type always holds (a partner sees only its own partner's work, a funder only its own proposals) is not a privilege and cannot be switched.
 - Only a changed role is saved. A higher layer wins: an organisation's set replaces the platform's in that organisation only. A change reaches a person the next time they sign in.
-- Only the Administrator is fixed (DECISIONS 454). Every other organisation role belongs to the organisation: a role added in a layer, or a standard organisation role, can be renamed or removed there, and never while people hold it. A partner's or a funder's standard role can only have what it holds changed. A missing added role is read as the least of its type, never the Administrator.
+- Only the Administrator is fixed (DECISIONS 454). Every other organisation role belongs to the organisation: a role added in a layer, or any standard role but the Administrator (the organisation's, a partner's or a funder's, DECISIONS 455), can be renamed or removed there, and never while people hold it. A missing added role is read as the least of its type, never the Administrator.
 - A new organisation starts with the Administrator only (`adminOnly` in `role-sets.ts`): the other standard roles are MWF's own job titles. Organisations that already exist keep theirs.
 - A new organisation role starts empty, from a starting point (`starters.ts`: by what the person does, or by how much they may do), or as a copy of a role that exists. A starting point is only a shortcut and never gives Approve, Settings and people, or Delete.
 

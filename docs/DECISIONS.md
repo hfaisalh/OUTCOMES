@@ -1916,6 +1916,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 
 - A starting point is only a shortcut: nothing is kept of it, and afterwards the role is simply what it holds.
 - Nothing sensitive is given by accident. No starting point gives Approve, Settings and people (which can make another administrator), or Delete. Only Programmes and delivery, and Beneficiary records and safeguarding, give sight of the Beneficiary register, where the children are. Looks only sees every area except that register.
-- Partners' and funders' roles are unchanged for now: their standard roles can have what they hold changed, and roles can be added, as before.
+- Partners' and funders' standard roles can be renamed and removed in the same way (decision 455).
 - Not built: where a person works (which partners, projects or clusters they see) belongs on the person, not the role; and a "sees costs and prices" switch, which needs costs withheld on the server across about two dozen screens and is its own piece of work.
 - Code: `modules/30-privileges/role-sets.ts` (`adminOnly`, `renamed`, `hidden`, `editable`), `actions.ts`, `starters.ts`, `app/platform/privileges-page.ts`.
+
+455. (03/12/26) A partner's and a funder's standard roles can be renamed and removed too (Faisal: do what is not built). This completes decision 454.
+- Only the Administrator of each account type is fixed. Every other standard role, of the organisation, a partner or a funder, can be renamed, or removed once nobody holds it.
+- A person left on a removed partner or funder role still sees their own partner's or funder's work and changes nothing, the same as the least role of that type.
+- New organisations still start with the standard partner and funder roles, since those are general (Administrator, Field officer, Viewer; Administrator, Programmes manager, Manager, Compliance manager). Only the organisation's own staff roles start with the Administrator alone.
