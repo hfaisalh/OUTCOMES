@@ -21,12 +21,12 @@ export const TOTALS_NOTE = "The totals leave sandboxes out. Counts and dates onl
 export function platformTilesHtml(orgs: PlatformOrg[]): string {
   const withM = orgs.filter((o): o is PlatformOrg & { metrics: OrgMetrics } => o.metrics !== undefined);
   if (withM.length === 0) return "";
-  const live = withM.filter((o) => o.kind !== "test");
+  const live = withM.filter((o) => o.kind === "production"); // Rule (DECISIONS 469): the totals count Live organisations only, not a Stage or a Sandbox
   const t = totalsOf(live.map((o) => o.metrics));
   // Rule (DECISIONS 432): a tile is a number and one or two words; what it counts, and its detail, show on hover or keyboard focus and are read out by a screen reader.
   const tile = (value: string, label: string, sub: string) => `<div class="pfd-tile" tabindex="0" title="${esc(sub)}"><b>${value}</b><span>${esc(label)}</span><span class="sr-only">${esc(sub)}</span></div>`;
   const boxes = withM.length - live.length;
-  return `<div class="pfd-tiles">${tile(n(live.length), "Organisations", `Live organisations. ${boxes} sandbox${boxes === 1 ? "" : "es"} not counted`)}${tile(n(t.gifts), "Gifts", `Gifts to fulfil, ${n(t.recurring)} of them recurring plans`)}${tile(pct(t.assigned, t.gifts), "Assigned", `Assigned to a partner: ${n(t.assigned)} of ${n(t.gifts)} gifts`)}${tile(pct(t.complete, t.gifts), "Complete", `${n(t.complete)} gifts complete`)}${tile(n(t.activePartners), "Partners", `Active partners, ${n(t.partners)} in all`)}${tile(n(t.served), "Beneficiaries", "Beneficiaries on the registers")}${tile(n(t.proposals), "Proposals", `Proposals, from ${n(t.funders)} funders`)}${tile(n(t.people.organisation + t.people.partner + t.people.funder), "People", `People who sign in: ${n(t.people.organisation)} staff, ${n(t.people.partner)} partner, ${n(t.people.funder)} funder`)}</div>`;
+  return `<div class="pfd-tiles">${tile(n(live.length), "Organisations", `Live organisations. ${boxes} in Stage or Sandbox not counted`)}${tile(n(t.gifts), "Gifts", `Gifts to fulfil, ${n(t.recurring)} of them recurring plans`)}${tile(pct(t.assigned, t.gifts), "Assigned", `Assigned to a partner: ${n(t.assigned)} of ${n(t.gifts)} gifts`)}${tile(pct(t.complete, t.gifts), "Complete", `${n(t.complete)} gifts complete`)}${tile(n(t.activePartners), "Partners", `Active partners, ${n(t.partners)} in all`)}${tile(n(t.served), "Beneficiaries", "Beneficiaries on the registers")}${tile(n(t.proposals), "Proposals", `Proposals, from ${n(t.funders)} funders`)}${tile(n(t.people.organisation + t.people.partner + t.people.funder), "People", `People who sign in: ${n(t.people.organisation)} staff, ${n(t.people.partner)} partner, ${n(t.people.funder)} funder`)}</div>`;
 }
 
 // --- One organisation's figures, as the cells of its row ---

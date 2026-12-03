@@ -28,6 +28,7 @@ import { renewedSessionCookie } from "../modules/00-platform/session-renew.js";
 import { mockFeed } from "../modules/01d-mock-crm/mock-crm.js";
 import { pgStore } from "../modules/00-platform/pg-store.js";
 import { unseal } from "../modules/00-platform/secret-box.js";
+import { sendsOut } from "../modules/20-platform/org-kinds.js";
 import { memoryStore, type OrgConfig, type Store } from "../modules/00-platform/store.js";
 
 // One store per running function. The memory store is only for trying things out.
@@ -58,7 +59,8 @@ function connector(config: OrgConfig): ReturnType<Deps["connector"]> {
   const reportToken = config.crm.reportTokenSealed ? unseal(config.crm.reportTokenSealed, keysSecret()) : config.crm.reportTokenEnv ? process.env[config.crm.reportTokenEnv] ?? "" : "";
   const f = fetch as unknown as Parameters<typeof apiReader>[1];
   // Rule (DECISIONS 467): reading and reporting back use two different keys. With no report-back key, nothing is sent back and nothing fails.
-  const reporter: CrmReporter = reportToken === "" ? { send: async () => undefined } : apiReporter({ baseUrl: config.crm.baseUrl, token: reportToken }, f);
+  // Rule (DECISIONS 469): nothing leaves a Stage, so it never reports back to its CRM.
+  const reporter: CrmReporter = reportToken === "" || !sendsOut(config.orgKind) ? { send: async () => undefined } : apiReporter({ baseUrl: config.crm.baseUrl, token: reportToken }, f);
   if (token === "") {
     const fail = () => Promise.reject(new ConnectorError("The CRM access token is not set on the server."));
     return { reader: { readFeed: fail }, reporter, test: async () => ({ ok: false, checks: [{ name: "The read key is saved", ok: false, detail: "No read key is saved, or it could not be unlocked. Type it on the card again and save." }] }) };

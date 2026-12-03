@@ -90,7 +90,8 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | SL8 | A role of its own for the in-built assistant | Small | Agreed. Built with the assistant |
 | SL10 | A person may hold two roles at once | Small | Agreed 03/12/26, not built |
 | SL9 | One narrow key for each connected system | Small | Agreed. Built when the CRM or Salesforce connects |
-| ENV1 | Three states for an organisation: Sandbox (invented data only, never promoted), Stage (real data and setup, tried out) and Live, with Make this stage live so the setup is carried over and not rebuilt. The sandbox's invented data and scenarios are kept up to date with each new feature | Large, design first | Asked for by Faisal 03/12/26. Today there are two kinds, Production and Sandbox (DECISIONS 447), and MWF Rehearsal stands in for a stage |
+| ENV1 | Three states for an organisation: Sandbox (invented data, never promoted), Stage (real data and setup, nothing sent out) and Live, with Make this stage live keeping the setup and records in place (DECISIONS 469) | Medium | Done 03/12/26 |
+| ENV2 | Keep the sandbox's invented data and scenarios up to date with each new feature (rep-held gifts, Direct Debit references, an unknown benefit, a CRM connection to try); going live with the setup only; copying a Stage's setup to another organisation | Medium, in steps | Asked for by Faisal 03/12/26. Not built |
 | UP1 | Salesforce upload: an unknown benefit is asked about and remembered, the second file is optional; Direct Debit plans are read from the reference (DECISIONS 465) | Medium | Done 03/12/26 |
 | UP2 | Salesforce upload: lines not loaded shown in tabs by reason, with what to do for each (DECISIONS 465) | Small | Done 03/12/26 |
 | UP4 | The remaining browser "are you sure" boxes become questions inside the page, as on the Salesforce upload (DECISIONS 466) | Small | Salesforce upload done 03/12/26. Nine other places not done |

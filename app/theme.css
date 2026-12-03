@@ -859,6 +859,7 @@ textarea{font:inherit}
 @media (prefers-reduced-motion:reduce){.dr,.sg-tab,.sg-step{transition:none;animation:none}}
 .sg-rail .sg-tab.on,.sg-rail .sg-tab.on .sg-t{color:var(--text)}
 .badge-test{background:#e34948!important;color:#fff!important;font-weight:700}
+.badge-stage{background:#b45f06!important;color:#fff!important;font-weight:700}.pill.stage{background:rgba(180,95,6,.14);color:#8a4a04}.pf-golive{margin:16px 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px} /* the Stage state (DECISIONS 469) */
 .signin-ver{margin:14px 0 0;font-size:12px;text-align:center}
 
 /* --- The platform console (DECISIONS 336) --- */

@@ -13,7 +13,7 @@ describe("the platform console", () => {
     expect(html).toContain('<span class="pill review">Sandbox</span>');
     expect(html).toContain("Last CRM pick-up");
     expect(html.match(/<table/g)?.length).toBe(1); // one table of organisations, figures and all (decision 441)
-    expect(html).toContain('<span class="pill ready">Production</span>');
+    expect(html).toContain('<span class="pill ready">Live</span>'); // the three states are Sandbox, Stage and Live (DECISIONS 469)
     expect(html).toContain('data-plat="details" data-org="alpha"');
     expect(html).toContain('data-action="switch-org" data-org="beta-test"');
     expect(html).toContain("shows no gifts, beneficiaries or donors");
@@ -30,7 +30,7 @@ describe("the platform console", () => {
     expect(html).toContain('data-plat-feature="alpha|home"');
     expect(html).toMatch(/checked[^>]*data-plat-feature="alpha\|home"/);
     expect(html).toContain('id="plat-dkind"');
-    expect(html).toContain("Sample data can only be loaded in a sandbox.");
+    expect(html).toContain("Live: real data, in use. It can be moved back to Stage."); // the kind is explained in words (DECISIONS 469)
     expect(html).not.toMatch(/hash/i);
   });
   it("shows the platform administrators and the platform's own activity", () => {
@@ -85,7 +85,7 @@ describe("the invitation for a new organisation's administrator (decision 377)",
     expect(sandbox).toContain('id="plat-del-linked" checked');
     expect(sandbox).toContain("Test world 1: Sample Care Partners (super partner)");
     const live = platformPage(loaded({ orgs: [org()], detail: { id: "alpha", loaded: true, people: [] } }));
-    expect(live).toContain("A production organisation cannot be deleted here.");
+    expect(live).toContain("A Live organisation holds real data, so it cannot be deleted here.");
     expect(live).not.toContain('data-plat="delete"');
   });
   it("shows each organisation's figures in the same row as its buttons, and its last automatic run in its details (decision 441)", () => {
@@ -120,7 +120,8 @@ describe("the kind filter on the Organisations list (decision 447)", () => {
   it("shows all, with the count of each kind on its button", () => {
     const html = platformPage({ ...noPlatformUi(), loaded: true, orgs });
     expect(rows(html)).toBe(3);
-    expect(html).toContain('data-kind="production">Production <span class="muted">1</span>');
+    expect(html).toContain('data-kind="production">Live <span class="muted">1</span>');
+    expect(html).toContain('data-kind="stage">Stage <span class="muted">0</span>'); // a third state (DECISIONS 469)
     expect(html).toContain('data-kind="test">Sandbox <span class="muted">2</span>');
   });
   it("shows production only, or sandboxes only", () => {
@@ -140,5 +141,32 @@ describe("the short code stays out of sight (decision 448)", () => {
     const open = platformPage({ ...noPlatformUi(), loaded: true, orgs: [org] as never, detail: { id: "awt", loaded: true, people: [] } });
     expect(open).toContain("Type <b>DELETE</b> to confirm");
     expect(open).toContain("Organisation code: <b>awt</b>"); // kept in the details only, for linking a super partner
+  });
+});
+
+describe("the three states of an organisation (decision 469)", () => {
+  const stage = org({ id: "alpha", kind: "stage" });
+  it("marks a Stage in the list and offers it in the filter", () => {
+    const html = platformPage(loaded({ orgs: [stage] }));
+    expect(html).toContain('<span class="pill stage">Stage</span>');
+    expect(html).toContain('data-kind="stage">Stage <span class="muted">1</span>');
+  });
+  it("offers Make this stage live in a Stage's details, asks first, and only the Yes button does it", () => {
+    const open = platformPage(loaded({ orgs: [stage], detail: { id: "alpha", loaded: true, people: [] } }));
+    expect(open).toContain('data-plat="go-live"');
+    expect(open).not.toContain('data-plat="go-live-yes"');
+    const asking = platformPage(loaded({ orgs: [stage], detail: { id: "alpha", loaded: true, people: [], goLive: true } }));
+    expect(asking).toContain('data-plat="go-live-yes"');
+    expect(asking).toContain("with everything in it?");
+  });
+  it("never offers a sandbox another kind, or a Stage the Live kind in its list", () => {
+    const sandbox = platformPage(loaded({ orgs: [org({ id: "alpha", kind: "test" })], detail: { id: "alpha", loaded: true, people: [] } }));
+    expect(sandbox.match(/<select id="plat-dkind">(.*?)<\/select>/s)?.[1]).not.toMatch(/Stage|Live/);
+    expect(sandbox).not.toContain('data-plat="go-live"');
+    const st = platformPage(loaded({ orgs: [stage], detail: { id: "alpha", loaded: true, people: [] } }));
+    expect(st.match(/<select id="plat-dkind">(.*?)<\/select>/s)?.[1]).not.toContain("Live");
+  });
+  it("starts a new organisation as a Stage unless another kind is chosen", () => {
+    expect(platformPage(loaded({ orgs: [], creating: true } as never))).toMatch(/<option value="stage" selected>Stage/);
   });
 });

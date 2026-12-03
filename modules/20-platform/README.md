@@ -24,5 +24,6 @@
 |---|---|
 | features.ts | the feature switches of each organisation (DECISIONS 332) |
 | org-code.ts | makes the short code of a new organisation from its name (DECISIONS 448) |
+| org-kinds.ts | the three states an organisation can be in (DECISIONS 469), and which moves between them are allowed |
 | org-metrics.ts | the figures of one organisation for the OUTCOMES administrator's dashboard (DECISIONS 423): its gifts, how many are assigned and complete, its partners,... |
 <!-- files:end -->

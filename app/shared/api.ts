@@ -45,7 +45,7 @@ export interface Me {
   partners?: { id: string; name: string }[]; // the partners a person who may change settings can look at the app as (DECISIONS 255)
   platform?: boolean; // true for a platform administrator (DECISIONS 333)
   orgs?: string[]; // the organisations a platform administrator may switch to
-  orgKind?: "production" | "test"; // a test organisation is marked (DECISIONS 336)
+  orgKind?: "production" | "stage" | "test"; // Live, Stage or Sandbox (DECISIONS 469). Earlier note: a test organisation is marked (DECISIONS 336)
   orgName?: string;
   otherSide?: string; // the other view this person can switch to, in words: a super partner's people have the partner's view and their own organisation (DECISIONS 437)
   canReturn?: boolean; // true while a staff person is looking at the app as a partner
@@ -108,14 +108,14 @@ export type FunderScreen = import("../../modules/29-proposals/funder-view").Fund
 export const loadFunder = () => call<FunderScreen>("/api/outcomes");
 export const funderAnswer = (body: Record<string, unknown>) => call<FunderScreen>("/api/outcomes", { method: "POST", body });
 // Switch between the staff view and a partner's view, for testing (DECISIONS 255). An empty id goes back to staff.
-export interface PlatformOrg { linked?: { id: string; name: string }[]; id: string; name: string; kind: "production" | "test"; gifts: number; users: number; partners: number; features: Record<string, boolean>; lastPickup: string; lastRun: string; metrics?: import("../../modules/20-platform/org-metrics").OrgMetrics }
+export interface PlatformOrg { linked?: { id: string; name: string }[]; id: string; name: string; kind: "production" | "stage" | "test"; gifts: number; users: number; partners: number; features: Record<string, boolean>; lastPickup: string; lastRun: string; metrics?: import("../../modules/20-platform/org-metrics").OrgMetrics }
 export interface PlatformLogEntry { at: string; by: string; action: string; org: string; note: string }
 const platformCall = <T>(body: Record<string, unknown>) => call<T>("/api/owner-login", { method: "POST", body });
 export const platformOrgs = () => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-orgs" });
 export const platformLog = () => platformCall<{ log: PlatformLogEntry[] }>({ action: "platform-log" });
 export const platformAdmins = () => platformCall<{ admins: { email: string; name: string }[] }>({ action: "platform-admins" });
 export const platformPeople = (org: string) => platformCall<{ people: { email: string; name: string; role: string }[] }>({ action: "platform-people", org });
-export const platformUpdateOrg = (org: string, name: string, kind: string) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-update-org", org, name, kind });
+export const platformUpdateOrg = (org: string, name: string, kind: string, makeLive = false) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-update-org", org, name, kind, ...(makeLive ? { makeLive: true } : {}) }); // makeLive: the deliberate step that turns a Stage into Live (DECISIONS 469)
 export const platformCreateOrg = (body: Record<string, unknown>) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-create-org", ...body });
 // The Privileges tab (DECISIONS 428): the roles whose privileges were changed, and one change to a role.
 export const platformPrivileges = () => platformCall<{ saved: SavedPrivileges }>({ action: "platform-privileges" });

@@ -35,7 +35,7 @@ describe("an organisation's figures", () => {
 describe("the dashboard", () => {
   it("leaves sandboxes out of the totals and says so, on tiles of one or two words (decisions 432, 441)", () => {
     const html = platformTilesHtml([{ id: "a", name: "Live Org", kind: "production", metrics: m } as never, { id: "b", name: "Test Org", kind: "test", metrics: m } as never]);
-    expect(html).toContain("1 sandbox not counted");
+    expect(html).toContain("1 in Stage or Sandbox not counted"); // a Stage is not live either (DECISIONS 469)
     expect(html).toMatch(/title="Gifts to fulfil, [^"]*"><b>2<\/b><span>Gifts<\/span>/);
     expect(html).not.toContain("<table"); // the organisations themselves are one table, on the page
   });

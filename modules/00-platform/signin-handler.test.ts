@@ -280,16 +280,22 @@ describe("the platform administrator signs in on the same screen (decision 333)"
       expect((await d.store.listChanges("mwf", 10)).some((x) => x.action === "platform-feature")).toBe(true);
       expect((await handleSignIn(by(pf, { action: "platform-feature", org: "mwf", id: "invented", on: true }), d)).status).toBe(400);
     });
-    it("shows one organisation's people without any password or hash, renames it, marks it test, and keeps a platform log", async () => {
+    it("shows one organisation's people without any password or hash, renames it, moves it between Stage and Live by the rules, and keeps a platform log", async () => {
       await d.store.putConfig("beta", { ...defaultConfig(), logins: [{ email: "b@beta.org", name: "Bea", role: "manager", hash: "scrypt$secret$secret" }] } as never);
       const pf = await pfCookie();
       const people = await handleSignIn(by(pf, { action: "platform-people", org: "beta" }), d);
       expect((people.body as { people: unknown[] }).people).toEqual([{ email: "b@beta.org", name: "Bea", role: "manager" }]);
       expect(JSON.stringify(people.body)).not.toContain("secret");
       expect((await handleSignIn(by(pf, { action: "platform-people", org: "_platform" }), d)).status).toBe(400);
-      const upd = await handleSignIn(by(pf, { action: "platform-update-org", org: "beta", name: "  Beta   Trust ", kind: "test" }), d);
-      expect((upd.body as { orgs: { id: string; name: string; kind: string }[] }).orgs.find((o) => o.id === "beta")).toMatchObject({ name: "Beta Trust", kind: "test" });
-      expect((await handleSignIn(by(pf, { action: "platform-update-org", org: "beta", name: "  ", kind: "test" }), d)).status).toBe(400);
+      // Rule (DECISIONS 469): a Live organisation may be moved to Stage, never to Sandbox; a Stage goes live only by the deliberate step.
+      expect((await handleSignIn(by(pf, { action: "platform-update-org", org: "beta", name: "Beta Trust", kind: "test" }), d)).status).toBe(400);
+      const upd = await handleSignIn(by(pf, { action: "platform-update-org", org: "beta", name: "  Beta   Trust ", kind: "stage" }), d);
+      expect((upd.body as { orgs: { id: string; name: string; kind: string }[] }).orgs.find((o) => o.id === "beta")).toMatchObject({ name: "Beta Trust", kind: "stage" });
+      expect((await handleSignIn(by(pf, { action: "platform-update-org", org: "beta", name: "Beta Trust", kind: "production" }), d)).status).toBe(400);
+      const live = await handleSignIn(by(pf, { action: "platform-update-org", org: "beta", name: "Beta Trust", kind: "production", makeLive: true }), d);
+      expect((live.body as { orgs: { id: string; kind: string }[] }).orgs.find((o) => o.id === "beta")).toMatchObject({ kind: "production" });
+      await handleSignIn(by(pf, { action: "platform-update-org", org: "beta", name: "Beta Trust", kind: "stage" }), d);
+      expect((await handleSignIn(by(pf, { action: "platform-update-org", org: "beta", name: "  ", kind: "stage" }), d)).status).toBe(400);
       const log = (await handleSignIn(by(pf, { action: "platform-log" }), d)).body as { log: { by: string; note: string }[] };
       expect(log.log[0]).toMatchObject({ by: "Pat Platform (platform)" });
       expect(log.log.some((e) => e.note.includes("beta:"))).toBe(true);

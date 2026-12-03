@@ -51,7 +51,13 @@ document.addEventListener("click", (e) => {
       platformUi.worldBusy = false; shell.draw();
     })();
   }
-  else if (what === "kind") { const k = b.dataset.kind; platformUi.kind = k === "production" || k === "test" ? k : "all"; shell.draw(); }
+  else if (what === "kind") { const k = b.dataset.kind; platformUi.kind = k === "production" || k === "stage" || k === "test" ? k : "all"; shell.draw(); }
+  // Rule (DECISIONS 469): making a Stage live asks in the panel first; only Yes does it, and it keeps everything the Stage holds.
+  else if (what === "go-live" || what === "go-live-no") { if (platformUi.detail) platformUi.detail.goLive = what === "go-live"; shell.draw(); }
+  else if (what === "go-live-yes") {
+    const id = b.dataset.org ?? "", org = platformUi.orgs.find((o) => o.id === id);
+    void platformUpdateOrg(id, org?.name ?? "", "production", true).then(async (r) => { platformUi.orgs = r.orgs; if (platformUi.detail) platformUi.detail.goLive = false; platformUi.message = `${org?.name ?? "The organisation"} is now live.`; platformUi.error = ""; platformUi.log = (await platformLog()).log; shell.draw(); }).catch(fail);
+  }
   else if (what === "new") { platformUi.invite = null; platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
   else if (what === "cancel") { platformUi.creating = false; shell.draw(); }
   else if (what === "close") { platformUi.detail = null; shell.draw(); }

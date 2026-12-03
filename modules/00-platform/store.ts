@@ -48,7 +48,7 @@ export interface OrgConfig {
   kindFeatures?: Record<string, unknown>; // the features of each kind a person has changed, by kind id. Absent: the defaults (DECISIONS 146)
   orgName?: string; // the organisation's display name, set when it is made in the platform console (DECISIONS 336)
   orgProfile?: import("../32-org-profile/profile.js").OrgProfile; // the organisation's own details: legal name, country, currency, logo, donor care contact (DECISIONS 452)
-  orgKind?: "production" | "test"; // a test organisation is marked, so its screens say so and sample data may be loaded only there
+  orgKind?: "production" | "stage" | "test"; // Live, Stage or Sandbox (DECISIONS 469, modules/20-platform/org-kinds.ts). Earlier note: a test organisation is marked, so its screens say so and sample data may be loaded only there
   features?: Record<string, boolean>; // the feature switches of this organisation (DECISIONS 332). Absent: each feature's default
   autoRules?: Partial<import("../18-automation/rules.js").AutoRules>; // what the automatic work does and when it reminds (DECISIONS 326). Absent: the defaults
   partnerMessages?: import("../18-automation/messages.js").PartnerMessage[]; // the partners' inboxes

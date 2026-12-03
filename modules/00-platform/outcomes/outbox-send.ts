@@ -12,6 +12,7 @@
  * - Rule (privacy): no address, password or message text is written to the change log or the answer; only counts.
  */
 
+import { sendsOut } from "../../20-platform/org-kinds.js";
 import { forgetPasswords } from "../../25-report-page/links.js";
 import { markStatus } from "../../23-outbox/outbox.js";
 import { applyOutboxRequest } from "../../23-outbox/request.js";
@@ -61,6 +62,8 @@ export async function emailTest(c: OutCtx): Promise<HttpResponse> {
 export async function outboxSend(c: OutCtx): Promise<HttpResponse> {
   const { d, config, S, b, a, at, fail, save, reply } = c;
   if (!featureOn(config.features, "outbox")) return fail("The communications outbox is not switched on for this organisation.");
+  // Rule (DECISIONS 469): nothing leaves a Stage. It holds real donors and is not live yet.
+  if (!sendsOut(config.orgKind)) return fail("This organisation is a Stage, so nothing is sent to donors. Messages wait here until it is made live.");
   if (b["confirm"] !== true) return fail("Press Send twice to confirm: this emails donors.");
   const mailer = d.mailer?.(config);
   if (!mailer) return fail("Sending is not ready: switch it on, fill in the server and user name, and put the password on the host under the setting name shown.");

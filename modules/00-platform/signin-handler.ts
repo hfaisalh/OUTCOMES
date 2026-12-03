@@ -6,6 +6,7 @@
  * Rules: an account signs in only to the organisation that holds it. A wrong email and a wrong password give the same answer. A plain form post gets redirects, a script gets JSON.
  */
 
+import { kindLabel, kindMove, kindOf } from "../20-platform/org-kinds.js";
 import { orgMetrics } from "../20-platform/org-metrics.js";
 import { partnerPermsFor } from "../13-partner-portal/partner-access.js";
 import { addProject } from "../06-projects/structure.js";
@@ -205,9 +206,12 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     const cfg = (await d.store.getConfig(org)) ?? defaultConfig();
     const name = typeof b["name"] === "string" ? b["name"].trim().replace(/\s+/g, " ").slice(0, 80) : (cfg.orgName ?? "");
     if (name === "") return json(400, { error: "Give the organisation a name." });
-    const kind = b["kind"] === "test" ? "test" : "production";
+    // Rule (DECISIONS 469): a sandbox never becomes real, real data never becomes a sandbox, and a Stage goes live only by its own deliberate step.
+    const was = kindOf(cfg.orgKind), kind = b["kind"] === undefined ? was : kindOf(b["kind"]);
+    const refused = kindMove(was, kind, b["makeLive"] === true);
+    if (refused !== "") return json(400, { error: refused });
     await d.store.putConfig(org, { ...cfg, orgName: name, orgKind: kind });
-    await log(org, "platform-update-org", `Name ${name}, kind ${kind}`);
+    await log(org, "platform-update-org", was === "stage" && kind === "production" ? `${name}: the Stage was made Live, with its setup and records as they are` : `Name ${name}, kind ${kindLabel(kind)}`);
     return json(200, { ok: true, orgs: await summaries() });
   }
   if (b["action"] === "platform-create-org") {
@@ -217,7 +221,7 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     const taken = [...(await d.store.listOrgs()), PLATFORM_ORG], id = typeof b["id"] === "string" && b["id"].trim() !== "" ? b["id"].trim().toLowerCase() : orgCode(name, taken);
     if (!ORG_ID.test(id)) return json(400, { error: "The short code is 2 to 30 letters, numbers or dashes, starting with a letter or number." });
     if (taken.includes(id)) return json(400, { error: "That short code is already used." });
-    const kind = b["kind"] === "test" ? "test" : "production";
+    const kind = kindOf(b["kind"]);
     const pw = typeof b["adminPassword"] === "string" ? b["adminPassword"] : "";
     if (pw.length < 12) return json(400, { error: "The first administrator's password needs at least 12 characters." });
     const first = addLogin([], { email: b["adminEmail"], name: b["adminName"], role: "admin", password: pw }, []);

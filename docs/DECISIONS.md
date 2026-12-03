@@ -2040,3 +2040,16 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The older way (a key under a named server setting, `tokenEnv`) still works for a setup that has it, and is no longer offered on the card.
 - Code: `modules/00-platform/secret-box.ts`, `crm-connection.ts`; `api/_server.ts`; `app/setup/crm-connection-card.ts`, `app/session/crm-connection.ts`, `app/events/crm-connection-events.ts`.
 
+469. (03/12/26) An organisation is in one of three states: Sandbox, Stage or Live (from Faisal).
+- Faisal: "We should use three states in OUTCOMES, sandbox, stage and live, with an ability of making the stage live, so we don't lose the stage configurations into live. Sandbox doesn't have the ability to convert state to stage or live, and we can have the load invented data in the sandbox environment."
+- Sandbox: invented data only. Sample data is loaded only here, and it can be deleted. It is never turned into a Stage or a Live organisation, so an invented record can never become a real one.
+- Stage: real data and the real setup, tried out before going live. Nothing leaves it: no message is sent to a donor and nothing is reported back to a CRM. It cannot be deleted from the console.
+- Live: real data, in use. Shown as "Live" (it was "Production"). It may be moved back to Stage.
+- Make this stage live: a button in the Stage's details on the platform console. It asks first, and only Yes does it. The organisation goes live in place, so its setup, people, partners, gifts and records all stay and nothing is built twice. It is written in the platform log.
+- Rule: neither a Stage nor a Live organisation is turned into a Sandbox, because a sandbox can be deleted. This also closes an earlier gap: a production organisation could be marked a sandbox and then deleted.
+- A sandbox may still send (its donors are invented) and still report back, because a CRM's own sandbox is tried from it (decision 467).
+- A new organisation starts as a Stage unless another kind is chosen. The console's totals count Live organisations only.
+- The saved words are unchanged ("production", "test") with "stage" added, so nothing saved had to be changed. Every existing organisation stays as it was: MWF and MWF Rehearsal are Live until moved.
+- Not built: going live with the setup only, leaving the trial gifts behind (today trial gifts are removed by hand first); copying a Stage's setup into another organisation; refreshing the sandbox's invented data and scenarios with each new feature (roadmap ENV2).
+- Code: `modules/20-platform/org-kinds.ts` (the rule), `modules/00-platform/signin-handler.ts`, `outcomes/outbox-send.ts`, `api/_server.ts`; `app/platform/platform-page.ts`, `platform-events.ts`, `platform-dashboard.ts`, `app/draw/shell-html.ts`.
+
