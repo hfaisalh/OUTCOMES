@@ -30,7 +30,7 @@ export interface HttpResponse {
 
 export interface Deps {
   store: Store;
-  secrets: { launch: string; session: string; cron: string };
+  secrets: { launch: string; session: string; cron: string; keys?: string }; // keys: what CRM keys are locked with in the database (DECISIONS 468)
   nowMs: () => number;
   newId: () => string;
   // The reader and reporter for an organisation's CRM, or null when it has none set up.

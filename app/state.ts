@@ -137,7 +137,7 @@ export const state = {
   itemIcons: {} as Record<string, string>, // the icon chosen for an item (DECISIONS 107)
   itemCatalogue: [] as { id: string; name: string; feedback?: true }[], // the CRM's whole catalogue (DECISIONS 387)
   crmDirect: false, // this organisation reads its CRM directly (DECISIONS 467)
-  crmConnection: undefined as import("./shared/api").CrmConnectionView | undefined, // the direct CRM connection, names only (DECISIONS 467)
+  crmConnection: undefined as import("./shared/api").CrmConnectionView | undefined, // the direct CRM connection: its address and whether each key is saved (DECISIONS 468)
   sfChoices: {} as Record<string, string>, // what each Salesforce benefit became (DECISIONS 388)
   kindSel: "", // the kind the Benefits page shows (DECISIONS 146)
   kindFeatures: {} as Record<string, unknown>, // the features of the kinds a person changed (DECISIONS 146)

@@ -2029,3 +2029,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Not built: remembering `server_time` as the next `since` (a full read is used; about eight pages for MWF today), the columns marked "Not read yet" in `docs/CRM-FEED-SPEC.md`, and switching an organisation from uploaded files to the connection with its saved gifts recognised (to be checked in the rehearsal: both use the CRM's line ID as the key, so they should match).
 - Code: `modules/01c-crm-connector/reader.ts` (pages, `testConnection`), `feed.ts` (`not_a_gift`); `modules/00-platform/crm-connection.ts`; `api/_server.ts`, `api/pickup.ts`, `api/config.ts`; `app/setup/crm-connection-card.ts`, `app/session/crm-connection.ts`, `app/events/crm-connection-events.ts`.
 
+468. (03/12/26) CRM keys are typed on a screen in OUTCOMES, locked and kept in its database; no server setting for each organisation (from Faisal). Changes decision 467.
+- Faisal: "Can we type these settings in an API configuration screen within OUTCOMES, at platform settings for each organisation? OUTCOMES can then encrypt them and store them. In some software I have seen, in settings we enter API codes and it integrates."
+- Why it is better: no visit to the host's settings and no redeploy for each organisation, which other organisations using OUTCOMES could never be asked to do.
+- Rule: a key is typed into a password box, sent once over https, locked on the server (AES-256-GCM, `secret-box.ts`) and saved in the organisation's setup. It is never sent back to any page, in whole or in part. The card shows only "Saved".
+- Rule: an empty key box keeps the key already saved. Typing replaces it. Emptying the address takes the connection and its keys away.
+- Rule: keys are locked with the server's own secret: `KEYS_SECRET` when set, else the session secret, so nothing new has to be set up. If that secret is ever changed, saved keys stop unlocking and are typed again; the Test button says so.
+- OUTCOMES cannot write into the host's settings and does not need to: the locked keys live in its own database. A copy of the database alone does not give the keys; the server's secret is needed too.
+- Kept from 467: only a platform administrator sets a connection; the address goes to a platform administrator only; Test the connection saves nothing and returns names and counts only.
+- The older way (a key under a named server setting, `tokenEnv`) still works for a setup that has it, and is no longer offered on the card.
+- Code: `modules/00-platform/secret-box.ts`, `crm-connection.ts`; `api/_server.ts`; `app/setup/crm-connection-card.ts`, `app/session/crm-connection.ts`, `app/events/crm-connection-events.ts`.
+

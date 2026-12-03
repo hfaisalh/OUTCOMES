@@ -95,7 +95,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | UP2 | Salesforce upload: lines not loaded shown in tabs by reason, with what to do for each (DECISIONS 465) | Small | Done 03/12/26 |
 | UP4 | The remaining browser "are you sure" boxes become questions inside the page, as on the Salesforce upload (DECISIONS 466) | Small | Salesforce upload done 03/12/26. Nine other places not done |
 | UP3 | The same diagnostics tabs for the CRM upload, and tick-many actions inside a tab | Medium | Not built |
-| API1 | Connect the CRM's API: the reader follows the CRM's pages and two keys; a connection card with Test the connection (DECISIONS 467) | Medium | Built 03/12/26. Waiting on Faisal: the keys into Vercel, then test the sandbox |
+| API1 | Connect the CRM's API: the reader follows the CRM's pages and two keys; a connection card where the address and keys are typed, locked and saved, with Test the connection (DECISIONS 467, 468) | Medium | Built 03/12/26. Next: Faisal types the sandbox keys on the card of a sandbox organisation and presses Test |
 | API2 | The live CRM into MWF Rehearsal, compared with the file upload; remember `server_time` as the next `since`; read the newer columns (segment, plate name, donor note) | Medium | After API1 passes |
 | 19z5 | Possible match, the rest: partners and funders made on Users, benefits and catalogue items, places, users, and a list of possible duplicates already saved | Small, in steps | Planned |
 | 19y | Where a person works: limiting one person to some partners, projects or clusters (the cluster manager) | Medium | Discussed, not built |

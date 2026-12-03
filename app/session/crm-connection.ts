@@ -1,9 +1,11 @@
 /**
  * crm-connection.ts
  *
- * What it does: the state of the CRM connection card and its two actions: save the connection, and try it (DECISIONS 467).
+ * What it does: the state of the CRM connection card and its two actions: save the connection, and try it (DECISIONS 467, 468).
  * Who calls it: app/events/crm-connection-events.ts and app/draw/page-body.ts. Depends on: the server calls, the app's state and the redraw.
- * Data flow: what was typed -> the server -> the saved connection or the list of checks, back onto the card. No key is ever held here.
+ * Data flow: the address and keys typed -> sent once to the server, which locks the keys -> the card is told only that they are saved.
+ *
+ * Rule: a typed key is never kept in this file. It is read from its box at the moment of saving, sent, and the box is emptied by the redraw.
  */
 
 import { crmConnect, crmTest } from "../shared/api";
@@ -13,19 +15,16 @@ import { state } from "../state";
 
 // --- State ---
 
-const ui = { typed: null as { baseUrl: string; tokenEnv: string; reportTokenEnv: string } | null, busy: "", note: "", error: "", test: null as CrmConnectionUi["test"] };
+const ui = { typedUrl: null as string | null, busy: "", note: "", error: "", test: null as CrmConnectionUi["test"] };
 
-/** The card as it should be drawn now: what was typed, else what is saved. */
+/** The card as it should be drawn now: the address typed, else the one saved. */
 export function crmConnectionUi(): CrmConnectionUi {
   const saved = state.crmConnection;
-  const shown = ui.typed ?? saved ?? { baseUrl: "", tokenEnv: "", reportTokenEnv: "" };
-  return { ...shown, saved: !!saved || state.crmDirect, canSet: state.me?.platform === true, busy: ui.busy, note: ui.note, error: ui.error, test: ui.test };
+  return { baseUrl: ui.typedUrl ?? saved?.baseUrl ?? "", hasRead: saved?.hasRead ?? state.crmDirect, hasReport: saved?.hasReport ?? false, saved: !!saved || state.crmDirect, canSet: state.me?.platform === true, busy: ui.busy, note: ui.note, error: ui.error, test: ui.test };
 }
 
-/** Keeps what is being typed, so a redraw never loses it. */
-export function typeConnection(field: "baseUrl" | "tokenEnv" | "reportTokenEnv", value: string): void {
-  ui.typed = { ...(ui.typed ?? state.crmConnection ?? { baseUrl: "", tokenEnv: "", reportTokenEnv: "" }), [field]: value };
-}
+/** Keeps the address being typed, so a redraw never loses it. Keys are not kept. */
+export const typeAddress = (value: string): void => { ui.typedUrl = value; };
 
 // --- Actions ---
 
@@ -37,13 +36,14 @@ async function run(text: string, work: () => Promise<void>): Promise<void> {
   draw();
 }
 
-export const saveConnection = (): Promise<void> => run("Saving the connection", async () => {
-  const r = await crmConnect(ui.typed ?? state.crmConnection ?? { baseUrl: "", tokenEnv: "", reportTokenEnv: "" });
+/** `token` and `reportToken` come straight from their boxes; "" keeps the key already saved. */
+export const saveConnection = (token: string, reportToken: string): Promise<void> => run("Saving the connection", async () => {
+  const r = await crmConnect({ baseUrl: ui.typedUrl ?? state.crmConnection?.baseUrl ?? "", token, reportToken });
   state.crmConnection = r.connection ?? undefined;
   state.crmDirect = !!r.connection;
-  ui.typed = null;
+  ui.typedUrl = null;
   ui.test = null;
-  ui.note = r.connection ? "Saved. Now test the connection." : "The connection was taken away. This organisation uses uploaded files again.";
+  ui.note = r.connection ? "Saved. The keys are locked and will not be shown again. Now test the connection." : "The connection and its keys were taken away. This organisation uses uploaded files again.";
 });
 
 export const testTheConnection = (): Promise<void> => run("Asking the CRM. This reads five rows and saves nothing.", async () => { ui.test = await crmTest(); });

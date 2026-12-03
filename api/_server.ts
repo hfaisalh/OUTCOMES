@@ -13,7 +13,7 @@
  *   CRON_SECRET     lets the scheduled job call /api/pickup
  *   DEMO_LOGIN      set to 1 only on a test server: switches on /api/demo-login (the pretend CRM)
  *   DATABASE_URL    the Postgres database. Without it a memory store is used and nothing is kept
- *   CRM_...         the read key and the report-back key for an organisation's CRM, each under the name its setup gives (DECISIONS 467)
+ *   KEYS_SECRET     optional: what CRM keys are locked with in the database. Without it SESSION_SECRET is used (DECISIONS 468)
  */
 
 import { smtpMailerFor } from "../modules/00-platform/mailer.js";
@@ -27,6 +27,7 @@ import { withConflictRetry } from "../modules/00-platform/http.js";
 import { renewedSessionCookie } from "../modules/00-platform/session-renew.js";
 import { mockFeed } from "../modules/01d-mock-crm/mock-crm.js";
 import { pgStore } from "../modules/00-platform/pg-store.js";
+import { unseal } from "../modules/00-platform/secret-box.js";
 import { memoryStore, type OrgConfig, type Store } from "../modules/00-platform/store.js";
 
 // One store per running function. The memory store is only for trying things out.
@@ -44,28 +45,31 @@ function getStore(): { store: Store; kind: Deps["storage"] } {
   return { store, kind: url ? "database" : "memory" };
 }
 
+// Rule (DECISIONS 468): CRM keys are locked in the database with KEYS_SECRET, or with the session secret when that is not set, so a new server needs no extra step.
+const keysSecret = (): string => process.env["KEYS_SECRET"] || process.env["SESSION_SECRET"] || "";
+
 // The connection to an organisation's CRM, from its setup and the token held in the environment.
 function connector(config: OrgConfig): ReturnType<Deps["connector"]> {
   // The pretend CRM (Module 1d): new gifts arrive as time passes. It accepts report-back and forgets it.
   if (config.crm.kind === "demo") return { reader: { readFeed: async () => mockFeed(Date.now()) }, reporter: { send: async () => undefined } };
   if (config.crm.kind !== "api") return null; // "upload" and "none" have no connection to read
-  const token = process.env[config.crm.tokenEnv] ?? "";
-  const reportToken = config.crm.reportTokenEnv ? process.env[config.crm.reportTokenEnv] ?? "" : "";
+  // A key typed on the connection card is kept locked in the setup; the older way keeps it under a named server setting.
+  const token = config.crm.tokenSealed ? unseal(config.crm.tokenSealed, keysSecret()) : process.env[config.crm.tokenEnv] ?? "";
+  const reportToken = config.crm.reportTokenSealed ? unseal(config.crm.reportTokenSealed, keysSecret()) : config.crm.reportTokenEnv ? process.env[config.crm.reportTokenEnv] ?? "" : "";
   const f = fetch as unknown as Parameters<typeof apiReader>[1];
   // Rule (DECISIONS 467): reading and reporting back use two different keys. With no report-back key, nothing is sent back and nothing fails.
   const reporter: CrmReporter = reportToken === "" ? { send: async () => undefined } : apiReporter({ baseUrl: config.crm.baseUrl, token: reportToken }, f);
   if (token === "") {
     const fail = () => Promise.reject(new ConnectorError("The CRM access token is not set on the server."));
-    return { reader: { readFeed: fail }, reporter, test: async () => ({ ok: false, checks: [{ name: "The read key is on the server", ok: false, detail: `No setting named ${config.crm.kind === "api" ? config.crm.tokenEnv : ""} was found. Add it in Vercel, then deploy again.` }] }) };
+    return { reader: { readFeed: fail }, reporter, test: async () => ({ ok: false, checks: [{ name: "The read key is saved", ok: false, detail: "No read key is saved, or it could not be unlocked. Type it on the card again and save." }] }) };
   }
   const cfg = { baseUrl: config.crm.baseUrl, token };
   return {
     reader: apiReader(cfg, f), reporter,
     test: async () => {
       const t = await testConnection(cfg, f);
-      const named = config.crm.kind === "api" ? config.crm.reportTokenEnv ?? "" : "";
-      const report = { name: "The report-back key is on the server", ok: true, detail: named === "" ? "No report-back key is named, so nothing is sent back to the CRM yet." : reportToken === "" ? `No setting named ${named} was found, so nothing is sent back yet.` : "Found. It is used only when a status is sent back." };
-      return { ok: t.ok, checks: [{ name: "The read key is on the server", ok: true, detail: "Found." }, ...t.checks, report] };
+      const report = { name: "The report-back key is saved", ok: true, detail: reportToken === "" ? "No report-back key is saved, so nothing is sent back to the CRM yet." : "Found. It is used only when a status is sent back." };
+      return { ok: t.ok, checks: [{ name: "The read key is saved", ok: true, detail: "Found and unlocked." }, ...t.checks, report] };
     },
   };
 }
@@ -75,7 +79,7 @@ export function deps(): Deps {
   return {
     store: s.store,
     storage: s.kind,
-    secrets: { launch: process.env["LAUNCH_SECRET"] ?? "", session: process.env["SESSION_SECRET"] ?? "", cron: process.env["CRON_SECRET"] ?? "" },
+    secrets: { launch: process.env["LAUNCH_SECRET"] ?? "", session: process.env["SESSION_SECRET"] ?? "", cron: process.env["CRON_SECRET"] ?? "", keys: keysSecret() },
     nowMs: () => Date.now(),
     newId: () => randomUUID(),
     connector,

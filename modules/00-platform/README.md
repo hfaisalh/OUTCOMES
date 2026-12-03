@@ -50,7 +50,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 |---|---|
 | catalogue-handler.ts | lets an organisation keep its catalogue of items on its own, before any gift has arrived (DECISIONS 450), so workflows and benefits can be set up first |
 | change-log.ts | works out what a save changed, for the change log (DECISIONS 235 step 2, docs/DATABASE-REVIEW.md) |
-| crm-connection.ts | checks and applies the two requests about an organisation's direct CRM connection (DECISIONS 467): set it, and try it |
+| crm-connection.ts | checks and applies the two requests about an organisation's direct CRM connection (DECISIONS 467, 468): set it, and try it |
 | dashboard-view.ts | what a person who may only see dashboards is sent (DECISIONS 379): the same records the figures are counted from, with everything that identifies a donor, a... |
 | funder-handler.ts | a funder's sign-in on /api/outcomes (DECISIONS 417) |
 | funder-users.ts | a funder managing its own people (DECISIONS 417, 421), with the funder's roles (administrator, programmes manager, manager, compliance manager) |
@@ -75,6 +75,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | report-handler.ts | the public report page (DECISIONS 355) |
 | roles.ts | the example roles OUTCOMES knows how to test with, and which OUTCOMES permissions each holds (DECISIONS 91) |
 | sample-logins.ts | the sample people of a sandbox (DECISIONS 419): one sign-in for each sample partner, and an administrator, an approver and a viewer for each sample funder,... |
+| secret-box.ts | locks and unlocks a small secret (an organisation's CRM key) so it can be kept in the database without being readable there (DECISIONS 468) |
 | session-renew.ts | keeps a working person signed in (DECISIONS 413) |
 | signin-handler.ts | POST /api/owner-login (DECISIONS 250, 333, 334), the one address for signing in and for the accounts (the host allows only 12 functions) |
 | store.ts | the storage interface OUTCOMES needs from any database, and an in-memory version for tests and for a demo with no database |

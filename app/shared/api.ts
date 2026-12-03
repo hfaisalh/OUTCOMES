@@ -62,10 +62,10 @@ export interface ServerConfig {
   sfChoices?: Record<string, string>; // what each Salesforce benefit became (DECISIONS 388)
   itemFramework: Record<string, string>;
   crmConnected: boolean;
-  crmConnection?: CrmConnectionView; // the direct CRM connection, names only, sent to a platform administrator (DECISIONS 467)
+  crmConnection?: CrmConnectionView; // the direct CRM connection, sent to a platform administrator (DECISIONS 467)
   crmDirect?: boolean; // this organisation reads its CRM directly
 }
-export interface CrmConnectionView { baseUrl: string; tokenEnv: string; reportTokenEnv: string }
+export interface CrmConnectionView { baseUrl: string; hasRead: boolean; hasReport: boolean } // whether each key is saved, never the key (DECISIONS 468)
 export interface WorkOrdersReply {
   workOrders: WorkOrder[];
   review: ReviewItem[];
@@ -142,8 +142,8 @@ export const signOut = () => call<{ ok: boolean }>("/api/logout", { method: "POS
 export const loadConfig = () => call<ServerConfig>("/api/config");
 export const saveConfig = (c: { categories: Category[]; itemMap: ItemMap; frameworks: FrameworkTemplate[]; itemFramework: Record<string, string>; reapply?: boolean }) => call<{ ok: boolean; routed: number; reapplied?: number }>("/api/config", { method: "PUT", body: c });
 export const loadWorkOrders = () => call<WorkOrdersReply>("/api/work-orders");
-// The direct CRM connection (DECISIONS 467). They share the pick-up's address. No key is sent or returned, only the names of the settings that hold them.
-export const crmConnect = (c: CrmConnectionView) => call<{ ok: boolean; connection: CrmConnectionView | null }>("/api/pickup", { method: "POST", body: { action: "crm-connect", ...c } });
+// The direct CRM connection (DECISIONS 467, 468). They share the pick-up's address. A key travels one way only: typed, sent once over https, locked on the server. It is never returned.
+export const crmConnect = (c: { baseUrl: string; token: string; reportToken: string }) => call<{ ok: boolean; connection: CrmConnectionView | null }>("/api/pickup", { method: "POST", body: { action: "crm-connect", ...c } });
 export const crmTest = () => call<{ ok: boolean; checks: { name: string; ok: boolean; detail: string }[] }>("/api/pickup", { method: "POST", body: { action: "crm-test" } });
 export const runPickupNow = () => call<{ ok?: boolean; error?: string; created?: number; rerouted?: number; skipped?: string }>("/api/pickup", { method: "POST" });
 
