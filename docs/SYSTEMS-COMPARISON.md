@@ -39,13 +39,35 @@ Each of the six catalogue objects also has a second field of the same shape star
 
 The **Outcome Activity** is the hub. One activity points to an Outcome (cause), a Program (project or post), a Program Cohort (segment), a Benefit (item) and a default Gift Designation, and carries the flags `Is_Implementable__c`, `Is_Sponsorship_Item__c` and `Need_Plate_Name__c`. A gift line in Salesforce points to **one** Outcome Activity and one Gift Designation, and to nothing else from the catalogue.
 
+## 2a. How a CRM line really finds its activity (read from the code, 03/12/2026)
+
+Read in the Apex classes `DonationDesignationBuilder` and `DonationLookupTables` (both last changed 27/11/2026).
+
+| Step | What the code does |
+|---|---|
+| 1 | For each item of a donation it takes **seven names**: item name, cause, post, post category, project, item segment, item bundle. A blank becomes the words "No Data" |
+| 2 | It looks those seven names up in a hand-kept lookup table called **WEB-MAP-Outcome Activities** (Business Rules Engine, Lookup Tables). The row gives the **name** of an Outcome Activity |
+| 3 | It finds the Outcome Activity with that name (trimmed, lower case). There must be exactly one |
+| 4 | The line gets that activity, the activity's default Gift Designation, the intention, quantity, unit price and amount |
+| 5 | **No row, no activity of that name, two activities of that name, or an activity with no default designation: the whole donation fails** and waits. The message tells staff to add the row and process it again |
+
+Three things follow.
+
+- **The IDs the CRM sends are not used for this.** `itemId`, `itemSegmentId`, `itemBundleId`, `projectId`, `causeId` and `postId` arrive, and the `CRM_..._Id__c` fields exist on the catalogue objects, but the match is made on names.
+- **A rename in the CRM breaks it.** Change an item's, a post's or a segment's name and its donations stop matching until someone adds a row.
+- **Every new combination needs a person.** A new post selling an existing item is a new row of seven names.
+
+The plate name: `GiftPlateName__c` is filled from the CRM's `tributeNames` only when the activity has `Need_Plate_Name__c`. The same text always goes into the line's description.
+
+A second table of the same kind, **WEB-MAP-Bank Account**, picks the bank account from the entity and the payment gateway.
+
 ## 3. Where they are misaligned
 
 | # | Misalignment | CRM | Salesforce | What it causes |
 |---|---|---|---|---|
-| 1 | **Five keys against one** | A line holds five separate IDs: cause, project, item, segment, bundle | A line holds one Outcome Activity, which stands for one combination of those five | Every combination that can be sold must exist as an activity first. A new combination has no home. This is very likely why there are 478 activities, and why activity names change from month to month |
-| 2 | **A bundle is the key of an activity** | A bundle is a multiple of an item (Full Cow = 7 parts). Most lines have none | The activity's CRM key is the **bundle** ID | A line with no bundle has no bundle ID to match on. How is its activity found? (question 1) |
-| 3 | **A segment belongs to one program** | A segment is a global setting, used on any item's price | A Program Cohort is a child of **one** Program, and its CRM segment ID must be unique | One segment (Most Affordable) used under two projects cannot be stored twice. (question 2) |
+| 1 | **Seven names against one activity** | A line holds separate IDs: cause, project, post, item, segment, bundle | A line holds one Outcome Activity, found by looking seven **names** up in a hand-kept table (section 2a) | Every combination sold must have a row first, or the donation fails and waits. Very likely why there are 478 activities |
+| 2 | **Matched on names, not IDs** | Sends both the name and the ID of each part | Uses the names. The CRM ID fields on its catalogue objects play no part in the match | A renamed item, post or segment stops matching. Two things with one name cannot be told apart |
+| 3 | **A segment belongs to one program** | A segment is a global setting, used on any item's price | A Program Cohort is a child of **one** Program, and its CRM segment ID must be unique | One segment (Most Affordable) used under two projects cannot be stored twice. Read from the fields, not the code (question 2) |
 | 4 | **Program means two things** | Project and post are different records, and a line has both | Both are stored as a Program | A line with a project and a post has two candidate programs |
 | 5 | **Cohort is the wrong word for it** | Segment: a price variation (a place group, a size, a component) | Program Cohort: a group of **people** in a programme, with a member count and a maximum | Staff and reports will read "cohort" as beneficiaries. There is also a separate custom object `Cohort__c` (address, type, status), which looks like the real one |
 | 6 | **The line has no shared key** | `crm_transaction_detail.id` | Nothing | Two lines of one item on one order cannot be told apart. OUTCOMES keys a work order on this ID |
@@ -60,7 +82,7 @@ The **Outcome Activity** is the hub. One activity points to an Outcome (cause), 
 | 15 | **Quantity** | Whole number | Number with 2 decimals | Explains quantities like 0.40 seen in the files |
 | 16 | **Sponsorship** | No flag. A sponsorship is an item with a monthly price that runs until cancelled | `Is_Sponsorship_Item__c` on the activity | The CRM cannot say which items are sponsorships |
 
-**The root of it is rows 1 to 4.** The CRM sends the five IDs on every line (`itemId`, `itemSegmentId`, `itemBundleId`, `projectId`, `causeId`, `postId` in contract v1), but Salesforce keeps only the activity it resolved them to. The originals are gone from the line. If the resolution picks the wrong activity, or makes a new one, nobody can see it afterwards.
+**The root of it is rows 1 and 2.** The CRM sends the IDs on every line, but Salesforce matches on names and keeps only the activity it found. The line itself holds no CRM ID. If a row of the table points to the wrong activity, nobody can see it afterwards from the gift.
 
 ## 4. Does Salesforce's programme model follow OUTCOMES?
 
@@ -71,8 +93,8 @@ In shape, yes. In use, no.
 | Benefit (what is delivered) | Benefit Type, Benefit | **Yes**, but as the catalogue: Benefit Type is the CRM item |
 | Project | Program | **No**: it holds the CRM project and post |
 | Cluster (a branch, region or classroom) | Program Cohort | **No**: it holds the CRM segment. `Cohort__c` may be the real one |
-| Enrolment (a child in a place) | Program Enrollment | **Not customised.** Stock fields and stock statuses only, no MWF field |
-| Allocation (this gift pays for this child) | Benefit Assignment | **Not customised.** No link to a gift or a donor |
+| Enrolment (a child in a place) | Program Enrollment | **Not customised, and the setup sign-in we used is refused access to it.** Stock fields and stock statuses only, no MWF field |
+| Allocation (this gift pays for this child) | Benefit Assignment | **Not customised, and the same sign-in is refused access.** No link to a gift or a donor |
 | A delivery of the benefit | Benefit Disbursement | Not looked at |
 | Partner | Account, record type **Vendor Account** | **Yes**: `Vendor_ID__c`, `Capacity_Per_Month__c`, `Vendor_Districts__c` |
 | Work order | Case, record type **Water4All Implementation** | **Yes**, for water only |
@@ -100,13 +122,13 @@ That is not a criticism of the Salesforce build: it had to put the catalogue som
 | **Legal entity on every record** | Gift, commitment, case and fund each name the legal entity | We have organisation. A second legal entity inside one organisation is not modelled |
 | **Head Account** | Who a gift rolls up to | Close to our Group and credit chain |
 
-**Roles and permissions.** We expected to learn the most here and found the least. The role hierarchy holds two roles (Managing Director, System Admin) and one custom profile was visible (Admin User - Restricted). Access is granted through permission sets, almost all of them Salesforce's own. So there is no MWF role design in Salesforce to copy. What Salesforce has as a **mechanism**, and OUTCOMES lacks, is two things: hiding a single **field** from a role (we have this only for partner costs), and limiting a person to **some records** (our planned "where a person works").
+**Roles and permissions.** We read all 275 permission sets by name. Nearly all are Salesforce's own. The ones that look made for MWF are few: **Donation Ingestion API Access**, **Donation Plan Status API Access**, **Resolve Donor API Access** and **Legal Entity Creation Access**. The role hierarchy holds two roles (Managing Director, System Admin) and one custom profile was visible (Admin User - Restricted). So there is no MWF design of staff roles in Salesforce to copy. One pattern is worth keeping: **one permission set for each API**, so a system that may send donations cannot do anything else. That is how OUTCOMES should be let in too. "Resolve Donor" is a third API we did not know of: it may be how the CRM could ask Salesforce which donor a person is. What Salesforce has as a **mechanism**, and OUTCOMES lacks, is two things: hiding a single **field** from a role (we have this only for partner costs), and limiting a person to **some records** (our planned "where a person works").
 
 ## 6. What we suggest
 
 | # | Suggestion | Who |
 |---|---|---|
-| 1 | **Keep the CRM's IDs on the Salesforce gift line**: line, item, segment, bundle, project, cause. Then the activity is a convenience and the facts are never lost | Salesforce, and the CRM adds `lineId` |
+| 1 | **Match on IDs, and keep them on the gift line.** Use the `CRM_..._Id__c` fields that already exist to find the activity, with the names table as the fallback, and store line, item, segment, bundle, project and cause IDs on the line. A rename then breaks nothing | Salesforce, and the CRM adds `lineId` |
 | 2 | **Make the order ID an external ID, unique** on Gift Transaction | Salesforce |
 | 3 | **Add a CRM donor ID** to the Account, per legal entity | Both |
 | 4 | **One home for "needs delivery" and "has a plate"**: the CRM item. Send both in contract v1 and let Salesforce copy them | Both |
@@ -116,17 +138,17 @@ That is not a criticism of the Salesforce build: it had to put the catalogue som
 
 ## 7. Questions for the Salesforce developers
 
-1. A line with no bundle: how does Donation Ingestion find its Outcome Activity?
+1. The `CRM_..._Id__c` fields on Outcome, Program, Program Cohort, Benefit Type and Outcome Activity: what fills them and what reads them, since Donation Ingestion matches on names?
 2. A segment used under two projects: how is it stored, given the cohort's segment ID is unique?
-3. When no activity matches, is one created, is the gift refused, or does it fall to a default (`Default_Outcome_Activity__c`)?
+3. How many donations are waiting today for a missing row, and who is told?
 4. What is "fep"?
 5. Is `Cohort__c` the intended object for real cohorts, and is anything in Program Enrollment or Benefit Assignment in use?
 6. Is `Website_Order_Id__c` the CRM's `donationId` or its `orderReference`?
 
 ## 8. What we did not see
 
-- Any record. Whether an object is in use is judged from its fields, not from counts.
-- The Apex code of Donation Ingestion. Rows 1 to 4 are read from the fields, so the questions above need the developers' answer.
-- The full list of custom permission sets, permission set groups and profiles: the lists did not read fully.
+- **Record counts.** The Storage Usage page is not available to the sign-in we used, and counting another way would mean opening lists of people. Ask the Salesforce administrator for a screenshot of Setup, Storage Usage: it lists every object with its number of records, and settles which objects are in use.
+- The rest of the Donation Ingestion classes (`DonationMapper`, `DonationEnricher`, `DonationIngestionService`): donor matching and the gift itself.
+- What each permission set grants, and the profiles list.
 - Flows, sharing rules and field-level security.
 - Custom picklists such as `Implementation_Type__c`, `Intention__c`, `Channel__c`.
