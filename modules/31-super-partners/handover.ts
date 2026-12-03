@@ -62,7 +62,7 @@ export function handoverLines(link: SuperLink, up: Upstream, keys: string[], pri
         row: 0, lineId, transactionRef: `${link.id}-B${a.batch ?? 0}`, paidDate: w.paidDate, supporterId: link.funderId, supporterName: up.orgName, group: "", supporterKind: "organisation", credits: [],
         channel: "Super partner", merchant: "", method: "", itemId: w.itemId, itemName: w.itemName, amount: price, lineTotal: Math.round(price * parts * 100) / 100, currency: w.currency ?? "",
         quantity: parts, bundleQty: 1, customAmount: false, cause: w.cause ?? "", site: w.site ?? "", tribute: w.tribute ?? "", projectName: w.projectName ?? "", periodCount: w.periodsFixed ?? w.periodCount ?? 0, intention: "",
-        subscriptionId: w.subscriptionId ? `${link.id}:${w.subscriptionId}` : "", instalmentNumber: w.instalmentNumber, prior: w.prior ?? null, carriedOver: w.carriedOver === true,
+        subscriptionId: w.subscriptionId ? `${link.id}:${w.subscriptionId}` : "", instalmentNumber: w.instalmentNumber, prior: w.prior ?? null, carriedOver: w.carriedOver === true, heldByRep: false, repName: "",
         planStatus: w.planStatus ?? "", planNextDue: w.planNextDue ?? "", planPaid: w.planPaid ?? null, instalmentCount: w.instalmentCount, needsFeedback: true, legacyUpload: false, orderNo: `${link.id}-B${a.batch ?? 0}`, source: "super",
       });
       const tag: UpstreamTag = { link: link.id, org: link.upOrg, gift: a.key, key: w.key, ...(up.sandbox ? { sample: true as const } : {}) };

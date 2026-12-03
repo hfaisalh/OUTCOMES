@@ -12,6 +12,7 @@ const svg = (paths: string): string => `<svg class="sym" viewBox="0 0 24 24" ari
 
 export const SYM = {
   legacy: svg('<path d="M12 3.5v11M8 10.5l4 4 4-4"/><path d="M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/>'), // carried over from the old site (DECISIONS 267): an arrow into a tray, the same idea as the skills' tray-arrow-down icon, drawn in this set's own stroke
+  heldByRep: svg('<circle cx="12" cy="7.5" r="3.5"/><path d="M3.5 15.5h4l3.5 2h4.5a1.5 1.5 0 0 0 0-3H13"/><path d="M15.5 16.2l3.6-1.9a1.4 1.4 0 0 1 1.4 2.4l-5 3.3H9.5l-2-1.5h-4"/>'), // a rep holds the money, not banked yet (DECISIONS 464): a coin above an open hand
   recurring: svg('<path d="M20 11a8 8 0 0 0-14.6-3.2M4.5 4.5v3.8h3.8"/><path d="M4 13a8 8 0 0 0 14.6 3.2M19.5 19.5v-3.8h-3.8"/>'),
   one: svg('<circle cx="12" cy="12" r="8.5"/><path d="M10.2 9.8 12.6 8v8"/>'),
   manual: svg('<path d="M6 3.5 18.5 10l-5.2 1.6L11.6 17z"/><path d="m13.6 12.8 4 4"/>'),

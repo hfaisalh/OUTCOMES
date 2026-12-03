@@ -17,8 +17,8 @@ import { giftAllocationKey, stageFor, allocationContext } from "./gift-allocatio
 
 // Everything the list needs, worked out once: the gifts after the filters, and where each is allocated.
 // The columns a person may hide (DECISIONS 215). The tick box, the type icon, Donor, Item and Status always show.
-export const GIFT_COLUMNS: [string, string][] = [["recid", "Rec. ID"], ["site", "Site"], ["project", "Project"], ["origin", "Old site"], ["plan", "Plan"], ["value", "Value"], ["paid", "Paid"], ["next", "Next"], ["stage", "Stage"], ["assigned", "Assigned to"], ["alloc", "Allocated to"]];
-export const GIFT_HIDDEN_DEFAULT = ["recid", "value", "origin"]; // the Old site column is off by default: the icon beside the gift says it, and the column is there to filter by (DECISIONS 266)
+export const GIFT_COLUMNS: [string, string][] = [["recid", "Rec. ID"], ["site", "Site"], ["project", "Project"], ["origin", "Old site"], ["money", "Money"], ["plan", "Plan"], ["value", "Value"], ["paid", "Paid"], ["next", "Next"], ["stage", "Stage"], ["assigned", "Assigned to"], ["alloc", "Allocated to"]];
+export const GIFT_HIDDEN_DEFAULT = ["recid", "value", "origin", "money"]; // the Old site column is off by default: the icon beside the gift says it, and the column is there to filter by (DECISIONS 266)
 
 // Rule (DECISIONS 214): a click on a heading sorts the list by it, a second click reverses it. Empty values go last in either direction. Without a choice the list keeps its own order.
 const giftValue = (g: GiftRow): number => g.payments.reduce((t, w) => t + (Number.isFinite(lineValue(w)) ? lineValue(w) : 0), 0);
@@ -37,7 +37,7 @@ export function sortGifts(rows: GiftRow[], sort: { key: string; dir: "asc" | "de
 
 // Rule (DECISIONS 217): a column can be filtered by the values in it. A person ticks the values to keep (Project, Plan status, Stage, Assigned to, Allocation), and a gift stays when its value in each filtered column is one of the ticked.
 // Within a column the ticked values are alternatives (this or that), and across columns they all apply (and). The list of values in a column is counted from the gifts the other filters leave, so no value is offered that would give nothing.
-export const FILTER_COLUMNS: [string, string][] = [["site", "Site"], ["origin", "Old site"], ["project", "Project"], ["plan", "Plan status"], ["stage", "Stage"], ["assigned", "Assigned to"], ["alloc", "Allocation"]];
+export const FILTER_COLUMNS: [string, string][] = [["site", "Site"], ["origin", "Old site"], ["money", "Money"], ["project", "Project"], ["plan", "Plan status"], ["stage", "Stage"], ["assigned", "Assigned to"], ["alloc", "Allocation"]];
 const ALLOC_LABEL: Record<string, string> = { allocated: "Allocated", waiting: "Waiting for allocation", manual: "Allocate manually", none: "Not allocated", "n/a": "Not needed" };
 // One question only (DECISIONS 264, 265): was the gift's plan carried over from the old website? How it is paid is the Plan column's business, so a single payment is simply "Not carried over".
 export const carried = (g: GiftRow): boolean => g.payments.some((w) => w.carriedOver === true);
@@ -63,12 +63,19 @@ export function instalmentNote(g: GiftRow): string {
 export const LEGACY_TEXT = "Carried over from the old site. Check the item the migration chose is right.";
 const originOf = (g: GiftRow): string => (carried(g) ? "Carried over" : "Not carried over");
 
+// Rule (DECISIONS 464): a gift is held by a rep while any of its payments is. It counts as received and never blocks anything.
+export const heldByRep = (g: GiftRow): boolean => g.payments.some((w) => w.heldByRep === true);
+export const repOf = (g: GiftRow): string => g.payments.find((w) => w.heldByRep === true)?.repName ?? "";
+export const heldText = (g: GiftRow): string => `Held by ${repOf(g) || "a rep"}, not banked yet. It counts as received, so the work goes ahead.`;
+const moneyOf = (g: GiftRow): string => (heldByRep(g) ? "Held by a rep" : "Received");
+
 // The country code of a gift (DECISIONS 261), from its first payment. "" when the feed gave none.
 export const siteOf = (g: GiftRow): string => g.payments[0]?.site ?? "";
 
 export function columnValue(col: string, g: GiftRow, v: View, where: ReturnType<typeof allocationContext>): string {
   if (col === "site") return siteOf(g) || "No site";
   if (col === "origin") return originOf(g);
+  if (col === "money") return moneyOf(g);
   if (col === "project") return g.projectName || "No project";
   if (col === "plan") return g.kind === "one_off" ? "One payment" : g.kind === "excluded" ? "Excluded" : g.planStatus || "No status";
   const a = where(g);

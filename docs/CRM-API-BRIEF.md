@@ -97,6 +97,8 @@ Why: a line prints its segment and bundle **by name**. A renamed segment then br
 - A deleted or superseded line is **returned and marked**, never dropped. OUTCOMES needs to know a gift went away.
 - A page answers within 10 seconds.
 
+**Keeping in sync is the point of `since`.** A gift is not finished when it is first sent. Its status can change months later (a refund, a cancellation), its donor's name can be corrected, and its plate name can be added or changed. OUTCOMES must hear of each. So a change to the order, the line, the plan, **the donor's display name, the tribute or the plate name** must bring the line again in the next `since` read.
+
 **Question first:** which columns tell you a row changed? We need one `updated_at` per row that moves when the order (`crm_transaction`), the line (`crm_transaction_detail`) or its plan (`crm_subscriptions`) changes, including a refund and a plan pause. If `date_modify` is not kept on all three, tell us what is.
 
 ### A1. Columns OUTCOMES reads today

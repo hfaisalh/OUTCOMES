@@ -6,7 +6,9 @@
  *
  * Rules:
  * - Rule: a payment is known to repeat when it came from a recurring schedule, by Direct Debit or standing order, or belongs to a commitment.
- * - Rule: for a sponsorship, payments of the same donor, outcome activity and amount about a month apart are one plan, however they were paid (DECISIONS 389).
+ * - Rule: for a sponsorship, payments of the same donor, benefit and amount about a month apart are one plan, however they were paid (DECISIONS 389).
+ * - Rule: payments are joined by benefit, not by outcome activity: Salesforce gives the same sponsorship a different activity from month to month (DECISIONS 464).
+ * - Rule: a plan keeps the ID it had when plans were joined by activity, taken from its earliest payment, so nothing assigned to a correct plan is lost.
  * - Rule: two payments of one amount on the same day are two plans (two children). Different amounts are different plans.
  * - Rule: about a month apart means 20 days or more, up to 95 (a missed month or two). A longer gap starts a new plan.
  * - Rule: a plan is active when its last payment is within 45 days of the newest payment in the file, and its next payment is a month later. Otherwise it is stopped.
@@ -23,6 +25,7 @@ export interface PlanFacts { id: string; number: number; status: "active" | "can
 export type Unsure = "mayBelongToPlan" | "severalMonths";
 
 const BENEFIT = "Outcome Activity: Benefit: Benefit Name";
+const ACTIVITY = "Outcome Activity: Name";
 export const flagged = (g: SfRecord): boolean =>
   g["Channel"] === "Recurring Schedule" || /direct debit|standing order/i.test(g["Payment Method"] ?? "") || !["", "-"].includes((g["Gift Commitment: Name"] ?? "").trim());
 
@@ -32,22 +35,24 @@ const total = (g: SfRecord): number => Number((g["Converted Original Amount"] ??
 const dayOf = (g: SfRecord): string => isoDay(g["Donation Date"] ?? "");
 const known = (g: SfRecord): { no: string; joinable: boolean } => { const d = donorOf(g["Legacy Donor Name"] ?? ""); return { no: d.no, joinable: d.no !== "" && norm(d.name) !== "anonymous" }; };
 
-// The plan facts of each line that belongs to a plan, by the line's name. `newest` is the newest payment day in the whole file.
-export function plansOf(lines: SfRecord[], newest: string, sponsorship: (g: SfRecord) => boolean, rules: PayRules = USUAL): Map<string, PlanFacts> {
-  const { minGap, maxGap, activeDays } = rules;
-  // Lines that may be joined, by donor, activity, amount and which one of that day they are.
+// The chains of payments about a month apart, when lines are grouped by donor, `what` (a benefit or an activity) and amount.
+function chainsBy(lines: SfRecord[], what: (g: SfRecord) => string, sponsorship: (g: SfRecord) => boolean, rules: PayRules): { id: string; lines: SfRecord[] }[] {
+  const { minGap, maxGap } = rules;
+  // Lines that may be joined, by donor, what they pay for, amount and which one of that day they are.
+  // Same-day lines are taken in the order of their activity, so two sponsorships paid on one day keep their own run from month to month.
   const sameDay = new Map<string, number>();
   const groups = new Map<string, SfRecord[]>();
-  for (const g of [...lines].sort((a, b) => dayOf(a).localeCompare(dayOf(b)) || (a["Name"] ?? "").localeCompare(b["Name"] ?? ""))) {
+  const order = (a: SfRecord, b: SfRecord): number => dayOf(a).localeCompare(dayOf(b)) || (a[ACTIVITY] ?? "").localeCompare(b[ACTIVITY] ?? "") || (a["Name"] ?? "").localeCompare(b["Name"] ?? "");
+  for (const g of [...lines].sort(order)) {
     const donor = known(g);
     if (!donor.joinable || !(flagged(g) || sponsorship(g))) continue;
-    const base = `SF-R:${donor.no}:${slug(g["Outcome Activity: Name"] ?? "")}:${Math.round(total(g) * 100)}`;
+    const base = `SF-R:${donor.no}:${slug(what(g))}:${Math.round(total(g) * 100)}`;
     const nth = (sameDay.get(`${base}|${dayOf(g)}`) ?? 0) + 1;
     sameDay.set(`${base}|${dayOf(g)}`, nth);
     const key = nth === 1 ? base : `${base}:${nth}`;
     groups.set(key, [...(groups.get(key) ?? []), g]);
   }
-  // Chains of payments about a month apart. A known repeating payment is always in its chain.
+  // A known repeating payment is always in its chain.
   const chains: { id: string; lines: SfRecord[] }[] = [];
   for (const [key, list] of groups) {
     const mine: SfRecord[][] = [];
@@ -59,7 +64,23 @@ export function plansOf(lines: SfRecord[], newest: string, sponsorship: (g: SfRe
     }
     mine.filter((c) => c.length > 1 || c.some(flagged)).forEach((c, i) => chains.push({ id: i === 0 ? key : `${key}~${i + 1}`, lines: c }));
   }
-  const cutoff = new Date(Date.parse(`${newest}T00:00:00Z`) - activeDays * 86400000).toISOString().slice(0, 10);
+  return chains;
+}
+
+// The plan facts of each line that belongs to a plan, by the line's name. `newest` is the newest payment day in the whole file.
+export function plansOf(lines: SfRecord[], newest: string, sponsorship: (g: SfRecord) => boolean, rules: PayRules = USUAL): Map<string, PlanFacts> {
+  // Rule (DECISIONS 464): payments are joined by benefit. The ID is the one the plan had when plans were joined by activity name,
+  // taken from its earliest payment, so a plan that was never split keeps its ID and everything assigned to it.
+  const earlier = new Map<string, string>();
+  for (const c of chainsBy(lines, (g) => g[ACTIVITY] ?? "", sponsorship, rules)) for (const g of c.lines) earlier.set(g["Name"] ?? "", c.id);
+  const taken = new Set<string>();
+  const chains = chainsBy(lines, (g) => (g[BENEFIT] ?? "").trim() || (g[ACTIVITY] ?? ""), sponsorship, rules).map((c) => {
+    const kept = c.lines.map((g) => earlier.get(g["Name"] ?? "") ?? "").find((id) => id !== "" && !taken.has(id));
+    const id = kept ?? (taken.has(c.id) ? `${c.id}~b` : c.id);
+    taken.add(id);
+    return { id, lines: c.lines };
+  });
+  const cutoff = new Date(Date.parse(`${newest}T00:00:00Z`) - rules.activeDays * 86400000).toISOString().slice(0, 10);
   const out = new Map<string, PlanFacts>();
   for (const { id, lines: list } of chains) {
     const last = dayOf(list[list.length - 1]!);

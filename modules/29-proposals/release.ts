@@ -41,7 +41,7 @@ function feedLine(p: Proposal, funderName: string, l: ProposalLine, t: Tranche, 
     lineTotal: Math.round((living ? l.qty * qty : qty) * l.price * 100) / 100, currency: p.currency,
     quantity: living ? l.qty : qty, bundleQty: 1, customAmount: false, cause: "", site: "", tribute: "", projectName: "", periodCount: 0, intention: "",
     subscriptionId: living ? planIdOf(p, l) : "", instalmentNumber: living ? String(monthsBefore + 1) : "",
-    prior: null, carriedOver: false, planStatus: living ? "active" : "", planNextDue: living ? addMonths(firstDayOf(p, l, day), monthsBefore + qty) : "", planPaid: living ? monthsBefore + qty : null,
+    prior: null, carriedOver: false, heldByRep: false, repName: "", planStatus: living ? "active" : "", planNextDue: living ? addMonths(firstDayOf(p, l, day), monthsBefore + qty) : "", planPaid: living ? monthsBefore + qty : null,
     instalmentCount: living ? String(l.months ?? "") : "", needsFeedback: true, legacyUpload: false, orderNo: p.id, source: "proposal",
   };
 }

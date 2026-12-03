@@ -16,7 +16,7 @@ import { giftRows } from "../../modules/04b-commitments/gifts";
 import { creditLine, esc, workflowPicker, type View } from "../shared/pages";
 import { money, currencyOf } from "./gift-money";
 import { unitsVisual, paymentsTable } from "./gift-payments";
-import { carried, instalmentNote } from "./gift-data";
+import { carried, heldByRep, heldText, instalmentNote } from "./gift-data";
 import { INFINITY, giftIcon, SYMBOL } from "./gift-cells";
 import { giftAllocationKey, stageFor, stagePill, allocationContext } from "./gift-allocation";
 import { historyCount, timelineCard } from "../timeline/timeline-card";
@@ -111,6 +111,7 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
         ${row("Project chosen", esc(g.projectName))}
         ${row("Site", first?.site ? `${siteChip(first.site, first.currency)} <span class="muted">${esc(first.currency ?? "")}</span>` : "")}
         ${row("Old site", carried(g) ? `<span class="gi warn" aria-hidden="true">${SYM.legacy}</span> <span class="muted">Carried over from the old website. Check that the item and project the migration chose are right, and exclude the gift if they are not.</span>` : "")}
+        ${row("Money", heldByRep(g) ? `<span class="gi rec" aria-hidden="true">${SYM.heldByRep}</span> <span class="muted">${esc(heldText(g))}</span>` : "")}
         ${row("Cause", esc(first?.cause ?? ""))}
         ${row("Tribute", esc(first?.tribute ?? ""))}
         ${row("Parts per instalment", partsControl ? `<span class="partsrow">${partsControl}</span>${fixed ? `<div class="muted">Set manually. The CRM says ${esc(String(g.payments.find((w) => w.legacyUpload !== true) ? sentPartsOf(g.payments.find((w) => w.legacyUpload !== true) as WorkOrder) : g.parts))}.</div>` : ""}` : "")}

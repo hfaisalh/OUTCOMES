@@ -137,6 +137,8 @@ One row per Account that appears in 5.1 or 5.2.
 
 A website gift reaches you through Donation Ingestion and reaches OUTCOMES from the CRM. We must recognise it as one gift. Today we match on the order number and a date within seven days, then on item, price and date. Keys would make it exact.
 
+**What OUTCOMES does with a website gift.** The CRM is the source for it. When Salesforce holds the same gift, OUTCOMES ignores the Salesforce copy. So the only thing we need from you for a website gift is a sure way to know it is one: the CRM's gift ID and line ID on the record.
+
 Already in the contract, and we would like to **read them back** from you:
 
 | Contract v1 field | Please confirm where you store it |

@@ -10,6 +10,7 @@
  * - Rule: every line read is counted once, as loaded or under one reason for leaving it out, so the counts add up.
  * - Rule: a gift the CRM files already brought is left out. A website gift the CRM files do not have is held unless a person includes it.
  * - Rule: a gift that looks like one the CRM files brought (lookalikes.ts) is held unless a person includes them (DECISIONS 388).
+ * - Rule: a gift held by a rep is loaded as received and marked, with the rep's name when the file has it (DECISIONS 464).
  * - Rule: nothing doubtful is loaded by itself: unpaid, future dated, no donor number, or a quantity that is a share or unusually large.
  * - Rule: a sponsorship payment that may belong to a plan, or covers several months, is held unless a person includes them (DECISIONS 389).
  * - Rule: a line keeps the same key at every upload, so uploading again adds nothing twice.
@@ -63,6 +64,9 @@ export interface SfResult {
 
 const BENEFIT = "Outcome Activity: Benefit: Benefit Name";
 const SPONSORSHIP_NAME = /sponsor|scholarship/i;
+// Rule (DECISIONS 464): a gift a rep collected and has not banked yet counts as received. Work starts when it is entered.
+const HELD_BY_REP = "held by representative";
+const RECEIVED = new Set(["paid", HELD_BY_REP]);
 
 export function adaptSalesforce(files: SfFiles, existing: Existing[], options: SfOptions): SfResult {
   const tagged = new Set(files.tags.filter((t) => t["Is Implementable?"] === "1").map((t) => t["Gift Transaction Designation Name"]));
@@ -89,7 +93,7 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
     const website = (g["Website Order Id"] ?? "").trim();
     if (!tagged.has(g["Name"] ?? "")) skip("notImplementable", g, false);
     else if (day !== "" && day < options.from) skip("beforeFrom", g, false);
-    else if (norm(g["Status"] ?? "") !== "paid") skip("notPaid", g);
+    else if (!RECEIVED.has(norm(g["Status"] ?? ""))) skip("notPaid", g);
     else if (day === "" || day > options.today) skip("futureDate", g);
     else if (donor.no === "") skip("noDonor", g);
     else if (sameGift(g, byOrder, rules.orderDays)) { recognised.add(sameGift(g, byOrder, rules.orderDays)!.key); skip("fromCrm", g, false); }
@@ -160,6 +164,7 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
       is_recurring: plan ? "1" : "0", instalment_count: "", subscription_id: plan?.id ?? "", instalment_number: plan ? String(plan.number) : "",
       plan_status: plan?.status ?? "", plan_next_due: plan?.nextDue ?? "", plan_paid: plan ? String(plan.paid) : "",
       amount: String(Math.round((total / quantity) * 100) / 100), line_total: String(total), currency: "GBP", quantity: String(quantity), bundle_qty: "1",
+      held_by_rep: norm(g["Status"] ?? "") === HELD_BY_REP ? "1" : "", rep_name: (g["Legacy Rep"] ?? "").trim(),
       site: no.startsWith("US") ? "US" : no.startsWith("AU") ? "AU" : "GB", cause: (g["Outcome Activity: Name"] ?? "").trim(), intention: (g["Intention"] ?? "").trim(),
     };
   });

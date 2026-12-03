@@ -71,6 +71,7 @@ export interface WorkOrder {
   instalmentCount: string;
   prior?: PriorPayments; // what the plan already paid before it reached this system (DECISIONS 269). Refreshed with the plan facts at each import
   carriedOver?: true; // the plan was carried over from the old website (DECISIONS 264). Refreshed with the plan facts at each import
+  heldByRep?: true; repName?: string; // a rep holds the money, not banked yet, and the rep's display name (DECISIONS 464). Refreshed at each import, so the mark goes when the status changes
   planStatus?: string; // the plan's status, next due date and instalments paid in the CRM. They change as the plan goes on, so they are refreshed quietly at each import (DECISIONS 62)
   planNextDue?: string;
   planPaid?: number;
@@ -117,9 +118,10 @@ export const DEFAULT_CATEGORY = "default";
 export const workOrderKey = (line: Pick<FeedLine, "lineId">) => line.lineId;
 
 // The plan facts a line carries, only when it has them.
-const planFacts = (line: FeedLine): Pick<WorkOrder, "planStatus" | "planNextDue" | "planPaid" | "carriedOver" | "prior"> => ({
+const planFacts = (line: FeedLine): Pick<WorkOrder, "planStatus" | "planNextDue" | "planPaid" | "carriedOver" | "prior" | "heldByRep" | "repName"> => ({
   ...(line.prior ? { prior: line.prior } : {}),
   ...(line.carriedOver ? { carriedOver: true as const } : {}),
+  ...(line.heldByRep ? { heldByRep: true as const } : {}), ...(line.repName !== "" ? { repName: line.repName } : {}), // held by a rep (DECISIONS 464)
   ...(line.planStatus !== "" ? { planStatus: line.planStatus } : {}),
   ...(line.planNextDue !== "" ? { planNextDue: line.planNextDue } : {}),
   ...(line.planPaid !== null ? { planPaid: line.planPaid } : {}),
@@ -219,10 +221,10 @@ export function planWorkOrders(feed: FeedLine[], existing: WorkOrder[], options:
     let have = current.orderNo === undefined && line.orderNo ? { ...current, orderNo: line.orderNo } : current;
     const orderFilled = have !== current;
     const refFilled = current.transactionRef === "" && line.transactionRef !== "";
-    const planFactsChanged = (current.planStatus ?? "") !== line.planStatus || (current.carriedOver === true) !== line.carriedOver || JSON.stringify(current.prior ?? null) !== JSON.stringify(line.prior) || (current.planNextDue ?? "") !== line.planNextDue || (current.planPaid ?? null) !== line.planPaid;
+    const planFactsChanged = (current.planStatus ?? "") !== line.planStatus || (current.carriedOver === true) !== line.carriedOver || (current.heldByRep === true) !== line.heldByRep || (current.repName ?? "") !== line.repName || JSON.stringify(current.prior ?? null) !== JSON.stringify(line.prior) || (current.planNextDue ?? "") !== line.planNextDue || (current.planPaid ?? null) !== line.planPaid;
     const planChanged = refFilled || planFactsChanged || current.subscriptionId !== line.subscriptionId || current.instalmentNumber !== line.instalmentNumber || current.instalmentCount !== line.instalmentCount;
     if (fwMissing || (current.currency ?? "") !== line.currency || (current.lineTotal ?? null) !== line.lineTotal || (current.bundleQty ?? 1) !== line.bundleQty || (current.periodCount ?? 0) !== line.periodCount || (current.projectName ?? "") !== line.projectName || (current.cause ?? "") !== line.cause || (current.site ?? "") !== line.site || (current.tribute ?? "") !== line.tribute || (current.customAmount === true) !== line.customAmount || (current.legacyUpload === true) !== line.legacyUpload || planChanged || orderFilled) {
-      const { customAmount: _cu2, cause: _ca, tribute: _tr, site: _si, lineTotal: _lt, currency: _cu, bundleQty: _b, periodCount: _c, projectName: _j, legacyUpload: _l, planStatus: _s, planNextDue: _n, planPaid: _p, carriedOver: _co, prior: _pr, ...rest } = have;
+      const { customAmount: _cu2, cause: _ca, tribute: _tr, site: _si, lineTotal: _lt, currency: _cu, bundleQty: _b, periodCount: _c, projectName: _j, legacyUpload: _l, planStatus: _s, planNextDue: _n, planPaid: _p, carriedOver: _co, heldByRep: _hb, repName: _rn, prior: _pr, ...rest } = have;
       have = {
         ...rest,
         ...(fwMissing ? fwOf(current.itemId, options) : {}),

@@ -10,7 +10,7 @@ import { SYM } from "../shared/symbols";
 import { iconHtml, itemIcon } from "../shared/icons";
 import { type GiftRow } from "../../modules/04b-commitments/gifts";
 import { esc, type View } from "../shared/pages";
-import { LEGACY_TEXT } from "./gift-data";
+import { LEGACY_TEXT, heldText } from "./gift-data";
 
 // Rule (DECISIONS 108): the project the donor chose in the CRM. A gift with no project (blank, or the CRM's Where Needed Most) is shown quietly. It is not a general fund: it is for its own item (DECISIONS 157).
 
@@ -36,6 +36,8 @@ export const icon = (cls: string, glyph: string, tip: string) => `<span class="g
 export const PLAN_ICON: Record<string, [string, string]> = { paused: [SYM.paused, "Plan paused"], cancelled: [SYM.cancelled, "Plan cancelled"], past_due: [SYM.pastDue, "Plan past due"], pending: [SYM.pending, "Plan pending"], completed: [SYM.completed, "Plan completed"] };
 
 export const legacyIcon = icon("warn", SYM.legacy, LEGACY_TEXT); // the same helper and size as every other icon in the cell, so they line up
+// Held by a rep (DECISIONS 464): shown beside the gift while the money is not banked. It goes by itself when the status changes.
+export const heldIcon = (g: GiftRow): string => icon("rec", SYM.heldByRep, heldText(g));
 export const kindIcon = (g: GiftRow): string =>
   g.kind === "recurring" ? icon("rec", SYMBOL.recurring, "Recurring gift")
   : g.kind === "unlinked" ? icon("rec warn", SYMBOL.unlinked, "Recurring, but the CRM did not link it to a subscription")

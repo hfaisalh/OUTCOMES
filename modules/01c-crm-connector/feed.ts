@@ -82,6 +82,8 @@ export interface FeedLine {
   instalmentNumber: string; // "" for a one-off
   prior: PriorPayments | null; // what a carried-over plan already paid before it reached this system, as the adapter found it. null when nothing was found or no history was loaded (DECISIONS 269)
   carriedOver: boolean; // the plan was carried over from the old website (DECISIONS 264)
+  heldByRep: boolean; // a rep collected the money and has not banked it yet. It counts as received (DECISIONS 464)
+  repName: string; // the rep who holds it, a display name only, "" when not given
   planStatus: string; // the plan's own status in the CRM (active, paused, cancelled, completed...), "" when the line has no plan row (DECISIONS 62)
   planNextDue: string; // the plan's next due date, YYYY-MM-DD, "" when unknown
   planPaid: number | null; // instalments the CRM says are paid, null when unknown
@@ -231,6 +233,8 @@ export function readFeed(rows: FeedRow[], config: FeedConfig = MWF_CRM_CONFIG): 
       instalmentCount,
       prior: priorOf(r),
       carriedOver: (r["plan_carried_over"] ?? "").trim() === "1",
+      heldByRep: (r["held_by_rep"] ?? "").trim() === "1",
+      repName: (r["rep_name"] ?? "").trim().slice(0, 80),
       planStatus: (r["plan_status"] ?? "").trim().toLowerCase(),
       planNextDue: dayOf(r["plan_next_due"] ?? ""),
       planPaid: num(r["plan_paid"]),

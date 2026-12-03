@@ -19,8 +19,8 @@ import { popoverHtml } from "../shared/popover";
 import { giftRows, type GiftRow } from "../../modules/04b-commitments/gifts";
 import { criteriaFor, esc, filterBar, listBase, MAX_ROWS, workflowPicker, type Filter, type View } from "../shared/pages";
 import { money, currencyOf, valueByCurrency } from "./gift-money";
-import { GIFT_COLUMNS, GIFT_HIDDEN_DEFAULT, FILTER_COLUMNS, carried, siteOf, columnValue, colFilterOn, listData } from "./gift-data";
-import { projectCell, giftIcon, SYMBOL, icon, PLAN_ICON, legacyIcon, kindIcon, statusIcons } from "./gift-cells";
+import { GIFT_COLUMNS, GIFT_HIDDEN_DEFAULT, FILTER_COLUMNS, carried, heldByRep, siteOf, columnValue, colFilterOn, listData } from "./gift-data";
+import { projectCell, giftIcon, SYMBOL, icon, PLAN_ICON, legacyIcon, heldIcon, kindIcon, statusIcons } from "./gift-cells";
 import { giftAllocationKey, stageFor, stagePill, allocationContext } from "./gift-allocation";
 
 const TABS: [Filter, string][] = [["all", "All"], ["unrouted", "Unrouted"], ["review", "To review"], ["look", "Needs a look"], ["manual", "Manual"]];
@@ -105,13 +105,14 @@ export function giftListHtml(v: View): string {
     const reason = g.kind === "excluded" ? g.payments[0]?.exclusion?.reason ?? "" : "";
     const cells: [string, string][] = [
       ["select", `<td><input type="checkbox" data-sel-gift="${esc(g.key)}" data-keys="${esc(g.payments.map((w) => w.key).join(" "))}" title="Tick every payment of this gift" aria-label="Select this gift"${ticked ? " checked" : ""}></td>`],
-      ["kind", `<td class="c"><span class="kindcell">${kindIcon(g)}${carried(g) ? legacyIcon : ""}</span></td>`],
+      ["kind", `<td class="c"><span class="kindcell">${kindIcon(g)}${carried(g) ? legacyIcon : ""}${heldByRep(g) ? heldIcon(g) : ""}</span></td>`],
       ["recid", `<td class="num muted">${g.kind === "recurring" ? esc(g.key) : ""}</td>`],
       ["site", `<td class="c">${siteChip(siteOf(g), g.payments[0]?.currency)}</td>`],
       ["donor", `<td class="clip" title="${esc(g.supporterName)} ${esc(g.supporterId)}">${esc(g.supporterName)} <span class="muted">${esc(g.supporterId)}</span>${g.payments[0]?.upstream ? ' <span class="pill" title="Delegated to you by the organisation that funds you as its super partner. Its donor stays with that organisation.">Delegated to you</span>' : ""}</td>`], // Rule (DECISIONS 443): a gift handed over by a funding organisation says so in the list
       ["item", `<td class="clip" title="${esc(g.itemName)}">${giftIcon(v, g)} ${esc(g.itemName)}${g.parts > 1 ? ` <span class="muted">\u00D7${g.parts}</span>` : ""}${eachAmount(g)}${g.unrouted && first ? ` ${workflowPicker(v, first.itemId)}` : ""}</td>`],
       ["project", `<td class="clip" title="${esc([g.projectName, first?.cause ? `Cause: ${first.cause}` : ""].filter((x) => x !== "").join(". "))}">${projectCell(g.projectName, first?.cause ?? "")}</td>`],
       ["origin", `<td class="c">${carried(g) ? legacyIcon : ""}</td>`],
+      ["money", `<td class="c">${heldByRep(g) ? heldIcon(g) : ""}</td>`],
       ["plan", `<td class="num">${planCell(g)}</td>`],
       ["value", `<td class="num muted" title="Total of its payments, for reference">${money(g.payments.reduce((t, w) => t + (Number.isFinite(lineValue(w)) ? lineValue(w) : 0), 0), currencyOf(g))}</td>`],
       ["paid", `<td class="num" title="${esc(paid)}">${esc(shortDate(paid))}</td>`],
@@ -132,7 +133,7 @@ export function giftListHtml(v: View): string {
   const th = (id: string, label: string, cls = ""): string => `<th${cls ? ` class="${cls}"` : ""} aria-sort="${sort?.key === id ? (sort.dir === "desc" ? "descending" : "ascending") : "none"}"><button type="button" class="sortbtn" data-gsort="${id}">${label}${sort?.key === id ? (sort.dir === "desc" ? SYM.sortDown : SYM.sortUp) : ""}</button>${funnel(id)}</th>`;
   const heads: [string, string][] = [
     ["select", `<th><input type="checkbox" data-selall="main" title="Tick all shown" aria-label="Select all shown"${allTicked ? " checked" : ""}></th>`], ["kind", `<th><span class="sr-only">Type and warnings</span></th>`], ["recid", "<th>Rec. ID</th>"],
-    ["site", `<th class="c">Site${funnel("site")}</th>`], ["donor", th("donor", "Donor")], ["item", th("item", "Item")], ["project", th("project", "Project")], ["origin", `<th class="c">Old site${funnel("origin")}</th>`], ["plan", th("plan", "Plan", "num")], ["value", th("value", "Value", "num")], ["paid", th("paid", "Paid", "num")], ["next", th("next", "Next", "num")],
+    ["site", `<th class="c">Site${funnel("site")}</th>`], ["donor", th("donor", "Donor")], ["item", th("item", "Item")], ["project", th("project", "Project")], ["origin", `<th class="c">Old site${funnel("origin")}</th>`], ["money", `<th class="c">Money${funnel("money")}</th>`], ["plan", th("plan", "Plan", "num")], ["value", th("value", "Value", "num")], ["paid", th("paid", "Paid", "num")], ["next", th("next", "Next", "num")],
     ["stage", `<th>Stage${funnel("stage")}</th>`], ["assigned", `<th>Assigned to${funnel("assigned")}</th>`], ["alloc", `<th>Allocated to${funnel("alloc")}</th>`], ["status", "<th>Status</th>"],
   ];
   const tools = `<div class="listtools withkey"><div class="chips">${chips}</div><div class="toolbtns"><button type="button" class="chipbtn" data-gcols="toggle" aria-expanded="${v.giftColsOpen ? "true" : "false"}">${SYM.columns} Columns</button>${key}</div></div>${colPick}${valuePanel}`;
