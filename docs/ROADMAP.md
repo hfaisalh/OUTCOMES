@@ -78,6 +78,16 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | 19z6 | The older Structure tab of a partner shown only where it is still used; a new partner goes on to its agreements | Small | Done 03/12/26 (DECISIONS 462) |
 | 19z7 | Developer briefs brought up to date: `docs/CRM-API-BRIEF.md` rewritten in the CRM's own code terms (Export Centre columns, feed, catalogue by ID, report-back, sign-in, donor messages, contract v1 additions, name check, B2B later) and a new `docs/SALESFORCE-API-BRIEF.md` (three decisions, access, reads, write-back) | Small | Drafted 03/12/26, for Faisal to review and send |
 | 19z8 | The CRM, Salesforce and OUTCOMES compared, from the CRM's code and Salesforce Setup (read only): the crosswalk, 16 misalignments, what the programme model is really used for, what to borrow (`docs/SYSTEMS-COMPARISON.md`) | Small | Written 03/12/26, for Faisal and both developer teams |
+| SL0 | A Salesforce gift with the status Held by Representative is loaded as received, with a label (DECISIONS 463). Today it is left out as not paid | Small | Agreed 03/12/26, not built |
+| SL1 | Lessons from Salesforce (DECISIONS 463): stage names for a delivery and for a batch; Failing then Lapsed; Waitlisted | Medium, in steps | Agreed, not built |
+| SL2 | Three guard rules as workflow switches: stages in order, a plate name before ordering, a closed delivery stays closed | Small | Agreed, not built |
+| SL3 | A Process again action on an item held in Needs attention | Small | Agreed, not built |
+| SL4 | Capacity per month and districts on a partner, used by the suggested partner | Medium | Agreed, not built |
+| SL5 | A re-check of a beneficiary's eligibility every so many months | Medium | Agreed, not built |
+| SL6 | The legal entity on a record, inside one organisation | Medium | Agreed, not built. Needs a design first |
+| SL7 | A Configure level above Edit, so setup is kept apart from daily work | Medium | Agreed, not built |
+| SL8 | A role of its own for the in-built assistant | Small | Agreed. Built with the assistant |
+| SL9 | One narrow key for each connected system | Small | Agreed. Built when the CRM or Salesforce connects |
 | 19z5 | Possible match, the rest: partners and funders made on Users, benefits and catalogue items, places, users, and a list of possible duplicates already saved | Small, in steps | Planned |
 | 19y | Where a person works: limiting one person to some partners, projects or clusters (the cluster manager) | Medium | Discussed, not built |
 | SP2 | Super partners: progress, the beneficiary or outcome and the report flowing back to the funding organisation's gift, with its review before its donor is told | Large | Agreed, not built |

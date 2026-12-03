@@ -1975,3 +1975,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The "Start the structure from" choice on a new partner is offered only when another partner has an older structure to copy. The profile's note about branches now points to a project's Clusters tab.
 - Left for later: removing the older structure and the older outcome records altogether, once no organisation holds any. A local backup of MWF's setup from 30/11/26 showed one partner with a level, a type and three places, and no outcome records in them. The live organisations were not read for this change.
 - Code: `hasOlderStructure` in `app/partners/partner-window.ts`, `app/windows/partner-window-events.ts`, `app/partners/partner-form.ts`.
+
+463. (03/12/26) What OUTCOMES takes from Salesforce's setup, and a gift held by a rep counts as received (from Faisal).
+- Source: the comparison in `docs/SYSTEMS-COMPARISON.md`, read from Salesforce Setup and the CRM's code.
+- Faisal accepted every lesson but one. To be built in steps (roadmap SL1 to SL9): never match on names; a Process again action on a held item; named stages for a delivery and for a batch; three guard rules as workflow switches; Failing then Lapsed as the words for a plan; Waitlisted for a beneficiary; capacity per month and districts on a partner; a re-check of eligibility every so many months; the legal entity on a record. From the permissions: a role of its own for the in-built assistant, a Configure level above Edit, one narrow key for each connected system.
+- Not accepted: holding work back while a rep holds the money.
+- Rule: a gift a rep has collected and entered counts as received. Work starts when it is entered, not when it is banked. The donor's clock starts when they pay the rep.
+- Why: reps are recruited volunteers with other jobs and are MWF's main collectors. Banking can take weeks. MWF has a contract of trust with them. Held by a rep is a stage of how the money flows, not a reason to wait.
+- So "Held by Representative" may be shown as a label on a gift, and never blocks anything. Whether the money was banked stays with finance.
+- Found while recording this: the Salesforce upload loads a line only when its status is Paid, so a line with the status Held by Representative is left out today under "Not paid" (149 lines were left out for that reason in the rehearsal; how many of them are rep-held is not known). To be changed (roadmap SL0).
+- Later, in the CRM and its POS app, not in OUTCOMES: a rep batches gifts and banks one deposit for the batch, so gifts join their deposit by themselves; card payments by phone to cut cash; a donor banking on a rep's behalf.
+
