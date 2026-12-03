@@ -49,7 +49,7 @@ export function journey(c: JourneyCounts): Stage[] {
     // Rule (DECISIONS 324): a gift allocated without a recorded answer (older gifts) still counts as confirmed, so the share never reads "249 of 15".
     { id: "allocated", title: "Allocated", rule: "Funds a beneficiary or an outcome", pct: pct(c.allocated, Math.max(c.confirmed, c.allocated)), done: c.allocated, of: Math.max(c.confirmed, c.allocated), late: 0, page: "allocate" },
     { id: "delivered", title: "Delivered", rule: "The partner's phases are done", pct: pct(c.delivered, c.allocated), done: c.delivered, of: c.allocated, late: c.lateDelivery, page: "progress" },
-    { id: "reviewed", title: "Reviewed", rule: "MWF checks the work", pct: pct(c.reviewed, c.reviewable), done: c.reviewed, of: c.reviewable, late: 0, page: "progress" },
+    { id: "reviewed", title: "Reviewed", rule: "The organisation checks the work", pct: pct(c.reviewed, c.reviewable), done: c.reviewed, of: c.reviewable, late: 0, page: "progress" },
     { id: "complete", title: "Complete", rule: "Reported, the donor told", pct: pct(c.complete, c.allocated), done: c.complete, of: c.allocated, late: 0, page: "progress" },
   ];
 }

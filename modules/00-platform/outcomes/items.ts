@@ -1,13 +1,13 @@
 /**
  * items.ts
  *
- * What it does: The settings of one item: its icon, kind of benefit, units per beneficiary, timeline, and the features of a kind of benefit. Answers: item-icon, item-kind, item-units, item-timeline and kf-*.
+ * What it does: The settings of one item: its icon, kind of benefit, units per beneficiary, timeline, and the features of a kind of benefit. Answers: item-icon, item-kind, item-kinds-accept, item-units, item-timeline and kf-*.
  * Who calls it: the action table (table.ts), through outcomes-handler.ts. Depends on: context.ts (the request, the state and the helpers) and the pure rules of the module it hands requests to.
  * Data flow: the request body and the shared state (ctx.S) in, a response or a changed state out.
  */
 
 import { ICON_IDS } from "../../../app/shared/icons.js";
-import { setItemKind, setItemUnits } from "../../02-project-rules/benefits.js";
+import { setItemKind, setItemKinds, setItemUnits } from "../../02-project-rules/benefits.js";
 import { applyKindAction, type SavedFeatures } from "../../02-project-rules/kind-features.js";
 import { setItemTimeline } from "../../02-project-rules/timeline.js";
 import { type HttpResponse } from "../http.js";
@@ -34,6 +34,16 @@ export async function itemKind(c: OutCtx): Promise<HttpResponse> {
   if ("error" in r) return fail(r.error);
   await save({ ...config, itemKinds: r.value, kindFeatures: config.kindFeatures ?? {} });
   return reply({ itemKinds: r.value });
+}
+
+// --- itemKindsAccept ---
+// Rule (DECISIONS 456): the types suggested from the items' names are taken together, so a new organisation does not choose the same thing item by item.
+export async function itemKindsAccept(c: OutCtx): Promise<HttpResponse> {
+  const { config, b, fail, save, reply } = c;
+  const r = setItemKinds(config.itemKinds ?? {}, b["kinds"]);
+  if ("error" in r) return fail(r.error);
+  await save({ ...config, itemKinds: r.value, kindFeatures: config.kindFeatures ?? {} });
+  return reply({ itemKinds: r.value, message: `${r.count} type${r.count === 1 ? "" : "s"} chosen.` });
 }
 
 // --- itemUnits ---

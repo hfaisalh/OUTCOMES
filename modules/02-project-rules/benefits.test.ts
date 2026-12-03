@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { isKind, KINDS, kindLabel, kindOf, setItemKind, suggestKind } from "./benefits";
+import { setItemKinds, isKind, KINDS, kindLabel, kindOf, setItemKind, suggestKind } from "./benefits";
 
 describe("kinds of benefit", () => {
   it("has six kinds, each with its words, and micro finance is not one yet", () => {
@@ -55,5 +55,16 @@ describe("units that make one whole beneficiary (DECISIONS 188)", () => {
     expect(unitsOfItem(u, "I10", 5)).toBe(3); // the item's own number
     expect(unitsOfItem(u, "I99", 5)).toBe(5); // else the workflow's
     expect(unitsOfItem(undefined, "I99", 0)).toBe(1); // never under 1
+  });
+});
+
+describe("taking several suggested types at once (DECISIONS 456)", () => {
+  it("sets each one, keeps what was already chosen, and says how many", () => {
+    expect(setItemKinds({ A: "build" }, { B: "person", C: "activity" })).toEqual({ value: { A: "build", B: "person", C: "activity" }, count: 2 });
+  });
+  it("changes nothing when one of them is wrong, or when there is none", () => {
+    expect(setItemKinds({ A: "build" }, { B: "person", C: "nonsense" })).toEqual({ error: "That type was not found." });
+    expect(setItemKinds({}, {})).toEqual({ error: "There is no suggestion to take." });
+    expect(setItemKinds({}, "nonsense")).toEqual({ error: "There is no suggestion to take." });
   });
 });

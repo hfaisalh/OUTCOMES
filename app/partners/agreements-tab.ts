@@ -85,7 +85,7 @@ export function agreementsTabHtml(v: View, partnerId: string, benefits: { id: st
       mine ? `<button type="button" data-agr="withdraw" data-id="${esc(a.id)}">Take back</button>` : "",
       !a.orgApproved ? `<button type="button" data-agr="remove" data-id="${esc(a.id)}">Remove</button>` : "",
     ].join(" ");
-    const who = [a.orgApproved ? `MWF: ${esc(a.orgApproved.by)}, ${esc(shortDate(a.orgApproved.at))}` : "", a.partnerApproved ? `Partner: ${esc(a.partnerApproved.by)}, ${esc(shortDate(a.partnerApproved.at))}` : "", a.declined ? `Declined: ${esc(a.declined.reason)}` : ""].filter(Boolean).join("<br>");
+    const who = [a.orgApproved ? `Organisation: ${esc(a.orgApproved.by)}, ${esc(shortDate(a.orgApproved.at))}` : "", a.partnerApproved ? `Partner: ${esc(a.partnerApproved.by)}, ${esc(shortDate(a.partnerApproved.at))}` : "", a.declined ? `Declined: ${esc(a.declined.reason)}` : ""].filter(Boolean).join("<br>");
     return `<tr><td class="ag-id"><b>${esc(a.id)}</b>${a.carriedOver ? '<br><span class="muted">Carried over</span>' : ""}${version}</td><td>${esc(shortDate(a.from))} to ${a.to ? esc(shortDate(a.to)) : "open"}</td><td><span class="pill ${PILL[st] ?? ""}">${esc(STATUS_LABEL[st])}</span></td><td>${rates}</td><td class="muted">${who}</td><td>${actions}</td></tr>`;
   }).join("");
   // Rule (DECISIONS 344): a new agreement is a new version of the one it follows. It starts from that agreement's rates, so a price change is editing one number, and a benefit cannot be forgotten by accident. A correction of a draft keeps the agreement it revises.
@@ -97,7 +97,7 @@ export function agreementsTabHtml(v: View, partnerId: string, benefits: { id: st
   const form = editing === "" ? "" : formHtml(v, partnerId, benefits, editing, draft, v.agrError ?? "", base);
   return `<div class="pf-body">${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     <section><h3>Agreements <span class="muted">(${list.length})</span></h3>
-    <p class="muted">The rate agreed for each benefit this partner delivers. An agreement is active only when MWF and the partner have both approved it. Each gift keeps the agreement it was assigned under, so a new price never changes work already given out.</p>
+    <p class="muted">The rate agreed for each benefit this partner delivers. An agreement is active only when the organisation and the partner have both approved it. Each gift keeps the agreement it was assigned under, so a new price never changes work already given out.</p>
     ${list.length ? `<div class="tablewrap"><table><thead><tr><th>Agreement</th><th>Applies</th><th>Status</th><th>Rates</th><th>Approvals</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No agreement yet. Make the first one.</div>'}
     ${editing === "" ? `<div class="actions"><button type="button" class="primary" data-agr="new">New agreement</button></div>` : ""}</section>${form}</div>`;
 }

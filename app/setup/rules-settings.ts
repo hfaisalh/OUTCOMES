@@ -61,10 +61,10 @@ export const releaseSettings = (v: View): string => `<h3>Setting</h3><label clas
 export function deliverySettings(v: View): string {
   const fws = v.frameworks ?? [];
   if (fws.length === 0) return noWorkflow;
-  return `<h3>Each workflow</h3><div class="tablewrap"><table class="ru-table"><thead><tr><th>Workflow</th><th>Release only when fully paid</th><th>Fulfilled when</th><th>MWF reviews</th><th>Donor feedback</th></tr></thead><tbody>${fws.map((f) => `<tr><th scope="row">${esc(f.name)}</th>
+  return `<h3>Each workflow</h3><div class="tablewrap"><table class="ru-table"><thead><tr><th>Workflow</th><th>Release only when fully paid</th><th>Fulfilled when</th><th>The organisation reviews</th><th>Donor feedback</th></tr></thead><tbody>${fws.map((f) => `<tr><th scope="row">${esc(f.name)}</th>
     <td>${switchHtml({ label: `Release ${f.name} only when fully paid`, on: unitModeOf(f) === "once", attrs: `data-wf-full="${esc(f.id)}"`, compact: true })}</td>
     <td><select data-wf-fulfilled="${esc(f.id)}" aria-label="When a ${esc(f.name)} gift counts as fulfilled">${(Object.keys(FULFILLED_LABELS) as Fulfilled[]).map((k) => `<option value="${k}"${fulfilledOf(f) === k ? " selected" : ""}>${esc(FULFILLED_LABELS[k].split(":")[0] ?? k)}</option>`).join("")}</select></td>
-    <td>${switchHtml({ label: `MWF reviews the work of ${f.name}`, on: flagOf(f, "approve"), attrs: `data-wf-flag="approve" data-wf="${esc(f.id)}"`, compact: true })}</td>
+    <td>${switchHtml({ label: `The organisation reviews the work of ${f.name}`, on: flagOf(f, "approve"), attrs: `data-wf-flag="approve" data-wf="${esc(f.id)}"`, compact: true })}</td>
     <td>${switchHtml({ label: `The donor is asked for feedback on ${f.name}`, on: flagOf(f, "feedback"), attrs: `data-wf-flag="feedback" data-wf="${esc(f.id)}"`, compact: true })}</td></tr>`).join("")}</tbody></table></div>
     <p class="muted">The days of each phase are set on the workflow's own page, under Allocation.</p>`;
 }

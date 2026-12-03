@@ -37,7 +37,7 @@ describe("making an agreement", () => {
 });
 
 describe("approval by both sides", () => {
-  it("is active only when MWF and the partner have both approved, and from its start day", () => {
+  it("is active only when the organisation and the partner have both approved, and from its start day", () => {
     const { ag, id } = made("2026-02-01");
     const sent = ok(orgApprove(ag, id, "Sam", "t"));
     expect(statusOf(sent.records[0] as Agreement, "2026-03-01")).toBe("awaiting-partner");
@@ -48,14 +48,14 @@ describe("approval by both sides", () => {
     expect(agreementOn(both.records, "p1", "2026-03-01")?.id).toBe(id);
     expect(agreementOn(both.records, "p1", "2026-01-31")).toBeUndefined(); // before it starts
   });
-  it("lets the partner approve only its own agreement, and only once MWF has sent it", () => {
+  it("lets the partner approve only its own agreement, and only once the organisation has sent it", () => {
     const { ag, id } = made();
     expect(partnerApprove(ag, id, "p1", "Pat", "t")).toHaveProperty("error"); // still a draft
     const sent = ok(orgApprove(ag, id, "Sam", "t"));
     expect(partnerApprove(sent, id, "p2", "Mallory", "t")).toEqual({ error: "That agreement was not found." });
     expect(partnerDecline(sent, id, "p2", "Mallory", "t", "no")).toHaveProperty("error");
   });
-  it("lets the partner decline with a reason, and MWF correct it and send it again", () => {
+  it("lets the partner decline with a reason, and the organisation correct it and send it again", () => {
     const { ag, id } = made();
     const sent = ok(orgApprove(ag, id, "Sam", "t"));
     expect(partnerDecline(sent, id, "p1", "Pat", "t", "  ")).toHaveProperty("error");
@@ -124,7 +124,7 @@ describe("the rates kept before agreements existed", () => {
 });
 
 describe("the requests the screens make", () => {
-  it("lets MWF make, send and take back, and the partner approve, each only on its own side", async () => {
+  it("lets the organisation make, send and take back, and the partner approve, each only on its own side", async () => {
     const { applyAgreementAction } = await import("./actions.js");
     const org = { side: "org" as const, name: "Sam" };
     const partner = { side: "partner" as const, name: "Pat", partnerId: "p1" };

@@ -13,7 +13,7 @@
 export interface Feature { id: string; label: string; what: string; default: boolean }
 
 export const FEATURES: Feature[] = [
-  { id: "users", label: "The Users page", what: "Add and manage the people of this organisation: roles, switching an account off, temporary passwords, last sign-in. Off: the older Sign-in accounts card on the Organisation page is the only way.", default: false },
+  { id: "users", label: "The Users page", what: "Add and manage the people of this organisation: roles, switching an account off, temporary passwords, last sign-in. Off: the older Sign-in accounts card on the Organisation page is the only way.", default: true }, // on by default since DECISIONS 456: a new organisation makes its roles and invites its team on this page
   { id: "proposals", label: "Proposals (B2B funding)", what: "The Proposals page: funders and their price lists, proposals with amendments, price requests to partners, payment terms, and work orders released when a funder pays. Off: the page is not in the menu.", default: true },
   { id: "home", label: "Home and the setup guide", what: "The Home page with its doors and the setup guide. Off: staff land on Gifts, as before.", default: true },
   { id: "partnerDashboard", label: "Partner dashboard and inbox", what: "The dashboard, quality score and bell on the partner's home screen. Off: the partner's screen is as it was before them.", default: true },

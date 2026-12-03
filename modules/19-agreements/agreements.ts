@@ -139,7 +139,7 @@ export function editAgreement(ag: Agreements, id: string, input: Omit<AgreementI
 export function orgApprove(ag: Agreements, id: string, by: string, at: string): Done<Agreements> {
   const a = find(ag, id);
   if (!a) return { error: "That agreement was not found." };
-  if (a.orgApproved && !a.declined) return { error: "That agreement is already approved by MWF." };
+  if (a.orgApproved && !a.declined) return { error: "That agreement is already approved by the organisation." };
   const { declined: _d, ...rest } = a;
   return { value: replace(ag, { ...rest, orgApproved: { by, at } }) };
 }
@@ -180,7 +180,7 @@ export function partnerDecline(ag: Agreements, id: string, partnerId: string, by
   if (!mine(a, partnerId)) return { error: "That agreement was not found." };
   if (!a.orgApproved || a.partnerApproved) return { error: "That agreement is not waiting for your answer." };
   const text = typeof reason === "string" ? reason.trim().replace(/\s+/g, " ").slice(0, 300) : "";
-  if (text === "") return { error: "Say why you decline, so MWF can put it right." };
+  if (text === "") return { error: "Say why you decline, so the organisation can put it right." };
   return { value: replace(ag, { ...a, declined: { by, at, reason: text } }) };
 }
 

@@ -49,6 +49,7 @@ import "./session/keep-alive";
 import "./super/super-events";
 import "./home/home-events";
 import "./setup/profile-events";
+import "./setup/benefits-events";
 import "./timeline/timeline-events";
 import { installGiftBenefitEvents } from "./events/gift-benefit-events";
 import { installSalesforceEvents } from "./events/salesforce-events";

@@ -29,7 +29,7 @@ const ICONS: { svg: string; title: string; text: string }[] = [
   { svg: '<path d="M3 8h20M3 14h14" class="fc-lr"/>', title: "Rules", text: "What the step does and how it decides. Blue, above." },
   { svg: '<path d="M3 8h20M3 14h14" class="fc-ln"/>', title: "Needs", text: "What must be in place for the step to work. Amber, below." },
   { svg: TICK, title: "Accepted", text: "The partner accepts the batch. It is recorded, and nothing waits for it." },
-  { svg: TICK, title: "Approved", text: "MWF approves the work. The report waits for this one." },
+  { svg: TICK, title: "Approved", text: "The organisation approves the work. The report waits for this one." },
   { svg: CROSS, title: "Rejected", text: "The work goes back to an earlier step, with the reason." },
   { svg: LOOP(false), title: "Repeats", text: "A gift that keeps being paid reports to the donor again on a cycle." },
   { svg: LOOP(true), title: "The repeat ends", text: "When the payments stop or the term ends, the gift moves on." },

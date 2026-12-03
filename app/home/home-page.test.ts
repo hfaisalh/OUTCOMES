@@ -11,7 +11,7 @@ import { guideSteps } from "./setup-steps";
 import { todaySteps } from "./today-guide";
 import type { View } from "../shared/pages";
 
-const empty = (over: Partial<View> = {}): View => ({ workOrders: [], frameworks: [], giftProjects: [], projects: [], beneficiaries: { records: [], counters: {} }, assignments: { records: [] }, allocations: { records: [], counter: 0 }, review: [], today: "2026-11-29", ...over }) as unknown as View;
+const empty = (over: Partial<View> = {}): View => ({ workOrders: [], frameworks: [], giftProjects: [], projects: [], beneficiaries: { records: [], counters: {} }, assignments: { records: [] }, allocations: { records: [], counter: 0 }, review: [], today: "2026-11-29", features: { users: false }, ...over }) as unknown as View; // the Users page is switched off here, so the counts below are of the steps every organisation has
 const full = (): View => empty({ workOrders: [{ key: "a", categoryId: "c", paidDate: "2026-07-01", subscriptionId: "", status: "ready" } as never], frameworks: [{ id: "wf", name: "W", assign: "auto", unit: "u", cycle: "on_delivery", reportType: "", unitsPerBeneficiary: 1 } as never], itemKinds: { I1: "person" }, itemFramework: { I1: "wf" }, flaggedItems: [{ id: "I1", name: "Sample Sponsorship", count: 0 }], proposals: { funders: [{ id: "F1" }], records: [], counter: 0, funderCounter: 1 } as never, projects: [{ id: "p" } as never], giftProjects: [{ id: "g", name: "G", partnerIds: ["p"] } as never], beneficiaries: { records: [{ id: "b" } as never], counters: {} }, assignments: { records: [{ key: "a" } as never] }, allocations: { records: [{ key: "a", kind: "outcome" } as never], counter: 1 } });
 
 describe("the Home page", () => {
@@ -93,10 +93,13 @@ describe("the setup guide", () => {
 });
 
 describe("the steps behind a feature switch (DECISIONS 359, 451)", () => {
+  it("starts a new organisation with its team step, since the Users page is on unless switched off (DECISIONS 456)", () => {
+    expect(guideSteps(empty({ features: {} }))[0]).toMatchObject({ id: "team", title: "Make your roles and invite your team" });
+  });
   it("puts the team first, funders after beneficiaries, the reports before going live and telling donors last, only where those features are on", () => {
     const ids = (f: Record<string, boolean>) => guideSteps(empty({ features: f })).map((x) => x.id);
     expect(ids({ users: true, templates: true, outbox: true, proposals: true })).toEqual(["team", "items", "workflows", "benefits", "partners", "projects", "beneficiaries", "funders", "templates", "senders", "rules", "gifts", "try", "tell"]);
-    expect(ids({ templates: true, proposals: false })).toEqual(["items", "workflows", "benefits", "partners", "projects", "beneficiaries", "templates", "rules", "gifts", "try"]);
+    expect(ids({ templates: true, proposals: false, users: false })).toEqual(["items", "workflows", "benefits", "partners", "projects", "beneficiaries", "templates", "rules", "gifts", "try"]);
   });
   it("ticks the funders step when a funder is there", () => {
     const f = (funders: unknown[]) => guideSteps(empty({ features: { proposals: true }, proposals: { funders, records: [], counter: 0, funderCounter: 0 } as never })).find((x) => x.id === "funders");

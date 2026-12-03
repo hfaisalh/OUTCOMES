@@ -88,5 +88,5 @@ export function reportReminder(days: number): string {
 export function partnerNotice(days: number, graceDays: number): string {
   const s = paymentState(days, graceDays);
   if (s === "on-time") return "";
-  return s === "behind" ? `Payment behind by ${days} day${days === 1 ? "" : "s"}. The place is kept for now.` : `Payment behind by ${days} days. MWF is deciding whether to release the place.`;
+  return s === "behind" ? `Payment behind by ${days} day${days === 1 ? "" : "s"}. The place is kept for now.` : `Payment behind by ${days} days. The organisation is deciding whether to release the place.`;
 }

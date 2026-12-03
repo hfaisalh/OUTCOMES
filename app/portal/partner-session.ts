@@ -86,7 +86,7 @@ export async function handlePartnerAction(action: string, el: HTMLElement, curre
   else if (action === "pt-refuse-cancel") { partnerUi.refusing = null; partnerUi.error = ""; }
   else if (action === "pt-refuse-send") {
     const reason = (document.getElementById("pt-reason") as HTMLTextAreaElement | null)?.value.trim() ?? "";
-    if (reason === "") partnerUi.error = "Say why you cannot take it, so MWF can choose another partner.";
+    if (reason === "") partnerUi.error = "Say why you cannot take it, so the organisation can choose another partner.";
     else await send(body(false, partnerUi.refusing ?? [], reason), apply);
   }
   redraw();

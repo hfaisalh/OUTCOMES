@@ -18,7 +18,7 @@ import { assignmentAction } from "./assignment.js";
 import { autoNote, autoRule, autoRun, autoSweep, featureSet } from "./automation.js";
 import { beneficiaryAction, beneficiaryErase, benArea, enrolmentAction } from "./beneficiaries.js";
 import { confirmationAction } from "./confirmation.js";
-import { itemIcon, itemKind, itemTimeline, itemUnits, kindFeatures } from "./items.js";
+import { itemIcon, itemKind, itemKindsAccept, itemTimeline, itemUnits, kindFeatures } from "./items.js";
 import { progressAction } from "./progress.js";
 import { projectAction } from "./projects.js";
 import { activeAction, addOutcome, adoptLegacyAction, allocateInNodeAction, allocateInPartnerAction, approveRelease, autoAllocateAction, clearLegacyAction, moveOne, releaseOne, removeMany, removeOne } from "./records.js";
@@ -38,7 +38,7 @@ import { profileSet } from "./profile.js";
 
 // --- Exact names ---
 const EXACT = new Map<string, Action>([
-  ["item-icon", itemIcon], ["item-kind", itemKind], ["item-units", itemUnits], ["item-timeline", itemTimeline],
+  ["item-icon", itemIcon], ["item-kind", itemKind], ["item-kinds-accept", itemKindsAccept], ["item-units", itemUnits], ["item-timeline", itemTimeline],
   ["rel-approve", releaseDecision], ["rel-wait", releaseDecision],
   ["sample-scenario-remove", sampleScenarioRemove], ["sample-scenario-load", sampleScenarioLoad], ["sample-load", sampleSetup], ["sample-remove", sampleSetup],
   ["ben-erase", beneficiaryErase], ["ben-area", benArea], ["plan-continuation", continuationAction], ["plan-continuation-many", continuationManyAction], ["gift-benefit", giftBenefitAction], ["sf-remove", salesforceRemoveAction], ["donor-matches-save", donorMatchesSave], ["donor-answer", donorAnswerAction], ["alloc-steps", allocationSteps], ["gift-priority", giftPriority],

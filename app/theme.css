@@ -827,6 +827,12 @@ tr.clickrow{cursor:pointer}tr.clickrow:hover{background:color-mix(in srgb,var(--
 .sg-step h3{font-size:20px;margin:0 0 6px}.sg-why{font-size:14.5px;line-height:1.55;max-width:70ch;margin:0 0 12px}.sg-step h4{font-size:13px;margin:0 0 4px;color:var(--muted)}
 .sg-todo{margin:0 0 12px;padding-left:20px;display:grid;gap:4px;font-size:14px;line-height:1.5;max-width:70ch}.sg-found{padding:8px 12px;background:var(--bg,#f6f8fc);border-radius:10px;font-size:13.5px;max-width:70ch}
 .sg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* Tidier setup pages (DECISIONS 456): feature tiles, the folded technical card, Benefits hints, and text areas in the page's own type */
+textarea{font:inherit}
+.ft-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin-top:10px}.ft-tile{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}.ft-tile.on{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--accent-bg)}.ft-tile p{margin:8px 0 0;font-size:13px;line-height:1.5}
+.org-tech>summary{display:flex;gap:10px;align-items:baseline;cursor:pointer;list-style:none}.org-tech>summary::-webkit-details-marker{display:none}.org-tech>summary h2{margin:0}.org-tech>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;align-self:center}.org-tech[open]>summary::before{transform:rotate(45deg)}.org-tech[open]>summary{margin-bottom:10px}.org-tech>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.bn-table .pill{white-space:normal;text-align:left;line-height:1.35}.bn-table td:last-child{min-width:130px}.bn-table select{max-width:170px}.bn-hint{display:block;font-size:11.5px;margin-top:2px}.bn-accept{align-items:center;margin:8px 0 12px}.bn-accept .muted{font-size:13px;max-width:70ch}
+.up-tip{margin:10px 0 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-bg);border-radius:0 10px 10px 0;font-size:13.5px;max-width:80ch}
 /* The organisation's profile (DECISIONS 452): three groups side by side, one column on a phone */
 .op-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.op-head h2{margin:0}
 .op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px 28px;margin-top:6px}.op-set{border:0;margin:0;padding:0;min-width:0}.op-set legend{padding:0;font-weight:600;font-size:13.5px;margin-bottom:2px}

@@ -42,9 +42,9 @@ describe("the partner inbox", () => {
     expect(unreadCount(after, "p2")).toBe(1);
     expect(forPartner(after, "p1")).toHaveLength(1);
   });
-  it("holds no donor details: the benefit, the phase, MWF's reason and the day", () => {
+  it("holds no donor details: the benefit, the phase, the organisation's reason and the day", () => {
     const s = sentBackMessage("p1", "Orphan Sponsorship Monthly", "Photo update", "The photo is blurred.", "2026-12-24", "2026-12-01T00:00:00Z", "sub:1");
-    expect(s.text).toBe("MWF sent back the work for Orphan Sponsorship Monthly. The photo is blurred. Please put right: Photo update, by 24/12/26.");
+    expect(s.text).toBe("The organisation sent back the work for Orphan Sponsorship Monthly. The photo is blurred. Please put right: Photo update, by 24/12/26.");
   });
 });
 

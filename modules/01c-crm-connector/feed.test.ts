@@ -111,7 +111,7 @@ describe("legacy uploads (DECISIONS 55)", () => {
     expect(readFeed([row("archive-sub-12")], MWF_CRM_CONFIG).lines[0]?.legacyUpload).toBe(true);
     expect(readFeed([row("MWFUK-205553")], MWF_CRM_CONFIG).lines[0]?.legacyUpload).toBe(false);
   });
-  it("marks nothing for an organisation with no legacy prefixes, and an older saved MWF setup gets the prefix", () => {
+  it("marks nothing for an organisation with no legacy prefixes, and an older saved the organisation setup gets the prefix", () => {
     expect(readFeed([row("ARCHIVE-SUB-12")], { ...MWF_CRM_CONFIG, legacyRefPrefixes: [] }).lines[0]?.legacyUpload).toBe(false);
     const { legacyRefPrefixes: _drop, ...saved } = MWF_CRM_CONFIG;
     expect(currentFeedConfig(saved).legacyRefPrefixes).toEqual(["ARCHIVE"]);

@@ -16,6 +16,12 @@ const view = (over: Partial<View> = {}): View => ({
 } as unknown as View);
 
 describe("the Benefits page", () => {
+  it("offers to accept every suggested type at once, and not when all are chosen (DECISIONS 456)", () => {
+    const html = benefitsPage(view());
+    expect(html).toContain("Accept the 2 suggested types");
+    expect(html).toContain('data-kinds-accept="{&quot;I2&quot;:&quot;person&quot;,&quot;I1&quot;:&quot;build&quot;}"');
+    expect(benefitsPage(view({ itemKinds: { I1: "build", I2: "person" } }))).not.toContain("data-kinds-accept");
+  });
   it("lists every item with a kind picker, suggesting a kind from its name and asking when it cannot", () => {
     const html = benefitsPage(view());
     expect(html).toContain("<h1>Benefits</h1>");
@@ -69,7 +75,7 @@ describe("the Benefits page", () => {
   });
   it("has a Units per beneficiary column: a number for a Person(s) item, the workflow's as the default, and a dash for any other type (DECISIONS 188)", () => {
     const html = benefitsPage(view());
-    expect(html).toContain("<th>Units per beneficiary</th>");
+    expect(html).toContain('<th title="The units that make one whole beneficiary">Units</th>');
     expect(html).toMatch(/data-item-units="I2"/); // Orphan Sponsorship is Person(s)
     expect(html).not.toMatch(/data-item-units="I1"/); // Small Pump is a build
     expect(html).not.toMatch(/data-item-units="I3"/); // Mystery Gift has no type
@@ -94,7 +100,7 @@ describe("the Benefits page", () => {
     expect(html).toContain('title="Dadyal">1 project</td>');
     expect(html).toContain('title="Aghosh">1 partner</td>');
     expect(html).toContain('<span class="pill ok" title="Connected: workflow, type and a partner">Ready</span>'); // Small Pump has all three
-    expect(html).toMatch(/title="No partner can take it">No partner can take it<\/span>/); // Orphan Sponsorship: Aghosh delivers only the pump
+    expect(html).toMatch(/<span class="pill unrouted" title="Still to do before a gift of this item can travel: No partner can take it">No partner can take it<\/span>/); // Orphan Sponsorship: Aghosh delivers only the pump
     expect(html).toContain("No workflow, No type, No partner can take it"); // Mystery Gift: nothing connected
     expect(html).toContain("1 of 3</b> items are connected end to end");
   });

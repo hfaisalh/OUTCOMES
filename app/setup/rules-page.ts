@@ -33,7 +33,7 @@ function glance(v: View): string {
   return `<div class="metrics ru-glance">${tile(`${fws.filter((f) => assignOf(f, undefined) === "auto").length} of ${n}`, "workflows assign by themselves", "assign")}
     ${tile(n === 0 ? "None" : Math.min(...days) === Math.max(...days) ? `${days[0]} days` : `${Math.min(...days)} to ${Math.max(...days)} days`, "for a partner to confirm", "confirm")}
     ${tile(`${v.graceDays ?? DEFAULT_GRACE} days`, "before a missed payment releases a place", "release")}
-    ${tile(`${fws.filter((f) => flagOf(f, "approve")).length} of ${n}`, "workflows have MWF review the work", "delivery")}
+    ${tile(`${fws.filter((f) => flagOf(f, "approve")).length} of ${n}`, "workflows have the organisation review the work", "delivery")}
     ${tile(String(fws.filter((f) => reportLoopOf(f) !== null && unitModeOf(f) !== "once").length), "workflows repeat their report", "reporting")}</div>`;
 }
 

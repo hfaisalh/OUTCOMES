@@ -1,7 +1,7 @@
 /**
  * organisation-page.ts
  *
- * What it does: draws the Organisation page: the organisation's own profile (profile-card.ts, DECISIONS 452), the connector settings, sign-in accounts, sample data and the feature switches.
+ * What it does: draws the Organisation page, in the order a person needs it (DECISIONS 456): the organisation's own profile (profile-card.ts, DECISIONS 452), the feature switches as tiles, sample data (sandbox only), and at the bottom, folded away, how gifts are recognised. The older sign-in accounts card shows only where the Users page is switched off.
  * Who calls it: app/draw/page-body.ts and the tests. Depends on: the files it imports. Pure: it takes a View and returns HTML.
  */
 
@@ -14,25 +14,30 @@ import { switchHtml } from "../shared/switch";
 import { profileCard } from "./profile-card";
 
 export const settingsPage = (v: View): string => `
-    <h1>Organisation</h1><p class="sub">This organisation's own profile, its connection to its CRM, its sample data and its features. The people who sign in are on Users.</p>
+    <h1>Organisation</h1><p class="sub">Who this organisation is and which features it uses. The people who sign in are on Users.</p>
     ${profileCard(v)}
-    <div class="card"><h2>CRM connector (MWF CRM)</h2><table><tbody>
-      <tr><td>Trigger column (item needs feedback)</td><td><code>${esc(v.config.triggerColumn)}</code></td></tr>
+    ${featureOn(v.features, "users") ? "" : accountsCard(v)}
+    ${featuresCard(v)}
+    ${sampleCard(v)}
+    ${scenarioCard(v)}
+    ${connectorCard(v)}`;
+
+// How gifts are recognised in the feed: read-only and technical, so it is folded away at the bottom (DECISIONS 456).
+function connectorCard(v: View): string {
+  return `<details class="card org-tech"><summary><h2>How gifts are recognised</h2><span class="muted">Technical, read only</span></summary><table><tbody>
+      <tr><td>Column that says an item needs feedback</td><td><code>${esc(v.config.triggerColumn)}</code></td></tr>
       <tr><td>Values that mean yes</td><td>${v.config.yesValues.map((x) => `<code>${esc(x)}</code>`).join(" ")}</td></tr>
       <tr><td>Values that mean paid</td><td>${v.config.paidValues.map((x) => `<code>${esc(x)}</code>`).join(" ")}</td></tr>
       <tr><td>How the feed is read</td><td>Database view or API (chosen per organisation)</td></tr></tbody></table>
-    <p class="muted">${v.live ? "These settings are read-only here. Gifts come from the CRM exports or the feed you loaded." : "In this demo the settings are read-only and the feed is the invented sample."}</p></div>
-    ${accountsCard(v)}
-    ${sampleCard(v)}
-    ${scenarioCard(v)}
-    ${featuresCard(v)}`;
+    <p class="muted">${v.live ? "These settings are read-only here. Gifts come from the CRM exports or the feed you loaded." : "In this demo the settings are read-only and the feed is the invented sample."}</p></details>`;
+}
 
 // The feature switches card (DECISIONS 332): which features are on for this organisation. There is one version of OUTCOMES for every organisation, so a new feature is built off and switched on here, for the test organisation first. Only on a live organisation, since the choice is saved.
 function featuresCard(v: View): string {
   if (!v.live) return "";
-  const rows = FEATURES.map((f) => `<div class="ot-check">${switchHtml({ label: f.label, on: featureOn(v.features, f.id), attrs: `data-feature="${esc(f.id)}"` })}<p class="muted">${esc(f.what)}</p></div>`).join("");
+  const rows = FEATURES.map((f) => `<div class="ft-tile${featureOn(v.features, f.id) ? " on" : ""}">${switchHtml({ label: f.label, on: featureOn(v.features, f.id), attrs: `data-feature="${esc(f.id)}"` })}<p class="muted">${esc(f.what)}</p></div>`).join("");
   return `<div class="card"><h2>Features</h2>
-    <p class="muted">Every organisation runs the same version of OUTCOMES, so a new feature reaches all of them at once. A feature is switched here instead: build it off, switch it on in the sandbox, and on for the real one when you are happy. Switching a feature off hides it and changes none of your data.</p>${rows}</div>`;
+    <p class="muted">Switch on the parts of OUTCOMES this organisation uses. Switching a feature off hides it and changes none of your data. Every organisation runs the same version, so a new feature arrives switched off and is tried in a sandbox first.</p><div class="ft-grid">${rows}</div></div>`;
 }
 
 // The sample scenario card (DECISIONS 329): the records of a working organisation, dated back from today, on top of the sample world and the sample setup. Only on a live organisation, since it works on the saved gifts.

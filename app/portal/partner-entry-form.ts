@@ -41,7 +41,7 @@ export function entryFormHtml(f: EntryForm, projects: { id: string; name: string
         ${placeFieldHtml("pe-area", val(f, "area"), val(f, "locationId"), "A village or district, not a full address.")}${field(f, "placeOfBirth", "Place of birth")}
       </div></details>
       ${f.similar ? `<label class="pe-same"><input type="checkbox" id="pe-different"> This is a different person, not the same. Save anyway.</label>` : ""}
-      <p class="muted pe-note">Contact details, health records and documents are not kept here. They stay with you and MWF.</p>
+      <p class="muted pe-note">Contact details, health records and documents are not kept here. They stay with you and the organisation.</p>
     </form>${tabs ? "</div>" : ""}
     ${tabs?.historyPanel ?? ""}
     <footer><span id="pe-error" class="pf-error" role="alert" tabindex="-1">${esc(f.error)}</span><button type="button" data-action="pt-form-cancel">Cancel</button><button type="button" class="primary" data-action="pt-form-save">${f.id ? "Save" : "Add beneficiary"}</button></footer>

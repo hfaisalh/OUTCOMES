@@ -41,7 +41,7 @@ export function partnerEntry(reg: Register, partnerId: string, projectIds: strin
     const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
     if (text(name).length < 2) return ""; // the register's own check says "Give a name."
     const found = findDuplicates(reg, { kind: "person", name: text(name), dob: text(dob), idNumber: text(idNumber) }, ignoreId);
-    if (found.exact.some((r) => r.partnerId !== partnerId)) return "This person is already registered. Please contact MWF to sort it out.";
+    if (found.exact.some((r) => r.partnerId !== partnerId)) return "This person is already registered. Please contact the organisation to sort it out.";
     const own = (list: Beneficiary[]): Beneficiary[] => list.filter((r) => r.partnerId === partnerId);
     if (own(found.exact).length > 0) return `${describe(own(found.exact)[0] as Beneficiary)} is already in your register.`;
     if (own(found.similar).length > 0 && !allowSimilar) return `${SIMILAR}: ${own(found.similar).map(describe).join(", ")}. If this is a different person, tick that it is not the same and save again.`;
@@ -76,7 +76,7 @@ export function entryMessage(reg: Register, enr: Enrolments, giftProjects: GiftP
   const lead = `${added ? "Added" : "Saved"} ${b.name} (${b.id}).`;
   if (enr.records.some((e) => e.beneficiaryId === id && e.status === "active")) return `${lead} Enrolled in ${project}.`;
   if (b.eligibility === "ready") return `${lead} The record is complete, so they are on the waiting list for ${project}.`;
-  if (b.eligibility === "declined") return `${lead} MWF has decided they cannot be offered a vacancy in ${project}.`;
+  if (b.eligibility === "declined") return `${lead} The organisation has decided they cannot be offered a vacancy in ${project}.`;
   const gaps = missingFor(b);
-  return `${lead} ${gaps.length > 0 ? `Add ${gaps.join(", ")}` : "MWF needs to look at the record"} before they can join the waiting list for ${project}.`;
+  return `${lead} ${gaps.length > 0 ? `Add ${gaps.join(", ")}` : "The organisation needs to look at the record"} before they can join the waiting list for ${project}.`;
 }

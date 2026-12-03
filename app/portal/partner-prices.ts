@@ -17,7 +17,7 @@ export function priceRequestsCardHtml(slice: PartnerSlice, error: string): strin
   const rows = reqs.map((r) => {
     const size = r.kind === "living" ? `${r.qty} beneficiaries for ${r.months} months` : `${r.qty}`;
     const when = r.start || r.end ? `${r.start ? shortDate(r.start) : "?"} to ${r.end ? shortDate(r.end) : "?"}` : "Dates to be agreed";
-    const state = r.chosen ? '<span class="pill blue">MWF chose you. Wait for the work to reach you in a batch</span>'
+    const state = r.chosen ? '<span class="pill blue">The organisation chose you. Wait for the work to reach you in a batch</span>'
       : r.status === "quoted" ? `<span class="pill ready">You priced it: ${esc(String(r.price))} ${esc(r.currency ?? "")}</span>`
       : r.status === "declined" ? '<span class="pill done">You declined</span>' : '<span class="pill unrouted">Waiting for your price</span>';
     const form = r.chosen ? "" : `<form class="prp-form prp-row" data-prq data-id="${esc(r.proposalId)}" data-line="${esc(r.lineId)}">
@@ -27,6 +27,6 @@ export function priceRequestsCardHtml(slice: PartnerSlice, error: string): strin
     return `<li class="prq-item"><div><b>${esc(r.itemName)}</b>: ${esc(size)} <span class="muted">(${esc(r.proposalName)}, ${esc(when)})</span></div>${state}${form}</li>`;
   }).join("");
   return `<section class="card" aria-labelledby="prq-h"><h2 id="prq-h">Price requests</h2>
-    <p class="note"><b>These are price requests, not orders. Do not start any work.</b> MWF compares prices and chooses a partner. If chosen, the work reaches you later in a batch to confirm, like every gift.</p>
+    <p class="note"><b>These are price requests, not orders. Do not start any work.</b> The organisation compares prices and chooses a partner. If chosen, the work reaches you later in a batch to confirm, like every gift.</p>
     ${error ? `<p class="prp-error" role="alert">${esc(error)}</p>` : ""}<ul class="phome-list">${rows}</ul></section>`;
 }

@@ -243,7 +243,7 @@ describe("partner costs (DECISIONS 280)", () => {
 });
 
 describe("the partner changes its own profile (DECISIONS 281)", () => {
-  it("saves its contacts and reporting, and nothing that is MWF's, in the one record staff see", async () => {
+  it("saves its contacts and reporting, and nothing that is the organisation's, in the one record staff see", async () => {
     const c = cookieOf(await handleDemoLogin(req({ query: { partner: "p1" } }), d));
     const r = await handleOutcomes(as(c, { method: "POST", body: { action: "profile-set", contacts: [{ name: "Amina Khan", email: "amina@example.org" }], reportVia: "WhatsApp", name: "Hacked" } }), d);
     expect(r.status).toBe(200);
@@ -411,7 +411,7 @@ describe("agreements (DECISIONS 343)", () => {
   const staff = async () => { const c = cookieOf(await handleLaunch(req({ query: { token: signToken(SECRETS.launch, { typ: "launch", jti: "L1", sub: "u1", name: "Sam Manager", org: "demo", perms: Object.values(P), iat: now, exp: now + 60 } as Claims) } }), d)); return c; };
   const post = (cookie: string, body: unknown) => handleOutcomes(as(cookie, { method: "POST", body }), d);
 
-  it("lets MWF make and send an agreement, shows the partner only its own, and lets only that partner answer", async () => {
+  it("lets the organisation make and send an agreement, shows the partner only its own, and lets only that partner answer", async () => {
     const s = await staff();
     const made = (await post(s, { action: "agr-create", partnerId: "p1", from: "2026-01-01", rates })).body as { agreementId: string };
     expect(made.agreementId).toBe("AGR-0001");

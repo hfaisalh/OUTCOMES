@@ -32,7 +32,7 @@ describe("the Agreements tab", () => {
     expect(html).toContain('data-agr="revise" data-id="AGR-0001"'); // an approved agreement is revised, never edited
     expect(html).not.toContain('data-agr="edit" data-id="AGR-0001"');
   });
-  it("hides Approve and send from a person who may not approve for MWF", () => {
+  it("hides Approve and send from a person who may not approve for the organisation", () => {
     expect(agreementsTabHtml(view([ag("AGR-0003")], { canSendAgreements: false }), "p1", items)).not.toContain('data-agr="send"');
   });
   it("starts a new agreement from the last rates, so a price change only means editing the numbers", () => {

@@ -17,7 +17,7 @@ import type { OutCtx } from "./context.js";
 export async function agreementAction(c: OutCtx): Promise<HttpResponse> {
   const { a, config, b, at, S, fail, save, reply } = c;
   const sending = b["action"] === "agr-send";
-  if (!a.claims.perms.includes(sending ? P.approveRelease : P.settings)) return json(403, { error: sending ? "Only a manager can approve an agreement for MWF." : "Your account may not change agreements." });
+  if (!a.claims.perms.includes(sending ? P.approveRelease : P.settings)) return json(403, { error: sending ? "Only a manager can approve an agreement for the organisation." : "Your account may not change agreements." });
   const r = applyAgreementAction(S.agreements, b, { side: "org", name: a.claims.name }, at);
   if (!r) return fail("That request is not understood.");
   if ("error" in r) return fail(r.error);

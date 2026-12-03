@@ -110,7 +110,7 @@ describe("the review window on the Progress page (decisions 320, 322)", () => {
     expect(html).not.toContain("national"); // the ID number itself is never shown
   });
   it("shows why a rejected gift was sent back, and its history", () => {
-    const rej = { key: "G01", kind: "reject" as const, id: "review", at: "2026-11-12T00:00:00Z", by: "MWF", reason: "Photo is blurred" };
+    const rej = { key: "G01", kind: "reject" as const, id: "review", at: "2026-11-12T00:00:00Z", by: "The organisation", reason: "Photo is blurred" };
     const html = progressWindowHtml(view({ progress: { records: [phase, rej] } }), "G01");
     expect(html).toContain("Sent back to the partner (Basic check): Photo is blurred");
     expect(html).toContain("Sent back before");

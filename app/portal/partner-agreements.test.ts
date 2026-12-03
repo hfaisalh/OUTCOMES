@@ -15,7 +15,7 @@ const ag = (id: string, over: Partial<Agreement> = {}): Agreement => ({ id, part
 const slice = (list: Agreement[]): PartnerSlice => ({ agreements: list, itemNames: { I10: "Orphan <care>" } }) as unknown as PartnerSlice;
 
 describe("Your agreements", () => {
-  it("shows nothing when MWF has sent none", () => {
+  it("shows nothing when the organisation has sent none", () => {
     expect(agreementsCardHtml(slice([]), ui(), "2026-11-28")).toBe("");
   });
   it("offers Approve and Decline only for an agreement waiting for the partner", () => {

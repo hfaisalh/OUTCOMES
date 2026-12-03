@@ -63,7 +63,7 @@ describe("work sent back at review (decision 321)", () => {
   const withReject = (extra: { key: string; kind: "phase"; id: string; at: string; by: string }[] = []): PartnerSlice => {
     const s = slice();
     s.gifts["sub:3"] = { ...s.gifts["sub:3"]!, phases: [{ label: "Site visit", days: 10 }, { label: "Photo update", days: 30 }] };
-    s.progress = [...s.progress.filter((r) => r.key !== "sub:3"), { key: "sub:3", kind: "phase", id: "visit", at: "2026-11-05T00:00:00Z", by: "A" }, { key: "sub:3", kind: "phase", id: "photo", at: "2026-11-10T00:00:00Z", by: "A" }, { key: "sub:3", kind: "reject", id: "review", at: "2026-11-12T10:00:00Z", by: "MWF", reason: "The photo is blurred" } as never, ...extra];
+    s.progress = [...s.progress.filter((r) => r.key !== "sub:3"), { key: "sub:3", kind: "phase", id: "visit", at: "2026-11-05T00:00:00Z", by: "A" }, { key: "sub:3", kind: "phase", id: "photo", at: "2026-11-10T00:00:00Z", by: "A" }, { key: "sub:3", kind: "reject", id: "review", at: "2026-11-12T10:00:00Z", by: "The organisation", reason: "The photo is blurred" } as never, ...extra];
     return s;
   };
   it("tells the partner why, which phase to put right and the last day", () => {

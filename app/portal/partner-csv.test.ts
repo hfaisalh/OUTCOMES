@@ -43,11 +43,11 @@ describe("the CSV window", () => {
   });
 
   it("shows a value that cannot be used as a fix to make, and a row the server refused with its reason", () => {
-    const rows = read("Name,Gender,Project", "Amina Khan,other,Boys College").rows.map((r) => ({ ...r, serverError: "This person is already registered. Please contact MWF to sort it out." }));
+    const rows = read("Name,Gender,Project", "Amina Khan,other,Boys College").rows.map((r) => ({ ...r, serverError: "This person is already registered. Please contact the organisation to sort it out." }));
     const html = csvWindowHtml(state({ read: { rows, problem: "" } }), projects);
     expect(html).toContain('<option value="other" selected>other (fix)</option>');
     expect(html).toContain('<option value="Boys College" selected>Boys College (fix)</option>');
-    const refused = csvWindowHtml(state({ projectId: "g1", read: { rows: read("Name", "Zara Malik").rows.map((r) => ({ ...r, serverError: "This person is already registered. Please contact MWF to sort it out." })), problem: "" } }), projects);
+    const refused = csvWindowHtml(state({ projectId: "g1", read: { rows: read("Name", "Zara Malik").rows.map((r) => ({ ...r, serverError: "This person is already registered. Please contact the organisation to sort it out." })), problem: "" } }), projects);
     expect(refused).toContain('<span class="pill review">Problem</span> This person is already registered.');
     expect(refused).toContain("1 with a problem");
   });
@@ -149,11 +149,11 @@ describe("its buttons", () => {
     await csvAction("pt-csv-open", () => undefined);
     await choose(file("Name,National ID\r\nAmina Khan,B-1\r\nBilal Ahmed,B-2"));
     await csvChange({ id: "pc-project", value: "g1" }, projects);
-    reply = { ok: true, body: { partner: { id: "p1", name: "A" }, beneficiaries: [], message: "Added 1 beneficiary. 1 not added.", upload: { added: 1, addedLines: [2], skipped: [{ line: 3, name: "Bilal Ahmed", error: "This person is already registered. Please contact MWF to sort it out." }] } } };
+    reply = { ok: true, body: { partner: { id: "p1", name: "A" }, beneficiaries: [], message: "Added 1 beneficiary. 1 not added.", upload: { added: 1, addedLines: [2], skipped: [{ line: 3, name: "Bilal Ahmed", error: "This person is already registered. Please contact the organisation to sort it out." }] } } };
     await csvAction("pt-csv-send", () => undefined, undefined, projects);
     const left = partnerUi.csv!.read!.rows;
     expect(left).toHaveLength(1);
-    expect(left[0]).toMatchObject({ line: 3, error: "", serverError: "This person is already registered. Please contact MWF to sort it out." });
+    expect(left[0]).toMatchObject({ line: 3, error: "", serverError: "This person is already registered. Please contact the organisation to sort it out." });
     await csvChange({ id: "pc-r3-idNumber", value: "B-22" }, projects); // editing the row drops the old reason
     expect(partnerUi.csv!.read!.rows[0]!.serverError).toBeUndefined();
     reply = { ok: true, body: { partner: { id: "p1", name: "A" }, beneficiaries: [], message: "Added 1 beneficiary.", upload: { added: 1, addedLines: [3], skipped: [] } } };

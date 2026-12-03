@@ -24,7 +24,7 @@ function qualityHtml(q: ReturnType<typeof partnerDash>["quality"]): string {
   const row = (label: string, v: number | null, hint: string): string => `<div class="pd-q"><div class="pd-q-h"><span>${esc(label)}</span><b>${v === null ? "No figure yet" : `${v}%`}</b></div><span class="meter" role="img" aria-label="${esc(label)}: ${v === null ? "not enough yet" : `${v} per cent`}"><i style="width:${v ?? 0}%"></i></span><span class="muted pd-hint">${esc(hint)}</span></div>`;
   return `<section class="card pd-card" aria-labelledby="pd-qh"><h2 id="pd-qh">Your quality score</h2>
     <div class="pd-score"><b>${q.score === null ? "–" : `${q.score}%`}</b><span>${esc(QUALITY_WORDS(q.score))}</span></div>
-    ${row("Right first time", q.rightFirstTime, "Work MWF accepted at review without sending it back.")}${row("Answers on time", q.answersOnTime, "Gifts you accepted or refused by the day asked.")}${row("Steps on time", q.stepsOnTime, "Phases finished by their due day.")}</section>`;
+    ${row("Right first time", q.rightFirstTime, "Work the organisation accepted at review without sending it back.")}${row("Answers on time", q.answersOnTime, "Gifts you accepted or refused by the day asked.")}${row("Steps on time", q.stepsOnTime, "Phases finished by their due day.")}</section>`;
 }
 
 export function partnerDashboardHtml(s: PartnerSlice, today: string): string {

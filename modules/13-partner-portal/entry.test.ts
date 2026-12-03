@@ -28,7 +28,7 @@ describe("a partner adds a beneficiary", () => {
     expect(add(emptyRegister(), { ...full, targetProjectId: "someone-elses" })).toMatchObject({ error: expect.stringContaining("Choose the project") });
   });
 
-  it("never takes MWF's decisions or another partner from the request", () => {
+  it("never takes the organisation's decisions or another partner from the request", () => {
     const r = ok(add(emptyRegister(), { ...full, partnerId: "p2", eligibility: "ready", eligibilityNote: "Mine", priority: true, priorityNote: "Urgent", status: "inactive", notes: "x" }));
     expect(r.register.records[0]).toMatchObject({ partnerId: "p1", eligibility: "", status: "active", notes: "" });
     expect(r.register.records[0]!.priority).toBeUndefined();
@@ -46,9 +46,9 @@ describe("a partner adds a beneficiary", () => {
   it("never describes another partner's record: an exact match is refused in general words, a similar one is allowed without a word (DECISIONS 271)", () => {
     const theirs = ok(add(emptyRegister(), { ...full, idNumber: "B-SECRET", name: "Private Person", dob: "2012-12-12" }, "p2", ["g1"])).register;
     const sameId = add(theirs, { name: "Other Name", idNumber: "B-SECRET", targetProjectId: "g1" });
-    expect(sameId).toEqual({ error: "This person is already registered. Please contact MWF to sort it out.", similar: false });
+    expect(sameId).toEqual({ error: "This person is already registered. Please contact the organisation to sort it out.", similar: false });
     const sameNameAndBirth = add(theirs, { name: "Private  Person", dob: "2012-12-12", targetProjectId: "g1" });
-    expect("error" in sameNameAndBirth && sameNameAndBirth.error).toBe("This person is already registered. Please contact MWF to sort it out.");
+    expect("error" in sameNameAndBirth && sameNameAndBirth.error).toBe("This person is already registered. Please contact the organisation to sort it out.");
     for (const r of [sameId, sameNameAndBirth]) expect(JSON.stringify(r)).not.toMatch(/Private|B-SECRET|2012|PRS-/);
     const similar = add(theirs, { name: "Private Person", dob: "2013-01-01", targetProjectId: "g1" }); // same name, another birth date: a different person, and not described
     expect("register" in similar && similar.register.records).toHaveLength(2);
@@ -61,16 +61,16 @@ describe("a partner adds a beneficiary", () => {
 
 describe("a partner completes its own beneficiary", () => {
   const withOne = (over: Record<string, unknown> = {}, owner = "p1"): Register => {
-    const r = addBeneficiary(emptyRegister(), "person", { name: "Bilal Ahmed", guardian: "", idNumber: "", dob: "2015-01-01", partnerId: owner, targetProjectId: "g1", eligibility: "review", eligibilityNote: "Automatic: missing guardian, ID number", priority: true, priorityNote: "Both parents deceased", notes: "MWF note", ...over }, false, today);
+    const r = addBeneficiary(emptyRegister(), "person", { name: "Bilal Ahmed", guardian: "", idNumber: "", dob: "2015-01-01", partnerId: owner, targetProjectId: "g1", eligibility: "review", eligibilityNote: "Automatic: missing guardian, ID number", priority: true, priorityNote: "Both parents deceased", notes: "The organisation note", ...over }, false, today);
     if ("error" in r) throw new Error(r.error);
     return r.value;
   };
   const edit = (reg: Register, body: Record<string, unknown>, partner = "p1") => partnerEntry(reg, partner, ["g1"], { action: "ben-set", id: "PRS-0001", targetProjectId: "g1", name: "Bilal Ahmed", ...body }, today)!;
 
-  it("saves what the partner adds and keeps everything MWF decided", () => {
+  it("saves what the partner adds and keeps everything the organisation decided", () => {
     const r = ok(edit(withOne(), { guardian: "An uncle", idNumber: "B-77" }));
     expect(r.added).toBe(false);
-    expect(r.register.records[0]).toMatchObject({ guardian: "An uncle", idNumber: "B-77", priority: true, priorityNote: "Both parents deceased", notes: "MWF note", eligibility: "review" });
+    expect(r.register.records[0]).toMatchObject({ guardian: "An uncle", idNumber: "B-77", priority: true, priorityNote: "Both parents deceased", notes: "The organisation note", eligibility: "review" });
   });
 
   it("cannot edit another partner's record, and says only that it was not found", () => {

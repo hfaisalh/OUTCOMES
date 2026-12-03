@@ -126,7 +126,7 @@ describe("review tiles (decision 323)", () => {
   it("shows what is under review, what was sent back, and what passed with the share sent back", () => {
     const html = dashboardHtml(data());
     expect(html).toContain("Under review");
-    expect(html).toContain("waiting for MWF to review");
+    expect(html).toContain("waiting for the organisation to review");
     expect(html).toContain("with the partner to put right");
     expect(html).toContain("passed review, 25% of reviews sent back"); // 2 rejections of 8 decisions
   });

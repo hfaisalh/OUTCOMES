@@ -66,6 +66,19 @@ export function setItemKind(itemKinds: Record<string, string>, itemId: string, k
   return { value: next };
 }
 
+// Rule (DECISIONS 456): the suggested types of several items can be taken in one go. Each is checked like a single choice, and one mistake changes nothing.
+export function setItemKinds(itemKinds: Record<string, string>, chosen: unknown): { value: Record<string, string>; count: number } | { error: string } {
+  const pairs = chosen && typeof chosen === "object" && !Array.isArray(chosen) ? Object.entries(chosen as Record<string, unknown>).slice(0, 2000) : [];
+  if (pairs.length === 0) return { error: "There is no suggestion to take." };
+  let next = itemKinds;
+  for (const [itemId, kind] of pairs) {
+    const r = setItemKind(next, itemId, typeof kind === "string" ? kind : "?");
+    if ("error" in r) return r;
+    next = r.value;
+  }
+  return { value: next, count: pairs.length };
+}
+
 // Rule (DECISIONS 188): the units that make one whole beneficiary belong to the benefit (the item), not to its workflow. Orphan sponsorship is 3 parts shared by donors, a scholarship is 1. An item with no number of
 // its own takes its workflow's. Whole numbers from 1 to 20. Empty takes the item's own number back.
 export const MAX_ITEM_UNITS = 20;

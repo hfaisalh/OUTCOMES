@@ -41,7 +41,7 @@ export function stageWords(f: DonorFacts | undefined): string {
 }
 
 const VERSION = { draft: "Being prepared", sent: "Waiting for your approval", approved: "Approved", declined: "Declined" } as const;
-const LEFTOVER = { general: "went to MWF's general funds", refund: "was refunded to you", moved: "was moved to another proposal, as agreed", none: "" } as const;
+const LEFTOVER = { general: "went to the organisation's general funds", refund: "was refunded to you", moved: "was moved to another proposal, as agreed", none: "" } as const;
 
 // `gifts`: every work order made by a proposal, with the key its donor facts are kept under; `facts`: the donor facts by that key.
 export function funderSlice(ps: Proposals, funderId: string, gifts: { key: string; proposalId: string; lineId: string }[], facts: Map<string, DonorFacts>): FunderSlice | null {

@@ -26,5 +26,5 @@ export function partnerAnswer(existing: Confirmations, assignments: Assignment[]
   if ("error" in r) return r;
   // The staff wording tells a person to go to Assignment. A partner is told what happens next, in its own words.
   const refused = body["action"] === "cnf-reject" || body["action"] === "cnf-reject-batch";
-  return { value: r.value, message: refused ? "Refused. MWF will choose another partner for it." : (r.message ?? "Accepted.").replace(/^Confirmed/, "Accepted") };
+  return { value: r.value, message: refused ? "Refused. The organisation will choose another partner for it." : (r.message ?? "Accepted.").replace(/^Confirmed/, "Accepted") };
 }

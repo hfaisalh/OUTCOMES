@@ -135,7 +135,7 @@ describe("rejecting the work at review (decision 320)", () => {
   const rec = (id: string, at: string, kind: "phase" | "stage" = "phase") => ({ key: "sub:S1", kind, id, at, by: "T" });
   const upToReview = [rec("check", "2026-11-05T09:00:00Z"), rec("photo", "2026-11-20T09:00:00Z")];
   const ctx: ProgressContext = { today: "2026-11-25", gift: () => ({ allocatedAt: ALLOCATED, steps }), batchOf: () => undefined, batchKeys: () => [] };
-  const reject = (records: typeof upToReview, reason = "The photo is blurred", c = ctx) => applyProgressAction(c, { records }, { action: "prg-reject", key: "sub:S1", reason }, "MWF", "2026-11-24T10:00:00Z");
+  const reject = (records: typeof upToReview, reason = "The photo is blurred", c = ctx) => applyProgressAction(c, { records }, { action: "prg-reject", key: "sub:S1", reason }, "The organisation", "2026-11-24T10:00:00Z");
 
   it("sends the work back to the partner: the last phase opens again, due its days after the rejection, with the reason kept", () => {
     const r = reject(upToReview) as { value: { records: typeof upToReview } };
@@ -168,7 +168,7 @@ describe("rejecting the work at review (decision 320)", () => {
   });
   it("taking back the latest step takes back a rejection", () => {
     const r = reject(upToReview) as { value: { records: typeof upToReview } };
-    const undone = applyProgressAction(ctx, r.value, { action: "prg-undo", key: "sub:S1" }, "MWF", "2026-11-24T11:00:00Z") as { value: { records: unknown[] } };
+    const undone = applyProgressAction(ctx, r.value, { action: "prg-undo", key: "sub:S1" }, "The organisation", "2026-11-24T11:00:00Z") as { value: { records: unknown[] } };
     expect(undone.value.records).toHaveLength(2);
   });
 });

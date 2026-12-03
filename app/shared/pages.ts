@@ -186,6 +186,7 @@ export function signinNote(search: string): string {
 // Two steps so it is clear what happens: choose the files, then press the button.
 export const loadCard = (v: View): string => `<div class="card"><h2>Use your own CRM export files</h2>
   ${introHtml(`Choose the Donation lines, Catalogue items and (optionally) Recurring plans, Catalogue prices and Legacy donations files from the CRM Export Centre, all at once, then press Load. The Legacy donations file lets a plan carried over from the old site show what it already paid there. ${v.live ? "They are read in this browser. Only the lines needed for work orders and the audit are sent to your saved data, with no contact details." : "They are read in this browser only. Nothing is uploaded or saved, so sign in above first if you want to keep the result."}`, "muted")}
+  ${v.workOrders.length === 0 ? '<p class="up-tip"><b>Setting up before your first gift?</b> Choose the <b>Catalogue items</b> file on its own and press Load. Its items are kept so you can match them to workflows and benefits first. No gifts are needed yet.</p>' : ""}
   <div class="filebox"><input type="file" id="feedfile" aria-label="Choose the CRM export files" multiple accept=".csv,text/csv"${v.loading ? " disabled" : ""}></div>
   ${v.pendingFiles?.length ? `<p>Chosen: ${v.pendingFiles.map(esc).join(", ")}</p>` : ""}
   <div class="actions loadbox"><button class="primary" data-action="load-files"${v.loading ? " disabled" : ""}>Load the chosen files</button></div>

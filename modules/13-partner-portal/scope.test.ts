@@ -11,7 +11,7 @@ import { partnerSlice, type PartnerState } from "./scope";
 import type { GiftProject, Project } from "../06-projects/projects";
 
 const partner = (id: string, name: string): Project => ({ id, name, reference: `R-${id}`, fundingNote: "Pays on the 5th", ddReference: "DD-9", benefitTerms: { SPONSOR: { capacity: 5, costPerUnit: 20 } } } as unknown as Project);
-const project = (id: string, partnerIds: string[]): GiftProject => ({ id, name: `Project ${id}`, crmNames: [], partnerIds, notes: "MWF private note", itemIds: ["SPONSOR"], clusters: [] });
+const project = (id: string, partnerIds: string[]): GiftProject => ({ id, name: `Project ${id}`, crmNames: [], partnerIds, notes: "The organisation private note", itemIds: ["SPONSOR"], clusters: [] });
 
 function child(reg: Register, name: string, partnerId: string): Register {
   const r = addBeneficiary(reg, "person", { name, partnerId, idNumber: `B-${name}`, dob: "2016-01-01", guardian: "A mother" }, false, "2026-11-01");
@@ -66,12 +66,12 @@ describe("what a partner sees", () => {
     expect(JSON.stringify(s)).not.toContain("Amina");
   });
 
-  it("sends only the short profile and its own agreed rates, never funding, due diligence or MWF's notes", () => {
+  it("sends only the short profile and its own agreed rates, never funding, due diligence or the organisation's notes", () => {
     const s = partnerSlice(state(), "p1")!;
     expect(Object.keys(s.partner).sort()).toEqual(["benefitTerms", "id", "name", "reference"]); // the agreed rates are the partner's own (DECISIONS 290)
     expect(s.partner.benefitTerms).toEqual({ SPONSOR: { capacity: 5, costPerUnit: 20 } });
     const all = JSON.stringify(s);
-    for (const secret of ["Pays on the 5th", "DD-9", "MWF private note"]) expect(all).not.toContain(secret);
+    for (const secret of ["Pays on the 5th", "DD-9", "The organisation private note"]) expect(all).not.toContain(secret);
   });
   it("never sends another partner's agreed rates", () => {
     const st = state();

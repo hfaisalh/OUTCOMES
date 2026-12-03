@@ -16,7 +16,7 @@ const text = (s: string): string => (s.trim() === "" ? NONE : esc(s));
 // One line for each phase: its name and the days it has.
 function delivery(d: GiftDetail): string {
   const phases = d.phases.length === 0 ? `<span class="muted">No phases are set for this workflow.</span>` : `<ol class="gd-phases">${d.phases.map((p) => `<li>${esc(p.label)} <span class="muted">${plural(p.days, "day", "days")}</span></li>`).join("")}</ol>`;
-  const after = [d.review ? "MWF reviews the work" : "", d.feedback ? "the donor is asked for feedback" : ""].filter((x) => x !== "").join(", then ");
+  const after = [d.review ? "The organisation reviews the work" : "", d.feedback ? "the donor is asked for feedback" : ""].filter((x) => x !== "").join(", then ");
   return `${phases}${after ? `<div class="muted">After delivery: ${esc(after)}.</div>` : ""}`;
 }
 

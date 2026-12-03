@@ -26,7 +26,7 @@ describe("the partner's profile card and form", () => {
     expect(html).toContain('id="pp-c1-name" value=""'); // the spare row
     expect(html).not.toContain('id="pp-c2-name"');
     expect(html).toContain('role="alert" tabindex="-1">An email address');
-    expect(html).toContain("MWF keeps the rest");
+    expect(html).toContain("The organisation keeps the rest");
   });
   it("offers no spare row once there are five contacts", () => {
     const five = { ...profileFormOf(slice.partner), contacts: Array.from({ length: 5 }, (_, i) => ({ name: `C${i}`, position: "", phone: "", email: "" })) };

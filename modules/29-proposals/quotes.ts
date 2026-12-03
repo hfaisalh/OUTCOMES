@@ -35,7 +35,7 @@ export function answerQuote(ps: Proposals, id: string, lineId: string, partnerId
   const p = proposalOf(ps, id);
   const q = p?.quotes.find((x) => x.lineId === lineId && x.partnerId === partnerId);
   if (!p || !q) return { error: "That price request was not found." };
-  if (p.lines.find((l) => l.id === lineId)?.partnerId !== undefined) return { error: "MWF has already chosen a partner for this line." };
+  if (p.lines.find((l) => l.id === lineId)?.partnerId !== undefined) return { error: "The organisation has already chosen a partner for this line." };
   const decline = input.decline === true;
   const price = Math.round(Number(input.price) * 100) / 100;
   if (!decline && !(price > 0)) return { error: "Give your price, above zero." };

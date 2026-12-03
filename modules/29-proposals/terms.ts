@@ -41,7 +41,7 @@ export function addTranche(ps: Proposals, id: string, input: { label: unknown; a
     if (r.qty > left) return { error: `${l.itemName} has only ${left} ${l.kind === "living" ? "months" : "units"} left to release.` };
   }
   const label = clean(input.label) || `Payment ${p.tranches.length + 1}`;
-  const r = withChange(p, by, at, `Payment term ${label}: ${trigger === "payment" ? `${amount} ${p.currency}` : trigger === "approval" ? "starts on approval" : "released by MWF"}, releases ${releases.map((x) => `${x.qty} ${p.lines.find((l) => l.id === x.lineId)?.kind === "living" ? "months of" : "×"} ${p.lines.find((l) => l.id === x.lineId)?.itemName}`).join(", ")}.`);
+  const r = withChange(p, by, at, `Payment term ${label}: ${trigger === "payment" ? `${amount} ${p.currency}` : trigger === "approval" ? "starts on approval" : "released by the organisation"}, releases ${releases.map((x) => `${x.qty} ${p.lines.find((l) => l.id === x.lineId)?.kind === "living" ? "months of" : "×"} ${p.lines.find((l) => l.id === x.lineId)?.itemName}`).join(", ")}.`);
   if ("error" in r) return r;
   const trancheId = `T${p.tranches.length + 1}`;
   const t: Tranche = { id: trancheId, label, amount: trigger === "payment" ? amount : money(input.amount) || 0, trigger, milestone: clean(input.milestone, 200), releases, version: r.version };

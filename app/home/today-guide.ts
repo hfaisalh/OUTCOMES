@@ -40,8 +40,8 @@ export function todaySteps(v: View, d: DashData = dashboardData(v)): GuideStep[]
     step("t-allocate", "Gifts to allocate", "allocate", "Open Allocate", toAllocate, ["Every confirmed gift is allocated.", `${plural(toAllocate, "confirmed gift is", "confirmed gifts are")} waiting to be allocated.`],
       "Allocate gives a confirmed gift its beneficiary or its outcome, so the donor's gift is tied to something real. It follows the order you set, or you can drag a gift to a place.",
       ["Open Allocate and accept the suggested places.", "Drag a gift to a different beneficiary if the suggestion is wrong.", "A gift with no place free waits until one opens."]),
-    step("t-review", "Work to review", "progress", "Open Progress", d.review.under, ["Nothing is waiting for your review.", `${plural(d.review.under, "piece of work is", "pieces of work are")} waiting for MWF to review.`],
-      "When a partner finishes its phases, MWF checks the work before the donor is told. Pass it, or send it back with the reason, and the partner sees why.",
+    step("t-review", "Work to review", "progress", "Open Progress", d.review.under, ["Nothing is waiting for your review.", `${plural(d.review.under, "piece of work is", "pieces of work are")} waiting for the organisation to review.`],
+      "When a partner finishes its phases, the organisation checks the work before the donor is told. Pass it, or send it back with the reason, and the partner sees why.",
       ["Open Progress and the work waiting for review.", "Pass it, or reject it with a short reason.", "A rejected piece of work goes back to the partner."]),
     step("t-late", "Deliveries running late", "progress", "Open Progress", c.lateDelivery, [d.review.sentBack > 0 ? `${plural(d.review.sentBack, "piece of work is", "pieces of work are")} with the partner after a review, none late.` : "No delivery is late.", `${plural(c.lateDelivery, "delivery is", "deliveries are")} past a due day.`],
       "Each phase has a due day. Past it, the delivery is late. This is advice only: nothing moves by itself, so a person decides whether to chase, wait or move it.",
@@ -61,7 +61,7 @@ export function todaySteps(v: View, d: DashData = dashboardData(v)): GuideStep[]
   if (featureOn(v.features, "proposals")) {
     const mine = (v.proposals?.records ?? []).filter((p) => { const s = statusOf(p); return s === "declined" || s === "choosing-partners" || (amendmentNote(p).endsWith("in draft") && !p.closeOut); }).length;
     steps.push(step("t-proposals", "Proposals waiting for you", "proposals", "Open Proposals", mine, ["No proposal is waiting for you.", `${plural(mine, "proposal needs", "proposals need")} you: declined by the funder, partners to choose, or an amendment to send.`],
-      "A funder's proposal moves on when MWF does its part: putting right what the funder declined, choosing a partner for each line, or sending an amendment for approval.",
+      "A funder's proposal moves on when the organisation does its part: putting right what the funder declined, choosing a partner for each line, or sending an amendment for approval.",
       ["Open Proposals and look at the Next column.", "Open a proposal and follow its Overview."]));
   }
   return steps;

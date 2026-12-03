@@ -203,7 +203,7 @@ describe("seeing what a gift is before accepting it (DECISIONS 259)", () => {
     expect(html).toContain("<dt>Cause</dt><dd>Orphans</dd>");
     expect(html).toContain("For my mother &lt;Aisha&gt;"); // the tribute is shown from the start, escaped
     expect(html).toContain("Visit the home");
-    expect(html).toContain("MWF reviews the work");
+    expect(html).toContain("The organisation reviews the work");
     expect(html).not.toContain("the donor is asked for feedback");
     expect(html).toContain("<dt>Answer by</dt><dd>05/11/26</dd>");
   });
@@ -262,7 +262,7 @@ describe("adding and completing beneficiaries (DECISIONS 260)", () => {
   it("tells a partner with no project that it needs one first, and shows the saved message", () => {
     const s = slice();
     s.giftProjects = [];
-    expect(partnerHomeHtml(s, "Sara", "dev", QUIET)).toContain("once MWF gives you a project to deliver");
+    expect(partnerHomeHtml(s, "Sara", "dev", QUIET)).toContain("once the organisation gives you a project to deliver");
     expect(partnerHomeHtml(slice(), "Sara", "dev", { ...QUIET, message: "Added Amina Khan (PRS-1). Enrolled in Orphan homes." })).toContain('role="status">Added Amina Khan (PRS-1). Enrolled in Orphan homes.');
   });
 });

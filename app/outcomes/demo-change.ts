@@ -28,7 +28,7 @@ import { applyOutcomeTypeAction } from "../../modules/05-outcomes/outcome-types"
 import { ensureRefs } from "../../modules/05-outcomes/refs";
 import { acceptPlace, upsertPlace } from "../../modules/14-locations/locations";
 import { resolveArea } from "../../modules/14-locations/areas";
-import { setItemKind, setItemUnits } from "../../modules/02-project-rules/benefits";
+import { setItemKind, setItemKinds, setItemUnits } from "../../modules/02-project-rules/benefits";
 import { setItemTimeline } from "../../modules/02-project-rules/timeline";
 import { autoRulesOf, setAutoRule } from "../../modules/18-automation/rules";
 import { sweepRecords } from "../../modules/18-automation/run";
@@ -206,6 +206,7 @@ export function demoChange(body: Record<string, unknown>): void {
         }
         case "auto-run": break; // done by demoAutoRun first, because it waits for the other requests
         case "item-units": { const r = setItemUnits(state.itemUnits, str("itemId"), body["units"]); if ("error" in r) error = r.error; else state.itemUnits = r.value; break; }
+        case "item-kinds-accept": { const r = setItemKinds(state.itemKinds, body["kinds"]); if ("error" in r) error = r.error; else state.itemKinds = r.value; break; }
         case "item-kind": { const r = setItemKind(state.itemKinds, str("itemId"), str("kind")); if ("error" in r) error = r.error; else state.itemKinds = r.value; break; }
         default: {
           // Projects (DECISIONS 65): the same pure rule the server uses.

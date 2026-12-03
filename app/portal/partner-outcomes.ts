@@ -35,5 +35,5 @@ export function journeyHtml(rows: PartnerOutcome[]): string {
   const n = pipeline(rows);
   return `<section class="card pj" aria-label="How outcomes work"><h2>How outcomes work</h2>
     <ol class="pj-steps">${STEPS.map((s) => `<li class="pj-step${n[s.id] > 0 ? " has" : ""}"><b class="pj-n">${n[s.id]}</b><span class="pj-t">${esc(STANDING_LABEL[s.id])}</span><span class="muted pj-s">${esc(s.says)}</span></li>`).join("")}</ol>
-    ${n.refused > 0 ? `<p class="muted pj-refused">${plural(n.refused, "refused gift", "refused gifts")} went back to MWF to be given to someone else.</p>` : ""}</section>`;
+    ${n.refused > 0 ? `<p class="muted pj-refused">${plural(n.refused, "refused gift", "refused gifts")} went back to the organisation to be given to someone else.</p>` : ""}</section>`;
 }

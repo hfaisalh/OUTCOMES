@@ -46,7 +46,7 @@ export function applyFunderDecision(ps: Proposals, funderId: string, id: string,
   if (!p || p.funderId !== funderId) return { error: "That proposal was not found." };
   const r = recordDecision(ps, id, approve, note, `${by} (funder)`, at);
   if ("error" in r) return r.error === "Send it to the funder first." ? { error: "There is nothing waiting for your approval on this proposal." } : r;
-  if (!approve) return { value: r.value, message: "You declined it. MWF has been told and will put it right.", releases: [] };
+  if (!approve) return { value: r.value, message: "You declined it. The organisation has been told and will put it right.", releases: [] };
   const due = releaseDue(r.value, id, `${by} (funder)`, at);
   return { value: due.value, message: "Thank you: you approved it.", releases: due.releases };
 }
@@ -56,7 +56,7 @@ export function applyProposalAction(ps: Proposals, b: Record<string, unknown>, w
   const plain = (r: { value: Proposals } | { error: string }, message: string): ProposalResult => ("error" in r ? r : { value: r.value, message, releases: [] });
   if (who.side === "partner") {
     if (action !== "prq-answer") return null;
-    return plain(answerQuote(ps, id, s(b, "lineId"), who.partnerId, { price: b["price"], currency: b["currency"], note: b["note"], decline: b["decline"] }, who.name, at), b["decline"] === true ? "You declined to price it." : "Your price was sent to MWF. This is not an order: wait for the work to reach you in a batch.");
+    return plain(answerQuote(ps, id, s(b, "lineId"), who.partnerId, { price: b["price"], currency: b["currency"], note: b["note"], decline: b["decline"] }, who.name, at), b["decline"] === true ? "You declined to price it." : "Your price was sent to the organisation. This is not an order: wait for the work to reach you in a batch.");
   }
   if (!action.startsWith("prp-")) return null;
   if (MANAGER_ACTIONS.includes(action) && !who.canApprove) return { error: "Only a manager can do this." };

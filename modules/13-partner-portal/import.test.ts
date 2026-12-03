@@ -81,14 +81,14 @@ describe("editing a row in the preview (DECISIONS 272)", () => {
     expect(rows.map((r) => r.error)).toEqual(["", "The same person as row 2.", ""]);
     const fixed = checkRows(rows.map((r) => (r.line === 3 ? { ...r, raw: { ...r.raw, idNumber: "B-2" } } : r)), projects);
     expect(fixed.map((r) => r.error)).toEqual(["", "", ""]); // the second row no longer repeats the first
-    const refused = checkRows(rows.map((r) => (r.line === 4 ? { ...r, serverError: "This person is already registered. Please contact MWF to sort it out." } : r)), projects);
+    const refused = checkRows(rows.map((r) => (r.line === 4 ? { ...r, serverError: "This person is already registered. Please contact the organisation to sort it out." } : r)), projects);
     expect(refused[2]!.serverError).toContain("already registered"); // kept while it is not edited
   });
 });
 
 describe("the rows with a problem, as a CSV to fix and upload again (DECISIONS 273)", () => {
   it("has the template's columns with what the person typed and a last column saying why, only for rows with a problem", () => {
-    const rows = read("Name,Date of birth,Gender,Guardian", 'Amina Khan,2016-04-02,female,"Fatima, her mother"', "Bilal Ahmed,bad,male,An uncle", "Chand,2017-01-01,other,").rows.map((r) => (r.line === 3 ? { ...r, serverError: "This person is already registered. Please contact MWF to sort it out." } : r));
+    const rows = read("Name,Date of birth,Gender,Guardian", 'Amina Khan,2016-04-02,female,"Fatima, her mother"', "Bilal Ahmed,bad,male,An uncle", "Chand,2017-01-01,other,").rows.map((r) => (r.line === 3 ? { ...r, serverError: "This person is already registered. Please contact the organisation to sort it out." } : r));
     const text = problemRowsCsv(rows).split("\r\n");
     expect(text[0]).toBe([...TEMPLATE_HEADER, "Why it was not added"].join(","));
     expect(text).toHaveLength(4); // the header, two rows with a problem, and the end of the last line
@@ -127,7 +127,7 @@ describe("adding the rows", () => {
     const theirs = addBeneficiary(emptyRegister(), "person", { name: "Private Person", dob: "2012-12-12", idNumber: "B-SECRET", partnerId: "p2", targetProjectId: "g1" }, false, "2026-11-01");
     if ("error" in theirs) throw new Error(theirs.error);
     const r = addMany(theirs.value, "p1", ["g1"], rows(full("Someone", "B-SECRET")), "g1", false, "2026-11-27");
-    expect(r.skipped[0]!.error).toBe("This person is already registered. Please contact MWF to sort it out.");
+    expect(r.skipped[0]!.error).toBe("This person is already registered. Please contact the organisation to sort it out.");
     expect(JSON.stringify(r.skipped)).not.toMatch(/Private|2012|PRS-0001/);
     const mine = addMany(emptyRegister(), "p1", ["g1"], rows(full("Amina Khan", "B-1")), "g1", false, "2026-11-27").register;
     const similar = rows({ name: "Amina Khan", dob: "2017-01-01" });

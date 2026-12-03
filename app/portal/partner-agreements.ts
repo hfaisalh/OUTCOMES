@@ -34,6 +34,6 @@ export function agreementsCardHtml(slice: PartnerSlice, ui: PartnerUi, today: st
       <div class="tablewrap"><table><thead><tr><th>Benefit</th><th class="num">Rate per unit</th><th>Includes</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div>${actions}</article>`;
   }).join("");
   return `<section class="card" aria-label="Your agreements"><h2>Your agreements</h2>
-    <p class="muted">The rate agreed with MWF for each benefit you deliver. An agreement is active when both you and MWF have approved it, and each gift keeps the agreement it was assigned under. A new price is a new agreement.</p>
+    <p class="muted">The rate agreed with the organisation for each benefit you deliver. An agreement is active when both you and the organisation have approved it, and each gift keeps the agreement it was assigned under. A new price is a new agreement.</p>
     ${cards}</section>`;
 }

@@ -9,13 +9,14 @@ Where things are in this folder. Each file's own header says what it does, who c
 |---|---|
 | attention-page.ts | draws Needs attention (Module 4): everything that needs a person, in one list |
 | audit-page.ts | draws the Audit page: what each import found compared with what was saved (DECISIONS 21, 43) |
+| benefits-events.ts | the one button of the Benefits page that is not a field: Accept the suggested types (DECISIONS 456) |
 | benefits-page.ts | the Benefits page (DECISIONS 143), in Settings beside Workflows |
 | categories-page.ts | draws the Categories page: the items to sort and the categories they go into (DECISIONS 59) |
 | data-page.ts | the Data area (DECISIONS 92) |
 | donor-finder-section.ts | the "Find the same donors" part of the Salesforce card: choose the CRM files, see how many were found and send them to Needs attention (DECISIONS 403) |
 | mapping-controller.ts | runs the Other sources page inside the OUTCOMES shell (DECISIONS 93) |
 | mapping-page.ts | the page for Other sources (DECISIONS 93), in the look of the rest of OUTCOMES |
-| organisation-page.ts | draws the Organisation page: the organisation's own profile (profile-card.ts, DECISIONS 452), the connector settings, sign-in accounts, sample data and the... |
+| organisation-page.ts | draws the Organisation page, in the order a person needs it (DECISIONS 456): the organisation's own profile (profile-card.ts, DECISIONS 452), the feature... |
 | outcome-types-card.ts | the editor of one outcome type (DECISIONS 103): its name, how a gift gets its outcome (picks an existing one or creates a new draft), whether it is assigned... |
 | profile-card.ts | the Profile card at the top of the Organisation page (DECISIONS 452): the organisation's own details, in three short groups (who you are, where you work,... |
 | profile-events.ts | what happens on the Profile card of the Organisation page (DECISIONS 452): choosing or removing the logo, and Save |

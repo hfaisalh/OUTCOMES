@@ -40,7 +40,7 @@ const gifts = (n: number): string => `${n} gift${n === 1 ? "" : "s"}`;
 // --- The messages the job and the screens leave ---
 export const sentBackMessage = (partnerId: string, benefit: string, phase: string, reason: string, due: string, at: string, key: string): NewMessage => ({
   id: `sent-back:${key}:${at}`, partnerId, at, kind: "sent-back", title: "Work sent back",
-  text: `MWF sent back the work for ${benefit}. ${reason}${phase ? ` Please put right: ${phase}` : " Please put it right"}${due ? `, by ${dmy(due)}` : ""}.`,
+  text: `The organisation sent back the work for ${benefit}. ${reason}${phase ? ` Please put right: ${phase}` : " Please put it right"}${due ? `, by ${dmy(due)}` : ""}.`,
 });
 export const newBatchMessage = (partnerId: string, batch: number | undefined, count: number, at: string): NewMessage => ({
   id: `batch:${partnerId}:${batch ?? 0}:${at.slice(0, 10)}`, partnerId, at, kind: "new-batch", title: batch === undefined ? "New gifts" : `Batch ${batch}`,
@@ -65,5 +65,5 @@ export const releasedMessage = (partnerId: string, beneficiary: string, key: str
 // Rule (DECISIONS 343): when MWF sends an agreement, the partner is told it is waiting for its approval. The rates are on the agreement, not in the message.
 export const agreementMessage = (partnerId: string, id: string, from: string, at: string): NewMessage => ({
   id: `agreement:${id}:${at}`, partnerId, at, kind: "agreement", title: "An agreement is waiting for you",
-  text: `MWF has sent you agreement ${id}, starting ${dmy(from)}. Please read it and approve or decline it.`,
+  text: `The organisation has sent you agreement ${id}, starting ${dmy(from)}. Please read it and approve or decline it.`,
 });
