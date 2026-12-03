@@ -62,6 +62,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | launch-token.ts | makes and checks the signed tokens used for sign-in (DECISIONS 32) |
 | logins.ts | the test sign-in accounts (DECISIONS 250) |
 | mailer.ts | the server's link to an organisation's mail (DECISIONS 357, 358): Microsoft 365 through Graph, or an SMTP server: makes a Mailer from the saved settings and... |
+| one-person.ts | lets one person use several organisations with one email and one password (DECISIONS 473), as the account menus of Microsoft, Google and Facebook do |
 | org-delete-handler.ts | deletes a sandbox from the platform console (DECISIONS 440): the organisation with everything it holds, the super partner links it is part of, and, when... |
 | org-people.ts | a partner or a funder managing its own people (DECISIONS 417, 421) |
 | outcomes-handler.ts | the /api/outcomes endpoint (DECISIONS 233) |

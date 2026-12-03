@@ -102,7 +102,8 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | BK1 | Backups: one every night for every organisation, and Back up now on the Organisation page; the last 7 nightly and 5 by hand are kept (DECISIONS 470) | Medium | Done 03/12/26 |
 | BK2 | Put a backup back from the platform console, with a typed confirmation; download a backup | Medium | Not built. Today a platform operator runs a script |
 | ENV3 | Delete MWF HQ and MWF Rehearsal once the new Stage (MINHAJ WELFARE FOUNDATION) is in use. Its setup is built from scratch, not copied | Small | Faisal 03/12/26. Waits for his word, after a last backup |
-| ID1 | One sign-in for a person across organisations: same email and password is one person, who chooses or switches between their organisations; adding someone who already uses OUTCOMES asks for no new password | Medium | Agreed 03/12/26, being built |
+| ID1 | One sign-in for a person across organisations: the same email and password is one person, who switches between their organisations; adding someone who already uses OUTCOMES asks for no password (DECISIONS 473) | Medium | Done 03/12/26 |
+| ID2 | The rest of one sign-in: a chooser straight after sign-in; the add forms and the invitation words for a person who already uses OUTCOMES; a partner's or funder's own administrator adding a known person | Small, in steps | Not built |
 | ENV4 | A staging copy of OUTCOMES itself, so a change is tried before it reaches the live address | Medium | Parked by Faisal 03/12/26 |
 | 19z5 | Possible match, the rest: partners and funders made on Users, benefits and catalogue items, places, users, and a list of possible duplicates already saved | Small, in steps | Planned |
 | 19y | Where a person works: limiting one person to some partners, projects or clusters (the cluster manager) | Medium | Discussed, not built |

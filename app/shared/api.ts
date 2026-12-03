@@ -44,7 +44,8 @@ export interface Me {
   funders?: { id: string; name: string }[]; // the funders a staff person may look at the app as (DECISIONS 418)
   partners?: { id: string; name: string }[]; // the partners a person who may change settings can look at the app as (DECISIONS 255)
   platform?: boolean; // true for a platform administrator (DECISIONS 333)
-  orgs?: string[]; // the organisations a platform administrator may switch to
+  orgs?: string[]; // the organisations a platform administrator may switch to, or the ones a person belongs to (DECISIONS 473)
+  orgLabels?: Record<string, string>; // the names of a person's own organisations
   orgKind?: "production" | "stage" | "test"; // Live, Stage or Sandbox (DECISIONS 469). Earlier note: a test organisation is marked (DECISIONS 336)
   orgName?: string;
   otherSide?: string; // the other view this person can switch to, in words: a super partner's people have the partner's view and their own organisation (DECISIONS 437)

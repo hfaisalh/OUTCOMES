@@ -8,17 +8,20 @@
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function orgMenu(orgs: string[] | undefined, current: string): string {
+// `platform`: the person is a platform administrator, so the way to the console is offered. `labels`: each organisation's name, for a person who
+// belongs to several (DECISIONS 473); a platform administrator sees the short codes, since two organisations can carry one name.
+export function orgMenu(orgs: string[] | undefined, current: string, platform = true, labels: Record<string, string> = {}): string {
   if (!orgs || orgs.length === 0) return "";
   const here = current === "_platform";
   // Layout: Platform settings first (the way to the console), then one clearly headed list of organisations with a tick on the one you are in.
   const console_ = `<button class="item pm-console${here ? " on" : ""}" data-action="switch-org" data-org="_platform"${here ? ' aria-current="true"' : ""}>Platform settings${here ? " (you are here)" : ""}</button>`;
-  const list = orgs.map((o) => `<button class="item pm-org${o === current ? " on" : ""}" data-action="switch-org" data-org="${esc(o)}"${o === current ? ' aria-current="true"' : ""}><span class="pm-tick" aria-hidden="true">${o === current ? "\u2713" : ""}</span><span>${esc(o)}${o === current ? '<span class="sr-only"> (you are here)</span>' : ""}</span>${/sandbox|test/i.test(o) ? '<span class="pm-tag">sandbox</span>' : ""}</button>`).join("");
-  return `${console_}<div class="popsec" role="presentation">Organisations</div>${list}`;
+  const list = orgs.map((o) => `<button class="item pm-org${o === current ? " on" : ""}" data-action="switch-org" data-org="${esc(o)}"${o === current ? ' aria-current="true"' : ""}><span class="pm-tick" aria-hidden="true">${o === current ? "\u2713" : ""}</span><span>${esc(labels[o] ?? o)}${o === current ? '<span class="sr-only"> (you are here)</span>' : ""}</span>${/sandbox|test/i.test(o) ? '<span class="pm-tag">sandbox</span>' : ""}</button>`).join("");
+  return `${platform ? console_ : ""}<div class="popsec" role="presentation">${platform ? "Organisations" : "Your organisations"}</div>${list}`;
 }
 
 // What the top bar says about how the person came in. Rule: say the truth, never "from the CRM" for someone who typed an email and password.
-export function signInLabel(me: { platform?: boolean; email?: string; org?: string }): string {
+export function signInLabel(me: { platform?: boolean; email?: string; org?: string; orgs?: string[]; orgLabels?: Record<string, string> }): string {
   if (me.platform) return me.org ? `Platform administrator · ${me.org}` : "Platform administrator"; // which organisation, since two can carry the same name (DECISIONS 401)
+  if (me.email && me.orgs && me.orgs.length > 1) return `${me.orgLabels?.[me.org ?? ""] ?? me.org ?? ""} · 1 of your ${me.orgs.length} organisations, switch in your account menu`; // DECISIONS 473
   return me.email ? "Signed in with email and password" : "Signed in from the CRM";
 }

@@ -68,7 +68,8 @@ const NO_ADDED: AddedIds = { organisation: [], partner: [], funder: [] };
 const has = (list: string[], x: unknown): x is string => typeof x === "string" && list.includes(x);
 
 // Adds an account. `partnerIds` are the partners that exist, so an account cannot point at one that does not.
-export function addLogin(existing: Login[], raw: { email: unknown; name: unknown; role: unknown; partnerId?: unknown; funderId?: unknown; access?: unknown; password: unknown }, partnerIds: string[], funderIds: string[] = [], added: AddedIds = NO_ADDED): Result {
+export function addLogin(existing: Login[], raw: { email: unknown; name: unknown; role: unknown; partnerId?: unknown; funderId?: unknown; access?: unknown; password: unknown }, partnerIds: string[], funderIds: string[] = [], added: AddedIds = NO_ADDED, known?: string): Result {
+  // Rule (DECISIONS 473): `known` is the locked password of a person who already uses OUTCOMES. They keep it, and no password is asked for.
   const email = normEmail(raw.email);
   const name = typeof raw.name === "string" ? raw.name.trim().replace(/\s+/g, " ").slice(0, 80) : "";
   const role = typeof raw.role === "string" ? raw.role : "";
@@ -77,13 +78,13 @@ export function addLogin(existing: Login[], raw: { email: unknown; name: unknown
   if (!validEmail(email)) return { error: "Enter a valid email address." };
   if (name === "") return { error: "Enter a name." };
   if (existing.some((l) => l.email === email)) return { error: "That email already has an account." };
-  if (password.length < MIN_PASSWORD_NEW) return { error: `The password needs at least ${MIN_PASSWORD_NEW} characters.` };
+  if (!known && password.length < MIN_PASSWORD_NEW) return { error: `The password needs at least ${MIN_PASSWORD_NEW} characters.` };
   const funder = funderPartOf(role, raw.funderId, raw.access, funderIds, added.funder);
   if ("error" in funder) return funder;
   if (role === PARTNER_ROLE) {
     if (!partnerIds.includes(partnerId)) return { error: "Choose the partner this account belongs to." };
   } else if (role !== FUNDER_ROLE && !ROLES.some((r) => r.id === role) && !has(added.organisation, role)) return { error: "Choose what this account signs in as." };
-  return { value: [...existing, { email, name, role, ...(role === PARTNER_ROLE ? { partnerId, access: isPartnerAccess(raw.access) || has(added.partner, raw.access) ? raw.access : "admin" } : {}), ...funder.value, hash: hashPassword(password) }] };
+  return { value: [...existing, { email, name, role, ...(role === PARTNER_ROLE ? { partnerId, access: isPartnerAccess(raw.access) || has(added.partner, raw.access) ? raw.access : "admin" } : {}), ...funder.value, hash: known ?? hashPassword(password) }] };
 }
 
 // Rule (DECISIONS 417): a funder account belongs to a funder that exists, at one access level. Any other account has neither.

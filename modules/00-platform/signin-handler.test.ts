@@ -7,6 +7,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { handleConfig, handleMe, handleOutcomes, type Deps, type HttpRequest } from "./handlers";
 import { handleSignIn } from "./signin-handler";
+import { withMyOrgs } from "./one-person";
 import { hashPassword } from "./logins";
 import { addBeneficiary, emptyRegister } from "../07-beneficiaries/beneficiaries";
 import { defaultConfig, memoryStore } from "./store";
@@ -367,5 +368,61 @@ describe("the Users page actions (decision 338)", () => {
     const agent = await agentCookie();
     expect((await act({ action: "user-add", email: "x@alpha.org", name: "X", role: "agent", password: "a-temporary-pass-12" }, agent)).status).toBe(403);
     expect((await act({ action: "password-change", current: "not-the-password", next: "a-brand-new-password" }, agent)).status).toBe(400);
+  });
+});
+
+describe("one person in several organisations (decision 473)", () => {
+  const withMe = withMyOrgs(handleMe);
+  const meOf = async (cookie: string) => (await withMe(as(cookie), d)).body as { org: string; orgs?: string[]; orgLabels?: Record<string, string>; perms: string[] };
+  beforeEach(async () => {
+    await d.store.putConfig("second", { ...defaultConfig(), orgName: "Second Trust", logins: [] } as never);
+    await d.store.putConfig("third", { ...defaultConfig(), orgName: "Third Trust", logins: [{ email: "owner@alpha.org", name: "Owner", role: "admin", hash: hashPassword("a-different-long-password") }] } as never);
+  });
+  const addToSecond = async () => {
+    // An administrator of Second adds the person by email, typing no password: they already use OUTCOMES.
+    await d.store.putConfig("second", { ...(await d.store.getConfig("second"))!, logins: [{ email: "boss@second.org", name: "Boss", role: "admin", hash: hashPassword("the-boss-long-password") }] } as never);
+    const boss = cookieOf(await handleSignIn(post({ email: "boss@second.org", password: "the-boss-long-password" }), d));
+    return handleSignIn(by(boss, { action: "user-add", email: "owner@alpha.org", name: "Owner", role: "manager", password: "" }), d);
+  };
+
+  it("adds a person who already uses OUTCOMES without a password, and does not make them change it", async () => {
+    expect((await addToSecond()).status).toBe(200);
+    const made = (await d.store.getConfig("second"))!.logins!.find((l) => l.email === "owner@alpha.org")!;
+    expect(made.mustChange).toBeUndefined();
+    expect(made.hash).toBe((await d.store.getConfig("mwf"))!.logins![0]!.hash);
+  });
+  it("signs them in once, lists the organisations their password opens by name, and leaves out one with another password", async () => {
+    await addToSecond();
+    const me = await meOf(cookieOf(await handleSignIn(post({ email: "owner@alpha.org", password: "a-long-owner-password" }), d)));
+    expect(me.orgs).toEqual(["mwf", "second"]);
+    expect(me.orgLabels).toMatchObject({ second: "Second Trust" });
+  });
+  it("lets them switch to another of their organisations, with the role that one gives them", async () => {
+    await addToSecond();
+    const here = cookieOf(await handleSignIn(post({ email: "owner@alpha.org", password: "a-long-owner-password" }), d));
+    const moved = await handleSignIn(by(here, { action: "switch-org", org: "second" }), d);
+    expect(moved.status).toBe(200);
+    const me = await meOf(cookieOf(moved));
+    expect(me.org).toBe("second");
+    expect(me.perms).not.toEqual((await meOf(here)).perms); // a manager there, an administrator at home
+  });
+  it("refuses a switch to an organisation that is not theirs, or where their account was switched off since", async () => {
+    await addToSecond();
+    const here = cookieOf(await handleSignIn(post({ email: "owner@alpha.org", password: "a-long-owner-password" }), d));
+    expect((await handleSignIn(by(here, { action: "switch-org", org: "third" }), d)).status).toBe(403);
+    const c = (await d.store.getConfig("second"))!;
+    await d.store.putConfig("second", { ...c, logins: c.logins!.map((l) => (l.email === "owner@alpha.org" ? { ...l, active: false } : l)) });
+    expect((await handleSignIn(by(here, { action: "switch-org", org: "second" }), d)).status).toBe(403);
+  });
+  it("changes the password in every organisation they signed in to, so one password still opens them all", async () => {
+    await addToSecond();
+    const here = cookieOf(await handleSignIn(post({ email: "owner@alpha.org", password: "a-long-owner-password" }), d));
+    expect((await handleSignIn(by(here, { action: "password-change", current: "a-long-owner-password", next: "a-brand-new-long-password" }), d)).status).toBe(200);
+    const again = await meOf(cookieOf(await handleSignIn(post({ email: "owner@alpha.org", password: "a-brand-new-long-password" }), d)));
+    expect(again.orgs).toEqual(["mwf", "second"]);
+  });
+  it("leaves a person with one organisation exactly as before", async () => {
+    const me = await meOf(owner);
+    expect(me.orgs).toBeUndefined();
   });
 });

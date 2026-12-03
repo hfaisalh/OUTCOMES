@@ -2081,3 +2081,17 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Faisal's new Stage, MINHAJ WELFARE FOUNDATION, is set up from scratch. MWF Rehearsal's setup is not copied (roadmap ENV3 changed).
 - Agreed to build: one sign-in for a person across organisations (roadmap ID1).
 - Code: `modules/00-platform/pickup.ts` (`SINCE_OVERLAP_MS`).
+
+473. (03/12/26) One person, one password, several organisations (from Faisal).
+- Faisal made a second organisation with his own email and found he had two accounts and that the password decided where he landed. "Generally I log into Facebook with one email and it tells me which organisations and accounts I administer. That would be a better option."
+- Before: sign-in took the first organisation where the email and password matched. One email could have several accounts with different passwords, and with the same password the first found won, unasked.
+- Now: an account still sits in each organisation, with that organisation's role for the person. What makes them one person is that the same email and the same password open each.
+- Rule: at sign-in every organisation where the email has an active account that the typed password opens is the person's. They land in one and switch to the others from their account menu, under Your organisations, by name. The top bar says which one they are in.
+- Rule: an account the typed password does not open is not theirs for that sign-in, although the email is the same. So nobody gains an organisation by knowing an email, and an administrator who sets a password on an account in their own organisation gains nothing in another.
+- Rule: adding a person who already uses OUTCOMES asks for no password. The new account takes the password they have, and they are not made to change it. The same when a new organisation is made for an administrator who already uses OUTCOMES.
+- Rule: a person who has only a temporary password nobody chose yet is treated as new.
+- Rule: changing a password changes it in every organisation the person signed in to with it.
+- Rule: switching checks again that the account is there and on, and gives only the role that organisation gives. A platform administrator is apart from all this: that account lives in the platform's own place and is never copied into an organisation.
+- Not built: a chooser straight after sign-in (the person lands in one and switches); the add forms still show a password box although it is ignored for a known person, and the invitation words still speak of a temporary password; a partner's or funder's own administrator adding a known person; an administrator's Reset on one organisation's account gives that account its own temporary password again, until the person chooses the same one.
+- Code: `modules/00-platform/one-person.ts`, `signin-handler.ts`, `logins.ts` (`known`), `launch-token.ts` (`orgs`); `api/me.ts`; `app/org-menu.ts`, `app/draw/shell-html.ts`.
+

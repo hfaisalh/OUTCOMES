@@ -6,6 +6,7 @@
  */
 
 import { handleMe } from "../modules/00-platform/handlers.js";
+import { withMyOrgs } from "../modules/00-platform/one-person.js";
 import { node } from "./_server.js";
 
-export default node(handleMe);
+export default node(withMyOrgs(handleMe));

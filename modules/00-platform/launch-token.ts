@@ -28,6 +28,7 @@ export interface Claims {
   platform?: boolean; // set only for a platform administrator (DECISIONS 333): the person runs OUTCOMES as a product and may switch between organisations. Never accepted from a CRM launch token
   mustChange?: boolean; // set when the person's password was set by someone else: they may only change it until they have (DECISIONS 338)
   partner?: string; // set only for a partner's sign-in: the one partner whose data this person may see (DECISIONS 249). Staff have none
+  orgs?: string[]; // set when the person's email and password open more than one organisation (DECISIONS 473): they may switch between these
   funder?: string; // set only for a funder's sign-in: the one funder whose proposals this person may see (DECISIONS 417). Staff and partners have none
   iat: number; // issued at, seconds
   exp: number; // expires at, seconds
@@ -93,7 +94,7 @@ export function verifyToken(secret: string, token: string, expected: TokenType, 
 
 // Rule: a session carries the same person, organisation and permissions, with its own id and a longer life.
 export function sessionFrom(launch: Claims, sessionId: string, nowSeconds: number): Claims {
-  return { typ: "session", jti: sessionId, sub: launch.sub, name: launch.name, org: launch.org, perms: launch.perms, ...(launch.partner ? { partner: launch.partner } : {}), ...(launch.funder ? { funder: launch.funder } : {}), ...(launch.platform ? { platform: true } : {}), ...(launch.mustChange ? { mustChange: true } : {}), iat: nowSeconds, exp: nowSeconds + SESSION_SECONDS };
+  return { typ: "session", jti: sessionId, sub: launch.sub, name: launch.name, org: launch.org, perms: launch.perms, ...(launch.partner ? { partner: launch.partner } : {}), ...(launch.funder ? { funder: launch.funder } : {}), ...(launch.platform ? { platform: true } : {}), ...(launch.mustChange ? { mustChange: true } : {}), ...(launch.orgs ? { orgs: launch.orgs } : {}), iat: nowSeconds, exp: nowSeconds + SESSION_SECONDS };
 }
 
 export const SESSION_COOKIE = "outcomes_session";

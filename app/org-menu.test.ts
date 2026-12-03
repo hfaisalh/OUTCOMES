@@ -28,3 +28,16 @@ describe("the top bar's sign-in label", () => {
     expect(signInLabel({})).toBe("Signed in from the CRM");
   });
 });
+
+describe("a person who belongs to several organisations (decision 473)", () => {
+  it("sees them by name under Your organisations, with no way to the platform console", () => {
+    const html = orgMenu(["alpha", "beta"], "alpha", false, { alpha: "Alpha Trust", beta: "Beta Trust" });
+    expect(html).toContain("Your organisations");
+    expect(html).toContain("Beta Trust");
+    expect(html).toContain('data-action="switch-org" data-org="beta"');
+    expect(html).not.toContain("Platform settings");
+  });
+  it("is told in the top bar which one they are in and that they can switch", () => {
+    expect(signInLabel({ email: "a@b.org", org: "alpha", orgs: ["alpha", "beta"], orgLabels: { alpha: "Alpha Trust" } })).toBe("Alpha Trust · 1 of your 2 organisations, switch in your account menu");
+  });
+});

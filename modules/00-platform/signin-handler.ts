@@ -6,6 +6,7 @@
  * Rules: an account signs in only to the organisation that holds it. A wrong email and a wrong password give the same answer. A plain form post gets redirects, a script gets JSON.
  */
 
+import { alsoIn, knownHash, samePasswordIn, switchOwn } from "./one-person.js";
 import { kindLabel, kindMove, kindOf } from "../20-platform/org-kinds.js";
 import { orgMetrics } from "../20-platform/org-metrics.js";
 import { partnerPermsFor } from "../13-partner-portal/partner-access.js";
@@ -49,8 +50,9 @@ async function manage(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   const funderIds = ((config.proposals?.funders ?? []) as { id: string }[]).map((f) => f.id); // a funder account belongs to a funder that exists (DECISIONS 417)
   const layers = await layersOf(d, config), added = addedIdsOf(...layers); // the added roles a person can be given (DECISIONS 430)
   const self = a.claims.sub === `login-${typeof b["email"] === "string" ? b["email"].trim().toLowerCase() : ""}`;
+  const has = b["action"] === "login-add" || b["action"] === "user-add" ? await knownHash(d.store, b["email"]) : undefined; // they already use OUTCOMES: no new password (DECISIONS 473)
   if (b["action"] === "login-add") {
-    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"], password: b["password"] }, partnerIds, funderIds, added);
+    const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: b["partnerId"], funderId: b["funderId"], access: b["access"], password: b["password"] }, partnerIds, funderIds, added, has);
     if ("error" in r) error = r.error; else next = r.value;
   } else if (b["action"] === "user-add") {
     // Rule (DECISIONS 421): adding a partner's or funder's person may make the partner or funder too, from its name. The record is the one source: it then appears in Partners or Funders for the rest of its setup.
@@ -58,9 +60,9 @@ async function manage(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     if (made && "error" in made) error = made.error;
     else {
       const cfg = made ? made.config : config;
-      const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: made?.partnerId ?? b["partnerId"], funderId: made?.funderId ?? b["funderId"], access: b["access"], password: b["password"] }, (cfg.projects ?? []).map((p) => p.id), ((cfg.proposals?.funders ?? []) as { id: string }[]).map((f) => f.id), added);
+      const r = addLogin(existing, { email: b["email"], name: b["name"], role: b["role"], partnerId: made?.partnerId ?? b["partnerId"], funderId: made?.funderId ?? b["funderId"], access: b["access"], password: b["password"] }, (cfg.projects ?? []).map((p) => p.id), ((cfg.proposals?.funders ?? []) as { id: string }[]).map((f) => f.id), added, has);
       // The Users page (DECISIONS 338): the password given is temporary, so the person must choose their own at the first sign-in.
-      if ("error" in r) error = r.error; else { next = r.value.map((l) => (l.email === String(b["email"]).trim().toLowerCase() ? { ...l, mustChange: true } : l)); if (made) Object.assign(config, made.config); }
+      if ("error" in r) error = r.error; else { next = r.value.map((l) => (l.email === String(b["email"]).trim().toLowerCase() && !has ? { ...l, mustChange: true } : l)); if (made) Object.assign(config, made.config); }
     }
   } else if (self && ["login-remove", "user-update", "user-active", "user-reset", "user-exception"].includes(String(b["action"]))) error = "You cannot change your own account here. Ask another administrator, or use Change password in your account menu.";
   else if (b["action"] === "login-remove" || b["action"] === "user-remove") { const r = removeLoginSafely(existing, b["email"]); if ("error" in r) error = r.error; else next = r.value; }
@@ -115,11 +117,11 @@ async function signInWithAccount(req: HttpRequest, d: Deps): Promise<HttpRespons
     signInLimit.clear(addr);
     accountLimit.clear(acct);
     const now = nowSeconds(d);
-    const parts = parts0;
+    const parts = parts0, mine = parts.platform ? [] : await alsoIn(d.store, known, org, b["email"], b["password"]); // the person's other organisations (DECISIONS 473)
     // A platform administrator opens the first organisation it may switch to: the owner's, else the first there is.
     // A platform administrator opens the owner's organisation (else the first there is), as before, and reaches the platform console from the Platform settings button (DECISIONS 336).
     const home = parts.platform ? (known.includes(OWNER_ORG) || known.length === 0 ? OWNER_ORG : (known[0] as string)) : org;
-    const claims: Claims = { typ: "launch", jti: d.newId(), sub: `login-${login.email}`, name: login.name, org: home, perms: parts.perms, ...(parts.partner ? { partner: parts.partner } : {}), ...(parts.funder ? { funder: parts.funder } : {}), ...(parts.platform ? { platform: true } : {}), ...(login.mustChange ? { mustChange: true } : {}), iat: now, exp: now + 60 };
+    const claims: Claims = { typ: "launch", jti: d.newId(), sub: `login-${login.email}`, name: login.name, org: home, perms: parts.perms, ...(parts.partner ? { partner: parts.partner } : {}), ...(parts.funder ? { funder: parts.funder } : {}), ...(parts.platform ? { platform: true } : {}), ...(mine.length ? { orgs: [org, ...mine] } : {}), ...(login.mustChange ? { mustChange: true } : {}), iat: now, exp: now + 60 };
     // The time of the last sign-in is kept for the Users page. It must never stop a sign-in, so a failure to save it is ignored.
     try { if (config) await d.store.putConfig(org, { ...config, logins: (config.logins ?? []).map((l) => (l.email === login.email ? { ...l, lastSignIn: new Date(d.nowMs()).toISOString() } : l)) }); } catch { /* not kept this time */ }
     const headers = { "set-cookie": sessionCookie(signToken(d.secrets.session, sessionFrom(claims, d.newId(), now)), SESSION_SECONDS), "cache-control": "no-store" };
@@ -143,6 +145,7 @@ async function passwordChange(req: HttpRequest, d: Deps): Promise<HttpResponse> 
   const r = changeOwnPassword(config.logins ?? [], email, b["current"], b["next"]);
   if ("error" in r) return json(400, { error: r.error });
   await d.store.putConfig(where, { ...config, logins: r.value });
+  if (c.platform !== true) await samePasswordIn(d.store, c.orgs, where, email, r.value.find((l) => l.email === email)?.hash ?? ""); // the same new password in their other organisations (DECISIONS 473)
   const now = nowSeconds(d);
   const { mustChange: _m, ...rest } = c;
   const next: Claims = { ...rest, jti: d.newId(), iat: now };
@@ -154,7 +157,7 @@ async function passwordChange(req: HttpRequest, d: Deps): Promise<HttpResponse> 
 async function switchOrg(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   const c = sessionOf(req, d);
   if (!c) return json(401, { error: "Please sign in first." });
-  if (c.platform !== true) return json(403, { error: "Your account may not switch organisation." });
+  if (c.platform !== true) return switchOwn(req, d, c); // a person with several organisations moves between their own (DECISIONS 473)
   const want = typeof (req.body as { org?: unknown } | undefined)?.org === "string" ? (req.body as { org: string }).org : "";
   if (want !== PLATFORM_ORG && !(await d.store.listOrgs()).includes(want)) return json(400, { error: "That organisation was not found." });
   const now = nowSeconds(d);
@@ -222,11 +225,11 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     if (!ORG_ID.test(id)) return json(400, { error: "The short code is 2 to 30 letters, numbers or dashes, starting with a letter or number." });
     if (taken.includes(id)) return json(400, { error: "That short code is already used." });
     const kind = kindOf(b["kind"]);
-    const pw = typeof b["adminPassword"] === "string" ? b["adminPassword"] : "";
-    if (pw.length < 12) return json(400, { error: "The first administrator's password needs at least 12 characters." });
-    const first = addLogin([], { email: b["adminEmail"], name: b["adminName"], role: "admin", password: pw }, []);
+    const pw = typeof b["adminPassword"] === "string" ? b["adminPassword"] : "", uses = await knownHash(d.store, b["adminEmail"]); // an administrator who already uses OUTCOMES keeps their password (DECISIONS 473)
+    if (!uses && pw.length < 12) return json(400, { error: "The first administrator's password needs at least 12 characters." });
+    const first = addLogin([], { email: b["adminEmail"], name: b["adminName"], role: "admin", password: pw }, [], [], undefined, uses);
     if ("error" in first) return json(400, { error: first.error });
-    await d.store.putConfig(id, { ...defaultConfig(), orgName: name, orgKind: kind, crm: { kind: "upload" }, privileges: adminOnly(), logins: first.value.map((l) => ({ ...l, mustChange: true })) }); // the temporary password must be changed at the first sign-in (DECISIONS 338)
+    await d.store.putConfig(id, { ...defaultConfig(), orgName: name, orgKind: kind, crm: { kind: "upload" }, privileges: adminOnly(), logins: uses ? first.value : first.value.map((l) => ({ ...l, mustChange: true })) }); // the temporary password must be changed at the first sign-in (DECISIONS 338)
     await log(id, "platform-create-org", `Organisation made: ${name} (${kind})`);
     return json(200, { ok: true, orgs: await summaries() });
   }
