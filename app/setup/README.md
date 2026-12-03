@@ -23,6 +23,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | rules-settings.ts | the controls that sit beside each group of rules on the Rules page (DECISIONS 283, 325) |
 | rules-steps.ts | the "Order of steps" control on the Automation rules page (DECISIONS 293): the steps a gift tries when it looks for a place, as a list that can be dragged... |
 | salesforce-card.ts | the "Salesforce files" card of the Upload files page (DECISIONS 386): choose the files, check them, see what will load and why the rest will not, set what... |
+| salesforce-diagnostics.ts | the lines an upload did not load, as tabs by reason (DECISIONS 465) |
 | same-donor-card.ts | the "Is this the same donor?" card of Needs attention, and the answered list with its Undo (DECISIONS 403) |
 | workflow-events.ts | what happens when a person changes something on the Benefits page and the Workflows page (DECISIONS 103, 107, 130, 131, 137 to 146): outcome types and their... |
 | workflow-flow-panel.ts | the parts of the Workflows page that sit around the flow chart (DECISIONS 347): the two switches that show or hide the rules and the needs, the key that... |

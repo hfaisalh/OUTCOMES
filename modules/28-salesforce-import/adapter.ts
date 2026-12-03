@@ -6,7 +6,10 @@
  * Data flow: the recognised files, the saved work orders and the person's choices in; feed rows, a count of every line and the lists to check out.
  *
  * Rules:
- * - Rule: only lines tagged implementable are gifts for OUTCOMES.
+ * - Rule: only lines that owe a delivery are gifts for OUTCOMES. A line's own tag in the designations file decides. A line with no tag
+ *   takes the answer for its benefit: what a person chose, else what the file's tagged lines of that benefit mostly say (DECISIONS 465).
+ * - Rule: a benefit nobody has answered for is never skipped quietly. Its lines are held and its row asks: choose its item, or "Not for OUTCOMES".
+ * - Rule: the designations file is optional. Without it the saved answers decide, and every benefit not answered yet is asked about.
  * - Rule: every line read is counted once, as loaded or under one reason for leaving it out, so the counts add up.
  * - Rule: a gift the CRM files already brought is left out. A website gift the CRM files do not have is held unless a person includes it.
  * - Rule: a gift that looks like one the CRM files brought (lookalikes.ts) is held unless a person includes them (DECISIONS 388).
@@ -28,7 +31,7 @@ import { payRulesOf, type SavedPayRules } from "../04b-commitments/pay-rules.js"
 export interface SfOptions {
   today: string; // yyyy-mm-dd
   from: string; // gifts dated before this are left out, "" for all
-  benefitAs: Record<string, string>; // benefit name to the item it is: a CRM item id, or "new". Absent: the suggestion
+  benefitAs: Record<string, string>; // benefit name to the item it is: a CRM item id, "new", or "skip" (owes no delivery, DECISIONS 465). Absent: the suggestion
   sameDonors: string[]; // Salesforce donor numbers a person confirmed are the suggested CRM donor
   includeWebsite: boolean; // load website gifts the CRM files do not have
   catalogue?: ItemChoice[]; // the CRM's whole catalogue, when kept (DECISIONS 387)
@@ -37,13 +40,14 @@ export interface SfOptions {
   rules?: SavedPayRules; // the numbers the organisation changed on the Rules page (DECISIONS 395)
 }
 
-export type LeftOut = "notImplementable" | "beforeFrom" | "notPaid" | "futureDate" | "noDonor" | "badQuantity" | "fromCrm" | "looksFromCrm" | "websiteNotInCrm" | "mayBelongToPlan" | "severalMonths" | "joinedPart";
+export const SKIP = "skip"; // a person said this benefit owes no delivery
+export type LeftOut = "notImplementable" | "unknownBenefit" | "beforeFrom" | "notPaid" | "futureDate" | "noDonor" | "badQuantity" | "fromCrm" | "looksFromCrm" | "websiteNotInCrm" | "mayBelongToPlan" | "severalMonths" | "joinedPart";
 export const LEFT_OUT_WORDS: Record<LeftOut, string> = {
-  notImplementable: "Not tagged implementable", beforeFrom: "Dated before your start date", notPaid: "Not paid (unpaid, refunded or written off)", futureDate: "Dated in the future or no date",
+  notImplementable: "Owes no delivery (not implementable)", unknownBenefit: "Benefit not seen before: say whether it owes a delivery", beforeFrom: "Dated before your start date", notPaid: "Not paid (unpaid, refunded or written off)", futureDate: "Dated in the future or no date",
   noDonor: "No donor number", badQuantity: "A share of one, or an unusually large quantity", fromCrm: "Already brought in by the CRM files", looksFromCrm: "Looks like a gift the CRM files already brought", websiteNotInCrm: "Website gift your CRM files do not have", mayBelongToPlan: "Single sponsorship payment from a donor who also has a plan for it", severalMonths: "Sponsorship payment worth several months", joinedPart: "Part of one payment recorded in two lines (added to the other line)",
 };
 export interface HeldLine { reason: LeftOut; ref: string; date: string; donor: string; benefit: string; quantity: string }
-export interface BenefitRow { benefit: string; lines: number; recurring: number; itemId: string; itemName: string; chosen: string }
+export interface BenefitRow { benefit: string; lines: number; recurring: number; itemId: string; itemName: string; chosen: string; ask?: true; waiting?: number } // ask: not seen before, `waiting` of its lines are held until a person answers
 export interface SfResult {
   rows: FeedRow[];
   read: number;
@@ -60,6 +64,7 @@ export interface SfResult {
   crmWithoutOrderNo: number; // CRM gifts that cannot be recognised because their order number was not saved
   lookalikes: number; // gifts that look like CRM gifts, held or loaded as the person chose
   unsure: number; // sponsorship payments that need a person, held or loaded as the person chose
+  noDelivery: string[]; // benefits the designations file says owe no delivery, to be remembered so the next upload needs no second file (DECISIONS 465)
 }
 
 const BENEFIT = "Outcome Activity: Benefit: Benefit Name";
@@ -69,14 +74,26 @@ const HELD_BY_REP = "held by representative";
 const RECEIVED = new Set(["paid", HELD_BY_REP]);
 
 export function adaptSalesforce(files: SfFiles, existing: Existing[], options: SfOptions): SfResult {
-  const tagged = new Set(files.tags.filter((t) => t["Is Implementable?"] === "1").map((t) => t["Gift Transaction Designation Name"]));
+  // --- Does a line owe a delivery? (DECISIONS 465) ---
+  const tagOf = new Map(files.tags.map((t) => [t["Gift Transaction Designation Name"] ?? "", t["Is Implementable?"] === "1"]));
+  const learnt = new Map<string, number>(); // by benefit: tagged lines saying yes, less those saying no
+  for (const g of files.gifts) { const t = tagOf.get(g["Name"] ?? ""); if (t !== undefined) learnt.set(g[BENEFIT] ?? "", (learnt.get(g[BENEFIT] ?? "") ?? 0) + (t ? 1 : -1)); }
+  const owes = (g: SfRecord): boolean | undefined => {
+    const own = tagOf.get(g["Name"] ?? "");
+    if (own !== undefined) return own;
+    const choice = options.benefitAs[g[BENEFIT] ?? ""];
+    if (choice) return choice !== SKIP;
+    const seen = learnt.get(g[BENEFIT] ?? "");
+    return seen === undefined ? undefined : seen >= 0;
+  };
+  const asked = new Map<string, number>(); // benefits not seen before, and how many of their lines wait
   const byOrder = crmByOrder(existing);
   const rules = payRulesOf(options.rules);
   const links = linkDonors(files.gifts, byOrder, rules.orderDays);
   const catalogue = options.catalogue ?? [];
   const items = crmItems(existing, catalogue);
   const saved = new Set(existing.map((w) => w.key));
-  const leftOut: Record<LeftOut, number> = { notImplementable: 0, beforeFrom: 0, notPaid: 0, futureDate: 0, noDonor: 0, badQuantity: 0, fromCrm: 0, looksFromCrm: 0, websiteNotInCrm: 0, mayBelongToPlan: 0, severalMonths: 0, joinedPart: 0 };
+  const leftOut: Record<LeftOut, number> = { notImplementable: 0, unknownBenefit: 0, beforeFrom: 0, notPaid: 0, futureDate: 0, noDonor: 0, badQuantity: 0, fromCrm: 0, looksFromCrm: 0, websiteNotInCrm: 0, mayBelongToPlan: 0, severalMonths: 0, joinedPart: 0 };
   const held: HeldLine[] = [];
   let keep: { g: SfRecord; day: string; no: string; name: string; quantity: number }[] = [];
   const recognised = new Set<string>(); // CRM gifts already matched by order number
@@ -91,9 +108,11 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
     const donor = donorOf(g["Legacy Donor Name"] ?? "");
     const quantity = Number((g["Quantity"] ?? "").replace(/,/g, "") || "1");
     const website = (g["Website Order Id"] ?? "").trim();
-    if (!tagged.has(g["Name"] ?? "")) skip("notImplementable", g, false);
+    const need = owes(g);
+    if (need === false) skip("notImplementable", g, false);
     else if (day !== "" && day < options.from) skip("beforeFrom", g, false);
     else if (!RECEIVED.has(norm(g["Status"] ?? ""))) skip("notPaid", g);
+    else if (need === undefined) { asked.set(g[BENEFIT] ?? "", (asked.get(g[BENEFIT] ?? "") ?? 0) + 1); skip("unknownBenefit", g); }
     else if (day === "" || day > options.today) skip("futureDate", g);
     else if (donor.no === "") skip("noDonor", g);
     else if (sameGift(g, byOrder, rules.orderDays)) { recognised.add(sameGift(g, byOrder, rules.orderDays)!.key); skip("fromCrm", g, false); }
@@ -123,6 +142,8 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
     benefits.set(benefit, row);
     return row;
   };
+  // A benefit not seen before gets a row that waits for a person, whatever its name suggests.
+  for (const [benefit, waiting] of asked) benefits.set(benefit, { benefit, lines: 0, recurring: 0, itemId: "", itemName: benefit, chosen: "", ask: true, waiting });
   const likelySame = likelySameDonors(new Map(keep.map((k) => [k.no, k.name])), existing, links);
   const confirmed = new Map(likelySame.filter((s) => options.sameDonors.includes(s.donorNo)).map((s) => [s.donorNo, { id: s.crmId, name: s.crmName }]));
   // Gifts that look like ones the CRM brought, although no order number says so. Their benefit keeps its row, so its choice can still be changed.
@@ -176,5 +197,6 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
     plans: { active: planList.filter((s) => s === "active").length, stopped: planList.filter((s) => s === "cancelled").length },
     crmWithoutOrderNo: existing.filter((w) => !w.source && !w.orderNo).length,
     lookalikes: alike.size, unsure: unsure.size,
+    noDelivery: [...learnt].filter(([b, yes]) => yes < 0 && !options.benefitAs[b]).map(([b]) => b),
   };
 }

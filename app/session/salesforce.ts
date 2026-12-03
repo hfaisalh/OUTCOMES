@@ -8,7 +8,7 @@
 
 import { parseCsv, toRecords } from "../../modules/01-data-mapping/csv";
 import { packFeed } from "../../modules/01e-crm-export-adapter/compact";
-import { adaptSalesforce } from "../../modules/28-salesforce-import/adapter";
+import { adaptSalesforce, SKIP } from "../../modules/28-salesforce-import/adapter";
 import { recogniseFiles, type SfFiles } from "../../modules/28-salesforce-import/files";
 import { draw } from "../draw/draw";
 import { finderUi, resetFinder } from "./donor-finder";
@@ -20,7 +20,7 @@ import { reloadLive } from "./live";
 
 let files: SfFiles | null = null;
 export const sfGifts = (): Record<string, string>[] => files?.gifts ?? [];
-export const sfUi: SfUi = { from: "2026-01-01", includeWebsite: false, includeLookalikes: false, includeUnsure: false, names: [], problems: [], result: null, benefitAs: {}, sameDonors: [], busy: "", note: "", saved: 0 };
+export const sfUi: SfUi = { from: "2026-01-01", includeWebsite: false, includeLookalikes: false, includeUnsure: false, names: [], problems: [], result: null, benefitAs: {}, sameDonors: [], busy: "", note: "", saved: 0, tab: "" };
 
 // --- Remembering what each benefit became (DECISIONS 388) ---
 // Saved with the organisation at each load, and in this browser as each choice is made, so a refresh loses nothing.
@@ -31,12 +31,17 @@ export function choose(benefit: string, item: string): void {
   try { localStorage.setItem(store(), JSON.stringify({ ...typed(), [benefit]: item })); } catch { /* not kept this time */ }
 }
 
+// Rule (DECISIONS 465): every benefit still waiting for an answer is marked as owing no delivery, in one press.
+export function skipTheRest(): void {
+  for (const b of sfUi.result?.benefits ?? []) if (b.ask && b.chosen === "") choose(b.benefit, SKIP);
+}
+
 // The screen as it should be drawn now.
 export const sfView = (): SfUi => ({ ...sfUi, saved: state.workOrders.filter((w) => w.source === "salesforce").length, finder: finderUi });
 
 // Works the preview out again from the files already read. Nothing is sent.
 export function recompute(): void {
-  sfUi.result = files && files.gifts.length > 0 && files.tags.length > 0
+  sfUi.result = files && files.gifts.length > 0
     ? adaptSalesforce(files, state.workOrders, { today: new Date().toISOString().slice(0, 10), from: sfUi.from, benefitAs: sfUi.benefitAs, sameDonors: sfUi.sameDonors, includeWebsite: sfUi.includeWebsite, includeLookalikes: sfUi.includeLookalikes, includeUnsure: sfUi.includeUnsure, rules: state.payRules, catalogue: state.itemCatalogue })
     : null;
 }
@@ -76,8 +81,8 @@ export async function loadSalesforce(): Promise<void> {
   const r = sfUi.result;
   if (!r || r.rows.length === 0) return;
   await busy(`Saving ${r.rows.length} gifts. This can take a minute.`);
-  const res = await importFeed(packFeed(r.rows), "Salesforce files", [`Salesforce upload: ${r.read} lines read, ${r.rows.length} loaded, ${r.read - r.rows.length} left out.`], [], Object.fromEntries(r.benefits.filter((b) => b.chosen !== "").map((b) => [b.benefit, b.chosen])));
-  if (res.ok) state.sfChoices = { ...state.sfChoices, ...sfUi.benefitAs };
+  const res = await importFeed(packFeed(r.rows), "Salesforce files", [`Salesforce upload: ${r.read} lines read, ${r.rows.length} loaded, ${r.read - r.rows.length} left out.`], [], { ...Object.fromEntries(r.noDelivery.map((b) => [b, SKIP])), ...Object.fromEntries(Object.entries(sfUi.benefitAs).filter(([, v]) => v === SKIP)), ...Object.fromEntries(r.benefits.filter((b) => b.chosen !== "").map((b) => [b.benefit, b.chosen])) });
+  if (res.ok) state.sfChoices = { ...state.sfChoices, ...Object.fromEntries(r.noDelivery.map((b) => [b, SKIP])), ...sfUi.benefitAs };
   if (res.ok) {
     await reloadLive();
     recompute();

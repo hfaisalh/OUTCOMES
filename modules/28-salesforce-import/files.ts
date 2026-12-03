@@ -8,6 +8,7 @@
  * Rules:
  * - Rule: a file is recognised by its headings, never by its name or the order it was chosen in.
  * - Rule: a missing column refuses the file with its name. Nothing is guessed.
+ * - Rule: the gift designations file is optional (DECISIONS 465). Without it the saved answers say which benefits owe a delivery.
  * - Rule: only the columns listed here are ever read, so contact details in a file are never taken.
  */
 
@@ -36,6 +37,5 @@ export function recogniseFiles(files: SfRecord[][]): SfFiles {
     } else out.problems.push("One file is not a Salesforce export this screen reads. It was left out.");
   }
   if (out.gifts.length === 0 && !out.problems.some((p) => p.startsWith("The gift lines"))) out.problems.push("Choose the gift lines file (donation lines with the website order ID).");
-  if (out.tags.length === 0) out.problems.push("Choose the gift designations file, the one with the Is Implementable? column.");
   return out;
 }

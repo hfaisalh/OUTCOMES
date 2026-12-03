@@ -9,7 +9,7 @@
 import { draw } from "../draw/draw";
 import { outcomeChange } from "../outcomes/outcome-change";
 import { reloadLive } from "../session/live";
-import { choose, loadSalesforce, readSalesforce, recompute, sfUi } from "../session/salesforce";
+import { choose, loadSalesforce, readSalesforce, recompute, sfUi, skipTheRest } from "../session/salesforce";
 import { state } from "../state";
 
 // Redraws without moving the person: the same lists stay open, the donor list stays where it was scrolled to and the ticked box keeps the keyboard.
@@ -55,9 +55,23 @@ export function installSalesforceEvents(): void {
     choose(row.dataset.sfDrop ?? "", item);
     again();
   });
+  // The lines not loaded: a tab is chosen by a click, or by the arrow keys while a tab has the focus (DECISIONS 465).
+  const showTab = (k: string): void => { sfUi.tab = k; again(); document.querySelector<HTMLElement>(`[data-sf-tab="${k}"]`)?.focus({ preventScroll: true }); };
+  document.addEventListener("click", (e) => {
+    const t = (e.target as HTMLElement).closest?.("[data-sf-tab]") as HTMLElement | null;
+    if (t) showTab(t.dataset.sfTab ?? "");
+  });
+  document.addEventListener("keydown", (e) => {
+    const t = (e.target as HTMLElement).closest?.("[data-sf-tab]") as HTMLElement | null;
+    if (!t || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+    const all = [...document.querySelectorAll<HTMLElement>("[data-sf-tab]")];
+    const next = all[(all.indexOf(t) + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
+    if (next) { e.preventDefault(); showTab(next.dataset.sfTab ?? ""); }
+  });
   document.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest?.("[data-sf]") as HTMLElement | null;
     if (!b) return;
+    if (b.dataset.sf === "skip-rest") { skipTheRest(); again(); return; }
     if (b.dataset.sf === "load") {
       if (window.confirm(`Load ${sfUi.result?.rows.length ?? 0} gifts from Salesforce? You can remove them later while no work has started on them.`)) void loadSalesforce();
       return;

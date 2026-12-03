@@ -1998,3 +1998,16 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Salesforce data that repeats a CRM gift is ignored. Faisal will ask for the CRM gift ID and line ID to be stored in Salesforce so the match is exact.
 - Code: `modules/28-salesforce-import/plans.ts`, `adapter.ts`; `heldByRep` in `modules/01c-crm-connector/feed.ts` and `work-orders.ts`; `app/gifts/gift-data.ts`, `gift-cells.ts`, `gifts-page.ts`, `gift-detail.ts`.
 
+465. (03/12/26) Salesforce upload: an unknown benefit is asked about, Direct Debit plans are read from the reference, and lines not loaded are shown in tabs by reason (from Faisal).
+- Found by uploading again: 19 sponsorship gifts were left out silently, because their outcome activity was new and the second file (gift designations with Is Implementable?) had no tag for them.
+- Rule: a line owes a delivery when its own tag says so. A line with no tag takes the answer for its benefit: what a person chose, else what the tagged lines of that benefit in the file mostly say.
+- Rule: a benefit nobody has answered for is never skipped quietly. Its lines are held under "Benefit not seen before", its row asks, and Load waits. The answers are an item (it owes a delivery) or Not for OUTCOMES. One button answers "none of these" for all that remain.
+- Rule: the second file is optional. At each load the benefits it says owe no delivery are remembered, so the next upload can be the gift lines file alone.
+- Rule: a reference names its Direct Debit. "DD-225A-3" and "DD-225A" are Direct Debit 225, sponsorship A. Payments with the same donor, Direct Debit and benefit are one plan, whatever the amount or the gap, and however a catch-up payment was made.
+- The first reading was too strict and was corrected against the real file: references are keyed in several shapes, the last number repeats and skips, and a missed month is sometimes paid by card under the same reference. So the last number is not used; payments are numbered by date.
+- Effect on the real file, checked before loading: 218 plans hold a full year of payments, 50 plans that the pattern rule had made one are two (two Direct Debits or two sponsorships), and no assignment or allocation is on a plan that disappears.
+- Plans keep their IDs as in decision 464.
+- Diagnostics (Faisal: "a diagnostic list of lines that have a problem, tabbed when there are many"): the lines not loaded are tabs by reason, each with its count, what the reason means, what to do, and its first 100 lines. It replaces one long mixed list. The CRM upload still gives one sentence; the same tabs for it are roadmap UP3.
+- Words: "tag" here means Salesforce's two yes or no markers on an outcome activity, Is Implementable? (it owes a delivery, the same idea as the CRM's Feedback report) and Is Sponsorship Item?.
+- Code: `modules/28-salesforce-import/adapter.ts` (owes, unknownBenefit, SKIP), `plans.ts` (ddPlan), `files.ts`; `app/setup/salesforce-diagnostics.ts`, `salesforce-card.ts`; `app/session/salesforce.ts`; `app/events/salesforce-events.ts`.
+

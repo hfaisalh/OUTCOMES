@@ -8,6 +8,9 @@
  * - Rule: a payment is known to repeat when it came from a recurring schedule, by Direct Debit or standing order, or belongs to a commitment.
  * - Rule: for a sponsorship, payments of the same donor, benefit and amount about a month apart are one plan, however they were paid (DECISIONS 389).
  * - Rule: payments are joined by benefit, not by outcome activity: Salesforce gives the same sponsorship a different activity from month to month (DECISIONS 464).
+ * - Rule: a gift's reference names its Direct Debit: "DD-225A-3" and "DD-225A" are both Direct Debit 225, sponsorship A. Those payments are one plan,
+ *   whatever the amount, the gap or how a catch-up payment was made, and are never joined by pattern (DECISIONS 465). Any other reference uses the pattern rule.
+ * - Rule: the last number of the reference is not trusted as the instalment: in the real files it repeats and skips. Payments are numbered by date.
  * - Rule: a plan keeps the ID it had when plans were joined by activity, taken from its earliest payment, so nothing assigned to a correct plan is lost.
  * - Rule: two payments of one amount on the same day are two plans (two children). Different amounts are different plans.
  * - Rule: about a month apart means 20 days or more, up to 95 (a missed month or two). A longer gap starts a new plan.
@@ -34,6 +37,26 @@ const gap = (a: string, b: string): number => (Date.parse(`${b}T00:00:00Z`) - Da
 const total = (g: SfRecord): number => Number((g["Converted Original Amount"] ?? "").replace(/,/g, "")) || 0;
 const dayOf = (g: SfRecord): string => isoDay(g["Donation Date"] ?? "");
 const known = (g: SfRecord): { no: string; joinable: boolean } => { const d = donorOf(g["Legacy Donor Name"] ?? ""); return { no: d.no, joinable: d.no !== "" && norm(d.name) !== "anonymous" }; };
+
+// Rule (DECISIONS 465): the Direct Debit and sponsorship a gift's reference names, "" when it names none. "DD-225A-3" and "DD-225A" give "225A".
+const DD_REF = /^DD-(\d+[A-Z]?)(-\d+)?$/i;
+export const ddPlan = (g: SfRecord): string => (DD_REF.exec((g["Legacy Reference No."] ?? "").trim())?.[1] ?? "").toUpperCase();
+
+// The plans a reference names: one for each donor, Direct Debit, benefit and place in the day (two lines of one benefit on one day are two sponsorships).
+function chainsByReference(lines: SfRecord[]): { id: string; lines: SfRecord[] }[] {
+  const sameDay = new Map<string, number>();
+  const groups = new Map<string, SfRecord[]>();
+  for (const g of [...lines].sort((a, b) => dayOf(a).localeCompare(dayOf(b)) || (a["Name"] ?? "").localeCompare(b["Name"] ?? ""))) {
+    const donor = known(g);
+    if (!donor.joinable || ddPlan(g) === "") continue;
+    const base = `SF-DD:${donor.no}:${ddPlan(g)}:${slug((g[BENEFIT] ?? "").trim() || (g[ACTIVITY] ?? ""))}`;
+    const nth = (sameDay.get(`${base}|${dayOf(g)}`) ?? 0) + 1;
+    sameDay.set(`${base}|${dayOf(g)}`, nth);
+    const key = nth === 1 ? base : `${base}:${nth}`;
+    groups.set(key, [...(groups.get(key) ?? []), g]);
+  }
+  return [...groups].map(([id, list]) => ({ id, lines: list }));
+}
 
 // The chains of payments about a month apart, when lines are grouped by donor, `what` (a benefit or an activity) and amount.
 function chainsBy(lines: SfRecord[], what: (g: SfRecord) => string, sponsorship: (g: SfRecord) => boolean, rules: PayRules): { id: string; lines: SfRecord[] }[] {
@@ -74,7 +97,9 @@ export function plansOf(lines: SfRecord[], newest: string, sponsorship: (g: SfRe
   const earlier = new Map<string, string>();
   for (const c of chainsBy(lines, (g) => g[ACTIVITY] ?? "", sponsorship, rules)) for (const g of c.lines) earlier.set(g["Name"] ?? "", c.id);
   const taken = new Set<string>();
-  const chains = chainsBy(lines, (g) => (g[BENEFIT] ?? "").trim() || (g[ACTIVITY] ?? ""), sponsorship, rules).map((c) => {
+  const named = chainsByReference(lines);
+  const rest = lines.filter((g) => !(known(g).joinable && ddPlan(g) !== ""));
+  const chains = [...named, ...chainsBy(rest, (g) => (g[BENEFIT] ?? "").trim() || (g[ACTIVITY] ?? ""), sponsorship, rules)].map((c) => {
     const kept = c.lines.map((g) => earlier.get(g["Name"] ?? "") ?? "").find((id) => id !== "" && !taken.has(id));
     const id = kept ?? (taken.has(c.id) ? `${c.id}~b` : c.id);
     taken.add(id);

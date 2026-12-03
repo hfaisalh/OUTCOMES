@@ -91,6 +91,10 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | SL10 | A person may hold two roles at once | Small | Agreed 03/12/26, not built |
 | SL9 | One narrow key for each connected system | Small | Agreed. Built when the CRM or Salesforce connects |
 | ENV1 | Three states for an organisation: Sandbox (invented data only, never promoted), Stage (real data and setup, tried out) and Live, with Make this stage live so the setup is carried over and not rebuilt. The sandbox's invented data and scenarios are kept up to date with each new feature | Large, design first | Asked for by Faisal 03/12/26. Today there are two kinds, Production and Sandbox (DECISIONS 447), and MWF Rehearsal stands in for a stage |
+| UP1 | Salesforce upload: an unknown benefit is asked about and remembered, the second file is optional; Direct Debit plans are read from the reference (DECISIONS 465) | Medium | Done 03/12/26 |
+| UP2 | Salesforce upload: lines not loaded shown in tabs by reason, with what to do for each (DECISIONS 465) | Small | Done 03/12/26 |
+| UP3 | The same diagnostics tabs for the CRM upload, and tick-many actions inside a tab | Medium | Not built |
+| API1 | Connect the CRM's API: test against the CRM sandbox first with a sandbox organisation, then live into MWF Rehearsal | Medium | The CRM developer has sent both. The keys go into Vercel by Faisal, never into chat |
 | 19z5 | Possible match, the rest: partners and funders made on Users, benefits and catalogue items, places, users, and a list of possible duplicates already saved | Small, in steps | Planned |
 | 19y | Where a person works: limiting one person to some partners, projects or clusters (the cluster manager) | Medium | Discussed, not built |
 | SP2 | Super partners: progress, the beneficiary or outcome and the report flowing back to the funding organisation's gift, with its review before its donor is told | Large | Agreed, not built |
