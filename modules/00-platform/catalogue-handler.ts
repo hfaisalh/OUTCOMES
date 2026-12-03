@@ -8,7 +8,8 @@
  *
  * Rules:
  * - Rule: keeping the catalogue reads no gift, makes no work order and runs no audit, so it can never mark a gift as missing.
- * - Rule: it needs the settings permission, like any upload, and an organisation that reads its CRM directly refuses it.
+ * - Rule: it needs the settings permission, like any upload.
+ * - Rule (DECISIONS 459): an organisation that reads its CRM directly may keep a catalogue too. Gift uploads are still refused there, so two sources of gifts never mix; a list of item names mixes nothing.
  */
 
 import { cleanCatalogue } from "../01e-crm-export-adapter/catalogue-list.js";
@@ -25,7 +26,7 @@ export async function handleImportOrCatalogue(req: HttpRequest, d: Deps): Promis
   const catalogue = cleanCatalogue(body.catalogue);
   if (catalogue.length === 0) return json(400, { error: "The catalogue file has no items." });
   const config = (await d.store.getConfig(a.claims.org)) ?? defaultConfig();
-  if (config.crm.kind !== "none" && config.crm.kind !== "upload") return json(409, { error: "This organisation reads its CRM directly, so uploads are not accepted." });
-  await d.store.putConfig(a.claims.org, { ...config, crm: { kind: "upload" }, itemCatalogue: catalogue });
+  // Rule (DECISIONS 459): the catalogue is only a list of item names, so an organisation that reads its CRM directly may keep one too, and set its items up before the first pick-up. Its connection is left exactly as it is; only an organisation with no source yet becomes one that takes uploads.
+  await d.store.putConfig(a.claims.org, { ...config, ...(config.crm.kind === "none" ? { crm: { kind: "upload" as const } } : {}), itemCatalogue: catalogue });
   return json(200, { ok: true, items: catalogue.length, feedback: catalogue.filter((c) => c.feedback === true).length });
 }

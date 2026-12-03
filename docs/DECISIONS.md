@@ -1947,3 +1947,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 458. (03/12/26) Two small tidy-ups from walking a gift's whole journey in a sandbox (assign, confirm, allocate, progress), which ran with no errors.
 - **Progress list:** one line a row. The stage, the next step and the due date no longer wrap, and a row's action is a compact button, so a list of twenty gifts is no longer a wall of large buttons.
 - **"Outcome records (older)"** is shown under Allocation only where outcome records exist. A new organisation has none, so it does not meet a tab marked "older". The page itself is unchanged. Whether to retire it altogether (decision at 163 said it goes once Allocation was rewired, which is done) is left for Faisal.
+
+459. (03/12/26) An organisation that reads its CRM directly may keep a catalogue too. This corrects one line of decision 450.
+- The catalogue is only a list of item names, so keeping it mixes no gifts from two sources. The organisation's connection is left exactly as it is, and gift uploads are still refused there.
+- Why now: MWF's plan is to connect OUTCOMES to the CRM and still set everything up before the first gift. A read-only look at MWF HQ on the live site showed it takes uploads today, so it is not affected yet; this keeps the same setup path open once it is connected.
+- Still to do when an organisation is connected directly: the Upload files page shows its file box only to organisations that take uploads, so a directly connected one has no screen to choose the catalogue file from yet.

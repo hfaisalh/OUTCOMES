@@ -36,12 +36,14 @@ describe("keeping the catalogue on its own", () => {
     expect([c?.itemCatalogue, c?.crm.kind]).toEqual([CATALOGUE, "upload"]);
     expect([(await d.store.listWorkOrders("sample")).length, (await d.store.listAudits("sample")).length]).toEqual([0, 0]);
   });
-  it("refuses an empty catalogue, a person without the settings permission, and an organisation that reads its CRM directly", async () => {
+  it("refuses an empty catalogue and a person without the settings permission, and leaves a direct CRM connection as it is (DECISIONS 459)", async () => {
     const cookie = await signIn(d);
     expect((await handleImportOrCatalogue(post(cookie, { catalogueOnly: true, catalogue: [] }), d)).status).toBe(400);
     expect((await handleImportOrCatalogue(post(await signIn(d, { perms: [P.access] }), { catalogueOnly: true, catalogue: CATALOGUE }), d)).status).toBe(403);
     await d.store.putConfig("sample", { ...defaultConfig(), crm: { kind: "demo" } });
-    expect((await handleImportOrCatalogue(post(cookie, { catalogueOnly: true, catalogue: CATALOGUE }), d)).status).toBe(409);
+    expect((await handleImportOrCatalogue(post(cookie, { catalogueOnly: true, catalogue: CATALOGUE }), d)).status).toBe(200);
+    const c = await d.store.getConfig("sample");
+    expect([c?.crm.kind, c?.itemCatalogue?.length]).toEqual(["demo", 2]); // still reads its CRM; the items are kept beside it
   });
   it("passes any other upload to the usual import", async () => {
     const r = await handleImportOrCatalogue(post(await signIn(d), { columns: ["email"], rows: [["a"]] }), d);
