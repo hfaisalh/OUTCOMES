@@ -101,7 +101,8 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | API2 | The live CRM into MWF Rehearsal, compared with the file upload; remember `server_time` as the next `since`; read the newer columns (segment, plate name, donor note) | Medium | After API1 passes |
 | BK1 | Backups: one every night for every organisation, and Back up now on the Organisation page; the last 7 nightly and 5 by hand are kept (DECISIONS 470) | Medium | Done 03/12/26 |
 | BK2 | Put a backup back from the platform console, with a typed confirmation; download a backup | Medium | Not built. Today a platform operator runs a script |
-| ENV3 | Copy MWF Rehearsal's setup into the new Stage, then delete MWF and MWF Rehearsal once the Stage works | Small | Agreed with Faisal 03/12/26. Waits for the new Stage to be made |
+| ENV3 | Delete MWF HQ and MWF Rehearsal once the new Stage (MINHAJ WELFARE FOUNDATION) is in use. Its setup is built from scratch, not copied | Small | Faisal 03/12/26. Waits for his word, after a last backup |
+| ID1 | One sign-in for a person across organisations: same email and password is one person, who chooses or switches between their organisations; adding someone who already uses OUTCOMES asks for no new password | Medium | Agreed 03/12/26, being built |
 | ENV4 | A staging copy of OUTCOMES itself, so a change is tried before it reaches the live address | Medium | Parked by Faisal 03/12/26 |
 | 19z5 | Possible match, the rest: partners and funders made on Users, benefits and catalogue items, places, users, and a list of possible duplicates already saved | Small, in steps | Planned |
 | 19y | Where a person works: limiting one person to some partners, projects or clusters (the cluster manager) | Medium | Discussed, not built |

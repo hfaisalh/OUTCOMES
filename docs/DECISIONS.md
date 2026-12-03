@@ -2074,3 +2074,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Not built: the batch steps (draft, order sent, in progress, evidence complete, verified, reported, final payment, closed), the three guard rules, Failing and Lapsed, Waitlisted (roadmap SL1, SL2).
 - Code: `modules/02-project-rules/stage-sets.ts`; `app/setup/workflows-page.ts`, `workflow-events.ts`.
 
+
+472. (03/12/26) The first read through the CRM's API worked; each later read asks from ten minutes before the last one.
+- Faisal connected a Stage to the CRM's API. Test the connection passed every check, and the first pick-up brought the CRM's gifts in. The second showed "read 0 lines", which is right: only what changed since the last read is asked for.
+- Rule: the next read asks from ten minutes before the last good one. A gift saved in the CRM while a read is running, or a small difference between the two servers' clocks, then never loses a line. A line that comes twice is the same line by its line ID, so nothing is doubled.
+- Faisal's new Stage, MINHAJ WELFARE FOUNDATION, is set up from scratch. MWF Rehearsal's setup is not copied (roadmap ENV3 changed).
+- Agreed to build: one sign-in for a person across organisations (roadmap ID1).
+- Code: `modules/00-platform/pickup.ts` (`SINCE_OVERLAP_MS`).

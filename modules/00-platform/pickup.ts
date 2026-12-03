@@ -100,6 +100,8 @@ export function reapplyFrameworks(orders: WorkOrder[], config: OrgConfig): WorkO
   return orders.filter((w) => w.status !== "excluded" && fw[w.itemId] !== undefined && w.frameworkId !== fw[w.itemId]).map((w) => ({ ...w, frameworkId: fw[w.itemId] as string }));
 }
 
+export const SINCE_OVERLAP_MS = 10 * 60_000;
+
 export async function runPickup(org: string, deps: PickupDeps): Promise<RunInfo> {
   const { store, reader, reporter, nowIso } = deps;
   const before = await store.getRun(org);
@@ -110,7 +112,9 @@ export async function runPickup(org: string, deps: PickupDeps): Promise<RunInfo>
     if (!config) throw new Error("This organisation has no setup yet.");
 
     // Read. With no earlier good run the whole feed is read, so lines missing from it can be spotted.
-    const since = before?.lastSuccessAt || undefined;
+    // Rule (DECISIONS 472): the next read asks from ten minutes BEFORE the last good one, so a gift saved in the CRM while that read ran, or a small
+    // difference between the two servers' clocks, never loses a line. A line that comes twice is the same line (its line ID), so nothing is doubled.
+    const since = before?.lastSuccessAt ? new Date(Date.parse(before.lastSuccessAt) - SINCE_OVERLAP_MS).toISOString() : undefined;
     const rows = await reader.readFeed(since);
     const feed = readFeed(rows, currentFeedConfig(config.feed));
     run.rows = rows.length;

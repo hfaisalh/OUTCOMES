@@ -23,6 +23,17 @@ async function setup() {
   return store;
 }
 
+describe("what the next pick-up asks for (DECISIONS 472)", () => {
+  it("is everything the first time, then from ten minutes before the last good read, so nothing saved in between is missed", async () => {
+    const store = await setup();
+    const asked: (string | undefined)[] = [];
+    const reader: CrmReader = { readFeed: async (since) => { asked.push(since); return sampleRows(); } };
+    await runPickup("mwf", { store, reader, reporter, nowIso: "2026-11-19T09:00:00.000Z" });
+    await runPickup("mwf", { store, reader, reporter, nowIso: "2026-11-19T10:00:00.000Z" });
+    expect(asked).toEqual([undefined, "2026-11-19T08:50:00.000Z"]);
+  });
+});
+
 describe("runPickup", () => {
   it("creates work orders for flagged lines and records the run", async () => {
     const store = await setup();
