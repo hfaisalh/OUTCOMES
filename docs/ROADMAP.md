@@ -90,6 +90,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | SL8 | A role of its own for the in-built assistant | Small | Agreed. Built with the assistant |
 | SL10 | A person may hold two roles at once | Small | Agreed 03/12/26, not built |
 | SL9 | One narrow key for each connected system | Small | Agreed. Built when the CRM or Salesforce connects |
+| ENV1 | Three states for an organisation: Sandbox (invented data only, never promoted), Stage (real data and setup, tried out) and Live, with Make this stage live so the setup is carried over and not rebuilt. The sandbox's invented data and scenarios are kept up to date with each new feature | Large, design first | Asked for by Faisal 03/12/26. Today there are two kinds, Production and Sandbox (DECISIONS 447), and MWF Rehearsal stands in for a stage |
 | 19z5 | Possible match, the rest: partners and funders made on Users, benefits and catalogue items, places, users, and a list of possible duplicates already saved | Small, in steps | Planned |
 | 19y | Where a person works: limiting one person to some partners, projects or clusters (the cluster manager) | Medium | Discussed, not built |
 | SP2 | Super partners: progress, the beneficiary or outcome and the report flowing back to the funding organisation's gift, with its review before its donor is told | Large | Agreed, not built |
