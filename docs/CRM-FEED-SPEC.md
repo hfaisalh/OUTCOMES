@@ -35,6 +35,12 @@ Paid lines only is not required: OUTCOMES filters by status itself. Send all lin
 | `pledge_id`, `pledge_total`, `pledge_paid` | Optional. The pledge a line pays towards, the amount pledged and paid so far (DECISIONS 380). Not read yet |
 | `gift_note` | Optional. A note our team typed on the donation about a special request, up to 500 characters (DECISIONS 381). Not read yet |
 | `replaces_subscription_id` | Optional. The plan a new plan replaces, for example after a Direct Debit change (DECISIONS 381). Not read yet |
+| `transaction_id` | Optional. The CRM's own number of the order, beside its reference. The key another system (for MWF: Salesforce) holds for the same gift. Asked for 03/12/26 |
+| `order_type` | Optional. What the order is: `1` a donation, `2` an event booking, `3` the opening order of a carried plan, which is not a payment. Only `1` is a gift. Asked for 03/12/26. Not read yet |
+| `segment_id`, `segment_name` | Optional. The differentiator of the item on this line (for MWF: the price list segment), by ID with its label. Empty means the core item. Asked for 03/12/26. Not read yet |
+| `bundle_id`, `bundle_name`, `price_line_id` | Optional. The bundle and the price list line the donor chose, by ID. Asked for 03/12/26. Not read yet |
+| `item_platename`, `plate_name`, `donor_note` | Optional. Whether the item carries a plate, the name for it, and, only for a plate item with no plate name, the note the donor typed at checkout, so a person can confirm a name from it. Asked for 03/12/26. Not read yet |
+| `updated_at` | Optional. When the row last changed in the CRM (the order, the line or its plan) |
 | `plan_carried_over` | Optional. `1` when the recurring plan was carried over from a previous website, empty otherwise. A marker only, so a person can check the item and project the migration chose. The MWF Export Centre adapter reads the Recurring plans export's Legacy plan column, or, without that column, a gateway reference that starts with `archive:` |
 | `plan_prior_match`, `plan_prior_count`, `plan_prior_first`, `plan_prior_last`, `plan_prior_total`, `plan_prior_opening` | Optional. What a recurring plan already paid before it reached this system (for MWF: on the previous website), as a summary: `plan_prior_match` is `found` or `ambiguous` (empty when nothing was found), then how many payments, the first and last date (YYYY-MM-DD), their total in the plan's currency, and `1` when the count includes the order the plan started from. Never a guess: `ambiguous` means the history could belong to more than one plan, so nothing is counted |
 | `cause` | Optional. The cause the gift was given to (for example Water for All, Orphan Care). Shown beside gifts that have no named project | Decision 109 |
@@ -76,7 +82,7 @@ Not in the CRM (DECISIONS 31). The CRM says only whether an item needs feedback.
 
 ## For the MWF CRM developers: where each column comes from
 
-Read from `mwf_crm` on 19 Nov 2026 (code only, no data). Please confirm the columns marked "check".
+Read from `mwf_crm` on 19 Nov 2026 (code only, no data). Please confirm the columns marked "check". **A fuller and newer table, read on 03/12/26, is in [CRM-API-BRIEF.md](CRM-API-BRIEF.md) part A.** Where the two differ, that one is right.
 
 | Feed column | Where it comes from |
 |---|---|
