@@ -72,11 +72,13 @@ export function installSalesforceEvents(): void {
     const b = (e.target as HTMLElement).closest?.("[data-sf]") as HTMLElement | null;
     if (!b) return;
     if (b.dataset.sf === "skip-rest") { skipTheRest(); again(); return; }
-    if (b.dataset.sf === "load") {
-      if (window.confirm(`Load ${sfUi.result?.rows.length ?? 0} gifts from Salesforce? You can remove them later while no work has started on them.`)) void loadSalesforce();
-      return;
-    }
-    if (!window.confirm("Remove the Salesforce gifts that no work has started on? CRM gifts are not touched.")) return;
+    const act = b.dataset.sf;
+    // Rule (DECISIONS 466): Load and Remove ask in the card first; only the Yes button does it.
+    if (act === "load" || act === "remove") { sfUi.confirm = act; again(); document.querySelector<HTMLElement>(".sf-sure button")?.focus(); return; }
+    if (act === "cancel") { sfUi.confirm = ""; again(); return; }
+    if (act === "load-yes") { sfUi.confirm = ""; void loadSalesforce(); return; }
+    if (act !== "remove-yes") return;
+    sfUi.confirm = "";
     void outcomeChange({ action: "sf-remove" })
       .then(() => { const said = state.message; return state.live() ? reloadLive().then(() => { state.message = said; }) : undefined; })
       .then(() => { sfUi.note = state.message; again(); });

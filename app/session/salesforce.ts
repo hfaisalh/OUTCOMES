@@ -20,7 +20,7 @@ import { reloadLive } from "./live";
 
 let files: SfFiles | null = null;
 export const sfGifts = (): Record<string, string>[] => files?.gifts ?? [];
-export const sfUi: SfUi = { from: "2026-01-01", includeWebsite: false, includeLookalikes: false, includeUnsure: false, names: [], problems: [], result: null, benefitAs: {}, sameDonors: [], busy: "", note: "", saved: 0, tab: "" };
+export const sfUi: SfUi = { from: "2026-01-01", includeWebsite: false, includeLookalikes: false, includeUnsure: false, names: [], problems: [], result: null, benefitAs: {}, sameDonors: [], busy: "", note: "", saved: 0, tab: "", confirm: "" };
 
 // --- Remembering what each benefit became (DECISIONS 388) ---
 // Saved with the organisation at each load, and in this browser as each choice is made, so a refresh loses nothing.

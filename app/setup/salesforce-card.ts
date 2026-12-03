@@ -27,6 +27,7 @@ export interface SfUi {
   note: string;
   saved: number; // Salesforce lines already in the saved data
   tab: string; // the reason chosen in the lines not loaded (DECISIONS 465)
+  confirm: "" | "load" | "remove"; // the question being asked in the card, in place of a browser box (DECISIONS 466)
   finder?: FinderUi; // finding the same donors, once gifts are saved (DECISIONS 403)
 }
 
@@ -72,6 +73,10 @@ function donorList(r: SfResult, ui: SfUi): string {
   return `<details data-sf-keep="donors"><summary>${n(r.likelySame.length)} donors may be the same person. Tick the ones you are sure of.</summary><ul class="sf-donors">${rows}</ul>${r.likelySame.length > SHOWN ? `<p class="muted">The first ${SHOWN} are shown.</p>` : ""}</details>`;
 }
 
+// Rule (DECISIONS 466): the card asks its own question, with the answer beside it. No browser box, which can be missed or blocked.
+const sure = (question: string, yes: string, label: string): string =>
+  `<div class="note warnnote sf-sure" role="alertdialog" aria-label="Please confirm"><span>${esc(question)}</span> <span class="actions"><button type="button" class="primary" data-sf="${yes}">${esc(label)}</button> <button type="button" data-sf="cancel">Cancel</button></span></div>`;
+
 function preview(r: SfResult, ui: SfUi): string {
   const warn = [
     r.items.length === 0 ? "No CRM gifts are saved yet. Upload the CRM files first, or gifts cannot be compared." : "",
@@ -83,7 +88,8 @@ function preview(r: SfResult, ui: SfUi): string {
     ${benefitTable(r)}
     ${ui.saved > 0 ? donorFinderSection(ui.finder ?? { names: [], problems: [], found: null, busy: "" }) : donorList(r, ui)}
     ${diagnostics(r, ui.tab)}
-    <div class="actions loadbox"><button type="button" class="primary" data-sf="load"${r.rows.length === 0 || r.unchosen > 0 || ui.busy ? " disabled" : ""}>Load ${n(r.rows.length)} gifts</button>${r.unchosen > 0 ? ` <span class="muted">First choose what ${r.unchosen} benefit${r.unchosen === 1 ? "" : "s"} become${r.unchosen === 1 ? "s" : ""}.</span>` : ""}</div>
+    ${ui.confirm === "load" ? sure(`Load ${n(r.rows.length)} gifts from Salesforce? You can remove them later while no work has started on them.`, "load-yes", "Yes, load them") : ""}
+    <div class="actions loadbox"><button type="button" class="primary" data-sf="load"${r.rows.length === 0 || r.unchosen > 0 || ui.busy || ui.confirm !== "" ? " disabled" : ""}>Load ${n(r.rows.length)} gifts</button>${r.unchosen > 0 ? ` <span class="muted">First choose what ${r.unchosen} benefit${r.unchosen === 1 ? "" : "s"} become${r.unchosen === 1 ? "s" : ""}.</span>` : ""}</div>
     <p class="muted">Nothing is sent to donors or partners. No contact details are read from the files.</p>`;
 }
 
@@ -99,6 +105,6 @@ export function salesforceCard(ui: SfUi): string {
     ${ui.busy ? `<div class="progress" role="status"><span class="spinner"></span><span>${esc(ui.busy)}</span></div>` : ""}
     ${ui.note ? `<div class="note" role="status">${esc(ui.note)}</div>` : ""}
     ${ui.result ? preview(ui.result, ui) : ""}
-    ${ui.saved > 0 ? `<div class="sf-undo"><h3>Undo the Salesforce upload</h3><p class="muted">${n(ui.saved)} Salesforce gifts are saved. This takes out those with no partner, beneficiary or progress yet. CRM gifts stay, and your benefit choices are remembered.</p><button type="button" data-sf="remove"${ui.busy ? " disabled" : ""}>Remove Salesforce gifts with no work started</button></div>` : ""}
+    ${ui.saved > 0 ? `<div class="sf-undo"><h3>Undo the Salesforce upload</h3><p class="muted">${n(ui.saved)} Salesforce gifts are saved. This takes out those with no partner, beneficiary or progress yet. CRM gifts stay, and your benefit choices are remembered.</p>${ui.confirm === "remove" ? sure("Remove the Salesforce gifts that no work has started on? CRM gifts are not touched.", "remove-yes", "Yes, remove them") : ""}<button type="button" data-sf="remove"${ui.busy || ui.confirm !== "" ? " disabled" : ""}>Remove Salesforce gifts with no work started</button></div>` : ""}
   </div>`;
 }

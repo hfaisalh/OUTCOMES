@@ -2011,3 +2011,9 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Words: "tag" here means Salesforce's two yes or no markers on an outcome activity, Is Implementable? (it owes a delivery, the same idea as the CRM's Feedback report) and Is Sponsorship Item?.
 - Code: `modules/28-salesforce-import/adapter.ts` (owes, unknownBenefit, SKIP), `plans.ts` (ddPlan), `files.ts`; `app/setup/salesforce-diagnostics.ts`, `salesforce-card.ts`; `app/session/salesforce.ts`; `app/events/salesforce-events.ts`.
 
+466. (03/12/26) The Salesforce upload asks "are you sure" inside the card, not in a browser box.
+- Why: the browser's own box can be missed, hidden behind a window or blocked, and while it is open the page stops. It stopped an upload on 03/12/26.
+- Rule: Load and Remove show the question in the card with Yes and Cancel beside it. Only Yes does it. The other buttons wait while a question is open.
+- Left for later: the other screens that still use the browser's box (roadmap UP4).
+- Code: `app/setup/salesforce-card.ts` (`sure`), `app/events/salesforce-events.ts`.
+
