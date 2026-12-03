@@ -12,9 +12,10 @@ import { defaultConfig, type CrmSetting, type OrgConfig } from "./store";
 
 // --- A pretend store ---
 const SECRET = "the-servers-secret";
-function deps(start: OrgConfig = defaultConfig()): ConnectionDeps & { saved: () => OrgConfig } {
+function deps(start: OrgConfig = defaultConfig()): ConnectionDeps & { saved: () => OrgConfig; forgotten: () => number } {
   let config = start;
-  return { getConfig: async () => config, putConfig: async (_o, c) => { config = c; }, test: (c) => (c.crm.kind === "api" ? Promise.resolve({ ok: true, checks: [] }) : null), secret: SECRET, saved: () => config };
+  let forgotten = 0;
+  return { getConfig: async () => config, putConfig: async (_o, c) => { config = c; }, test: (c) => (c.crm.kind === "api" ? Promise.resolve({ ok: true, checks: [] }) : null), secret: SECRET, forgetLastRead: async () => { forgotten++; }, saved: () => config, forgotten: () => forgotten };
 }
 const NONE: CrmSetting = { kind: "none" };
 const good = { baseUrl: "https://crm.example.org/api/outcomes/v1/", token: "sample-read-key-0000000001", reportToken: "sample-report-key-0000000002" };
@@ -68,7 +69,7 @@ describe("setting a connection", () => {
   it("answers with whether keys are saved, never with a key", async () => {
     const d = deps();
     const r = await crmConnectionRequest("crm-connect", good, { org: "sample", platform: true }, d);
-    expect(r.body).toEqual({ ok: true, connection: { baseUrl: "https://crm.example.org/api/outcomes/v1", hasRead: true, hasReport: true } });
+    expect(r.body).toEqual({ ok: true, movedTo: false, connection: { baseUrl: "https://crm.example.org/api/outcomes/v1", hasRead: true, hasReport: true } });
     expect(JSON.stringify(r.body)).not.toMatch(/sample-read-key|v1\./);
   });
   it("is taken away, keys and all, by an empty address", async () => {
@@ -76,6 +77,22 @@ describe("setting a connection", () => {
     await crmConnectionRequest("crm-connect", good, { org: "sample", platform: true }, d);
     await crmConnectionRequest("crm-connect", { baseUrl: "" }, { org: "sample", platform: true }, d);
     expect(d.saved().crm).toEqual({ kind: "upload" });
+  });
+});
+
+describe("moving a connection to another address (decision 474)", () => {
+  it("makes the next pick-up read everything again, since the last read was of the other CRM", async () => {
+    const d = deps();
+    await crmConnectionRequest("crm-connect", good, { org: "sample", platform: true }, d);
+    expect(d.forgotten()).toBe(1); // a first connection starts from the beginning too
+    const moved = await crmConnectionRequest("crm-connect", { baseUrl: "https://live.example.org/api/outcomes/v1", token: "", reportToken: "" }, { org: "sample", platform: true }, d);
+    expect([d.forgotten(), moved.body["movedTo"]]).toEqual([2, true]);
+  });
+  it("keeps the place of the last read when only a key is replaced", async () => {
+    const d = deps();
+    await crmConnectionRequest("crm-connect", good, { org: "sample", platform: true }, d);
+    await crmConnectionRequest("crm-connect", { ...good, token: "another-read-key-0000000003" }, { org: "sample", platform: true }, d);
+    expect(d.forgotten()).toBe(1);
   });
 });
 

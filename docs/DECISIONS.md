@@ -2095,3 +2095,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Not built: a chooser straight after sign-in (the person lands in one and switches); the add forms still show a password box although it is ignored for a known person, and the invitation words still speak of a temporary password; a partner's or funder's own administrator adding a known person; an administrator's Reset on one organisation's account gives that account its own temporary password again, until the person chooses the same one.
 - Code: `modules/00-platform/one-person.ts`, `signin-handler.ts`, `logins.ts` (`known`), `launch-token.ts` (`orgs`); `api/me.ts`; `app/org-menu.ts`, `app/draw/shell-html.ts`.
 
+474. (03/12/26) Changing a CRM connection's address makes the next pick-up read everything again.
+- Faisal tested the CRM's sandbox API from his new Stage, then asked what happens to the two gifts it brought in when the Stage is pointed at the live CRM.
+- Found: the date of the last good read is kept for each organisation, and the next read asks only for what changed since. After a move to another address that date belongs to the other CRM, so every older gift of the new one would have been missed, with no error.
+- Rule: when the address changes, or a connection is made for the first time, the last read is forgotten and the next pick-up reads the whole feed. Replacing a key alone keeps it.
+- Gifts already read from the earlier address stay, and the card says so. They are keyed by the CRM's line ID, and a sandbox CRM and a live one number their lines separately, so a test gift left in place could be taken for a live gift with the same number. Test gifts are removed before the move.
+- Code: `modules/00-platform/crm-connection.ts` (`forgetLastRead`), `app/session/crm-connection.ts`.
+

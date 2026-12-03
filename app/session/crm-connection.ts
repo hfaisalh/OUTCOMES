@@ -43,7 +43,7 @@ export const saveConnection = (token: string, reportToken: string): Promise<void
   state.crmDirect = !!r.connection;
   ui.typedUrl = null;
   ui.test = null;
-  ui.note = r.connection ? "Saved. The keys are locked and will not be shown again. Now test the connection." : "The connection and its keys were taken away. This organisation uses uploaded files again.";
+  ui.note = r.movedTo ? "Saved. This is a different CRM address, so the next pick-up reads everything from the start. Gifts already read from the earlier address stay: remove them first if they are test gifts. Now test the connection." : r.connection ? "Saved. The keys are locked and will not be shown again. Now test the connection." : "The connection and its keys were taken away. This organisation uses uploaded files again.";
 });
 
 export const testTheConnection = (): Promise<void> => run("Asking the CRM. This reads five rows and saves nothing.", async () => { ui.test = await crmTest(); });

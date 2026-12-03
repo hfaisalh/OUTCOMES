@@ -10,6 +10,8 @@
  * - Rule: an empty key box keeps the key already saved, so the address can be changed without typing the keys again.
  * - Rule: the address must be https, with no name or password in it.
  * - Rule: only an OUTCOMES platform administrator may set a connection (Faisal: "at platform settings for each organisation").
+ * - Rule: when the address changes, the next pick-up reads everything again from the start (DECISIONS 474). The date of the last read belonged to the other CRM,
+ *   so keeping it would ask the new one only for what changed since, and every older gift would be missed.
  * - Rule: trying a connection saves nothing and returns names and counts only (see testConnection).
  * - Rule: an empty address takes the connection and its keys away and puts the organisation back on uploaded files. Its gifts stay.
  * - Rule: the page is told that a direct connection exists. The address goes to a platform administrator only (an older rule, kept: the CRM setting stays out of what a page receives).
@@ -58,6 +60,7 @@ export interface ConnectionDeps {
   putConfig: (org: string, c: OrgConfig) => Promise<void>;
   test: (c: OrgConfig) => Promise<ConnectionTest> | null; // null: this organisation has no direct connection
   secret: string; // what keys are locked with
+  forgetLastRead: (org: string) => Promise<void>; // the next pick-up reads the whole feed again
 }
 export type ConnectionReply = { status: number; body: Record<string, unknown> };
 
@@ -69,7 +72,9 @@ export async function crmConnectionRequest(action: string, body: unknown, who: {
     const cleaned = cleanConnection(body, config.crm, d.secret);
     if ("error" in cleaned) return { status: 400, body: { error: cleaned.error } };
     await d.putConfig(who.org, { ...config, crm: cleaned.setting });
-    return { status: 200, body: { ok: true, connection: connectionView({ ...config, crm: cleaned.setting }) ?? null } };
+    const was = config.crm.kind === "api" ? config.crm.baseUrl : "", now = cleaned.setting.kind === "api" ? cleaned.setting.baseUrl : "";
+    if (was !== now) await d.forgetLastRead(who.org);
+    return { status: 200, body: { ok: true, movedTo: was !== "" && now !== "" && was !== now, connection: connectionView({ ...config, crm: cleaned.setting }) ?? null } };
   }
   const run = d.test(config);
   if (!run) return { status: 409, body: { error: "No CRM address is set for this organisation yet." } };
@@ -86,7 +91,7 @@ export const withCrmConnection = (pickup: Handler): Handler => async (req, d) =>
   if (action !== "crm-connect" && action !== "crm-test") return pickup(req, d);
   const a = need(req, d, P.settings);
   if ("response" in a) return a.response;
-  const r = await crmConnectionRequest(action, req.body, { org: a.claims.org, platform: a.claims.platform === true }, { getConfig: (o) => d.store.getConfig(o), putConfig: (o, c) => d.store.putConfig(o, c), test: (c) => d.connector(c)?.test?.() ?? null, secret: d.secrets.keys ?? d.secrets.session });
+  const r = await crmConnectionRequest(action, req.body, { org: a.claims.org, platform: a.claims.platform === true }, { getConfig: (o) => d.store.getConfig(o), putConfig: (o, c) => d.store.putConfig(o, c), test: (c) => d.connector(c)?.test?.() ?? null, secret: d.secrets.keys ?? d.secrets.session, forgetLastRead: async (o) => { const run = await d.store.getRun(o); if (run) await d.store.putRun(o, { ...run, lastSuccessAt: "" }); } });
   return json(r.status, r.body);
 };
 
