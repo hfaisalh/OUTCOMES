@@ -145,6 +145,10 @@ export const loadWorkOrders = () => call<WorkOrdersReply>("/api/work-orders");
 // The direct CRM connection (DECISIONS 467, 468). They share the pick-up's address. A key travels one way only: typed, sent once over https, locked on the server. It is never returned.
 export const crmConnect = (c: { baseUrl: string; token: string; reportToken: string }) => call<{ ok: boolean; connection: CrmConnectionView | null }>("/api/pickup", { method: "POST", body: { action: "crm-connect", ...c } });
 export const crmTest = () => call<{ ok: boolean; checks: { name: string; ok: boolean; detail: string }[] }>("/api/pickup", { method: "POST", body: { action: "crm-test" } });
+// Backups of everything an organisation holds (DECISIONS 470). They share the pick-up's address. A list never carries a backup's contents.
+type Backups = { backups: { id: string; at: string; kind: "auto" | "manual"; by: string; bytes: number; gifts: number }[]; keep: { auto: number; manual: number } };
+export const backupList = () => call<Backups>("/api/pickup", { method: "POST", body: { action: "backup-list" } });
+export const backupNow = () => call<Backups>("/api/pickup", { method: "POST", body: { action: "backup-now" } });
 export const runPickupNow = () => call<{ ok?: boolean; error?: string; created?: number; rerouted?: number; skipped?: string }>("/api/pickup", { method: "POST" });
 
 export const loadAudits = () => call<{ audits: AuditRecord[] }>("/api/audits");

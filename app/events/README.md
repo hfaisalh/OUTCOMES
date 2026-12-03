@@ -9,6 +9,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 |---|---|
 | assign-allocate-events.ts | the buttons and lists of the Assignment page (DECISIONS 170) and the Allocate page (DECISIONS 175): run, confirm, reset, unassign, pick a partner or a place... |
 | attention-events.ts | the filter chips of Needs attention (DECISIONS 404) |
+| backups-events.ts | listens to the Backups card's one button (DECISIONS 470) |
 | button-events.ts | the buttons that save a decision: the Agreements tab of the partner window (DECISIONS 343), the release approvals (DECISIONS 339) and the sample setup... |
 | change-events.ts | the one listener for fields that change: priority switches, the require-ID setting, tick boxes, the file box, and every setting of the workflows,... |
 | crm-connection-events.ts | listens to the CRM connection card (DECISIONS 467, 468): typing the address, Save and Test |

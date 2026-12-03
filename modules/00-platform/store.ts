@@ -132,9 +132,14 @@ export interface Store {
   redactChanges(org: string, beneficiaryId: string, enrolmentIds: string[]): Promise<void>; // blanks the logged records of an erased beneficiary and their enrolments (DECISIONS 240), keeping that something happened
   listChanges(org: string, limit: number, key?: string): Promise<ChangeEntry[]>; // newest first, optionally only one gift or record
   listOrgs(): Promise<string[]>; // organisations that have a setup, for the scheduled pick-up
+  addBackup(org: string, at: string, kind: BackupInfo["kind"], by: string, keep: { auto: number; manual: number }): Promise<BackupInfo | null>; // a copy of everything the organisation holds now (DECISIONS 470); older ones beyond `keep` are removed. null when the organisation has no setup
+  listBackups(org: string): Promise<BackupInfo[]>; // newest first, never the contents
   deleteOrg(org: string): Promise<void>; // removes one organisation completely: its setup, gifts, records, audits and change log (DECISIONS 440). Cannot be undone. The caller decides whether it may
   useLaunchId(jti: string, expiresAtSeconds: number, nowSeconds: number): Promise<boolean>; // true the first time only
 }
+
+// One backup as a person sees it (DECISIONS 470): when, why, by whom and how big. Never its contents.
+export interface BackupInfo { id: string; at: string; kind: "auto" | "manual"; by: string; bytes: number; gifts: number }
 
 // Thrown when a setup was changed by someone else between being read and being saved.
 export class ConflictError extends Error {
@@ -164,6 +169,8 @@ export function memoryStore(): Store {
   const triage = new Map<string, Record<string, TriageMark>>();
   const launchIds = new Map<string, number>();
   const changes = new Map<string, ChangeEntry[]>();
+  const backups = new Map<string, BackupInfo[]>(); // a memory store keeps what a person sees of a backup, not a copy to restore
+  let backupSeq = 0;
   return {
     async getConfig(org) {
       const held = configs.get(org);
@@ -201,7 +208,17 @@ export function memoryStore(): Store {
     },
     async listChanges(org, limit, key) { return structuredClone((changes.get(org) ?? []).filter((e) => key === undefined || e.key === key).reverse().slice(0, limit)); },
     async listOrgs() { return [...configs.keys()]; },
-    async deleteOrg(org) { for (const m of [configs, orders, reviews, runs, audits, triage, changes]) m.delete(org); },
+    async addBackup(org, at, kind, by, keep) {
+      const config = configs.get(org);
+      if (!config) return null;
+      const data = JSON.stringify({ config, orders: [...(orders.get(org)?.values() ?? [])] });
+      const all = [...(backups.get(org) ?? []), { id: String(++backupSeq), at, kind, by, bytes: data.length, gifts: orders.get(org)?.size ?? 0 }];
+      const kept = (["auto", "manual"] as const).flatMap((k) => all.filter((x) => x.kind === k).slice(-keep[k]));
+      backups.set(org, kept.sort((a, b) => Number(a.id) - Number(b.id)));
+      return structuredClone(all[all.length - 1]!);
+    },
+    async listBackups(org) { return structuredClone([...(backups.get(org) ?? [])].reverse()); },
+    async deleteOrg(org) { for (const m of [configs, orders, reviews, runs, audits, triage, changes, backups]) m.delete(org); },
     async useLaunchId(jti, expiresAt, now) {
       for (const [id, exp] of launchIds) if (exp <= now) launchIds.delete(id); // forget old ones
       if (launchIds.has(jti)) return false;

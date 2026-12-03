@@ -15,9 +15,13 @@ import type { AuditRecord } from "../01f-batch-audit/audit.js";
 import type { TriageMark } from "../04-triage/triage.js";
 import type { ChangeEntry } from "./change-log.js";
 import { canon, assembleConfig, listOf, rowsOf, splitConfig, TABLES, type Table } from "./record-tables.js";
-import { ConflictError, KEEP_AUDITS, type OrgConfig, type RunInfo, type Store } from "./store.js";
+import { ConflictError, KEEP_AUDITS, type BackupInfo, type OrgConfig, type RunInfo, type Store } from "./store.js";
 
 export type Query = (sql: string, params: unknown[]) => Promise<Record<string, unknown>[]>;
+
+// Every table that holds an organisation's rows. A backup copies them all, and deleting an organisation empties them all.
+const BACKUP_TABLES = ["work_orders", "review", "runs", "audits", "triage", "change_log", ...TABLES];
+const backupInfo = (r: Record<string, unknown>): BackupInfo => ({ id: String(r["id"]), at: new Date(r["at"] as string).toISOString(), kind: r["kind"] === "manual" ? "manual" : "auto", by: String(r["made_by"] ?? ""), bytes: Number(r["bytes"] ?? 0), gifts: Number(r["gifts"] ?? 0) });
 
 export function pgStore(query: Query): Store {
   // What this process last read or saved for each organisation: its version and a fingerprint of each list, so a save sends only the lists that changed (and only when the database is still at that version).
@@ -119,8 +123,22 @@ export function pgStore(query: Query): Store {
       return (await query("SELECT org FROM org_config ORDER BY org", [])).map((r) => r["org"] as string);
     },
     // Rule (DECISIONS 440): every table that holds the organisation, its setup last, so a deletion that stops half way still shows the organisation and can be done again.
+    // Rule (DECISIONS 470): the copy is made inside the database in one statement, so it is of one moment and nothing large passes through this function.
+    // Its shape is the one scripts/db-restore-all.mjs reads: the setup with its version, and every row of every table.
+    async addBackup(org, at, kind, by, keep) {
+      const tables = BACKUP_TABLES.map((t) => `'${t}', (SELECT coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) FROM ${t} x WHERE x.org = $1)`).join(", ");
+      const rows = await query(
+        `INSERT INTO backups (org, at, kind, made_by, bytes, gifts, data)
+         SELECT $1, $2::timestamptz, $3, $4, octet_length(d::text), (SELECT count(*)::int FROM work_orders WHERE org = $1), d
+         FROM (SELECT jsonb_build_object('kind', 'outcomes-full-backup', 'org', $1::text, 'savedAt', $2::text, 'org_config', jsonb_build_object('version', c.version, 'config', c.config), 'tables', jsonb_build_object(${tables})) AS d FROM org_config c WHERE c.org = $1) made
+         RETURNING id, at, kind, made_by, bytes, gifts`, [org, at, kind, by]);
+      if (!rows[0]) return null;
+      for (const k of ["auto", "manual"] as const) await query("DELETE FROM backups WHERE org = $1 AND kind = $2 AND id NOT IN (SELECT id FROM backups WHERE org = $1 AND kind = $2 ORDER BY at DESC, id DESC LIMIT $3)", [org, k, keep[k]]);
+      return backupInfo(rows[0]);
+    },
+    async listBackups(org) { return (await query("SELECT id, at, kind, made_by, bytes, gifts FROM backups WHERE org = $1 ORDER BY at DESC, id DESC", [org])).map(backupInfo); },
     async deleteOrg(org) {
-      for (const t of ["work_orders", "review", "runs", "audits", "triage", "change_log", ...TABLES, "org_config"]) await query(`DELETE FROM ${t} WHERE org = $1`, [org]);
+      for (const t of [...BACKUP_TABLES, "backups", "org_config"]) await query(`DELETE FROM ${t} WHERE org = $1`, [org]);
       seen.delete(org);
     },
     async useLaunchId(jti, expiresAt, now) {

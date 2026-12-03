@@ -2053,3 +2053,16 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Not built: going live with the setup only, leaving the trial gifts behind (today trial gifts are removed by hand first); copying a Stage's setup into another organisation; refreshing the sandbox's invented data and scenarios with each new feature (roadmap ENV2).
 - Code: `modules/20-platform/org-kinds.ts` (the rule), `modules/00-platform/signin-handler.ts`, `outcomes/outbox-send.ts`, `api/_server.ts`; `app/platform/platform-page.ts`, `platform-events.ts`, `platform-dashboard.ts`, `app/draw/shell-html.ts`.
 
+470. (03/12/26) Backups: one every night for every organisation, and a Back up now button on the Organisation page (from Faisal).
+- Faisal: "Automatic backups are good to have and perhaps a button in org settings to manually trigger a backup."
+- A backup is a copy of everything an organisation holds at one moment: its setup, gifts, records and history. It is kept in a table of its own (`backups`, `sql/006_backups.sql`).
+- Nightly: after the scheduled pick-up, every organisation is backed up, whether or not its pick-up worked. One that fails is reported and the others still run.
+- By hand: Organisation, Backups, Back up now. For anyone who may change settings. At most one a minute, so the list cannot be filled by mistake.
+- Kept: the last 7 nightly backups and the last 5 made by hand. Older ones are removed as new ones arrive. Deleting a sandbox deletes its backups.
+- The card lists when, why, by whom, how many gifts and how big. A backup's contents never go to a page.
+- Rule: putting a backup back replaces what is there now, so it is done by a platform operator on purpose, not from a screen. A backup has the shape `scripts/db-restore-all.mjs` reads. A screen for it is roadmap BK2.
+- The copy is made inside the database in one statement, so it is of one moment and nothing large passes through the server function. Checked on 03/12/26 against MWF Rehearsal: 3,787 gifts and 358 assignments, 3.8 MB.
+- Parked by Faisal the same day: a staging copy of OUTCOMES itself (a change tried at a separate address before it reaches the live one).
+- Agreed the same day: going live is Make this stage live as it is (decision 469), since the checking done in a Stage is the work to keep; MWF Rehearsal is kept until a new Stage works, with its setup copied across.
+- Code: `modules/00-platform/backups.ts`, `store.ts`, `pg-store.ts`; `api/pickup.ts`; `app/setup/backups-card.ts`, `app/session/backups.ts`, `app/events/backups-events.ts`.
+

@@ -48,6 +48,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 
 | File | What it holds |
 |---|---|
+| backups.ts | backups of everything an organisation holds (DECISIONS 470): one every night for every organisation, and one whenever an administrator presses Back up now |
 | catalogue-handler.ts | lets an organisation keep its catalogue of items on its own, before any gift has arrived (DECISIONS 450), so workflows and benefits can be set up first |
 | change-log.ts | works out what a save changed, for the change log (DECISIONS 235 step 2, docs/DATABASE-REVIEW.md) |
 | crm-connection.ts | checks and applies the two requests about an organisation's direct CRM connection (DECISIONS 467, 468): set it, and try it |
