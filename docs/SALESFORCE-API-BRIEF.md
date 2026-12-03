@@ -2,7 +2,7 @@
 
 Version of 03/12/2026. It sits beside [SALESFORCE-EXPORT-BRIEF.md](SALESFORCE-EXPORT-BRIEF.md), which covers the report files we use until this API exists.
 
-**How this was written.** We read object and field names in Setup on 01/12/2026 (no records opened, nothing changed), the column headings of four saved reports, and the CRM's side of "CRM to Salesforce Integration, API Contract v1". Where an API name below came from one of those it is written as code. Where we are guessing it says **confirm**. Please correct any name: you know the org and we do not.
+**How this was written.** We read object and field definitions in Setup on 01/12/2026 and 03/12/2026 (no records opened, nothing changed), the column headings of four saved reports, and the CRM's side of "CRM to Salesforce Integration, API Contract v1". Where we are still guessing it says **confirm**. Please correct any name: you know the org and we do not. How your objects line up with the CRM's, and where they do not, is in [SYSTEMS-COMPARISON.md](SYSTEMS-COMPARISON.md): please read its seven questions with this brief.
 
 ## 1. What OUTCOMES is, and why it needs Salesforce
 
@@ -63,7 +63,7 @@ Either way we need, for every row: the record `Id`, `SystemModstamp`, and `IsDel
 
 ### 5.1 Gift lines (the main read)
 
-One row per designation on a gift. We believe this is the designation child of Gift Transaction, the object the JSON in `GiftTranxDesignationInfo__c` is turned into. **Confirm the object's API name.**
+One row per designation on a gift: `GiftTransactionDesignation`, the detail of `GiftTransaction`.
 
 | We need | Where we think it is | Used for |
 |---|---|---|
@@ -76,7 +76,7 @@ One row per designation on a gift. We believe this is the designation child of G
 | Gift designation | `Id` and name | |
 | Outcome activity | `Id` and name | Its name changes month to month for some, so we must key on the **Id** and on the benefit |
 | Benefit | The outcome activity's benefit: `Id` and name | What is delivered. This is what OUTCOMES maps to a catalogue item |
-| Implementable | The "Is Implementable?" value we see in the designations report. **Confirm the field and the object it lives on** (benefit type, we believe, through its implementation type) | The filter. 26,787 lines in 2026 were not implementable and are ignored |
+| Implementable | `Is_Implementable__c` on the Outcome Activity, with `Is_Sponsorship_Item__c` and `Need_Plate_Name__c` beside it, and `Implementation_Type__c` on the Benefit Type | The filter. 26,787 lines in 2026 were not implementable and are ignored |
 | Intention | `Intention__c` | Zakat, Sadqah, General |
 | Plate name | `GiftPlateName__c` | What a plaque says |
 | Recurrence type | `Recurrence_Type__c` | One-off or recurring |
@@ -86,7 +86,8 @@ One row per designation on a gift. We believe this is the designation child of G
 | Centre and rep | `Affiliation__c`, `Legacy_Rep__c` | Who the report is credited to. Names or IDs only |
 | Campaign | `Campaign.Name` | Label |
 | Legacy reference | `Legacy_Reference_No__c` | Matches the spreadsheet framework |
-| **Website keys** | `Website_Order_Id__c`, and wherever you store contract v1's `orderReference`, and per line `itemId`, `itemSegmentId`, `itemBundleId` | See 5.5 |
+| **Website keys** | `Website_Order_Id__c` on the gift. The line itself holds no CRM ID: the catalogue IDs sit on the records its Outcome Activity points to | See 5.5 |
+| Case, fund | `Case__c`, `Implementation_Fund__c` | The delivery and the saving pot a line belongs to, where your engine made them |
 
 From 1 January 2025 for the first load, then changes only.
 
@@ -140,9 +141,9 @@ Already in the contract, and we would like to **read them back** from you:
 
 | Contract v1 field | Please confirm where you store it |
 |---|---|
-| `donationId` | Is this `Website_Order_Id__c`? Your administrator told us the website ID on a donation is the CRM order ID |
+| `donationId` | Is this `Website_Order_Id__c`, or is that `orderReference`? The field is plain text and not unique: please make it an external ID |
 | `orderReference` | |
-| `items[].itemId`, `itemSegmentId`, `itemBundleId` | On the designation row, we hope. The CRM item ID and segment ID are the catalogue keys OUTCOMES uses |
+| `items[].itemId`, `itemSegmentId`, `itemBundleId`, `projectId`, `causeId`, `postId` | Not on the designation row. We found them on the catalogue records instead: `CRM_Item_Id__c` (Benefit Type), `CRM_Segment_Id__c` (Program Cohort), `CRM_Bundle_Id__c` (Outcome Activity), `CRM_Project_Id__c` and `CRM_Post_Id__c` (Program), `CRM_Cause_Id__c` (Outcome). **Please keep the IDs as sent on the designation row too**, so the line can be read without resolving an activity |
 | `items[].subscription.subscriptionId`, `installmentNo` | `CRM_Subscription_Id__c` on the commitment, and the instalment number on the gift |
 
 Asked of the CRM developer, and needing your agreement to accept and store:
