@@ -25,6 +25,7 @@ import { collectEmails, mergeEmails } from "../25-report-page/donor-email.js";
 import { autoCreateProjects } from "../06-projects/projects.js";
 import { keepJoined } from "../04b-commitments/continuation.js";
 import { fillChosen, keepChosen } from "../04b-commitments/chosen-benefit.js";
+import { repsSeen } from "../34-reps/reps.js";
 import { setupOf, type OrgConfig, type RunInfo, type Store } from "./store.js";
 
 export interface PickupDeps {
@@ -161,7 +162,9 @@ export async function runPickup(org: string, deps: PickupDeps): Promise<RunInfo>
     const made = autoCreateProjects(config.giftProjects ?? [], all);
     // Rule (DECISIONS 355): a donor's email is kept only when the organisation chose to keep it. With the setting off this line is never reached for the addresses, so an address in the feed is dropped and never stored.
     const emails = (config.outbox as { settings?: { keepDonorEmail?: boolean } } | undefined)?.settings?.keepDonorEmail === true ? mergeEmails(config.donorEmails, collectEmails(rows, feed.lines)) : undefined;
-    if (made.added.length > 0 || emails?.changed) await store.putConfig(org, { ...config, ...(made.added.length > 0 ? { giftProjects: made.projects } : {}), ...(emails?.changed ? { donorEmails: emails.value } : {}) });
+    // Rule (DECISIONS 504): a rep named on a gift, by contact ID, is added to the register as Trusted. A gift with no rep adds nothing.
+    const reps = repsSeen(config.reps, feed.lines, nowIso.slice(0, 10));
+    if (made.added.length > 0 || emails?.changed || reps.changed) await store.putConfig(org, { ...config, ...(made.added.length > 0 ? { giftProjects: made.projects } : {}), ...(emails?.changed ? { donorEmails: emails.value } : {}), ...(reps.changed ? { reps: reps.reps } : {}) });
 
     // Report back: only work orders whose status the CRM has not heard yet.
     const due = all.filter((w) => REPORTABLE.includes(w.status) && run.reported[w.key] !== w.status);

@@ -8,8 +8,10 @@
 
 **In the other systems.** Salesforce has a gift status "Held by Representative", but no gift uses it: a rep's gifts reach Salesforce only after banking. The CRM has no such status.
 
-**Not built yet.** Marking a rep as Trusted or Caution, so that a cautioned rep's gifts wait until banked.
+**The rep register.** Each organisation has a list of its reps on the Organisation page (the Reps card): the rep's CRM contact ID, name and standing. A rep appears by itself when a gift arrives carrying the rep's contact ID; nothing is typed. A rep is a field representative or a call centre rep. The CRM sends no rep yet, so the list is empty for now, and a gift with no rep is normal.
+
+**Not built yet.** Caution. Every rep is Trusted; Caution is shown but cannot be chosen until its rules are agreed (a cautioned rep's gifts would wait until banked).
 
 **How sure.** Confirmed in OUTCOMES. The Salesforce part is confirmed in its data (no gift carries the status).
 
-**Sources.** DECISIONS 463, 464; [SALESFORCE-LEARNINGS.md](../SALESFORCE-LEARNINGS.md).
+**Sources.** DECISIONS 463, 464, 504; [SALESFORCE-LEARNINGS.md](../SALESFORCE-LEARNINGS.md).

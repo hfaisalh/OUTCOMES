@@ -88,7 +88,8 @@ export interface FeedLine {
   carriedOver: boolean; // the plan was carried over from the old website (DECISIONS 264)
   byHand?: boolean; // staff marked this one gift for a feedback report, although its item does not ask for one (DECISIONS 380, 476)
   heldByRep: boolean; // a rep collected the money and has not banked it yet. It counts as received (DECISIONS 464)
-  repName: string; // the rep who holds it, a display name only, "" when not given
+  repName: string; // the rep who brought the gift in or holds it, a display name only, "" when not given
+  repId?: string; // the rep's contact ID in the CRM, "" when the gift has no rep or the feed gives none (DECISIONS 504)
   planStatus: string; // the plan's own status in the CRM (active, paused, cancelled, completed...), "" when the line has no plan row (DECISIONS 62)
   planNextDue: string; // the plan's next due date, YYYY-MM-DD, "" when unknown
   planPaid: number | null; // instalments the CRM says are paid, null when unknown
@@ -246,7 +247,7 @@ export function readFeed(rows: FeedRow[], config: FeedConfig = MWF_CRM_CONFIG): 
       carriedOver: (r["plan_carried_over"] ?? "").trim() === "1",
       ...((r["feedback_by_hand"] ?? "").trim() === "1" ? { byHand: true } : {}),
       heldByRep: (r["held_by_rep"] ?? "").trim() === "1",
-      repName: (r["rep_name"] ?? "").trim().slice(0, 80),
+      repName: (r["rep_name"] ?? "").trim().slice(0, 80), repId: (r["rep_id"] ?? "").trim().slice(0, 60),
       planStatus: (r["plan_status"] ?? "").trim().toLowerCase(),
       planNextDue: dayOf(r["plan_next_due"] ?? ""),
       planPaid: num(r["plan_paid"]),

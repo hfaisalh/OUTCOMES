@@ -12,12 +12,14 @@ import { esc } from "../shared/pages";
 import type { View } from "../shared/pages";
 import { switchHtml } from "../shared/switch";
 import { profileCard } from "./profile-card";
+import { repsCard } from "./reps-card";
 import { backupsCard } from "./backups-card";
 import { backupsUi } from "../session/backups";
 
 export const settingsPage = (v: View): string => `
     <h1>Organisation</h1><p class="sub">Who this organisation is and which features it uses. The people who sign in are on Users.</p>
     ${profileCard(v)}
+    ${repsCard(v)}
     ${v.live ? backupsCard(backupsUi()) : ""}
     ${featureOn(v.features, "users") ? "" : accountsCard(v)}
     ${featuresCard(v)}

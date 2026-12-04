@@ -108,6 +108,7 @@ export interface View {
   frameworks?: FrameworkTemplate[]; // framework templates (DECISIONS 59)
   itemIcons?: Record<string, string>; // the icon chosen for an item (DECISIONS 107)
   features?: Record<string, boolean>; // which features are on (DECISIONS 332)
+  reps?: import("../../modules/34-reps/reps").Rep[]; // the rep register, for the Reps card on the Organisation page (DECISIONS 504)
   orgProfile?: import("../../modules/32-org-profile/profile").OrgProfile; // the organisation's own details, for the Profile card and the first step of the setup guide (DECISIONS 452)
   autoRules?: Partial<import("../../modules/18-automation/rules").AutoRules>; // the automatic work's settings (DECISIONS 326)
   autoLast?: { at: string; by: string; text: string }; // the last run of the automatic work

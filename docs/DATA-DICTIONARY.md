@@ -48,6 +48,18 @@ What each field means. Names are generic and say what a thing means (DECISIONS 2
 | `supporterType` | For example individual, or a group booked on their behalf |
 | `group` | The group the transaction came through. When there is no individual supporter the report goes to the group (DECISIONS 8) |
 
+## Rep (DECISIONS 463, 464, 504)
+
+A rep is a person who brings gifts in: a field representative who collects a donor's money, or a call centre rep who enters the order. In the CRM a rep is a contact. Not every gift has one.
+
+| Field | Meaning |
+|---|---|
+| `repId` (feed: `rep_id`) | The rep's contact ID in the CRM. Blank when the gift has no rep |
+| `repName` (feed: `rep_name`) | Display name only. Contact details are never stored |
+| `heldByRep` (feed: `held_by_rep`) | The rep collected the money and has not banked it yet. It counts as received |
+| `reps` (saved setup) | The rep register of an organisation: `id`, `name`, `standing`, `firstSeen`. Filled from the gifts, never typed |
+| `standing` | `trusted` or `caution`. Every rep is trusted; caution cannot be chosen until its rules are agreed |
+
 ## Transaction classification (always present, blank if no fit, DECISIONS 16)
 
 Channel, Platform, Merchant, Type, Method, Mode, Frequency, Settlement. Frequency matters most: it drives the lifecycle (renewals, lapses). Raw values in the file are mapped once to master values (for example "Recurring Donation" to "Recurring").

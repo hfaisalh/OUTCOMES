@@ -2363,3 +2363,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Not built: asking a funder's existing organisation by its code from this side (the partner's side has it); the same gaps as every link (progress and the report flowing back to the funding organisation).
 - Code: `modules/00-platform/super-funder.ts`, `super-handler.ts`; `app/super/funder-block.ts`, `funder-org-events.ts`; `app/proposals/funder-window.ts`.
 
+504. (04/12/26) The rep register: the structure now, the rules later.
+- Why (Faisal): the CRM developer set the rep aside for now, and nothing stops OUTCOMES from having the structure ready. Until the rules are agreed every rep is trusted.
+- What a rep is: a person who brings gifts in. A field representative who collects a donor's money, and a call centre rep who enters the order, are both reps. In the CRM a rep is a contact (who may also be a donor, or be credited for a gift, or neither) with the rep role; a rep portal (gifts taken, deposits, a rep's own donors) is planned there and not built.
+- Now: each organisation has a rep register: the rep's CRM contact ID, a display name, a standing and the day first seen. It is on the Organisation page as the Reps card.
+- Rule: a rep enters the register by itself when a gift arrives carrying the rep's contact ID (`rep_id`, with `rep_name`). Nothing is typed, so two spellings of a name can never make two reps. A name with no ID is not a rep record.
+- Rule: not every gift comes through a rep. A gift with no rep stays blank, and that is normal. The CRM sends no rep today, so the register is empty until it does.
+- Rule: a rep starts Trusted. Caution is in the structure and is shown, but cannot be chosen until its rules are agreed (`CAUTION_OPEN` in `modules/34-reps/reps.ts`).
+- Rule: the rep's contact ID is kept on the gift beside the name, and a gift that names a rep shows it in its window, held or not.
+- Privacy: the contact ID and a display name only. No phone, email or address.
+- Not built: the rules of Caution (what a cautioned rep's gifts wait for, decisions 463 and 464 stay as they are until then); the CRM's side.
+- Code: `modules/34-reps/reps.ts`; `modules/01c-crm-connector/feed.ts`, `work-orders.ts`; `modules/00-platform/pickup.ts`; `app/setup/reps-card.ts`.

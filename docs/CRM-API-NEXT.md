@@ -110,6 +110,7 @@ Listed so nothing is lost. None of these block us today.
 Reps collect cash and enter it later, and bank it later still. Today OUTCOMES only hears of such a gift once it is banked. When the POS app lets a rep enter a gift on the day:
 
 - please mark the gift as **held by the rep** until it is banked (a status or a flag), and send it in the feed from the day it is entered;
-- when the rep banks several gifts in one deposit, give the deposit an ID and put it on each of its gifts.
+- when the rep banks several gifts in one deposit, give the deposit an ID and put it on each of its gifts;
+- whenever an order has a rep (a field rep or a call centre rep), send the rep's contact ID as `rep_id` and a display name as `rep_name`. OUTCOMES already reads both (04/12/2026) and keeps its own list of reps from them; an order with no rep sends them empty.
 
 OUTCOMES will then start the work from the day the donor paid, and show which gifts are not banked yet.

@@ -213,6 +213,7 @@ export interface OutcomesReply {
   itemIcons?: Record<string, string>;
   itemCatalogue?: { id: string; name: string; feedback?: true }[];
   features?: Record<string, boolean>;
+  reps?: import("../../modules/34-reps/reps").Rep[]; // the rep register (DECISIONS 504)
   orgProfile?: import("../../modules/32-org-profile/profile").OrgProfile; // the organisation's own details (DECISIONS 452)
   orgName?: string; // its name, after a change on the Profile card
   autoRules?: Partial<import("../../modules/18-automation/rules").AutoRules>;

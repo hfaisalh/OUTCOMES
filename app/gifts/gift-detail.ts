@@ -120,6 +120,7 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
         ${row("Old site", carried(g) ? `<span class="gi warn" aria-hidden="true">${SYM.legacy}</span> Carried over from the old website${info("Check that the item and project the migration chose are right, and exclude the gift if they are not.", "a gift carried over")}` : "")}
         ${row("Special request", g.payments.some((w) => w.byHand === true) ? `<span class="pill review">By hand</span>${info("Staff marked this gift in the CRM as needing a feedback report, although its item does not ask for one. Choose its benefit with Benefit for this gift.", "a special request")}` : "")}
         ${row("Money", heldByRep(g) ? `<span class="gi rec" aria-hidden="true">${SYM.heldByRep}</span> Held by ${esc(g.payments.find((w) => w.heldByRep === true)?.repName || "a rep")}${info(esc(heldText(g)), "money held by a rep")}` : "")}
+        ${row("Rep", !heldByRep(g) && first?.repName ? esc(first.repName) : "")}
         ${row("Cause", esc(first?.cause ?? ""))}
         ${row("Tribute", esc(first?.tribute ?? ""))}
         ${row("Parts per instalment", partsControl ? `<span class="partsrow">${partsControl}</span>${fixed ? `<div class="muted">Set manually. The CRM says ${esc(String(g.payments.find((w) => w.legacyUpload !== true) ? sentPartsOf(g.payments.find((w) => w.legacyUpload !== true) as WorkOrder) : g.parts))}.</div>` : ""}` : "")}
