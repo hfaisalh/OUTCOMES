@@ -2152,3 +2152,13 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The Salesforce upload keeps its question inside its card (decision 466), because the answer sits beside the numbers it is about.
 - A test reads every file of the app and fails if a browser box is used again.
 - Code: `app/shared/ask.ts` (and its test), `app/theme.css` (`.ask-*`); the eight callers in `app/events/`, `app/windows/partner-window-events.ts`, `app/portal/partner-people-session.ts`, `app/funder/funder-events.ts`.
+
+481. (04/12/26) The catalogue is read from the CRM through its connection, when the CRM offers it. The file upload stays until then.
+- Why: Faisal asked on 03/12/26 why the Catalogue items file is uploaded when gifts already come through the API. The CRM developer is building the catalogue call (brief part B). OUTCOMES is made ready first, so the day it ships needs no new work.
+- What is built: a reader for `GET <base>/catalogue?resource=items` that follows its pages with the read key (it also reads `<base>/catalogue/items`, the way the first brief wrote it). A button "Read the catalogue" on the CRM connection card, for anyone who may change settings.
+- What it keeps: the same short list the file gives: each item's code, name and whether it needs feedback. An item is known by its code when it has one (decision 475). A deleted item is left out of the list to set up. Prices and notes are not kept.
+- What it never does: it reads no gift, makes no work order and runs no audit (as decision 450). The CRM is the source, so a read replaces a list kept from a file.
+- When the CRM does not offer the call yet (today): the button says so in plain words and nothing changes. An empty answer changes nothing either.
+- Not built yet, on purpose: segments, bundles, price lines and sites (waiting to see the real answer first), and reading the catalogue in the nightly run (only after it has been tried by hand on the real CRM).
+- Tested against the written spec only. The first read on the real CRM is to be compared with the Catalogue items file of the same day, as the feed was (decision 475).
+- Code: `modules/01c-crm-connector/catalogue-reader.ts`, `modules/00-platform/crm-catalogue.ts`, `api/pickup.ts`, `api/_server.ts`; `app/setup/crm-connection-card.ts`, `app/session/crm-connection.ts`.

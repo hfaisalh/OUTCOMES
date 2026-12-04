@@ -1,14 +1,14 @@
 /**
  * crm-connection.ts
  *
- * What it does: the state of the CRM connection card and its two actions: save the connection, and try it (DECISIONS 467, 468).
+ * What it does: the state of the CRM connection card and its actions: save the connection, try it, read everything again, and read the catalogue (DECISIONS 467, 468, 476, 481).
  * Who calls it: app/events/crm-connection-events.ts and app/draw/page-body.ts. Depends on: the server calls, the app's state and the redraw.
  * Data flow: the address and keys typed -> sent once to the server, which locks the keys -> the card is told only that they are saved.
  *
  * Rule: a typed key is never kept in this file. It is read from its box at the moment of saving, sent, and the box is emptied by the redraw.
  */
 
-import { crmConnect, crmReread, crmTest } from "../shared/api";
+import { crmCatalogue, crmConnect, crmReread, crmTest } from "../shared/api";
 import { draw } from "../draw/draw";
 import type { CrmConnectionUi } from "../setup/crm-connection-card";
 import { state } from "../state";
@@ -49,3 +49,10 @@ export const saveConnection = (token: string, reportToken: string): Promise<void
 export const readEverythingAgain = (): Promise<void> => run("Setting the next pick-up to read everything", async () => { await crmReread(); ui.note = "Done. Press Run pickup now, above: it will read the whole feed again. Nothing is removed, and gifts already here are not added twice."; });
 
 export const testTheConnection = (): Promise<void> => run("Asking the CRM. This reads five rows and saves nothing.", async () => { ui.test = await crmTest(); });
+
+/** Reads the CRM's items and keeps them as the catalogue (DECISIONS 481). A CRM that does not offer them yet changes nothing. */
+export const readTheCatalogue = (): Promise<void> => run("Asking the CRM for its catalogue. No gift is read.", async () => {
+  const r = await crmCatalogue();
+  if (r.ok && r.catalogue) state.itemCatalogue = r.catalogue;
+  ui.note = r.ok ? `Kept ${r.items ?? 0} catalogue items, ${r.feedback ?? 0} of them need feedback. No gifts were read. Next: match the items to workflows on the Workflows page.` : r.message ?? "The catalogue could not be read.";
+});

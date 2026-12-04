@@ -6,7 +6,7 @@
  * Rule: the two keys are read from their boxes only when Save is pressed, and are handed straight on.
  */
 
-import { readEverythingAgain, saveConnection, testTheConnection, typeAddress } from "../session/crm-connection";
+import { readEverythingAgain, readTheCatalogue, saveConnection, testTheConnection, typeAddress } from "../session/crm-connection";
 
 const boxValue = (id: string): string => (document.getElementById(id) as HTMLInputElement | null)?.value.trim() ?? "";
 
@@ -21,5 +21,6 @@ export function installCrmConnectionEvents(): void {
     if (b.dataset.crm === "save") void saveConnection(boxValue("crm-token"), boxValue("crm-report"));
     else if (b.dataset.crm === "test") void testTheConnection();
     else if (b.dataset.crm === "reread") void readEverythingAgain();
+    else if (b.dataset.crm === "catalogue") void readTheCatalogue();
   });
 }

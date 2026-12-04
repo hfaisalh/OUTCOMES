@@ -9,7 +9,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 |---|---|
 | backups.ts | the state of the Backups card and its one action, Back up now (DECISIONS 470) |
 | boot.ts | what happens once, when the page opens: the demo feed is read, the address is tidied, and the session is checked, so the person lands on the sign-in, the... |
-| crm-connection.ts | the state of the CRM connection card and its two actions: save the connection, and try it (DECISIONS 467, 468) |
+| crm-connection.ts | the state of the CRM connection card and its actions: save the connection, try it, read everything again, and read the catalogue (DECISIONS 467, 468, 476, 481) |
 | donor-finder.ts | the state of "find the same donors" on the upload screen and what it does: read the CRM files, match them to the Salesforce files already read, and send the... |
 | keep-alive.ts | counts a person's clicks and typing as activity (DECISIONS 413) |
 | lists.ts | the Gifts list and the lists of Needs attention: which keys are shown now (for "tick all") and drawing every list again without touching the filter boxes |

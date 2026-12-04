@@ -63,6 +63,8 @@ It answers in the shape `feed` already uses, so our reader needs nothing new:
 3. A deleted or switched-off item, segment, bundle or price list line stays as a record.
 4. The IDs here are the same ones the feed sends in `item_id`, `segment_id`, `bundle_id`, `price_line_id`, `price_list_id`.
 
+**OUTCOMES is ready for it (04/12/2026).** Our reader asks `GET <base>/catalogue?resource=items&limit=1000` with the read key, and follows `next`. If you built it as `GET <base>/catalogue/items` instead, that is read too: nothing to change on your side. Until the call exists we get a 404 and carry on with the file.
+
 **How we will check it:** every `item_id`, `segment_id`, `bundle_id` and `price_line_id` that appears in the feed is found in the matching resource; the number of rows of `items` equals the number of items in the CRM, deleted ones included; switch an item off on the sandbox and it comes in the next `since` read, marked.
 
 ## 1b. Two small things on the feed, found on the first live read (03/12/2026)

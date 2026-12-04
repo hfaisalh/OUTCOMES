@@ -42,6 +42,7 @@ Take the CRM as the data input (DECISIONS 28 to 31): read its feed, turn lines w
 
 | File | What it holds |
 |---|---|
+| catalogue-reader.ts | reads the CRM's catalogue through its API (docs/CRM-API-BRIEF.md part B, docs/CRM-API-NEXT.md section 1, DECISIONS 481), so the items can be set up before... |
 | credits.ts | reads the optional "credit chain" of a feed line, and decides who a feedback report goes to |
 | feed.ts | reads the CRM feed (one row per line, see docs/CRM-FEED-SPEC.md) into clean "feed lines", and says which rows were left out and why |
 | filter.ts | narrows the list of work orders by what a person types or picks: free text, item, category, one-off or recurring, and paid dates |

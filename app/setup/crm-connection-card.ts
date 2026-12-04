@@ -59,6 +59,7 @@ export function crmConnectionCard(ui: CrmConnectionUi): string {
       ${ui.canSet ? `<button type="button" class="primary" data-crm="save"${ui.busy ? " disabled" : ""}>Save the connection</button>` : ""}
       <button type="button" data-crm="test"${ui.busy || !ui.saved ? " disabled" : ""}>Test the connection</button>
       ${ui.saved ? `<button type="button" data-crm="reread"${ui.busy ? " disabled" : ""} title="Use this after the CRM adds a column or another website. A pick-up normally reads only what changed since the last one.">Read everything again</button>` : ""}
+      ${ui.saved ? `<button type="button" data-crm="catalogue"${ui.busy ? " disabled" : ""} title="Reads the CRM's list of items, so they can be set up before their first gift. No gift is read.">Read the catalogue</button>` : ""}
       ${ui.saved ? "" : `<span class="muted">Save the address and the read key first, then test.</span>`}
     </div>
     ${ui.test ? results(ui.test) : ""}

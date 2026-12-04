@@ -21,6 +21,7 @@ import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { apiReader, apiReporter, ConnectorError, testConnection, type CrmReporter } from "../modules/01c-crm-connector/reader.js";
+import { readCatalogue } from "../modules/01c-crm-connector/catalogue-reader.js";
 import type { Deps, HttpRequest, HttpResponse } from "../modules/00-platform/handlers.js";
 import { refuseCrossSite } from "../modules/00-platform/guard.js";
 import { withConflictRetry } from "../modules/00-platform/http.js";
@@ -68,6 +69,7 @@ function connector(config: OrgConfig): ReturnType<Deps["connector"]> {
   const cfg = { baseUrl: config.crm.baseUrl, token };
   return {
     reader: apiReader(cfg, f), reporter,
+    catalogue: () => readCatalogue(cfg, f, "items"),
     test: async () => {
       const t = await testConnection(cfg, f);
       const report = { name: "Reporting back to the CRM", ok: true, detail: !sendsOut(config.orgKind) ? "This organisation is a Stage, so nothing is sent back until it is made live." : reportToken === "" ? "Not set up: no report-back key is saved, so nothing is sent back yet. Reading still works." : "Ready: the report-back key is saved. It is used only when a delivery status is sent back." };
