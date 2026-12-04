@@ -2238,3 +2238,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - A thing marked hidden is hidden, whatever its class says ("Name of the new type" was showing when it should not).
 - The layout follows the width of the window, not of the screen (container queries), so the same rules hold wherever a window is shown.
 - Code: `app/theme.css` (the blocks marked DECISIONS 490), `app/partners/partner-form.ts`.
+
+491. (04/12/26) A short form shows all its sections at once on a wide window. A long one keeps its tabs.
+- Why: after windows were widened (decision 490), the Project window had four small tabs, each a few fields in a large empty window. Pressing through tabs to see ten fields wastes the room.
+- Project window: on a wide window the four sections (Name and notes, Benefits, Partners, Enrolment and outcomes) are shown together in two columns, each in its own box with its name, and there are no tabs. A narrow window and a phone keep the tabs.
+- Its explanations are shortened, with the rest behind the info button (decision 485): benefits offered, the order of partners, Enrol automatically, Gifts share an outcome.
+- Beneficiary window: its four cards fit one screen in two columns, with three fields to a line.
+- Tried and taken back the same day: the Proposal window with every part at once. A real proposal ran to more than three screens and its tables were squeezed, so tabs are right there. The rule is: all at once only when it fits one screen for a typical record.
+- A form opts in (`subTabs(..., together = true)`), so each window is decided on its own.
+- Code: `app/shared/sub-tabs.ts`, `app/projects/project-form.ts`, `app/theme.css` (`.pf-together`, `.rg-cols`).

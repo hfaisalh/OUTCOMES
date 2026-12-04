@@ -1470,7 +1470,7 @@ input[data-currency]{text-transform:uppercase;min-width:74px}input[data-currency
   .pf-contact{grid-template-columns:1.1fr 1fr .9fr .9fr 1.4fr 1.1fr!important;margin-bottom:4px}.pf-contact + .pf-contact .pf-cf > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 /* A window with tabs keeps one height, so its buttons do not jump as the tab changes. */
-@media (min-width:800px) and (min-height:640px){.pf-box:has(.win-tabs,.pf-tabs,[role=tablist]):not(.small){height:min(780px,calc(100dvh - 48px))}.pf-box:has(.win-tabs,.pf-tabs,[role=tablist]) > .pf-body,.pf-box:has(.win-tabs,.pf-tabs,[role=tablist]) > form{flex:1 1 auto}}
+@media (min-width:800px) and (min-height:640px){.pf-box:has(.win-tabs,.pf-tabs,[role=tablist]):not(.small){min-height:min(560px,calc(100dvh - 48px))}.pf-box:has(.win-tabs,.pf-tabs,[role=tablist]) > .pf-body,.pf-box:has(.win-tabs,.pf-tabs,[role=tablist]) > form{flex:1 1 auto}}
 /* The body of a window takes the room left, so the buttons stay at the bottom of a window of fixed height. */
 .pf-box > div:has(> .pf-body),.pf-box > div:has(> div > .pf-body),.pf-box > div > div:has(> .pf-body),.pf-box > form:has(> .pf-body){display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 .pf-box .pf-body{flex:1 1 auto;min-height:0}
@@ -1487,3 +1487,15 @@ input[data-currency]{text-transform:uppercase;min-width:74px}input[data-currency
   .pf-body.gw .gw-cols .gw-card .fgrid.two{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
 }
 .pf-subpanel{grid-template-columns:minmax(0,1fr)}.pf-subpanel > *{min-width:0}.pf-bentable{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* A short form shows all its sections at once on a wide window, with no tabs to press (DECISIONS 491). */
+@container win (min-width:980px){
+  .pf-together > .pf-subtabs{display:none!important}
+  .pf-together{display:block!important;columns:2;column-gap:16px;padding-top:6px}
+  .pf-together > .pf-subpanel,.pf-together > .pf-subpanel[hidden]{display:block!important;columns:auto;break-inside:avoid;min-height:0;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  .pf-together > .pf-subpanel::before{content:attr(data-title);display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  .pf-together > .pf-subpanel > *{column-span:none!important;margin:0 0 8px!important}.pf-together > .pf-subpanel h3{display:none}
+  .pf-together .pf-items{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));max-height:220px}.pf-together .pf-vendors{max-width:none}
+}
+.pf-switchline{display:flex;align-items:center;gap:2px}
+@container win (min-width:1100px){.pf-body.gw .gw-cols.rg-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-cols .rg-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}

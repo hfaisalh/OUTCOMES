@@ -17,7 +17,7 @@ describe("projectFormHtml", () => {
     expect(html).toContain("Benefits offered");
     expect(html).toMatch(/class="pr-item" value="I2" checked/);
     expect(html).not.toMatch(/class="pr-item" value="I1" checked/);
-    expect(html).toContain("With none ticked, it offers any");
+    expect(html).toContain("None ticked: it offers any");
   });
   it("has an Enrol automatically tick that shows what the project has (DECISIONS 246)", () => {
     expect(projectFormHtml({ name: "Dadyal", enrolAuto: true }, "dadyal", ctx)).toMatch(/id="pr-enrolauto" checked/);
@@ -31,7 +31,7 @@ describe("projectFormHtml", () => {
     expect(html).not.toMatch(/class="pr-partner" value="b" checked/);
     expect((html.match(/data-pj="vup"/g) ?? []).length).toBe(3);
     expect((html.match(/data-pj="vdown"/g) ?? []).length).toBe(3);
-    expect(html).toContain("in the order shown");
+    expect(html).toContain("Work goes to the first until it is full");
   });
   it("never trusts a name as HTML", () => {
     const html = projectFormHtml({ name: "<img src=x onerror=alert(1)>" }, "x", { ...ctx, items: [{ id: "I9", name: "<script>x</script>" }] });

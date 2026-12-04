@@ -11,7 +11,8 @@
 import { windowTabs, winPanel } from "./window-tabs";
 
 // --- Split and rebuild ---
-export function subTabs(win: string, subject: string, html: string, labels: Record<string, string>): string {
+// `together`: a short form whose sections all fit on a wide window. There the tabs are not shown and every section is, side by side (DECISIONS 491). A narrow window and a phone keep the tabs.
+export function subTabs(win: string, subject: string, html: string, labels: Record<string, string>, together = false): string {
   const parts = html.split(/<!--sub:([a-z]+)-->/);
   const before = parts[0] ?? "";
   const panels: { id: string; html: string }[] = [];
@@ -19,5 +20,5 @@ export function subTabs(win: string, subject: string, html: string, labels: Reco
   if (panels.length === 0) return html;
   const first = panels[0]?.id ?? "";
   const strip = windowTabs(win, subject, panels.map((p) => ({ id: p.id, label: labels[p.id] ?? p.id })), first, "Sections of this form", "pf-subtabs win-tabs");
-  return `${before}<div class="pf-sub">${strip}${panels.map((p) => `<div class="pf-subpanel" ${winPanel(win, p.id, first)}>${p.html}</div>`).join("")}</div>`;
+  return `${before}<div class="pf-sub${together ? " pf-together" : ""}">${strip}${panels.map((p) => `<div class="pf-subpanel" data-title="${labels[p.id] ?? p.id}" ${winPanel(win, p.id, first)}>${p.html}</div>`).join("")}</div>`;
 }
