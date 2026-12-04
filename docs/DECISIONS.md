@@ -2403,3 +2403,15 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Moved from the browser's own box to the in-page question (the rule of decision 480 had been missed in four places): removing a user, a partner's cost, a link between organisations and a role.
 - Left as they are: removing Salesforce gifts and a template, which already ask in the page with their own two buttons.
 - A standing test (`app/shared/ask.test.ts`) fails if a screen file sends a remove, delete or erase request without taking the question from the shared file.
+
+508. (04/12/26) A beneficiary is removed by whoever entered them, and a removed record is kept (Faisal's rules).
+- Why (Faisal): a beneficiary belongs to a partner's profile, so staff should not simply delete one; but staff also enter beneficiaries and give them to a partner. And a record may be needed years later for an inquiry, so it must not be lost.
+- Rule: whoever entered a record may remove it. Staff remove what staff entered; a partner's administrator removes what the partner entered. The other side sees one line saying who can, and can still switch Active off.
+- Each record now says who entered it (`enteredBy`). A record saved before this is read as the partner's when it carries the partner's own ID for it, and as staff's otherwise.
+- Rule: removing never deletes. The record leaves every list and can no longer be enrolled or supported, and is kept whole with who removed it, when and why. A reason is always chosen (entered by mistake, recorded twice, left the programme, the person or guardian asked, or another reason in words).
+- Rule: a beneficiary who is enrolled, or in a household, is not removed. The enrolment is ended first, so the gift can go to another beneficiary by the usual flow.
+- Rule: a removed record is never sent to a page unasked. The Beneficiaries page lists removed records by ID, reason and date only. A person with the Delete level on Beneficiaries opens one by giving a reason; the record is shown read only, and who opened it, when and why is written on the record. It can be put back, inactive.
+- Rule: records are kept for as long as the organisation exists. "Erase for good" is only for when the law requires it: it needs the legal reason as well as the typed ID, and works on a removed record too. Families are to be told at admission that the record is kept for legal reasons and cannot be deleted on request; the beneficiary forms carry that line as a reminder.
+- An ID is never used again, removed records included.
+- Not built: the admission disclaimer as a signed document; a partner's own list of what it removed; the History of a removed record shown beside it when opened (the change log keeps it).
+- Code: `modules/07-beneficiaries/kept.ts`, `beneficiaries.ts`, `erasure.ts`; `modules/00-platform/outcomes/beneficiaries.ts`, `partner-handler.ts`; `app/beneficiaries/remove-block.ts`, `removed-card.ts`, `removed-events.ts`; `app/portal/partner-remove-session.ts`.

@@ -97,6 +97,7 @@ describe("enrolling in a cluster, used like a person would", () => {
     click({ pj: "cancel" }, "data-pj");
     click({ page: "beneficiaries" }, "data-page");
     click({ bn: "open", id: "PRS-0001" }, "data-bn");
+    values["rg-rm-reason"] = "mistake"; // a reason is always given (DECISIONS 508)
     click({ bn: "remove" }, "data-bn"); await flush();
     expect(benRoot.innerHTML).toContain("is enrolled 1 time");
     click({ bn: "cancel" }, "data-bn");

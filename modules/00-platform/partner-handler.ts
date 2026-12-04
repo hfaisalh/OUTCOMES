@@ -13,7 +13,8 @@ import { otherSideLabel, partnerDelegate, superOrgOf } from "./super-handler.js"
 import { addedIdsOf, roleChoices, roleIdOf } from "../30-privileges/role-sets.js";
 import { migrateGiftProjects } from "../06-projects/projects.js";
 import { emptyRegister, type Register } from "../07-beneficiaries/beneficiaries.js";
-import { emptyEnrolments, itemRulesOf } from "../07-beneficiaries/enrolments.js";
+import { emptyEnrolments, heldByBeneficiary, itemRulesOf } from "../07-beneficiaries/enrolments.js";
+import { removeToKept } from "../07-beneficiaries/kept.js";
 import { settlePool } from "../07-beneficiaries/waiting.js";
 import type { SavedFeatures } from "../02-project-rules/kind-features.js";
 import { emptyAssignments } from "../08-assignment/assignment.js";
@@ -94,6 +95,17 @@ export async function handlePartner(req: HttpRequest, d: Deps): Promise<HttpResp
       const waiting = mine.filter((b) => b.eligibility === "ready").length - enrolled, review = mine.filter((b) => b.eligibility === "review").length;
       message = many.added.length === 0 ? "Nothing was added." : `Added ${many.added.length} beneficiar${many.added.length === 1 ? "y" : "ies"}: ${enrolled} enrolled, ${Math.max(0, waiting)} on the waiting list, ${review} needing details.${many.skipped.length > 0 ? ` ${many.skipped.length} not added.` : ""}`;
       upload = { added: many.added.length, addedLines: many.added.map((x) => x.line), skipped: many.skipped };
+    } else if (body["action"] === "ben-remove") {
+      // Rule (DECISIONS 508): a partner's administrator removes a beneficiary the partner entered. The record leaves the lists and is kept.
+      const reg = config.beneficiaries ?? emptyRegister();
+      const id = typeof body["id"] === "string" ? body["id"] : "";
+      const gone = removeToKept(reg, id, heldByBeneficiary(config.enrolments ?? emptyEnrolments(), id), { side: "partner", name: a.claims.name, partnerId: a.claims.partner as string }, { reason: body["reason"], note: body["note"] }, at);
+      if ("error" in gone) return json(400, { error: gone.error });
+      const next = { ...config, beneficiaries: gone.value };
+      await d.store.putConfig(a.claims.org, next);
+      try { await d.store.addChanges(a.claims.org, changesBetween(config, next, a.claims.name, "ben-remove", at)); } catch (e) { console.error("change log not written", e); }
+      Object.assign(config, next);
+      message = "Removed from your lists. The organisation keeps the record.";
     } else {
       const one = partnerEntry(config.beneficiaries ?? emptyRegister(), a.claims.partner as string, mineProjects.map((g) => g.id), body, at.slice(0, 10));
       if (!one) return json(400, { error: "That request is not open to a partner." });

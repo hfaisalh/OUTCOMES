@@ -10,6 +10,7 @@ import { type SavedFeatures } from "../../02-project-rules/kind-features.js";
 import { applyBeneficiaryAction } from "../../07-beneficiaries/beneficiaries.js";
 import { applyEnrolmentAction, heldByBeneficiary, itemRulesOf } from "../../07-beneficiaries/enrolments.js";
 import { applyErasure } from "../../07-beneficiaries/erasure.js";
+import { openKept } from "../../07-beneficiaries/kept.js";
 import { resolveArea } from "../../14-locations/areas.js";
 import { acceptPlace, upsertPlace } from "../../14-locations/locations.js";
 import { type HttpResponse } from "../http.js";
@@ -45,7 +46,15 @@ export async function benArea(c: OutCtx): Promise<HttpResponse> {
 // The Beneficiary register (DECISIONS 163) and enrolments (DECISIONS 167): the same pure rules the demo uses. A beneficiary that is enrolled cannot be removed.
 export async function beneficiaryAction(c: OutCtx): Promise<HttpResponse> {
   const { config, b, at, S, fail, save, reply, settlePoolNow } = c;
-  const r = applyBeneficiaryAction(S.beneficiaries, b, (id) => heldByBeneficiary(S.enrolments, id), at.slice(0, 10));
+  // Rule (DECISIONS 508): opening a removed record gives it to this one request only, and writes who opened it and why on the record.
+  if (b["action"] === "ben-remove-open") {
+    const o = openKept(S.beneficiaries, c.str("id"), c.a.claims.name, b["reason"], at);
+    if ("error" in o) return fail(o.error);
+    S.beneficiaries = o.value;
+    await save({ ...config, beneficiaries: S.beneficiaries });
+    return reply({ keptOpened: o.kept });
+  }
+  const r = applyBeneficiaryAction(S.beneficiaries, b, (id) => heldByBeneficiary(S.enrolments, id), at.slice(0, 10), { name: c.a.claims.name, at, partnerName: (id) => S.projects.find((p) => p.id === id)?.name ?? "the partner" });
   if (!r) return fail("That request is not understood.");
   if ("error" in r) return fail(r.error);
   S.beneficiaries = r.value;

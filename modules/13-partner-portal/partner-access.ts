@@ -34,6 +34,7 @@ export function partnerPermsFor(access: unknown): string[] {
 export function partnerActionNeeds(action: string): string {
   if (action === "msg-read") return "";
   if (action.startsWith("pnu-")) return PARTNER_USERS;
+  if (action === "ben-remove") return PARTNER_MANAGE; // Rule (DECISIONS 508): only the partner's administrator removes a beneficiary the partner entered
   if (action.startsWith("ben-") || action.startsWith("cost-")) return PARTNER_FIELD;
   return PARTNER_MANAGE; // profile-set, agr-*, prq-answer and the answers to batches, delegating included
 }

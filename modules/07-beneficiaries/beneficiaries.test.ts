@@ -5,14 +5,18 @@
  * filtering and the page requests. Invented people only. These tests double as examples. Who calls it: vitest. Depends on: beneficiaries.ts.
  */
 
+import { removeToKept } from "./kept";
 import { describe, expect, it } from "vitest";
-import { addBeneficiary, ageOf, applyBeneficiaryAction, emptyRegister, filterBeneficiaries, findDuplicates, householdCount, normName, removeBeneficiary, setBeneficiary, NO_FILTER, type Register } from "./beneficiaries";
+import { addBeneficiary, ageOf, applyBeneficiaryAction, emptyRegister, filterBeneficiaries, findDuplicates, householdCount, normName, setBeneficiary, NO_FILTER, type Register } from "./beneficiaries";
 
 type R = { value: Register; id: string } | { error: string } | null;
 const ok = (r: R): Register => { if (r === null) throw new Error("not a register request"); if ("error" in r) throw new Error(r.error); return r.value; };
 
 const ayesha = { name: "Ayesha Khan", dob: "2014-03-09", gender: "female", guardian: "Samina Khan", area: "Dadyal" };
 const withAyesha = (): Register => ok(addBeneficiary(emptyRegister(), "person", ayesha));
+
+// Staff removing a record staff entered, with a reason: the record leaves the lists and is kept (DECISIONS 508).
+const removeBeneficiary = (reg: Parameters<typeof removeToKept>[0], id: string, held = 0) => removeToKept(reg, id, held, { side: "staff", name: "Sample Staff" }, { reason: "mistake", note: "" }, "2026-12-04T10:00:00Z");
 
 describe("adding", () => {
   it("gives each record one permanent ID with its kind's prefix, counting up", () => {
@@ -157,7 +161,8 @@ describe("finding and the page's requests", () => {
     expect(r.records[0]).toMatchObject({ area: "Mirpur", status: "inactive" });
     expect(applyBeneficiaryAction(r, { action: "ben-add", kind: "person", ...ayesha })).toHaveProperty("error");
     expect(applyBeneficiaryAction(r, { action: "ben-remove", id: "PRS-0001" }, () => 1)).toHaveProperty("error");
-    expect(ok(applyBeneficiaryAction(r, { action: "ben-remove", id: "PRS-0001" })).records).toEqual([]);
+    expect(applyBeneficiaryAction(r, { action: "ben-remove", id: "PRS-0001" })).toEqual({ error: "Choose why the record is being removed." }); // a reason is always given (DECISIONS 508)
+    expect(ok(applyBeneficiaryAction(r, { action: "ben-remove", id: "PRS-0001", reason: "mistake" })).records).toEqual([]);
     expect(applyBeneficiaryAction(r, { action: "cluster-add" })).toBeNull();
   });
 });

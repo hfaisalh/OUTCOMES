@@ -50,7 +50,7 @@ export function partnerEntry(reg: Register, partnerId: string, projectIds: strin
   if (action === "ben-add") {
     const dup = dupError(given["name"], given["dob"], given["idNumber"], "");
     if (dup !== "") return fail(dup);
-    const r = addBeneficiary(reg, "person", { name: given["name"], ...given, partnerId }, true, today); // duplicates were handled above
+    const r = addBeneficiary(reg, "person", { name: given["name"], ...given, partnerId }, true, today, "partner"); // duplicates were handled above. Entered by the partner, so the partner may remove it (DECISIONS 508)
     return "error" in r ? fail(r.error) : { register: r.value, id: r.id, added: true };
   }
   const id = typeof body["id"] === "string" ? body["id"] : "";

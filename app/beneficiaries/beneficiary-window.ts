@@ -6,7 +6,7 @@
  * Data flow: a click sets state.benWin and draws the window; Save reads the fields, sends a request through the shell, and on a refusal draws the window again with what was typed and the reason.
  */
 
-import { removeThen } from "../shared/ask";
+import { askSure } from "../shared/ask";
 import { shell } from "../shell";
 import { state } from "../state";
 import { dropWindow, putWindow } from "../shared/windows";
@@ -72,11 +72,21 @@ document.addEventListener("click", (e) => {
   }
   if (what === "remove") {
     const id = state.benWin.id;
-    removeThen(`${state.beneficiaries.records.find((r) => r.id === id)?.name ?? "this beneficiary"} (${id})`, () => void shell.outcomeChange({ action: "ben-remove", id }).then(() => {
-      if (shell.lastError() !== "") return renderBenWindow(shell.lastError());
-      state.benWin = { ...state.benWin, open: false };
-      renderBenWindow();
-    }), "A beneficiary who is enrolled or has a gift allocated is not removed. To stop supporting them, switch Active off instead.");
+    const val = (i: string) => (document.getElementById(i) as HTMLInputElement | null)?.value ?? "";
+    const say = (t: string) => { const box = document.getElementById("rg-rm-error"); if (box) box.textContent = t; };
+    const reason = val("rg-rm-reason"), note = val("rg-rm-note").trim();
+    if (reason === "") return say("Choose why the record is being removed.");
+    if (reason === "other" && note === "") return say("Say the reason in a few words.");
+    const name = state.beneficiaries.records.find((r) => r.id === id)?.name ?? "this beneficiary";
+    // Not the shared removal question: this one can be undone, because the record is kept (DECISIONS 508).
+    void askSure(`Remove ${name} (${id}) from the lists? They can no longer be enrolled or supported. The record and its history are kept, and a person allowed to delete can open it or put it back.`, "Remove from the lists").then((yes) => {
+      if (!yes) return;
+      void shell.outcomeChange({ action: "ben-remove", id, reason, note }).then(() => {
+        if (shell.lastError() !== "") return renderBenWindow(shell.lastError()); // the refusal is shown at the foot of the window, which is always in view
+        state.benWin = { ...state.benWin, open: false };
+        renderBenWindow();
+      });
+    });
   }
 });
 document.addEventListener("keydown", (e) => {

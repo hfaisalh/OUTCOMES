@@ -1586,3 +1586,9 @@ input[data-currency]{text-transform:uppercase;min-width:74px}input[data-currency
 .arv-list{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px}.arv{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card);min-width:0}
 .arv-what{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.arv-amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.arv-why{margin:8px 0}
 .arv-form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.arv-form label{flex:1 1 180px;display:grid;gap:4px;font-size:.9em;color:var(--muted)}.arv-form select{width:100%}.arv-wait{margin:10px 0}
+/* Removing a beneficiary and the Removed records card (DECISIONS 508). */
+.rm-row{display:grid;grid-template-columns:minmax(180px,1fr) minmax(200px,2fr) auto;gap:8px;align-items:end}.rm-row label{display:grid;gap:4px;font-size:.9em}.rm-refused{margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}.rm-block{margin-bottom:10px}
+details.rmv>summary{display:flex;gap:10px;align-items:center;cursor:pointer}details.rmv>summary h2{margin:0}.rmv-list .n{text-align:right}.rmv-acts{text-align:right;white-space:nowrap}
+.rmv-ask{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;justify-content:flex-end;white-space:normal}.rmv-ask label{display:grid;gap:4px;font-size:.9em;text-align:left;flex:1 1 220px}
+.rmv-open{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--accent-bg)}.rmv-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px 16px;margin:10px 0}.rmv-facts dt{font-size:.85em;color:var(--muted)}.rmv-facts dd{margin:0}
+@media (max-width:640px){.rm-row{grid-template-columns:1fr}.rmv-acts{white-space:normal}}

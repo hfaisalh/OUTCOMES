@@ -10,6 +10,7 @@
  * - Erasing a household removes only the household and its own enrolments. The persons in it stay.
  * - The ID is never used again (the register's counters are left as they are).
  * - Nothing is kept of the record: the server also blanks the change log entries about it.
+ * - Rule (DECISIONS 508): erasing is only for when the law requires it, so the reason must be given. A removed (kept) record can be erased too, and that is where erasing usually starts.
  */
 import type { Beneficiary, Register } from "./beneficiaries.js";
 import type { Enrolment, Enrolments } from "./enrolments.js";
@@ -35,14 +36,15 @@ export function exportBeneficiary(reg: Register, enr: Enrolments, alc: Allocatio
   };
 }
 
-export function eraseBeneficiary(reg: Register, enr: Enrolments, alc: Allocations, id: string, confirm: string): Erased | { error: string } {
-  const b = reg.records.find((r) => r.id === id);
+export function eraseBeneficiary(reg: Register, enr: Enrolments, alc: Allocations, id: string, confirm: string, reason = "not asked"): Erased | { error: string } {
+  const b = reg.records.find((r) => r.id === id) ?? (reg.kept ?? []).find((k) => k.record.id === id)?.record;
   if (!b) return { error: "That beneficiary was not found." };
   if (confirm.trim() !== id) return { error: `To erase ${b.name}, type their ID (${id}) to confirm.` };
+  if (reason.trim().length < 5) return { error: "Say the legal reason for erasing this record for good. Records are otherwise kept: remove it from the lists instead." };
   const gone = enr.records.filter((e) => e.beneficiaryId === id);
   const goneIds = new Set(gone.map((e) => e.id));
   const places = alc.records.filter((p) => goneIds.has(p.enrolmentId));
-  const register: Register = { ...reg, records: reg.records.filter((r) => r.id !== id).map((r) => (r.kind === "household" && r.memberIds.includes(id) ? { ...r, memberIds: r.memberIds.filter((m) => m !== id) } : r)) };
+  const register: Register = { ...reg, ...(reg.kept ? { kept: reg.kept.filter((k) => k.record.id !== id) } : {}), records: reg.records.filter((r) => r.id !== id).map((r) => (r.kind === "household" && r.memberIds.includes(id) ? { ...r, memberIds: r.memberIds.filter((m) => m !== id) } : r)) };
   return {
     register,
     enrolments: { ...enr, records: enr.records.filter((e) => !goneIds.has(e.id)) },
@@ -56,5 +58,5 @@ export function eraseBeneficiary(reg: Register, enr: Enrolments, alc: Allocation
 // The request the beneficiary window makes: { action: "ben-erase", id, confirm }. Null for any other request.
 export function applyErasure(reg: Register, enr: Enrolments, alc: Allocations, body: Record<string, unknown>): Erased | { error: string } | null {
   if (body["action"] !== "ben-erase") return null;
-  return eraseBeneficiary(reg, enr, alc, String(body["id"] ?? ""), String(body["confirm"] ?? ""));
+  return eraseBeneficiary(reg, enr, alc, String(body["id"] ?? ""), String(body["confirm"] ?? ""), String(body["reason"] ?? ""));
 }

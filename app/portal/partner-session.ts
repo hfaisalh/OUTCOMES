@@ -6,6 +6,8 @@
  * Data flow: a click carries the gift keys in data-keys, joined by "|". One key is a single answer, several are a batch. The server answers with the partner's fresh slice and a message.
  */
 
+import { enteredByOf } from "../../modules/07-beneficiaries/kept";
+import { removeBeneficiaryAction } from "./partner-remove-session";
 import { answerPrice, priceBody } from "./partner-prices-session";
 import { agreementAction } from "./partner-agreement-session";
 import { costAction, costFocus } from "./partner-cost-session";
@@ -69,7 +71,10 @@ export async function handlePartnerAction(action: string, el: HTMLElement, curre
     partnerUi.form = { id: "", values: {}, error: "", similar: false, fresh: true };
   } else if (action === "pt-edit") {
     const b = current?.beneficiaries.find((x) => x.id === el.dataset["id"]);
-    if (b) partnerUi.form = { id: b.id, values: valuesOf(b), error: "", similar: false, fresh: true };
+    // Rule (DECISIONS 508): whoever entered a record may remove it. A record the organisation entered says so in place of the Remove block.
+    if (b) partnerUi.form = { id: b.id, values: valuesOf(b), error: "", similar: false, fresh: true, ...(enteredByOf(b as never) === "partner" ? {} : { removeRefused: "Entered by the organisation, so only they can remove this record. Ask them." }) };
+  } else if (action === "pt-ben-remove") {
+    await removeBeneficiaryAction(apply);
   } else if (action === "pt-form-cancel") {
     if (partnerUi.form?.id) delete partnerUi.winTabs?.[tabWindow("ben", partnerUi.form.id)]; // a window that is closed forgets its tab
     partnerUi.form = null;

@@ -8,6 +8,7 @@
  * Who calls it: app/main.ts. Depends on: modules/07-beneficiaries (beneficiaries, implementation), outcomes.ts (monthsAround, perPeriodRule), commitments.ts, clusters.ts and esc and View from pages.ts.
  */
 
+import { removedCard, removedUi } from "./removed-card";
 import { introHtml } from "../shared/intro";
 import { ageOf, ELIGIBILITY_LABEL, filterBeneficiaries, NO_FILTER, type BeneficiaryFilter } from "../../modules/07-beneficiaries/beneficiaries";
 import { commitmentsFor, implementationRows } from "../../modules/07-beneficiaries/implementation";
@@ -159,5 +160,6 @@ export function registerPage(v: View): string {
     ${all.length === 0 ? "" : tiles}
     ${filters}
     ${all.length === 0 ? '<div class="empty">No beneficiaries yet. Add the first person or household.</div>' : shown.length === 0 ? '<div class="empty">Nothing matches.</div>' : `${legend}<div class="tablewrap regwrap"><table class="octable regtable">${head}<tbody>${rows}</tbody></table></div>
-    <p class="muted">${shown.length} of ${all.length} beneficiaries${shown.length > MAX_ROWS ? `, the first ${MAX_ROWS} shown` : ""}.</p>`}`;
+    <p class="muted">${shown.length} of ${all.length} beneficiaries${shown.length > MAX_ROWS ? `, the first ${MAX_ROWS} shown` : ""}.</p>`}
+    ${removedCard(v.beneficiaries, removedUi, new Date().toISOString().slice(0, 10))}`;
 }

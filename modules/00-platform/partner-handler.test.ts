@@ -156,7 +156,26 @@ describe("what a partner can reach", () => {
     expect((await post({ action: "ben-add-many", rows: [{ line: 2, values: { name: 5 } }] })).status).toBe(400); // a malformed row is not understood
   });
 
-  it("does not let a partner touch another partner's beneficiary, or remove anyone", async () => {
+  it("lets a partner remove a beneficiary it entered: out of its lists, kept by the organisation (DECISIONS 508)", async () => {
+    const c = cookieOf(await handleDemoLogin(req({ query: { partner: "p1" } }), d));
+    const post = (body: unknown) => handleOutcomes(as(c, { method: "POST", body }), d);
+    const added = await post({ action: "ben-add", name: "Sample Removable", targetProjectId: "g1" });
+    expect(added.status).toBe(200);
+    const mine = (await d.store.getConfig("demo"))!.beneficiaries!.records.find((b) => b.name === "Sample Removable")!;
+    expect(mine.enteredBy).toBe("partner");
+    expect((await post({ action: "ben-remove", id: mine.id })).status).toBe(400); // a reason is always given
+    const gone = await post({ action: "ben-remove", id: mine.id, reason: "mistake" });
+    expect(gone.status).toBe(200);
+    expect(JSON.stringify(gone.body)).not.toContain("Sample Removable"); // it has left the partner's own page
+    const reg = (await d.store.getConfig("demo"))!.beneficiaries!;
+    expect(reg.records.some((b) => b.id === mine.id)).toBe(false);
+    expect(reg.kept!.find((k) => k.record.id === mine.id)).toMatchObject({ reason: "mistake", side: "partner", record: { name: "Sample Removable" } });
+    // a record the organisation entered and gave to this partner is not the partner's to remove
+    const staffs = reg.records.find((b) => b.partnerId === "p1" && (b.enteredBy ?? (b.partnerRef !== "" ? "partner" : "staff")) === "staff");
+    if (staffs) expect(((await post({ action: "ben-remove", id: staffs.id, reason: "mistake" })).body as { error: string }).error).toContain("entered by the organisation");
+  });
+
+  it("does not let a partner touch another partner's beneficiary, or remove another partner's", async () => {
     const cfg = (await d.store.getConfig("demo"))!;
     const other = cfg.beneficiaries!.records.find((b) => b.partnerId === "p2")!;
     const c = cookieOf(await handleDemoLogin(req({ query: { partner: "p1" } }), d));

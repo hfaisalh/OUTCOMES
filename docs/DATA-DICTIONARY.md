@@ -58,6 +58,14 @@ What each field means. Names are generic and say what a thing means (DECISIONS 2
 | `crmCatalogueId` (on a funder) | The ID of the funder's own price list in the CRM. A gift on it is the funder's payment |
 | `arrivals` (in the proposals) | Funder payments that arrived from the CRM and are not counted on a proposal yet: `id` (the gift's line ID), `funderId`, `date`, `amount`, `currency`, `ref`, `payer` |
 
+## Beneficiary: who entered it, and removed records (DECISIONS 508)
+
+| Field | Meaning |
+|---|---|
+| `enteredBy` | `staff` or `partner`: who entered the record, and so who may remove it. Absent on older records, which are read as the partner's when they carry `partnerRef` |
+| `kept` (in the register) | Removed records: out of every list, never deleted. Each holds the whole `record`, the `reason`, a `note`, `by`, `side`, `at`, and `opened` (who opened it, when and why) |
+| `keptList` (sent to a page) | One line a removed record with nothing that says who the person is: `id`, `kind`, `reason`, `side`, `at`, `opened` (a count) |
+
 ## Rep (DECISIONS 463, 464, 504)
 
 A rep is a person who brings gifts in: a field representative who collects a donor's money, or a call centre rep who enters the order. In the CRM a rep is a contact. Not every gift has one.

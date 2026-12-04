@@ -23,6 +23,7 @@ Short articles on how OUTCOMES, the MWF CRM and Salesforce work and how they con
 | [salesforce-cause-and-project.md](salesforce-cause-and-project.md) | Why did a Salesforce gift show the cause and the project as one name? |
 | [gift-held-by-rep.md](gift-held-by-rep.md) | What does "Held by a rep" mean and does it stop the work? |
 | [crm-outcomes-api.md](crm-outcomes-api.md) | How does the CRM give gifts to OUTCOMES, and what does it hold back? |
+| [beneficiary-remove-and-keep.md](beneficiary-remove-and-keep.md) | What happens when a beneficiary is removed, and can their record be deleted? |
 | [funder-payment-from-crm.md](funder-payment-from-crm.md) | How does a funder's lump sum become work? |
 | [salesforce-code-map.md](salesforce-code-map.md) | What does Salesforce's own code do? |
 | [salesforce-donation-intake.md](salesforce-donation-intake.md) | How does a CRM donation get into Salesforce? |

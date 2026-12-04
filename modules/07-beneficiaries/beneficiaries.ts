@@ -23,6 +23,8 @@
 
 import { validPlaceId } from "../14-locations/locations.js";
 
+import { removeToKept, restoreKept } from "./kept.js";
+
 export type BeneficiaryKind = "person" | "household";
 export type BeneficiaryStatus = "active" | "inactive";
 export type Gender = "" | "female" | "male";
@@ -50,6 +52,7 @@ export interface Beneficiary {
   eligibilityNote: string; // person: why, in a few words
   partnerId: string; // the partner that gave this record, "" when none
   partnerRef: string; // the partner's own ID for it, so their records and ours can be matched
+  enteredBy?: "staff" | "partner"; // who entered the record, and so who may remove it (DECISIONS 508). Absent on older records: see enteredByOf in kept.ts
   sample?: true; // made by the sample setup (DECISIONS 168), so it can be removed again
   targetProjectId?: string; // person: the project they are meant for. With it, admission is decided by completeness and they join the project's waiting list (DECISIONS 246)
   priority?: true; // person: goes to the front of the waiting list. Between people with priority, first come first served (DECISIONS 247)
@@ -59,7 +62,7 @@ export interface Beneficiary {
   size?: number; // household: how many people, when the persons are not listed
 }
 
-export interface Register { records: Beneficiary[]; counters: Record<string, number> }
+export interface Register { records: Beneficiary[]; counters: Record<string, number>; kept?: import("./kept.js").KeptRecord[] } // kept: removed records, out of every list but never deleted (DECISIONS 508)
 type Result = { value: Register; id: string; message?: string } | { error: string };
 
 export const PREFIX: Record<BeneficiaryKind, string> = { person: "PRS", household: "HH" };
@@ -169,17 +172,18 @@ function moveMembers(records: Beneficiary[], householdId: string, memberIds: str
   return moved.length ? { records: next, message: `Moved ${moved.join(", ")}.` } : { records: next };
 }
 
-export function addBeneficiary(reg: Register, kind: BeneficiaryKind, f: Fields, allowSimilar = false, today = ""): Result {
+export function addBeneficiary(reg: Register, kind: BeneficiaryKind, f: Fields, allowSimilar = false, today = "", enteredBy?: "staff" | "partner"): Result {
   if (kind !== "person" && kind !== "household") return { error: "Choose person or household." };
   const d = readFields(reg, kind, f, "");
   if ("error" in d) return d;
   const dup = duplicateError(reg, kind, d, "", allowSimilar);
   if (dup !== "") return { error: dup };
   const prefix = PREFIX[kind];
-  const next = Math.max(reg.counters[prefix] ?? 0, ...reg.records.filter((r) => r.id.startsWith(`${prefix}-`)).map((r) => Number(r.id.slice(prefix.length + 1)) || 0)) + 1;
+  // Rule: an ID is never used again, so the IDs of removed (kept) records count too.
+  const next = Math.max(reg.counters[prefix] ?? 0, ...[...reg.records, ...(reg.kept ?? []).map((k) => k.record)].filter((r) => r.id.startsWith(`${prefix}-`)).map((r) => Number(r.id.slice(prefix.length + 1)) || 0)) + 1;
   const id = `${prefix}-${String(next).padStart(4, "0")}`;
   const moved = moveMembers(reg.records, id, d.memberIds);
-  return { value: { records: [...moved.records, { id, kind, status: "active", ...d, ...(today !== "" ? { registeredOn: today } : {}) }], counters: { ...reg.counters, [prefix]: next } }, id, ...(moved.message ? { message: moved.message } : {}) };
+  return { value: { ...reg, records: [...moved.records, { id, kind, status: "active", ...d, ...(enteredBy ? { enteredBy } : {}), ...(today !== "" ? { registeredOn: today } : {}) }], counters: { ...reg.counters, [prefix]: next } }, id, ...(moved.message ? { message: moved.message } : {}) };
 }
 
 // The record without its priority, so a save that unticks the switch takes it away instead of keeping the old one.
@@ -205,16 +209,6 @@ export function setBeneficiary(reg: Register, id: string, f: Fields & { status?:
   return { value: { ...reg, records: moved.records.map((x) => (x.id === id ? { ...withoutPriority(x), ...mine, status, ...(registeredOn !== undefined ? { registeredOn } : {}) } : x)) }, id, ...(moved.message ? { message: moved.message } : {}) };
 }
 
-// Rule: a person in a household cannot be removed until taken out of it, and one that is enrolled (held) cannot be removed at all. The ID stays used.
-export function removeBeneficiary(reg: Register, id: string, held = 0): Result {
-  const r = reg.records.find((x) => x.id === id);
-  if (!r) return { error: "That beneficiary was not found." };
-  const home = reg.records.find((x) => x.kind === "household" && x.memberIds.includes(id));
-  if (home) return { error: `${r.name} is in the household ${home.name} (${home.id}). Take them out of it first.` };
-  if (held > 0) return { error: `${r.name} is enrolled ${held} time${held === 1 ? "" : "s"}, so cannot be removed. Make them inactive instead.` };
-  return { value: { ...reg, records: reg.records.filter((x) => x.id !== id) }, id };
-}
-
 export interface BeneficiaryFilter { kind: "" | BeneficiaryKind; status: "" | BeneficiaryStatus; text: string; eligibility?: "" | Eligibility; show?: "" | "gaps" | "missed" | "parked"; project?: string /* a project id: those enrolled in it, applied by the page (DECISIONS 190) */ }
 export const NO_FILTER: BeneficiaryFilter = { kind: "", status: "", text: "" };
 
@@ -233,14 +227,16 @@ export const householdCount = (h: Beneficiary): number => (h.memberIds.length > 
  * The requests the page makes on the register, applied by one pure function so the server and the demo behave the same.
  * Returns null for a request that is not about the register. `held` says how many times a record is enrolled (none until enrolment is built).
  */
-export function applyBeneficiaryAction(reg: Register, body: Record<string, unknown>, held: (id: string) => number = () => 0, today = ""): Result | null {
+export function applyBeneficiaryAction(reg: Register, body: Record<string, unknown>, held: (id: string) => number = () => 0, today = "", who: { name: string; at: string; partnerName?: (id: string) => string } = { name: "", at: today }): Result | null {
   const str = (k: string) => (typeof body[k] === "string" ? (body[k] as string) : "");
   const fields: Fields = { name: body["name"], dob: body["dob"], gender: body["gender"], guardian: body["guardian"], guardianRelation: body["guardianRelation"], placeOfBirth: body["placeOfBirth"], idNumber: body["idNumber"], fatherStatus: body["fatherStatus"], motherStatus: body["motherStatus"], eligibility: body["eligibility"], eligibilityNote: body["eligibilityNote"], partnerId: body["partnerId"], partnerRef: body["partnerRef"], targetProjectId: body["targetProjectId"], priority: body["priority"], priorityNote: body["priorityNote"], area: body["area"], locationId: body["locationId"], notes: body["notes"], memberIds: body["memberIds"], size: body["size"] };
   const allow = body["allowSimilar"] === true;
   switch (body["action"]) {
-    case "ben-add": return addBeneficiary(reg, str("kind") as BeneficiaryKind, fields, allow, today);
+    case "ben-add": return addBeneficiary(reg, str("kind") as BeneficiaryKind, fields, allow, today, "staff"); // entered by staff, so staff may remove it (DECISIONS 508)
     case "ben-set": return setBeneficiary(reg, str("id"), { ...fields, status: str("status") || undefined }, allow, today);
-    case "ben-remove": return removeBeneficiary(reg, str("id"), held(str("id")));
+    // Rule (DECISIONS 508): removing takes a record out of the lists and keeps it. Staff remove only what staff entered.
+    case "ben-remove": { const b = reg.records.find((x) => x.id === str("id")); return removeToKept(reg, str("id"), held(str("id")), { side: "staff", name: who.name }, { reason: body["reason"], note: body["note"] }, who.at, b && who.partnerName ? who.partnerName(b.partnerId) : undefined); }
+    case "ben-remove-undo": return restoreKept(reg, str("id"));
     default: return null;
   }
 }

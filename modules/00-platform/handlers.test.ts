@@ -674,7 +674,8 @@ describe("change log (DECISIONS 235)", () => {
     const id = ((await handleOutcomes(as(cookie), d)).body as { beneficiaries: { records: { id: string; name: string }[] } }).beneficiaries.records.find((x) => x.name === "Erase Me")!.id;
     expect(JSON.stringify(await d.store.listChanges("mwf", 50))).toContain("Erase Me"); // logged when added
     expect((await post({ action: "ben-erase", id, confirm: "" })).status).toBe(400); // needs the ID typed back
-    const r = await post({ action: "ben-erase", id, confirm: id });
+    expect((await post({ action: "ben-erase", id, confirm: id })).status).toBe(400); // and the legal reason (DECISIONS 508)
+    const r = await post({ action: "ben-erase", id, confirm: id, reason: "Court order (invented)" });
     expect(r.status).toBe(200);
     expect(JSON.stringify((await handleOutcomes(as(cookie), d)).body)).not.toContain("Erase Me");
     expect(JSON.stringify(await d.store.listChanges("mwf", 50))).not.toContain("Erase Me"); // gone from the log too

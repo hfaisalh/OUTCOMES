@@ -54,6 +54,6 @@ describe("erasing a beneficiary", () => {
   });
   it("is only for the ben-erase request", () => {
     expect(applyErasure(reg(), enr(), alc(), { action: "ben-remove", id: "PRS-0001" })).toBeNull();
-    expect(applyErasure(reg(), enr(), alc(), { action: "ben-erase", id: "PRS-0002", confirm: "PRS-0002" })).toHaveProperty("name", "Bilal Raza");
+    expect(applyErasure(reg(), enr(), alc(), { action: "ben-erase", id: "PRS-0002", confirm: "PRS-0002", reason: "Court order (invented)" })).toHaveProperty("name", "Bilal Raza");
   });
 });

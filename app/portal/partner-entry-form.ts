@@ -8,10 +8,11 @@
  * UX: it is a modal dialog like the other windows (role="dialog", aria-modal, Close, Esc, Tab kept inside). Every field has a visible label (never a placeholder alone); required ones are marked; a hint under the fields that are easy to get wrong; the error is announced (role="alert") and focused; a date field for the date of birth; two columns, one on a phone, fields 44px for touch; Cancel is always there.
  */
 
+import { removeBlockHtml } from "../beneficiaries/remove-block";
 import { esc } from "./partner-outcomes";
 import { placeFieldHtml } from "../shared/place-picker";
 
-export interface EntryForm { id: string; values: Record<string, string>; error: string; similar: boolean; fresh?: boolean } // id is "" when adding. fresh: just opened, so the window eases in (and not again on a redraw)
+export interface EntryForm { id: string; values: Record<string, string>; error: string; similar: boolean; fresh?: boolean; removeRefused?: string } // removeRefused: why this partner cannot remove the record ("" or absent when it can) // id is "" when adding. fresh: just opened, so the window eases in (and not again on a redraw)
 
 const val = (f: EntryForm, k: string): string => f.values[k] ?? "";
 const field = (f: EntryForm, k: string, label: string, extra = "", hint = "", required = false): string =>
@@ -41,7 +42,8 @@ export function entryFormHtml(f: EntryForm, projects: { id: string; name: string
         ${placeFieldHtml("pe-area", val(f, "area"), val(f, "locationId"), "A village or district, not a full address.")}${field(f, "placeOfBirth", "Place of birth")}
       </div></details>
       ${f.similar ? `<label class="pe-same"><input type="checkbox" id="pe-different"> This is a different person, not the same. Save anyway.</label>` : ""}
-      <p class="muted pe-note">Contact details, health records and documents are not kept here. They stay with you and the organisation.</p>
+      ${f.id ? removeBlockHtml({ prefix: "pe", name: val(f, "name") || f.id, button: 'data-action="pt-ben-remove"', ...(f.removeRefused ? { refused: f.removeRefused } : {}) }) : ""}
+      <p class="muted pe-note">Tell the family at admission: this record is kept for legal reasons and cannot be deleted on request. Contact details, health records and documents are not kept here. They stay with you and the organisation.</p>
     </form>${tabs ? "</div>" : ""}
     ${tabs?.historyPanel ?? ""}
     <footer><span id="pe-error" class="pf-error" role="alert" tabindex="-1">${esc(f.error)}</span><button type="button" data-action="pt-form-cancel">Cancel</button><button type="button" class="primary" data-action="pt-form-save">${f.id ? "Save" : "Add beneficiary"}</button></footer>

@@ -223,6 +223,7 @@ export interface OutcomesReply {
   itemKinds?: Record<string, string>;
   kindFeatures?: Record<string, unknown>;
   warning?: string;
+  keptOpened?: import("../../modules/07-beneficiaries/kept").KeptRecord; // a removed record, given for one look after its opening was logged (DECISIONS 508)
   allocated?: number;
   removed?: number;
   kept?: number;

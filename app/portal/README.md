@@ -29,6 +29,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | partner-prices.ts | the "Price requests" card on the partner's own screen (DECISIONS 414): the lines MWF asked this partner to price, each with how many, how long and the... |
 | partner-profile-session.ts | what happens when a partner changes its profile (DECISIONS 281): Change opens the form from the current profile, Save sends it, a refusal keeps what was... |
 | partner-profile.ts | the partner's "Your profile" card and the pop-up form to change its own part of it (DECISIONS 281) |
+| partner-remove-session.ts | what happens when a partner removes a beneficiary it entered (DECISIONS 508): reading the reason, asking "are you sure", sending the request, and saying a... |
 | partner-session.ts | what happens when a partner presses Accept, Refuse, Send or Cancel on its own screen (DECISIONS 254): it sends the answer to the server, shows the server's... |
 | partner-state.ts | the one small state of the partner's screen (DECISIONS 254, 260, 271): which batches and gift details are open, the refusal and beneficiary forms, the CSV... |
 <!-- files:end -->

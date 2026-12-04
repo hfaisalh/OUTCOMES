@@ -82,6 +82,7 @@ describe("the Beneficiaries page, used like a person would", () => {
     expect(shell.innerHTML).toContain("Inactive");
 
     click({ bn: "open", id: "PRS-0001" }, "data-bn");
+    values["rg-rm-reason"] = "mistake"; // a reason is always given (DECISIONS 508)
     click({ bn: "remove" }, "data-bn"); await flush();
     expect(root.innerHTML).toContain("Khan family"); // in a household, so refused and still open
     click({ bn: "cancel" }, "data-bn");

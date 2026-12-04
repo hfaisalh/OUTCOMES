@@ -59,6 +59,7 @@ The screens are `app/beneficiaries/register-page.ts` (the table and filters), `a
 | enrolments.ts | enrolment (DECISIONS 167) |
 | erasure.ts | the two rules for a child's data on its own (DECISIONS 240): take a copy of everything OUTCOMES holds about one beneficiary, and erase it for good |
 | implementation.ts | builds the "implementation of gifts" view of the Beneficiaries list (DECISIONS 190) |
+| kept.ts | removing a beneficiary without losing them (DECISIONS 508) |
 | project-stats.ts | the figures of one project for the Projects list (DECISIONS 245): the people enrolled in it, its clusters, the capacity of its top clusters and how many are... |
 | sample-scenario.ts | the sample scenario (DECISIONS 329): on top of the sample world's gifts and the sample setup, it makes the records of a working organisation, dated back... |
 | sample-setup.ts |  |

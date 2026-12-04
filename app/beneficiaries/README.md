@@ -16,4 +16,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | outcome-window.ts | an outcome's own window (DECISIONS 498): what it is (benefit, type, project, who delivers it, where), how far it is funded, every gift that funds it with a... |
 | register-form.ts | the window that adds or changes one beneficiary (DECISIONS 163) |
 | register-page.ts | draws the Beneficiaries page, the register of people and households that receive what gifts deliver (DECISIONS 163), as the month by month view of the... |
+| remove-block.ts | the "Remove this record" block shared by the staff's beneficiary window and the partner's beneficiary form (DECISIONS 508): why it is being removed, a note,... |
+| removed-card.ts | the "Removed records" card at the foot of the Beneficiaries page (DECISIONS 508): the records taken out of the lists and kept |
+| removed-events.ts | the buttons of the "Removed records" card (DECISIONS 508): asking for the reason, opening a kept record (the server writes who and why on it and gives the... |
 <!-- files:end -->
