@@ -8,15 +8,17 @@
 
 import { switchHtml } from "../shared/switch";
 import { siteChip } from "../shared/site-chip";
-import { lineValue, sentPartsOf, type WorkOrder } from "../../modules/01c-crm-connector/work-orders";
+import { sentPartsOf, type WorkOrder } from "../../modules/01c-crm-connector/work-orders";
 import { shortDate } from "../shared/dates";
 import { SYM } from "../shared/symbols";
 import { countOfGift } from "../../modules/09-allocation/history";
 import { giftRows } from "../../modules/04b-commitments/gifts";
 import { creditLine, esc, workflowPicker, type View } from "../shared/pages";
-import { money, currencyOf } from "./gift-money";
+import { money } from "./gift-money";
 import { unitsVisual, paymentsTable } from "./gift-payments";
-import { carried, heldByRep, heldText, instalmentNote } from "./gift-data";
+import { carried, heldByRep, heldText } from "./gift-data";
+import { paidCell, paymentsHeading, valueCell } from "./gift-totals";
+import { info } from "../shared/info";
 import { INFINITY, giftIcon, SYMBOL } from "./gift-cells";
 import { giftAllocationKey, stageFor, stagePill, allocationContext } from "./gift-allocation";
 import { historyCount, timelineCard } from "../timeline/timeline-card";
@@ -32,13 +34,13 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
   const a = allocationContext(v)(g);
   const kindName = g.kind === "recurring" ? "Recurring gift" : g.kind === "unlinked" ? "Recurring payment the CRM did not link to a subscription" : g.kind === "excluded" ? "Excluded payment" : "One payment";
   const row = (label: string, value: string, wide = false) => value === "" ? "" : `<div class="f${wide ? " w" : ""}"><span>${label}</span><div>${value}</div></div>`;
-  const progress = g.kind === "recurring" || g.kind === "unlinked" ? `${g.paid} of ${g.planned ?? INFINITY}${instalmentNote(g)}${g.planned ? `<div class="bar"><span style="width:${Math.min(100, Math.round((g.paid / g.planned) * 100))}%"></span></div>` : ""}` : g.periodCount > 0 ? `covers ${g.periodCount} month${g.periodCount === 1 ? "" : "s"}` : "";
+  const progress = paidCell(g, INFINITY); // one total for the whole plan, with where the payments came from behind the info button (DECISIONS 484)
   // Rule (DECISIONS 184): Allocated to is the beneficiary or outcome. The partner it was assigned to has its own line, Assigned to.
   const allocation = a.state === "allocated" ? `${esc(a.who)}${a.ref ? ` <b>${esc(a.ref)}</b>` : ""}${a.allocRef || a.parts !== null ? `<div class="muted">${a.allocRef ? `Allocation ${esc(a.allocRef)}` : ""}${a.allocRef && a.parts !== null ? " \u00B7 " : ""}${a.parts !== null ? `${a.parts} part${a.parts === 1 ? "" : "s"}` : ""}</div>` : ""}` : a.state === "manual" ? `<span class="pill review">Allocate manually</span><div class="muted">${esc(a.why)}</div>` : a.state === "waiting" ? `<span class="pill review">Waiting for allocation</span>${a.why ? `<div class="muted">${esc(a.why)}</div>` : ""}` : a.why ? `<span class="muted">${esc(a.why)}</span>` : "";
   const status = [
     g.kind === "excluded" ? "" : g.unrouted ? `<span class="pill unrouted">Unrouted</span>` : `<span class="pill ready">Ready</span>`,
     g.inReview ? `<span class="pill review">Review</span>` : "",
-    ...g.notes.map((n) => n.resolved ? `<span class="pill done" title="${esc(`Resolved. ${n.title ?? (g.checked ? "Checked by a person." : "")}`)}">\u2713 <s>${esc(n.text)}</s></span>` : `<span class="pill review"${n.title ? ` title="${esc(n.title)}"` : ""}>${esc(n.text)}</span>`),
+    ...g.notes.map((n) => n.resolved ? `<span class="pill done" title="${esc(`Resolved. ${n.title ?? (g.checked ? "Checked by a person." : "")}`)}">\u2713 <s>${esc(n.text)}</s></span>` : `<span class="pill review">${esc(n.text)}</span>${info(esc(n.title ?? ""), n.text)}`),
   ].filter((x) => x !== "").join(" ");
   // The log of what was resolved and what a person changed manually opens in its own small window, so it does not take room here (DECISIONS 89).
   const logItems = [...g.adjustments.map((t) => `<li><span class="gi manual">${SYMBOL.ok}</span> ${esc(t)}</li>`), ...g.notes.filter((n) => n.resolved).map((n) => `<li><span class="gi good">${SYMBOL.ok}</span> <s>${esc(n.text)}</s> resolved${n.title ? `<div class="muted">${esc(n.title)}</div>` : ""}</li>`)];
@@ -68,6 +70,11 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
     ? `<select id="gp-select" aria-label="Units of each payment">${partOptions.map((n) => `<option value="${n}"${n === g.parts ? " selected" : ""}>${n} unit${n === 1 ? "" : "s"}</option>`).join("")}</select>
         <button class="iconact ok" data-parts-save="1" data-keys="${esc(realKeys)}" title="Save the units" aria-label="Save the units"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>${fixed ? `<button class="iconact" data-parts-set="${esc(firstReal.key)}" data-keys="${esc(realKeys)}" data-n="0" title="Reset: go back to what the price or the CRM says" aria-label="Reset the parts"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button>` : ""}`
     : "";
+  // Rule (DECISIONS 86, 485): a gift that needs a look says why, and what to do, at the top of its window, with the way to say it has been checked.
+  const openNotes = g.notes.filter((n) => !n.resolved);
+  const lookBox = g.needsLook && openNotes.length && firstReal ? `<div class="suggest-box gw-look"><b>Needs a look: ${openNotes.length === 1 ? "one thing" : `${openNotes.length} things`} to check</b>
+      <ul class="gw-looklist">${openNotes.map((n) => `<li><b>${esc(n.text)}.</b> ${esc(n.title ?? "")}</li>`).join("")}</ul>
+      <div class="actions"><button data-looked="${esc(firstReal.key)}" data-text="${esc(g.lookSignature)}">I have checked, it is right</button><span class="muted">It stays marked as checked until something new turns up.</span></div></div>` : "";
   const markManual = g.manual === "" && firstReal && g.kind !== "excluded" ? `<button data-manual-set="${esc(firstReal.key)}" data-keys="${esc(realKeys)}" data-on="1" title="Take this gift out of automatic allocation. It shows the hand symbol and goes to the Manual tab, and a person allocates it. Press Back to automatic to undo.">Allocate manually</button>` : "";
   const partFix = g.partFixes.map((x) => `<div class="suggest-box"><b>The quantity looks wrong.</b> ${esc(x.reason)} unit${x.parts === 1 ? "" : "s"}.
       <div class="actions"><button class="primary" data-parts-set="${esc(x.key)}" data-n="${x.parts}">Yes, count it as ${x.parts} unit${x.parts === 1 ? "" : "s"}</button><button data-parts-set="${esc(x.key)}" data-n="${x.sent}">No, ${x.sent} is right</button></div></div>`).join("");
@@ -80,9 +87,9 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
   return `<div class="pf-overlay" data-gift-close="overlay"><div class="pf-box" role="dialog" aria-modal="true" aria-label="Gift details">
     <header role="none" class="gw-head"><div><h2>${esc(g.supporterName)} <span class="muted">${esc(g.supporterId)}</span></h2><div class="gw-sub">${giftIcon(v, g)} ${esc(g.itemName)}${g.parts > 1 ? ` <span class="muted">\u00D7${g.parts}</span>` : ""} <span class="muted">${esc(kindName)}</span></div></div><span class="gw-acts">${(() => { const pk = giftAllocationKey(g); if (pk === "" || g.kind === "excluded") return ""; const on = (v.priorityGifts ?? []).includes(pk); return switchHtml({ label: "Priority", on, attrs: `data-gift-priority="${esc(pk)}"`, hint: "On: this gift is assigned and allocated before the others" }); })()}<button data-gift-close="x" aria-label="Close">Close</button></span></header>
     ${tabs}
-    <div class="pf-body compact gw" ${winPanel("gift", "details", tab)}>${stageTracker(stageFor(v, g, a))}${giftBenefitHtml(v.workOrders, firstReal?.key ?? "")}${manualBox}${catchUp}${partFix}
+    <div class="pf-body compact gw" ${winPanel("gift", "details", tab)}>${stageTracker(stageFor(v, g, a))}${giftBenefitHtml(v.workOrders, firstReal?.key ?? "")}${lookBox}${manualBox}${catchUp}${partFix}
       <div class="fgrid gw-hero">
-        ${row("Value (reference)", money(g.payments.reduce((t, w) => t + (Number.isFinite(lineValue(w)) ? lineValue(w) : 0), 0), currencyOf(g)))}
+        ${row("Value (reference)", valueCell(g))}
         ${row("Paid", progress)}
         ${row("Dates", `${esc(shortDate(g.firstPaid))}${g.lastPaid && g.lastPaid !== g.firstPaid ? ` \u2192 ${esc(shortDate(g.lastPaid))}` : ""}${g.nextDue ? `<div class="muted">next due ${esc(shortDate(g.nextDue))}</div>` : ""}`)}
         ${row("Plan status", g.planStatus ? `<span class="pill ${g.planStatus === "active" ? "ready" : "review"}">${esc(g.planStatus)}</span>` : "")}
@@ -110,16 +117,16 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
         ${row("Recurring ID", g.kind === "recurring" ? `<b>${esc(g.key)}</b>` : "")}
         ${row("Project chosen", esc(g.projectName))}
         ${row("Site", first?.site ? `${siteChip(first.site, first.currency)} <span class="muted">${esc(first.currency ?? "")}</span>` : "")}
-        ${row("Old site", carried(g) ? `<span class="gi warn" aria-hidden="true">${SYM.legacy}</span> <span class="muted">Carried over from the old website. Check that the item and project the migration chose are right, and exclude the gift if they are not.</span>` : "")}
-        ${row("Special request", g.payments.some((w) => w.byHand === true) ? `<span class="pill review">By hand</span> <span class="muted">Staff marked this gift in the CRM as needing a feedback report, although its item does not ask for one. Choose its benefit with Benefit for this gift.</span>` : "")}
-        ${row("Money", heldByRep(g) ? `<span class="gi rec" aria-hidden="true">${SYM.heldByRep}</span> <span class="muted">${esc(heldText(g))}</span>` : "")}
+        ${row("Old site", carried(g) ? `<span class="gi warn" aria-hidden="true">${SYM.legacy}</span> Carried over from the old website${info("Check that the item and project the migration chose are right, and exclude the gift if they are not.", "a gift carried over")}` : "")}
+        ${row("Special request", g.payments.some((w) => w.byHand === true) ? `<span class="pill review">By hand</span>${info("Staff marked this gift in the CRM as needing a feedback report, although its item does not ask for one. Choose its benefit with Benefit for this gift.", "a special request")}` : "")}
+        ${row("Money", heldByRep(g) ? `<span class="gi rec" aria-hidden="true">${SYM.heldByRep}</span> Held by ${esc(g.payments.find((w) => w.heldByRep === true)?.repName || "a rep")}${info(esc(heldText(g)), "money held by a rep")}` : "")}
         ${row("Cause", esc(first?.cause ?? ""))}
         ${row("Tribute", esc(first?.tribute ?? ""))}
         ${row("Parts per instalment", partsControl ? `<span class="partsrow">${partsControl}</span>${fixed ? `<div class="muted">Set manually. The CRM says ${esc(String(g.payments.find((w) => w.legacyUpload !== true) ? sentPartsOf(g.payments.find((w) => w.legacyUpload !== true) as WorkOrder) : g.parts))}.</div>` : ""}` : "")}
         </div></section>
         </div>
       </div>
-      <section><h3>Payments (${g.payments.length})</h3>${paymentsTable(g, v)}</section>
+      <section>${paymentsHeading(g)}${paymentsTable(g, v)}</section>
     </div>
     ${historyPanel}</div>${logWin}</div>`;
 }

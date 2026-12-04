@@ -524,29 +524,33 @@ describe("giftsPage", () => {
     expect(giftDetailHtml(view({ workOrders: orders }), "SN")).not.toContain("Carried over from the old");
   });
 
-  it("explains why the top says 5 of ∞ while the payments say instalment 19: the plan began before our data (DECISIONS 268)", () => {
+  it("shows one total for a plan that began before our data, with the explanation behind the info button (DECISIONS 268, 484)", () => {
     const orders = [15, 16, 17, 18, 19].map((n) => sub(n % 9 + 1, { key: `c${n}`, subscriptionId: "SC", instalmentNumber: String(n), instalmentCount: "", carriedOver: true }));
     const carried = giftDetailHtml(view({ workOrders: orders }), "SC");
-    expect(carried).toContain("5 of");
-    expect(carried).toContain('<div class="muted instnote">Latest is instalment 19: 14 earlier instalments paid on the old site, not counted here.</div>');
+    expect(carried).toContain('19 <span class="gt-unit">payments</span>'); // 5 held and 14 earlier by the CRM's own number: one figure
+    expect(carried).toContain("<b>14</b> earlier payments were made on the old website");
+    expect(carried).toContain("Payments held here (5)");
+    expect(carried).toContain("19 in all");
     const notCarried = giftDetailHtml(view({ workOrders: orders.map(({ carriedOver: _c, ...w }) => w as WorkOrder) }), "SC");
-    expect(notCarried).toContain("Latest is instalment 19: the earlier instalments are not in our data.");
+    expect(notCarried).toContain("<b>14</b> earlier payments are not in our data");
     const whole = [1, 2, 3].map((n) => sub(n, { key: `w${n}`, subscriptionId: "SW", instalmentNumber: String(n) }));
-    expect(giftDetailHtml(view({ workOrders: whole }), "SW")).not.toContain("instnote"); // from instalment 1: nothing to explain
+    const plain = giftDetailHtml(view({ workOrders: whole }), "SW");
+    expect(plain).toContain("<h3>Payments (3)</h3>"); // from instalment 1: nothing to explain
+    expect(plain).not.toContain("earlier");
   });
 
-  it("tells how many payments the old site holds for a carried-over plan, whether the numbers add up, and says plainly when a match is not safe (DECISIONS 269)", () => {
-    const prior = { match: "found" as const, count: 14, first: "2025-06-22", last: "2026-07-24", total: 490, opening: false };
+  it("adds the payments found on the old site into the one total, and says plainly when a match is not safe (DECISIONS 269, 484)", () => {
+    const prior = { match: "found" as const, count: 14, first: "2025-06-22", last: "2025-07-24", total: 490, opening: false };
     const held = [15, 16, 17, 18, 19].map((n) => sub(n % 9 + 1, { key: `p${n}`, subscriptionId: "SP", instalmentNumber: String(n), instalmentCount: "", carriedOver: true, prior }));
     const adds = giftDetailHtml(view({ workOrders: held }), "SP");
-    expect(adds).toContain("Latest is instalment 19: 14 earlier payments found on the old site (22/06/25 to 24/07/26, ");
-    expect(adds).not.toContain("counts differ"); // 5 held + 14 found = 19: nothing more to say
-    const opening = held.map((w) => ({ ...w, prior: { ...prior, count: 15, opening: true } }));
-    expect(giftDetailHtml(view({ workOrders: opening }), "SP")).toContain("It includes the order the plan started from, which the CRM does not number.");
+    expect(adds).toContain('19 <span class="gt-unit">payments</span>'); // 5 held + 14 found
+    expect(adds).toContain("<b>14</b> paid on the old website (22/06/25 to 24/07/25)");
+    expect(adds).toContain("since 22/06/25");
+    expect(adds).not.toContain("The CRM numbers the latest payment"); // the CRM's 19 agrees, so nothing more to say
     const off = held.map((w) => ({ ...w, prior: { ...prior, count: 17 } }));
-    expect(giftDetailHtml(view({ workOrders: off }), "SP")).toContain("The CRM numbers the latest instalment 19, so the counts differ by 3.");
+    expect(giftDetailHtml(view({ workOrders: off }), "SP")).toContain("The CRM numbers the latest payment 19. It keeps its own count, which is not used for this total.");
     const ambiguous = held.map((w) => ({ ...w, prior: { match: "ambiguous" as const, count: 0, first: "", last: "", total: 0, opening: false } }));
-    expect(giftDetailHtml(view({ workOrders: ambiguous }), "SP")).toContain("this donor has another plan of the same amount, so they are not matched.");
+    expect(giftDetailHtml(view({ workOrders: ambiguous }), "SP")).toContain("this donor has another plan of the same amount, so they are not matched or counted.");
   });
 
   it("no longer warns Starts at N when the old site's payments were found, since that is the explanation (DECISIONS 269)", () => {

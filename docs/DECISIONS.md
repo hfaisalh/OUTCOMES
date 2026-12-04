@@ -2176,3 +2176,22 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Not asked: a platform administrator (they have the console), and a person with one organisation.
 - Still to do from ID2: the add forms and the invitation words for a person who already uses OUTCOMES; a partner's or funder's own administrator adding a known person.
 - Code: `app/session/org-chooser.ts` (and its test), `app/session/boot.ts`, `app/theme.css` (`.oc-*`).
+
+484. (04/12/26) A recurring gift shows one total, whatever systems its payments came through.
+- Why: Faisal opened a gift whose window said "11 of ∞" at the top, "Missing instalment 5, 6, 7 ... 28" in the middle, and listed 11 payments numbered 1 to 8 and then 27, with one sentence about 27 earlier payments on the old site. Three different stories for one gift. "The user does not realise old or new. To them this is it."
+- What was wrong underneath: the plan's payments came through three systems. Salesforce numbered its own 1 to 8. The CRM numbered its own 27, 28, 29. The old website held 27 more. The newest CRM payment had joined the plan without keeping the CRM's own plan ID, so its number 29 was compared with Salesforce's 1 to 4, and 24 instalments were called missing that never were.
+- Rule: a missing instalment is only looked for inside one system's own numbering (as decision 397 did for joined plans). A payment that came through Salesforce is a run of its own. A payment that joins an earlier plan at a later pick-up keeps the CRM's own plan ID, as the first joined payments do.
+- Rule: the top of the gift window shows the whole plan: every payment, counted once. Payments held here, plus the ones found on the old website, less any payment that is in both (one held here and dated on or before the old site's last payment is the same payment). The start date is the first payment anywhere.
+- Rule: where nothing was found on the old site but the CRM's number starts above 1, the CRM's number stands in for the earlier payments, and the note says so.
+- Rule: the Value follows the same total. It is still for reference only.
+- The CRM's own instalment number is never added to ours. It is reported in the note when it differs.
+- The payments list is headed "Payments held here (11) and 26 earlier, 37 in all", so the list and the total are seen to agree. Where payments came through more than one system, each is numbered in the whole plan (27, 28 ... 37), with its own system's number on the pointer.
+- "Missing instalments 5 to 28" is said as a range, never as a list of every number.
+- Code: `modules/04b-commitments/plan-totals.ts`, `commitments.ts`, `continuation.ts` (`keepJoined`), `gifts.ts`; `app/gifts/gift-totals.ts`, `gift-detail.ts`, `gift-payments.ts`.
+
+485. (04/12/26) A long explanation goes behind an info button. A gift that needs a look says why.
+- Why: explanations written out in full made windows thick ("Carried over from the old website. Check that the item and project..."), and a pointer tip cannot be used on a phone.
+- Rule: the fact stays on the screen in a few words. Its explanation is behind a small "i" button that opens on a press (phone), on hover (mouse) and on focus (keyboard), stays inside the screen, and closes on Escape, a press elsewhere or a scroll. One is open at a time.
+- Used first in the gift window: the totals, Old site, Special request, Money held by a rep, and each "needs a look" note. Other screens take it as they are reviewed.
+- A gift that needs a look has a box at the top of its window: each thing to check, what it means and what to do, and a button "I have checked, it is right" (the check of decision 86, whose button had been lost). Every note now has its explanation.
+- Code: `app/shared/info.ts`, `app/theme.css` (`.info-*`), `app/gifts/gift-detail.ts`.

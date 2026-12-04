@@ -15,6 +15,7 @@ import { allocationShape, unitsForCommitment } from "../../modules/02-project-ru
 import { esc, workflowPicker, type View } from "../shared/pages";
 import { num, money } from "./gift-money";
 import { countText, SYMBOL } from "./gift-cells";
+import { runningNumbers } from "./gift-totals";
 
 // Units, from the framework's rule for how an instalment counts (DECISIONS 52, 58). No rule set, no guess.
 function unitsCell(g: GiftRow, v: View): string {
@@ -106,13 +107,14 @@ const ICON_X = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="
 const ICON_ARCHIVE = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v9.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg>`;
 export function paymentsTable(g: GiftRow, v: View): string {
   const reviewKeys = new Set(v.review.map((r) => r.key));
+  const running = runningNumbers(g); // Rule (DECISIONS 484): where payments came through more than one system, each is numbered in the whole plan
   const row = (w: WorkOrder): string => {
     const state = w.status === "excluded" ? `<span class="gi off" title="Excluded${w.exclusion ? `: ${esc(w.exclusion.reason)}` : ""}">${SYMBOL.excluded}</span>`
       : w.status === "unrouted" ? `<span class="gi warn" title="Unrouted: choose its workflow">${SYMBOL.unrouted}</span>`
       : `<span class="dotok" role="img" title="Ready" aria-label="Ready"></span>`;
     const hand = w.legacyUpload ? "" : w.partsFixed !== undefined ? `<span class="gi manual" title="Units set manually. The CRM says ${sentPartsOf(w)}.">${SYMBOL.manual}</span>` : w.partsManual !== undefined ? `<span class="gi manual" title="${esc(w.partsManual)}">${SYMBOL.manual}</span>` : "";
     const legacy = w.legacyUpload ? `<span class="legacyico" title="Uploaded from the old system. This date is the day it was loaded, not the day it was paid.">${ICON_ARCHIVE}</span>` : "";
-    const inst = w.instalmentNumber === "" ? `<span class="muted">one-off${periodsOf(w) > 1 ? ` \u00B7 ${periodsOf(w)} months` : ""}</span>` : `${esc(w.instalmentNumber)} of ${countText(w.instalmentCount)}`;
+    const inst = w.instalmentNumber === "" ? `<span class="muted">one-off${periodsOf(w) > 1 ? ` \u00B7 ${periodsOf(w)} months` : ""}</span>` : (running.has(w.key) ? `<span title="Payment ${running.get(w.key)} of the whole plan. Its own system numbers it ${esc(w.instalmentNumber)}.">${running.get(w.key)} <span class="muted">of ${countText(w.instalmentCount)}</span></span>` : `${esc(w.instalmentNumber)} of ${countText(w.instalmentCount)}`);
     const catchUp = w.covers && w.covers > 1 ? ` <span class="pill blue" title="One payment that pays for ${w.covers} months. The months it fills are blue in the circles.">\u00D7${w.covers} months</span>` : "";
     // Each button has its own narrow column, so they line up row after row (DECISIONS 123).
     const restorable = w.status === "excluded";
@@ -129,5 +131,5 @@ export function paymentsTable(g: GiftRow, v: View): string {
       <td class="actcol"><div class="actbox">${monthsCell}</div></td>
       <td class="actcol"><div class="actbox">${lastCell}</div></td></tr>`;
   };
-  return `<div class="paywrap"><table class="subtable"><thead><tr><th class="c"><span class="sr-only">Symbol</span></th><th>Reference</th><th>Paid</th><th>Instalment</th><th class="num">Units</th><th class="num">Value</th><th class="actcol"><span class="sr-only">Actions</span></th><th class="actcol"><span class="sr-only">Actions</span></th></tr></thead><tbody>${g.payments.map(row).join("")}</tbody></table></div>`;
+  return `<div class="paywrap"><table class="subtable"><thead><tr><th class="c"><span class="sr-only">Symbol</span></th><th>Reference</th><th>Paid</th><th>Payment</th><th class="num">Units</th><th class="num">Value</th><th class="actcol"><span class="sr-only">Actions</span></th><th class="actcol"><span class="sr-only">Actions</span></th></tr></thead><tbody>${g.payments.map(row).join("")}</tbody></table></div>`;
 }

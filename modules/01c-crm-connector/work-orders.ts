@@ -194,7 +194,7 @@ export function planWorkOrders(feed: FeedLine[], existing: WorkOrder[], options:
         ...(line.customAmount ? { customAmount: true as const } : {}),
         ...(line.legacyUpload ? { legacyUpload: true as const } : {}),
         ...(line.orderNo ? { orderNo: line.orderNo } : {}),
-        ...(line.source ? { source: line.source } : {}),
+        ...(line.source ? { source: line.source } : {}), ...(line.crmSubscriptionId ? { crmSubscriptionId: line.crmSubscriptionId } : {}), // the CRM's own plan ID of a joined plan (DECISIONS 484)
         intention: line.intention,
         subscriptionId: line.subscriptionId,
         instalmentNumber: line.instalmentNumber,

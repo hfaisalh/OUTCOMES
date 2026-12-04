@@ -70,9 +70,11 @@ export function holdPlans(orders: WorkOrder[], today: string, rules?: SavedPayRu
 export const awaitingPlans = (orders: WorkOrder[], today: string, rules?: SavedPayRules): Set<string> => new Set(openContinuations(orders, today, rules).map((c) => `sub:${c.newSub}`));
 
 // Later imports carry the CRM's own plan ID. A joined plan is read as the old one.
-export function keepJoined<T extends { subscriptionId: string }>(lines: T[], saved: WorkOrder[]): T[] {
+// Rule (DECISIONS 484): the payment keeps the CRM's own plan ID beside the plan it was joined to, as the first joined payments do. Without it the
+// payment's number was compared with another plan's numbering, and instalments were called missing that never were.
+export function keepJoined<T extends { subscriptionId: string; crmSubscriptionId?: string }>(lines: T[], saved: WorkOrder[]): T[] {
   const joined = new Map(saved.filter((w) => (w.crmSubscriptionId ?? "") !== "").map((w) => [w.crmSubscriptionId as string, w.subscriptionId]));
-  return joined.size === 0 ? lines : lines.map((l) => (joined.has(l.subscriptionId) ? { ...l, subscriptionId: joined.get(l.subscriptionId) as string } : l));
+  return joined.size === 0 ? lines : lines.map((l) => (joined.has(l.subscriptionId) ? { ...l, subscriptionId: joined.get(l.subscriptionId) as string, crmSubscriptionId: l.crmSubscriptionId || l.subscriptionId } : l));
 }
 
 // A person's answer. Returns only the work orders that changed.

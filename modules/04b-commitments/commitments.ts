@@ -108,7 +108,9 @@ export function buildCommitments(workOrders: WorkOrder[]): CommitmentsView {
     const numbers = sorted.map(numberOf).filter(real1).sort((a, b) => a - b);
     // Rule (DECISIONS 397): a plan carried on under a new number numbers its payments its own way, so a gap is looked for within each number's own run, never between two.
     const runs = new Map<string, number[]>();
-    for (const w of sorted) if (real1(numberOf(w))) runs.set(w.crmSubscriptionId ?? "", [...(runs.get(w.crmSubscriptionId ?? "") ?? []), numberOf(w)]);
+    // Rule (DECISIONS 484): payments that came through another system (Salesforce) are numbered by that system, so they are a run of their own too.
+    const runOf = (w: WorkOrder): string => `${w.source ?? ""}|${w.crmSubscriptionId ?? ""}`;
+    for (const w of sorted) if (real1(numberOf(w))) runs.set(runOf(w), [...(runs.get(runOf(w)) ?? []), numberOf(w)]);
     const gaps: number[] = [];
     for (const run of runs.values()) {
       const have = new Set(run);

@@ -15,6 +15,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | gift-detail.ts | the window for one gift (DECISIONS 78): everything the list leaves out, the plan, the units, the dates, the payments and the notes |
 | gift-money.ts | how a gift's money is shown (DECISIONS 95, 96, 270): whole amounts have no decimals, others keep two, each with its currency symbol, and the value of the... |
 | gift-payments.ts | the plan and payments parts of a gift row: the units from the framework's rule for how an instalment counts (DECISIONS 52, 58), the units picture, the... |
+| gift-totals.ts | the Paid and Value figures at the top of a gift's window, as one truth (DECISIONS 484): every payment the plan has made, wherever it came from, with where... |
 | gifts-page.ts | draws the Gifts page (DECISIONS 77): one list, one row for each gift |
 | history-window.ts | the allocation history windows (DECISIONS 186), small pop-ups so the history does not crowd the gift window or a cluster |
 | stage-tracker.ts | shows where a gift is in its journey as a line of steps: done, now and still to come (DECISIONS 404) |

@@ -80,6 +80,7 @@ export interface FeedLine {
   intention: string;
   subscriptionId: string; // "" for a one-off
   instalmentNumber: string; // "" for a one-off
+  crmSubscriptionId?: string; // set by the pick-up when this plan was joined to an earlier one: the plan ID the CRM itself gave (DECISIONS 383, 484)
   prior: PriorPayments | null; // what a carried-over plan already paid before it reached this system, as the adapter found it. null when nothing was found or no history was loaded (DECISIONS 269)
   carriedOver: boolean; // the plan was carried over from the old website (DECISIONS 264)
   byHand?: boolean; // staff marked this one gift for a feedback report, although its item does not ask for one (DECISIONS 380, 476)

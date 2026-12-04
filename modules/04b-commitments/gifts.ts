@@ -17,6 +17,7 @@ import type { WorkOrder } from "../01c-crm-connector/work-orders.js";
 import { partsOf, sentPartsOf } from "../01c-crm-connector/work-orders.js";
 import { suggestCatchUps, suggestPartFixes, type CatchUp, type PartFix } from "./catch-up.js";
 import { buildCommitments, needsLook, ONCE_PREFIX, type Commitment, type Suggestion } from "./commitments.js";
+import { ranges } from "./plan-totals.js";
 
 export type GiftKind = "recurring" | "one_off" | "unlinked" | "excluded";
 
@@ -58,11 +59,11 @@ const byDate = (a: WorkOrder, b: WorkOrder) => Number(a.legacyUpload === true) -
 
 const notesOf = (c: Commitment, catchUpFixedParts: boolean): GiftRow["notes"] =>
   ([
-    c.gaps.length ? { text: `Missing instalment ${c.gaps.join(", ")}` } : null,
+    c.gaps.length ? { text: `Missing instalment${c.gaps.length === 1 ? "" : "s"} ${ranges(c.gaps)}`, title: `${c.gaps.length} instalment number${c.gaps.length === 1 ? " is" : "s are"} not in our data, between ones that are. Either the payment was missed, or it was not sent to OUTCOMES. Check the plan in the CRM.` } : null,
     c.legacyOpening && c.prior?.match !== "found" ? { text: "Legacy opening", title: "The first record was loaded from the old website. Instalments paid there are not in our data and are not counted." } : null,
     c.startsLate && !c.legacyOpening && c.prior?.match !== "found" ? { text: `Starts at ${c.numbers[0]}`, title: "Earlier instalments are not in our data." } : null,
-    c.partsVary ? { text: "Parts differ between instalments" } : catchUpFixedParts ? { text: "Parts differ between instalments", title: "Resolved: a payment was marked as covering more than one instalment.", resolved: true } : null,
-    c.conflict ? { text: "Lines disagree on supporter or item" } : null,
+    c.partsVary ? { text: "Parts differ between instalments", title: "The payments of this plan are not all for the same number of units. Either one payment covers several months, or the donor changed the amount. Look at the Units column under Payments, and answer the question shown above it if there is one." } : catchUpFixedParts ? { text: "Parts differ between instalments", title: "Resolved: a payment was marked as covering more than one instalment.", resolved: true } : null,
+    c.conflict ? { text: "Lines disagree on supporter or item", title: "The payments of this one plan do not all name the same donor or the same item. Check the plan in the CRM: it may have been moved to another donor, or its item changed part way." } : null,
   ] as (GiftRow["notes"][number] | null)[]).filter((x): x is GiftRow["notes"][number] => x !== null);
 
 /**
