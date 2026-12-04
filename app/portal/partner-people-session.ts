@@ -10,6 +10,7 @@ import type { PartnerSlice } from "../../modules/13-partner-portal/scope";
 import { partnerAnswer } from "../shared/api";
 import { state } from "../state";
 import { partnerUi } from "./partner-state";
+import { askSure } from "../shared/ask";
 
 export const pnuUi = { adding: false, resetFor: "" };
 const field = (id: string): string => ((document.getElementById(id) as HTMLInputElement | null)?.value ?? "").trim();
@@ -40,7 +41,7 @@ page?.addEventListener("click", (e) => {
   if (a === "pnu-reset-open") { pnuUi.resetFor = email; return redraw(); }
   if (a === "pnu-reset-cancel") { pnuUi.resetFor = ""; return redraw(); }
   if (a === "pnu-reset") return void send({ action: "pnu-reset", email, password: field("pnu-temp") });
-  if (a === "pnu-remove" && window.confirm(`Delete ${email}? They will no longer be able to sign in.`)) return void send({ action: "pnu-remove", email });
+  if (a === "pnu-remove") return void askSure(`Delete ${email}? They will no longer be able to sign in.`, "Delete this person").then((yes) => { if (yes) void send({ action: "pnu-remove", email }); });
 });
 page?.addEventListener("change", (e) => {
   const t = e.target as HTMLSelectElement;

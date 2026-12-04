@@ -10,6 +10,7 @@ import { funderAnswer } from "../shared/api";
 import { draw } from "../draw/draw";
 import { state } from "../state";
 import { funderUi } from "./funder-ui";
+import { askSure } from "../shared/ask";
 
 const field = (id: string): string => ((document.getElementById(id) as HTMLInputElement | null)?.value ?? "").trim();
 
@@ -41,7 +42,7 @@ export function installFunderEvents(): void {
     if (a === "fnu-reset-open") { funderUi.resetFor = email; return draw(); }
     if (a === "fnu-reset-cancel") { funderUi.resetFor = ""; return draw(); }
     if (a === "fnu-reset") return void send({ action: "fnu-reset", email, password: field("fnu-temp") });
-    if (a === "fnu-remove") { if (window.confirm(`Remove ${email}? They will no longer be able to sign in.`)) return void send({ action: "fnu-remove", email }); }
+    if (a === "fnu-remove") return void askSure(`Remove ${email}? They will no longer be able to sign in.`, "Remove this person").then((yes) => { if (yes) void send({ action: "fnu-remove", email }); });
   });
   document.addEventListener("change", (e) => {
     const t = e.target as HTMLSelectElement;

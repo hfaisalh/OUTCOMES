@@ -12,6 +12,7 @@ import { reloadLive } from "../session/live";
 import { lastError, outcomeChange } from "../outcomes/outcome-change";
 import { draw } from "../draw/draw";
 import { renderPartnerWindow } from "../windows/partner-window-view";
+import { askSure } from "../shared/ask";
 
 export function installAgreementEvents(): void {
   // Agreements (DECISIONS 343): the buttons of the partner window's Agreements tab. What was typed is kept when the server refuses it.
@@ -61,9 +62,10 @@ export function installSampleEvents(): void {
     const which = b.dataset.sample ?? "";
     const action = which === "remove" ? "sample-remove" : which === "scenario" ? "sample-scenario-load" : which === "scenario-remove" ? "sample-scenario-remove" : "sample-load";
     // Rule (DECISIONS 416): in a sandbox, removing the sample deletes the sample gifts too, so it is confirmed first. Real records are never touched. The demo deletes no gift, so it does not ask.
-    if (which === "remove" && state.live() && !window.confirm("Remove all the sample data: the sample partners, children, funders and proposals, and the sample gifts with everything done to them? Your own records stay. Load sample setup brings a fresh set.")) return;
     // The scenario changes the saved workflows too, and loading the setup can add gifts and workflows (DECISIONS 374), so a live organisation reads everything again afterwards.
     // Rule: reading again clears the message, so it is put back: the person should still see what happened.
-    void outcomeChange({ action }).then(() => { const said = state.message; return (which.startsWith("scenario") || which === "load" || which === "remove") && state.live() ? reloadLive().then(() => { state.message = said; draw(); }) : undefined; });
+    const go = (): void => void outcomeChange({ action }).then(() => { const said = state.message; return (which.startsWith("scenario") || which === "load" || which === "remove") && state.live() ? reloadLive().then(() => { state.message = said; draw(); }) : undefined; });
+    if (which === "remove" && state.live()) return void askSure("Remove all the sample data: the sample partners, children, funders and proposals, and the sample gifts with everything done to them? Your own records stay. Load sample setup brings a fresh set.", "Remove the sample data").then((yes) => { if (yes) go(); });
+    go();
   });
 }

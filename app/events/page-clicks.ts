@@ -29,6 +29,7 @@ import { fitFlow, draw } from "../draw/draw";
 import { NEXT } from "./next";
 import { projectClicks } from "./project-clicks";
 import { setupClicks } from "./setup-clicks";
+import { askSure } from "../shared/ask";
 
 export interface PageClickDeps { applyExclusion: (keys: string[], restoring: boolean, reason: string) => unknown }
 
@@ -66,10 +67,10 @@ function listClicks(target: HTMLElement, deps: PageClickDeps): unknown {
   const all = target.closest("[data-cont-all]") as HTMLElement | null;
   if (all) {
     const pairs = JSON.parse(all.dataset.contAll ?? "[]") as [string, string][];
-    if (!window.confirm(`Answer Yes to these ${pairs.length} questions? Each new plan carries on the earlier one.`)) return;
+    void askSure(`Answer Yes to these ${pairs.length} questions? Each new plan carries on the earlier one.`, `Yes to all ${pairs.length}`, false).then((yes) => { if (!yes) return;
     void outcomeChange({ action: "plan-continuation-many", pairs })
       .then(() => { const said = state.message; return state.live() ? reloadLive().then(() => { state.message = said; }) : undefined; })
-      .then(draw);
+      .then(draw); });
     return;
   }
   // Needs attention: mark an entry reviewed or reopen it. Saved on the server.

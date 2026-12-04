@@ -11,6 +11,7 @@ import { reloadLive } from "../session/live";
 import { sfGifts } from "../session/salesforce";
 import { state } from "../state";
 import { changeWithUndo } from "./undoable";
+import { askSure } from "../shared/ask";
 
 const answer = (pairs: string[][], how: string): Promise<void> =>
   changeWithUndo({
@@ -33,6 +34,6 @@ export function installDonorEvents(): void {
     if (!all) return;
     // The pairs are the ones on the button, so nothing that appears later is answered.
     const pairs = JSON.parse(all.dataset.donorAll ?? "[]") as string[][];
-    if (window.confirm(`Join these ${pairs.length} donors? Their Salesforce gifts move to the CRM donor. You can undo each one.`)) void answer(pairs, "same");
+    void askSure(`Join these ${pairs.length} donors? Their Salesforce gifts move to the CRM donor. You can undo each one.`, `Join ${pairs.length} donors`, false).then((yes) => { if (yes) void answer(pairs, "same"); });
   });
 }

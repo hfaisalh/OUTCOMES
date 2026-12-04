@@ -10,6 +10,7 @@ import { state } from "../state";
 import { outcomeChange } from "../outcomes/outcome-change";
 import { draw } from "../draw/draw";
 import { NEXT } from "./next";
+import { askSure } from "../shared/ask";
 
 export function projectClicks(el: HTMLElement, action: string | undefined): unknown {
   // Matching a CRM project name to a project (DECISIONS 67).
@@ -40,7 +41,7 @@ export function projectClicks(el: HTMLElement, action: string | undefined): unkn
   // Beneficiaries made before partners existed (DECISIONS 73).
   if (action === "adopt-legacy") return void outcomeChange({ action: "adopt-legacy", projectId: (document.getElementById("al-adopt") as HTMLSelectElement | null)?.value ?? "" });
   if (action === "clear-legacy") {
-    if (window.confirm("Remove the beneficiaries that are not in a partner and release their gifts? The gifts can then be allocated again. This cannot be undone.")) void outcomeChange({ action: "clear-legacy" });
+    void askSure("Remove the beneficiaries that are not in a partner and release their gifts? The gifts can then be allocated again. This cannot be undone.", "Remove them").then((yes) => { if (yes) void outcomeChange({ action: "clear-legacy" }); });
     return;
   }
   // Add beneficiaries from the Beneficiaries page: a partner, a name, a number and how they are sponsored (DECISIONS 72, 76).
@@ -59,7 +60,7 @@ export function projectClicks(el: HTMLElement, action: string | undefined): unkn
   if (action === "approve-release") return void outcomeChange({ action: "approve-release", commitmentKey: el.dataset.key });
   if (action === "remove-unused") {
     const ids = (el.dataset.ids ?? "").split(",").filter((x) => x !== "");
-    if (ids.length > 0 && window.confirm(`Remove ${ids.length} outcome${ids.length === 1 ? "" : "s"} that hold no commitments? This cannot be undone.`)) void outcomeChange({ action: "remove-many", ids });
+    if (ids.length > 0) void askSure(`Remove ${ids.length} outcome${ids.length === 1 ? "" : "s"} that hold no commitments? This cannot be undone.`, `Remove ${ids.length}`).then((yes) => { if (yes) void outcomeChange({ action: "remove-many", ids }); });
     return;
   }
   return NEXT;

@@ -20,6 +20,7 @@ import { draw } from "../draw/draw";
 import { renderPartnerWindow, openPartnerWindow, closePartnerWindow, syncNewType, readForm } from "./partner-window-view";
 import { dropSuperPlan, runSuperPlan } from "../super/after-save";
 import { showSaveAnswer } from "../shared/save-as-new";
+import { askSure } from "../shared/ask";
 
 // --- Lists that hide the options that do not fit ---
 // Hides the options of a list that do not fit, and says so when none do.
@@ -141,13 +142,13 @@ export function installPartnerWindowEvents(): void {
       const own = state.outcomes.filter((o) => o.projectId === id).length;
       const places = state.nodes.filter((n) => n.projectId === id).length;
       const words = `${p?.name ?? "This partner"}${own || places ? `, its ${own} beneficiar${own === 1 ? "y" : "ies"} and ${places} location${places === 1 ? "" : "s"} and group${places === 1 ? "" : "s"}` : ""}`;
-      if (!window.confirm(`Remove ${words}? This cannot be undone. A beneficiary with a gift allocated is never removed: release the gift first.`)) return;
+      void askSure(`Remove ${words}? This cannot be undone. A beneficiary with a gift allocated is never removed: release the gift first.`, "Remove the partner").then((yes) => { if (!yes) return;
       void outcomeChange({ action: "remove-partner", projectId: id, withBeneficiaries: own > 0 }).then(() => {
         if (lastError() !== "") { const box = document.getElementById("pf-error"); if (box) box.textContent = lastError(); return; }
         closePartnerWindow();
         state.message = `Removed ${p?.name ?? "the partner"}.`;
         draw();
-      });
+      }); });
       return;
     }
     if (what === "add-contact") return void document.getElementById("pf-contacts")?.insertAdjacentHTML("beforeend", NEW_CONTACT_ROW);

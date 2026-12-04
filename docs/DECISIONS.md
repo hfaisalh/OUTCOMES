@@ -2145,3 +2145,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The counts are the same ones the Work today door shows, worked out once. A person who may not see the Dashboard sees no row, as with the doors (decision 359).
 - The doors stay: they explain. The row is the short way for someone who needs no explanation.
 - Code: `app/home/today-strip.ts`, `app/home/home-page.ts`, `app/theme.css` (`.hn-*`).
+
+480. (04/12/26) Every "are you sure" is asked inside the page. No browser box is left.
+- Why: decision 466 did this for the Salesforce upload after a browser box froze the page and lost the chosen files. Eight other places still used the browser's box: removing a partner's or funder's person, removing the sample data, Yes to a whole group in Needs attention, removing a partner, removing beneficiaries not in a partner, removing unused outcomes, and joining many donors.
+- Now: one shared question window. The yes button says what the press does ("Remove the partner", "Join 12 donors"), in red when something is removed. Cancel has the focus when it opens, so a stray Enter removes nothing. Escape, Cancel or a click outside all mean no.
+- The Salesforce upload keeps its question inside its card (decision 466), because the answer sits beside the numbers it is about.
+- A test reads every file of the app and fails if a browser box is used again.
+- Code: `app/shared/ask.ts` (and its test), `app/theme.css` (`.ask-*`); the eight callers in `app/events/`, `app/windows/partner-window-events.ts`, `app/portal/partner-people-session.ts`, `app/funder/funder-events.ts`.

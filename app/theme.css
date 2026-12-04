@@ -1407,3 +1407,10 @@ dialog.sup-pop{border:0;border-radius:14px;padding:20px 22px;width:min(520px,cal
 .hn-clear{margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);background:var(--card)}.hn-clear span{color:#1a7f4b;font-weight:700;margin-right:6px}
 @keyframes hn-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.hn-t{animation:none;transition:none}}
+
+/* --- The in-page "are you sure" window (DECISIONS 480), in place of the browser's own box. --- */
+dialog.ask-pop{border:0;border-radius:14px;padding:20px 22px;width:min(460px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(16,24,40,.28);color:inherit;background:var(--card,#fff)}dialog.ask-pop::backdrop{background:rgba(16,24,40,.45)}
+.ask-q{margin:0 0 16px;font-size:14.5px;line-height:1.5}.ask-a{display:flex;justify-content:flex-end;gap:8px;margin:0}
+.ask-a .danger{border:1px solid #c0392b;background:#c0392b;color:#fff;font-weight:600}.ask-a .danger:hover{background:#a93226}
+@media (prefers-reduced-motion:no-preference){dialog.ask-pop[open]{animation:sup-pop-in .2s var(--ease-out)}}
+@media (max-width:480px){.ask-a{flex-direction:column-reverse}.ask-a button{width:100%}}
