@@ -17,7 +17,7 @@ import type { SavedPayRules } from "../04b-commitments/pay-rules.js";
 import { openContinuations } from "../04b-commitments/continuation.js";
 import type { ReviewItem, WorkOrder } from "../01c-crm-connector/work-orders.js";
 
-export type AttentionKind = "unrouted" | "import" | "changed" | "no_longer_needs_feedback" | "missing_from_feed" | "messages_waiting" | "continuation";
+export type AttentionKind = "by_hand" | "unrouted" | "import" | "changed" | "no_longer_needs_feedback" | "missing_from_feed" | "messages_waiting" | "continuation";
 
 // One work order shown under an entry, so a person can see exactly which lines it is about (DECISIONS 48). No contact details.
 export interface AttentionLine {
@@ -97,6 +97,12 @@ export function buildAttention(input: TriageInput): AttentionItem[] {
   const unrouted = new Map<string, { name: string; count: number; lines: AttentionLine[] }>();
   for (const w of input.workOrders) {
     if (w.status !== "unrouted") continue;
+    // Rule (DECISIONS 476): a gift staff marked by hand for feedback is a special request. It is asked about on its own, and never counted as
+    // a reason to give its whole item a workflow: the item (often "where most needed") does not owe a report, this one gift does.
+    if (w.byHand === true) {
+      out.push({ id: `by_hand:${w.key}`, kind: "by_hand", title: `Special request: choose what this gift delivers`, detail: `${w.itemName}, ${w.supporterName}. Staff marked this gift in the CRM as needing a feedback report, although its item does not ask for one. Open the gift and choose its benefit. The item itself needs no workflow.`, status: "open", workOrderKey: w.key, lines: [lineOf(w)] });
+      continue;
+    }
     const e = unrouted.get(w.itemId) ?? { name: w.itemName, count: 0, lines: [] as AttentionLine[] };
     e.count++;
     if (e.lines.length < MAX_LINES) e.lines.push(lineOf(w));

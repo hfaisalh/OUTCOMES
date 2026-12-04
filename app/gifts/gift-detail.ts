@@ -111,6 +111,7 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
         ${row("Project chosen", esc(g.projectName))}
         ${row("Site", first?.site ? `${siteChip(first.site, first.currency)} <span class="muted">${esc(first.currency ?? "")}</span>` : "")}
         ${row("Old site", carried(g) ? `<span class="gi warn" aria-hidden="true">${SYM.legacy}</span> <span class="muted">Carried over from the old website. Check that the item and project the migration chose are right, and exclude the gift if they are not.</span>` : "")}
+        ${row("Special request", g.payments.some((w) => w.byHand === true) ? `<span class="pill review">By hand</span> <span class="muted">Staff marked this gift in the CRM as needing a feedback report, although its item does not ask for one. Choose its benefit with Benefit for this gift.</span>` : "")}
         ${row("Money", heldByRep(g) ? `<span class="gi rec" aria-hidden="true">${SYM.heldByRep}</span> <span class="muted">${esc(heldText(g))}</span>` : "")}
         ${row("Cause", esc(first?.cause ?? ""))}
         ${row("Tribute", esc(first?.tribute ?? ""))}

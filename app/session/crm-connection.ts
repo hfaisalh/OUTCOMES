@@ -8,7 +8,7 @@
  * Rule: a typed key is never kept in this file. It is read from its box at the moment of saving, sent, and the box is emptied by the redraw.
  */
 
-import { crmConnect, crmTest } from "../shared/api";
+import { crmConnect, crmReread, crmTest } from "../shared/api";
 import { draw } from "../draw/draw";
 import type { CrmConnectionUi } from "../setup/crm-connection-card";
 import { state } from "../state";
@@ -45,5 +45,7 @@ export const saveConnection = (token: string, reportToken: string): Promise<void
   ui.test = null;
   ui.note = r.movedTo ? "Saved. This is a different CRM address, so the next pick-up reads everything from the start. Gifts already read from the earlier address stay: remove them first if they are test gifts. Now test the connection." : r.connection ? "Saved. The keys are locked and will not be shown again. Now test the connection." : "The connection and its keys were taken away. This organisation uses uploaded files again.";
 });
+
+export const readEverythingAgain = (): Promise<void> => run("Setting the next pick-up to read everything", async () => { await crmReread(); ui.note = "Done. Press Run pickup now, above: it will read the whole feed again. Nothing is removed, and gifts already here are not added twice."; });
 
 export const testTheConnection = (): Promise<void> => run("Asking the CRM. This reads five rows and saves nothing.", async () => { ui.test = await crmTest(); });

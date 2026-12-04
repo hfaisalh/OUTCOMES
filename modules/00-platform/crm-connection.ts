@@ -76,6 +76,13 @@ export async function crmConnectionRequest(action: string, body: unknown, who: {
     if (was !== now) await d.forgetLastRead(who.org);
     return { status: 200, body: { ok: true, movedTo: was !== "" && now !== "" && was !== now, connection: connectionView({ ...config, crm: cleaned.setting }) ?? null } };
   }
+  // Rule (DECISIONS 476): Read everything again forgets the last read, so the next pick-up reads the whole feed. Nothing is removed: a gift already
+  // saved is the same gift, and what the CRM added to it since (a new column, another website) is filled in.
+  if (action === "crm-reread") {
+    if (config.crm.kind !== "api") return { status: 409, body: { error: "No CRM address is set for this organisation yet." } };
+    await d.forgetLastRead(who.org);
+    return { status: 200, body: { ok: true } };
+  }
   const run = d.test(config);
   if (!run) return { status: 409, body: { error: "No CRM address is set for this organisation yet." } };
   return { status: 200, body: { ...(await run) } };
@@ -88,7 +95,7 @@ type Handler = (req: HttpRequest, d: Deps) => Promise<HttpResponse>;
 
 export const withCrmConnection = (pickup: Handler): Handler => async (req, d) => {
   const action = req.method === "POST" ? String((req.body as { action?: unknown } | undefined)?.action ?? "") : "";
-  if (action !== "crm-connect" && action !== "crm-test") return pickup(req, d);
+  if (action !== "crm-connect" && action !== "crm-test" && action !== "crm-reread") return pickup(req, d);
   const a = need(req, d, P.settings);
   if ("response" in a) return a.response;
   const r = await crmConnectionRequest(action, req.body, { org: a.claims.org, platform: a.claims.platform === true }, { getConfig: (o) => d.store.getConfig(o), putConfig: (o, c) => d.store.putConfig(o, c), test: (c) => d.connector(c)?.test?.() ?? null, secret: d.secrets.keys ?? d.secrets.session, forgetLastRead: async (o) => { const run = await d.store.getRun(o); if (run) await d.store.putRun(o, { ...run, lastSuccessAt: "" }); } });

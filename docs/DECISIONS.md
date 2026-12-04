@@ -2111,3 +2111,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Difference 3: the files carry the order number another system holds for an order (the Export Centre's Order No, the CRM's receipt number), which is how a Salesforce copy of a website gift is recognised. The API feed does not send it. Asked of the CRM developer as `receipt_no` (`docs/CRM-API-NEXT.md`); OUTCOMES reads it under either name. Until it arrives, a Salesforce upload into an organisation fed by the API recognises copies only by look-alike (item, price, date, donor).
 - Code: `modules/01c-crm-connector/feed.ts`.
 
+476. (04/12/26) A gift marked by hand for feedback is a special request, asked about on its own; Read everything again.
+- The CRM developer built the switch asked for in decision 380: staff mark one order as needing a feedback report although its item does not ask for one. The feed then sends `item_feedback` 2 and `feedback_by_hand` 1 on its lines. The mark is on the order, so every line of it carries it.
+- Before: such a gift arrived and sat as Unrouted under its item (often a general one), and Needs attention asked for the whole item to be given a workflow.
+- Rule: a gift marked by hand keeps the mark (`byHand`), refreshed at each read, so it goes if staff take it off. In Needs attention it has an entry of its own, "Special request: choose what this gift delivers", and is not counted among the gifts waiting for its item's workflow. The gift window says so too.
+- What a person does: open the gift and use Benefit for this gift. The item needs no workflow.
+- Read everything again (a button on the CRM connection card, for anyone who may change settings): the next pick-up reads the whole feed. A pick-up normally reads only what changed since the last one, so after the CRM adds a column or another website the older gifts would never be read again. Nothing is removed and nothing is added twice.
+- Done on Faisal's word the same day: the last pick-up of his Stage (427 gifts, no work started) was removed after a backup, so its gifts are read again under their item codes (decision 475). Its workflows, projects, people and connection were kept.
+- Code: `modules/01c-crm-connector/feed.ts`, `work-orders.ts` (`byHand`); `modules/04-triage/triage.ts` (`by_hand`); `modules/00-platform/crm-connection.ts` (`crm-reread`); `app/setup/crm-connection-card.ts`, `app/gifts/gift-detail.ts`.
+

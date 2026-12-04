@@ -96,6 +96,17 @@ describe("moving a connection to another address (decision 474)", () => {
   });
 });
 
+describe("reading everything again (decision 476)", () => {
+  it("forgets the last read for an organisation with a connection, and is refused without one", async () => {
+    const d = deps();
+    expect((await crmConnectionRequest("crm-reread", {}, { org: "sample", platform: false }, d)).status).toBe(409);
+    await crmConnectionRequest("crm-connect", good, { org: "sample", platform: true }, d);
+    const before = d.forgotten();
+    expect((await crmConnectionRequest("crm-reread", {}, { org: "sample", platform: false }, d)).status).toBe(200);
+    expect(d.forgotten()).toBe(before + 1);
+  });
+});
+
 describe("trying a connection", () => {
   it("is open to anyone who may change settings, and says so when no address is set", async () => {
     expect((await crmConnectionRequest("crm-test", {}, { org: "sample", platform: false }, deps())).status).toBe(409);

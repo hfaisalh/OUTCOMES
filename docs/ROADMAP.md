@@ -105,6 +105,8 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | ID1 | One sign-in for a person across organisations: the same email and password is one person, who switches between their organisations; adding someone who already uses OUTCOMES asks for no password (DECISIONS 473) | Medium | Done 03/12/26 |
 | ID2 | The rest of one sign-in: a chooser straight after sign-in; the add forms and the invitation words for a person who already uses OUTCOMES; a partner's or funder's own administrator adding a known person | Small, in steps | Not built |
 | ENV4 | A staging copy of OUTCOMES itself, so a change is tried before it reaches the live address | Medium | Parked by Faisal 03/12/26 |
+| API3 | A gift marked by hand in the CRM for feedback is asked about on its own as a special request; Read everything again on the CRM connection card (DECISIONS 476) | Small | Done 04/12/26 |
+| API4 | Waiting on the CRM developer: the catalogue call (section B), `receipt_no` on the feed, the USA website on the live connection. Then: read the catalogue from the API, and Read everything again | Small | Asked 03/12/26 |
 | 19z5 | Possible match, the rest: partners and funders made on Users, benefits and catalogue items, places, users, and a list of possible duplicates already saved | Small, in steps | Planned |
 | 19y | Where a person works: limiting one person to some partners, projects or clusters (the cluster manager) | Medium | Discussed, not built |
 | SP2 | Super partners: progress, the beneficiary or outcome and the report flowing back to the funding organisation's gift, with its review before its donor is told | Large | Agreed, not built |
