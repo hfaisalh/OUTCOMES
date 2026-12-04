@@ -2272,3 +2272,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Compact rows: "Compact rows" in the account menu (the person icon). Rows are about a fifth shorter, so more fit a screen. On a touch screen rows keep a height that is easy to press.
 - Where it is kept: in the browser, under the person and the organisation. Two people who share a computer keep their own. It does not yet follow a person to another computer: that needs a place on the server for a person's own settings (roadmap UP11).
 - Code: `app/shared/person-prefs.ts`, `app/shared/col-resize.ts`, `app/draw/shell-html.ts` (the menu item), `app/theme.css`.
+
+495. (04/12/26) On a wide screen a gift opens as a side panel, and the list stays in use.
+- Why (Faisal agreed the suggestion): going down a list of gifts meant open, read, close, find the next row, open again. The pop-up covered the list each time.
+- Now: on the Gifts page, on a screen 1,400 wide or more, a press on a row opens the gift at the right. The list stays at the left, narrower, and still works: press another row and the panel shows that gift. The open gift's row is marked.
+- Up and Down on the keyboard move to the gift above or below (not while typing in a box). Escape or Close shuts the panel and the list takes the full width again.
+- Beside the panel the tiles keep to one line and the panel's facts sit two to a line.
+- Anywhere else (a gift opened from another page), on a narrower screen and on a phone, the gift is the pop-up it always was. Nothing inside the gift changed: it is the same window drawn in a different place.
+- Not done yet: the same panel for the other lists (partners, beneficiaries, proposals). To be judged after this one is used for real.
+- Code: `app/windows/gift-dock.ts` (the rule), `app/windows/gift-window.ts` (the selected row, the arrow keys), `app/theme.css` (`.gw-dock`, `.has-gift-dock`).

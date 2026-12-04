@@ -1533,3 +1533,25 @@ input[data-currency]{text-transform:uppercase;min-width:74px}input[data-currency
 :root[data-density="compact"] .content > .metrics .metric{padding:6px 12px}:root[data-density="compact"] .content > .metrics .metric > b{font-size:20px}
 :root[data-density="compact"] .asg-gift br{display:none}:root[data-density="compact"] .asg-gift b{margin-right:8px}
 @media (pointer:coarse){:root[data-density="compact"] .content table td,:root[data-density="compact"] .content table th{padding-top:8px!important;padding-bottom:8px!important}}
+
+/* --- The gift as a side panel (DECISIONS 495): on the Gifts page on a wide screen the gift opens at the right, the list stays in use at the left. --- */
+@media (min-width:1400px){
+  :root{--dock-w:clamp(500px,37vw,640px)}
+  #gift-root.gw-dock > .pf-overlay:not(.log){position:fixed;inset:56px 0 0 auto;width:var(--dock-w);padding:0;background:none;overflow:visible;pointer-events:none;z-index:40;animation:none!important}
+  #gift-root.gw-dock > .pf-overlay:not(.log) > .pf-box{pointer-events:auto;width:100%;max-width:none;height:100%;max-height:none;min-height:0;border-radius:0;border-left:1px solid var(--line);box-shadow:-14px 0 34px rgba(16,24,40,.12)}
+  #gift-root.gw-dock.gw-in > .pf-overlay:not(.log) > .pf-box{animation:dock-in .22s var(--ease-out) both!important}
+  #gift-root.gw-dock.gw-out > .pf-overlay:not(.log) > .pf-box{animation:dock-out .12s ease-in both!important}
+  .has-gift-dock main.content{padding-right:calc(var(--dock-w) + 18px)}
+  .has-gift-dock main.content > .metrics{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  tr.gw-sel > td{background:var(--accent-bg)!important}tr.gw-sel > td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+}
+@keyframes dock-in{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}@keyframes dock-out{from{transform:none;opacity:1}to{transform:translateX(20px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#gift-root.gw-dock .pf-box{animation:none!important}}
+@media (min-width:1400px){
+  /* Beside the panel the list has less room: tiles keep to one line, and the panel's facts sit two to a line. */
+  .has-gift-dock main.content > .metrics{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+  .has-gift-dock main.content > .metrics .metric{padding:8px 10px;gap:2px 6px}.has-gift-dock main.content > .metrics .metric .smrow{display:none}
+  .has-gift-dock main.content > .metrics .metric > b{font-size:20px}.has-gift-dock main.content > .metrics .metric > span{font-size:12px}
+  #gift-root.gw-dock .pf-body.gw .gw-card .fgrid.two{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 14px!important}
+  #gift-root.gw-dock .pf-body.gw .gw-card .fgrid.two .f.w{grid-column:1 / -1}
+}

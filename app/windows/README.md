@@ -9,6 +9,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 |---|---|
 | cluster-events.ts | the Clusters tab of the project window (DECISIONS 158, 161, 162): each button or field is one request on the project's clusters, applied on the server when... |
 | cnf-window.ts | the Confirmation window of one batch, drawn outside the page |
+| gift-dock.ts | the rule for where a gift opens (DECISIONS 495): as a side panel beside the list, or as a pop-up over the page |
 | gift-window.ts | the gift details window (DECISIONS 78): a pop-up outside the redrawn page, drawn again from the new state after every change, and closed by itself when the... |
 | history-window.ts | the allocation history window (DECISIONS 186): a pop-up for one gift or one place, outside the page that is redrawn |
 | partner-window-events.ts | the events of the partner window and of the forms that offer places and parents: open and close, tabs, benefits line by line, contacts and documents, extra... |
