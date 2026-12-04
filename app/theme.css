@@ -1147,7 +1147,9 @@ details.pe-more{margin-top:12px}details.pe-more>.pe-grid{padding-top:6px;margin-
 .wf-sets{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:8px}.wf-sets button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;height:auto;padding:10px 12px;white-space:normal} /* ready-made sets of sections (DECISIONS 471) */
 /* Lists that stay one or two lines a row (DECISIONS 478). Assignment: the reason is cut with dots and kept whole in its tooltip.
    Proposals: the next step is cut the same way, and a table wider than its card scrolls inside it and is never cut off. */
-.asg-why{display:block;max-width:46ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asg-why{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}td:has(> .asg-why){max-width:0;width:30%}
+.asg-gift{white-space:nowrap;max-width:330px;overflow:hidden;text-overflow:ellipsis}.asg-nw,.tablewrap th{white-space:nowrap}
+@media (max-width:640px){.asg-gift{max-width:210px}td:has(> .asg-why){max-width:none;width:auto}.asg-why{max-width:60vw}}
 .card > .twrap{overflow-x:auto}.ptable td.prp-nx{max-width:0;width:26%}
 .sf-sure{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}.sf-tabs{flex-wrap:wrap;margin:8px 0}.sf-diag{margin-top:16px} /* lines not loaded, tabbed by reason (DECISIONS 465) */
 .sf-know,.sf-donors{padding-left:18px;margin:8px 0}.sf-donors{list-style:none;padding-left:0;max-height:320px;overflow:auto}
