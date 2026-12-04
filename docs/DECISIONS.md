@@ -2415,3 +2415,20 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - An ID is never used again, removed records included.
 - Not built: the admission disclaimer as a signed document; a partner's own list of what it removed; the History of a removed record shown beside it when opened (the change log keeps it).
 - Code: `modules/07-beneficiaries/kept.ts`, `beneficiaries.ts`, `erasure.ts`; `modules/00-platform/outcomes/beneficiaries.ts`, `partner-handler.ts`; `app/beneficiaries/remove-block.ts`, `removed-card.ts`, `removed-events.ts`; `app/portal/partner-remove-session.ts`.
+
+509. (04/12/26) The sandbox sample carries the newest work, and a test world is a chain of three sandboxes (Faisal: to follow a gift from the funder's side, through the organisation in the middle, to the partner's side).
+- Why: Stage is tied to the real CRM, so new work must be testable with invented data, and the whole journey of a gift across organisations in one go.
+- The sample setup now also brings: two reps with contact IDs (a field rep who holds two gifts, a call centre rep on three more), so the Reps card fills (decision 504); a third sample funder and a CRM price list ID on each, with four funder payments waiting, one for each case a person meets (decision 505); and one removed record, to try Removed records (decision 508).
+- A test world (decision 438) now has ten steps and three sandboxes: the funding organisation; its super partner, which is the middle organisation that receives the funder's gifts; and a partner of the middle organisation with a sandbox of its own, which delivers. The second level is made with the same steps as the first, run from the middle organisation.
+- Each of the three is filled with the same sample, so everything can be tried in any of them.
+- Not built: a sample funder given its own organisation by the world (it can be done by hand from the funder's profile, decision 503); reports flowing back up the chain.
+- Code: `modules/00-platform/world-handler.ts`, `outcomes/sample.ts`, `outcomes/sample-gifts.ts`; `modules/29-proposals/sample-funders.ts`; `modules/07-beneficiaries/sample-kept.ts`.
+
+510. (04/12/26) A sandbox carries its own testing checklist, kept current with the work (Faisal's request).
+- Where: Settings (the gear), Testing checklist. Shown in a sandbox only, and marks are saved in a sandbox only.
+- What: every check to try, grouped by the menu and numbered in the order the work depends on (the sandbox first, then Organisation, Data, Gifts, Proposals, Projects and partners, Beneficiaries, Assignment to Allocate, Progress, Communications, Users, the partner's screen, the funder's screen, the chain across three sandboxes, the platform console, and what can only be tried on Stage). Each check says what to do and what should be seen, and names a check to do first where there is one.
+- A person marks a check Works or Problem. A problem needs a few words, and the problems can be copied as text. Who marked it and when is shown.
+- Rule: a mark belongs to the check as it was worded. When a check's words change, or its revision is raised, the mark is cleared and the check reads "Changed: check again".
+- Rule (for whoever changes OUTCOMES, added to CLAUDE.md): when a piece of work changes what a check tests, change the check or raise its `rev` in the same commit, and add a check for anything new.
+- Filters: Still to do, New or changed (checks carrying a date), Problems, All.
+- Code: `modules/35-testing/` (rules and the checks), `modules/00-platform/outcomes/testing.ts`, `app/testing/`.

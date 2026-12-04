@@ -35,5 +35,6 @@ Where things are in this folder. Each file's own header says what it does, who c
 | state.ts | the records one outcomes request reads and may change, kept together in one object (S), the answer every request sends back (the whole picture), and the... |
 | table.ts | the list of outcomes actions |
 | templates.ts | the server side of the report and feedback templates (tpl-*): save, remove, add the starters and reset one (DECISIONS 350) |
+| testing.ts | saving a mark on the testing checklist (DECISIONS 510) |
 | types.ts | Outcome types (ot-*) and the starter types linked to the workflows that exist |
 <!-- files:end -->

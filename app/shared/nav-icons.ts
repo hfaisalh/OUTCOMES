@@ -37,6 +37,7 @@ const DRAW: Record<string, string> = {
   rules: p("M9 6h12M9 12h12M9 18h12") + p("M3.5 6l1.2 1.2L7 4.8M3.5 12l1.2 1.2L7 10.8M3.5 18l1.2 1.2L7 16.8"),
   benefits: p("M21 8l-9-5-9 5v8l9 5 9-5z") + p("M3 8l9 5 9-5M12 13v8"),
   users: `<circle cx="12" cy="8" r="4"/>` + p("M4 21a8 8 0 0 1 16 0"),
+  testing: p("M9 6h11M9 12h11M9 18h11") + p("M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"), // a ticked list: the sandbox's testing checklist (DECISIONS 510)
 };
 
 // The icon for a menu entry, or a plain dot for one that has no drawing yet, so a new entry never shows a stray character.

@@ -51,7 +51,7 @@ describe("sample data in an empty sandbox", () => {
   it("brings the funder scenarios (DECISIONS 415): sample funders, four proposals and the gifts their payments released, and takes them away again", async () => {
     const { d, post } = await empty("test");
     const loaded = await post("sample-load");
-    expect((loaded.body as { warning: string }).warning).toMatch(/2 sample funders and 4 proposals/);
+    expect((loaded.body as { warning: string }).warning).toMatch(/3 sample funders and 4 proposals/);
     const ps = (await d.store.getConfig("demo"))!.proposals!;
     expect(ps.records.map((p) => (p as { id: string }).id)).toEqual(["SAMPLE-P1", "SAMPLE-P2", "SAMPLE-P3", "SAMPLE-P4"]);
     const released = (await d.store.listWorkOrders("demo")).filter((w) => w.proposal);
@@ -82,7 +82,7 @@ describe("sample data in an empty sandbox", () => {
     const logins = (await d.store.getConfig("demo"))!.logins!;
     const sample = logins.filter((l) => l.email.endsWith("@sample.example"));
     expect(sample.filter((l) => l.role === "partner").length).toBeGreaterThanOrEqual(3);
-    expect(sample.filter((l) => l.role === "funder").map((l) => l.access)).toEqual(["admin", "programmes", "compliance", "admin", "programmes", "compliance"]);
+    expect(sample.filter((l) => l.role === "funder").map((l) => l.access)).toEqual(["admin", "programmes", "compliance", "admin", "programmes", "compliance", "admin", "programmes", "compliance"]); // three sample funders (DECISIONS 505)
     expect(new Set(sample.filter((l) => l.role === "partner").map((l) => l.access))).toEqual(new Set(["admin", "field"])); // an administrator and a field officer for each sample partner
     expect(sample.every((l) => l.mustChange === true)).toBe(true);
     await post("sample-load"); // loading again adds no one twice (it is refused while loaded)

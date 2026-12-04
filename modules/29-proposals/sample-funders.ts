@@ -26,7 +26,7 @@ export const isSampleProposalId = (id: string): boolean => id.startsWith("SAMPLE
 export function withoutSampleFunders(ps: Proposals): Proposals {
   const funders = ps.funders.filter((f) => !f.name.startsWith(SAMPLE_FUNDER_PREFIX));
   const kept = new Set(funders.map((f) => f.id));
-  return { ...ps, funders, records: ps.records.filter((p) => !isSampleProposalId(p.id) && kept.has(p.funderId)) };
+  return { ...ps, funders, records: ps.records.filter((p) => !isSampleProposalId(p.id) && kept.has(p.funderId)), ...(ps.arrivals ? { arrivals: ps.arrivals.filter((a) => kept.has(a.funderId)) } : {}) };
 }
 
 // Finds a sample item by words in its name, so the scenario works with whatever items the sample gifts have.
@@ -57,7 +57,7 @@ export function buildSampleProposals(start: Proposals, input: { items: { id: str
     releases.push(...r.releases);
   };
   const partner = (id: string): Who => ({ side: "partner", name: "Sample partner", partnerId: id });
-  const fund = (n: number) => ps.funders.find((f) => f.name === [`${SAMPLE_FUNDER_PREFIX} Foundation`, `${SAMPLE_FUNDER_PREFIX} Trust Canada`][n])?.id ?? "";
+  const fund = (n: number) => ps.funders.find((f) => f.name === [`${SAMPLE_FUNDER_PREFIX} Foundation`, `${SAMPLE_FUNDER_PREFIX} Trust Canada`, `${SAMPLE_FUNDER_PREFIX} Relief Fund`][n])?.id ?? "";
   const ago = (days: number) => new Date(Date.parse(`${input.today}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10);
 
   // --- The funders and their price lists ---
@@ -114,5 +114,22 @@ export function buildSampleProposals(start: Proposals, input: { items: { id: str
   if (!error) { const r = applyFunderDecision(ps, fund(0), "SAMPLE-P4", true, "", `${SAMPLE_FUNDER_PREFIX} Foundation Approver`, input.at); if ("error" in r) error = `funder approval: ${r.error}`; else { ps = r.value; releases.push(...r.releases); } }
   go({ action: "prp-pay", id: "SAMPLE-P4", date: ago(190), amount: 900, ref: "Bank transfer", source: "manual" });
   go({ action: "prp-close", id: "SAMPLE-P4", underspend: "moved", amount: 30, movedTo: "SAMPLE-P1", note: "Agreed with the funder by email.", actuals: [{ partnerId: campA, cost: 840, admin: 30, note: "Completion report received" }] });
+
+  // --- Funder payments waiting (DECISIONS 505): each funder has its own CRM price list, and four invented payments arrived on them ---
+  // One for each case a person meets: the amount a proposal expects, an amount that fits none, a funder whose only proposal has no payment term yet, and a funder with no proposal at all.
+  go({ action: "prp-funder-add", name: `${SAMPLE_FUNDER_PREFIX} Relief Fund`, currency: "USD", allowSimilar: true });
+  for (const [n, list, name, contacts] of [[0, "SAMPLE-LIST-1", "Foundation", `${SAMPLE_FUNDER_PREFIX} Foundation Finance Office`], [1, "SAMPLE-LIST-2", "Trust Canada", ""], [2, "SAMPLE-LIST-3", "Relief Fund", ""]] as const) {
+    const f = ps.funders.find((x) => x.id === fund(n));
+    go({ action: "prp-funder-edit", funderId: fund(n), name: `${SAMPLE_FUNDER_PREFIX} ${name}`, currency: f?.currency ?? "GBP", contacts, crmCatalogueId: list, allowSimilar: true });
+  }
+  if (!error) {
+    const arrival = (id: string, n: number, days: number, amount: number, payer: string) => ({ id, funderId: fund(n), date: ago(days), amount, currency: ps.funders.find((f) => f.id === fund(n))?.currency ?? "", ref: `SAMPLE-ORDER-${id.slice(-1)}`, payer, at: input.at });
+    ps = { ...ps, arrivals: [
+      arrival("SAMPLE-ARV-1", 0, 2, 1470, `${SAMPLE_FUNDER_PREFIX} Foundation Finance Office`), // what SAMPLE-P1's second payment expects
+      arrival("SAMPLE-ARV-2", 0, 1, 500, `${SAMPLE_FUNDER_PREFIX} Foundation`), // fits no payment term: a person chooses the proposal
+      arrival("SAMPLE-ARV-3", 1, 3, 2600, `${SAMPLE_FUNDER_PREFIX} Trust Canada`), // its only proposal has no payment term yet: counted, it waits and a breakdown is suggested
+      arrival("SAMPLE-ARV-4", 2, 1, 1000, `${SAMPLE_FUNDER_PREFIX} Relief Fund`), // no proposal for this funder yet
+    ] };
+  }
   return error ? { error } : { value: ps, releases };
 }

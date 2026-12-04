@@ -6,6 +6,7 @@
  * Data flow: the request body and the shared state (ctx.S) in, a response or a changed state out.
  */
 
+import { withSampleKept, withoutSampleKept } from "../../07-beneficiaries/sample-kept.js";
 import { type SavedFeatures } from "../../02-project-rules/kind-features.js";
 import { itemRulesOf } from "../../07-beneficiaries/enrolments.js";
 import { buildScenario } from "../../07-beneficiaries/sample-scenario.js";
@@ -107,19 +108,19 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
     const seen = new Map(wos.map((w) => [w.itemId, w.itemName]));
     const r = loadSampleSetup({ items: [...seen.entries()].map(([id, name]) => ({ id, name })), realProjects: realProjectsFor(S.giftProjects, wos), demand: demandByItem(contextFrom({ payRules: config.payRules, urgent: prioritySet(config.priorityGifts), workOrders: wos, partners: S.projects, giftProjects: S.giftProjects, frameworks: fw, outcomeTypes: S.outcomeTypes, today: at.slice(0, 10), now: at })), whole: wholeByItem(wos, fw, config.itemUnits), itemKinds: config.itemKinds ?? {}, kindFeatures: (config.kindFeatures ?? {}) as SavedFeatures, ...state, today: at.slice(0, 10) });
     if ("error" in r) return fail(r.error);
-    next = r.value; message = sampleSummaryText(r.summary);
+    next = { ...r.value, register: withSampleKept(r.value.register, at) }; message = sampleSummaryText(r.summary); // one removed record to try (DECISIONS 508)
     // Rule (DECISIONS 415): the funder scenarios come with the sample setup: sample funders, four proposals at four stages, and the work orders their payments released, which are sample gifts.
     const samplePartners = next.partners.filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => p.id);
     const f = buildSampleProposals(S.proposals, { items: [...seen.entries()].map(([id, name]) => ({ id, name })), partnerIds: samplePartners, today: at.slice(0, 10), at, canDeliver: (pid, itemId) => eligiblePartners(next.partners, itemId, at.slice(0, 10)).some((p) => p.id === pid) });
     if ("error" in f) message += ` The funder scenarios were not made: ${f.error}`;
-    else { S.proposals = f.value; const made = await saveReleases(d, org, config, f.releases); message += ` Funders: 2 sample funders and 4 proposals at different stages, with ${made} work orders released by their payments.`; }
+    else { S.proposals = f.value; const made = await saveReleases(d, org, config, f.releases); message += ` Funders: 3 sample funders and 4 proposals at different stages, with ${made} work orders released by their payments, and 4 funder payments waiting to be counted.`; }
     // Rule (DECISIONS 419): a sign-in for each sample partner and three for each sample funder, with no usable password until an administrator gives one.
     const people = sampleLogins(config.logins ?? [], next.partners.filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => ({ id: p.id, name: p.name })), S.proposals.funders.filter((x) => x.name.startsWith("Sample Supporter")));
     logins = [...(config.logins ?? []), ...people];
     if (people.length) message += ` Users: ${people.length} sample sign-ins (partners and funders). Press New password on one to try it.`;
   } else {
     const r = removeSampleSetup(state);
-    next = r.value; message = removedSummaryText(r);
+    next = { ...r.value, register: withoutSampleKept(r.value.register) }; message = removedSummaryText(r);
     // The sample funders and proposals go too, with the work orders their payments released. Real funders and proposals stay.
     S.proposals = withoutSampleFunders(S.proposals);
     const all = await d.store.listWorkOrders(org);

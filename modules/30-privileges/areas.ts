@@ -77,6 +77,7 @@ const EXACT: Record<string, AreaId> = {
   "alloc-steps": "assignment", add: "assignment", active: "assignment", "remove-many": "assignment", remove: "assignment", auto: "assignment", move: "assignment", "allocate-in-node": "assignment", "allocate-in-partner": "assignment", "adopt-legacy": "assignment", "clear-legacy": "assignment", "approve-release": "assignment", release: "assignment", "rel-approve": "assignment", "rel-wait": "assignment",
   "ben-erase": "beneficiaries", "ben-area": "beneficiaries",
   "item-icon": "setup", "item-kind": "setup", "item-kinds-accept": "setup", "item-units": "setup", "item-timeline": "setup", "feature-set": "setup", "auto-rule": "setup", "auto-note": "setup", "auto-sweep": "setup", "auto-run": "setup", "ot-starters": "setup",
+  "qa-mark": "gifts", "qa-unmark": "gifts", // the testing checklist of a sandbox (DECISIONS 510): anyone who may change gifts may mark a check
   "profile-set": "setup", "set-require-ref": "setup", "set-renewal": "setup", "set-grace": "setup", "set-pay-rule": "setup", "sample-load": "setup", "sample-remove": "setup", "sample-scenario-load": "setup", "sample-scenario-remove": "setup",
 };
 const PREFIXED: [string, AreaId][] = [["asg-", "assignment"], ["cnf-", "assignment"], ["alc-", "assignment"], ["prg-", "progress"], ["ben-", "beneficiaries"], ["enr-", "beneficiaries"], ["agr-", "partners"], ["prp-", "proposals"], ["kf-", "setup"], ["ot-", "setup"], ["obx-", "communications"], ["tpl-", "communications"], ["sup-", "assignment"]];

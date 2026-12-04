@@ -38,6 +38,8 @@ export async function seedSampleGifts(d: Deps, org: string, config: OrgConfig): 
   await d.store.putConfig(org, { ...config, categories: setup.categories, itemMap: setup.itemMap, itemFramework: setup.itemFramework, frameworks: setup.frameworks, outcomeTypes: linkStarterTypes(added.types, ids), usesFrameworks: true, crm: config.crm.kind === "none" ? { kind: "upload" } : config.crm });
   // Rule (DECISIONS 464, roadmap ENV2): two one-off sample gifts are held by a rep, not banked yet, so the icon and the Money line can be seen in a sandbox. They count as received like any other.
   const held = new Set(read.rows.filter((r) => (r["is_recurring"] ?? "") !== "1").slice(0, 2).map((r) => r["line_id"]));
-  const rows = read.rows.map((r) => (held.has(r["line_id"]) ? { ...r, held_by_rep: "1", rep_name: "Sample Rep A" } : r));
+  // Rule (DECISIONS 504): the sample has two reps, each with a contact ID, so the Reps card on Organisation fills by itself: a field rep who holds two gifts, and a call centre rep who entered three more.
+  const called = new Set(read.rows.filter((r) => !held.has(r["line_id"])).slice(3, 6).map((r) => r["line_id"]));
+  const rows = read.rows.map((r) => (held.has(r["line_id"]) ? { ...r, held_by_rep: "1", rep_id: "SAMPLE-C-101", rep_name: "Sample Rep A" } : called.has(r["line_id"]) ? { ...r, rep_id: "SAMPLE-C-102", rep_name: "Sample Rep B (call centre)" } : r));
   await runPickup(org, { store: d.store, reader: rowsReader(rows), reporter: { send: async () => undefined }, nowIso: now, complete: false, source: "Sample data", newId: d.newId });
 }

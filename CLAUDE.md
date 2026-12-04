@@ -38,6 +38,7 @@ The code will be handed to MWF developers. Every change must follow these:
 7. Names: use the generic terms in the core (Transaction, Line, Supporter, Fund, Outcome, Group, Commitment; see `docs/DATA-DICTIONARY.md`). Salesforce and MWF terms (Designation, Outcome Activity, Gift Commitment, Donor, Centre) live only in the Salesforce preset and in MWF's own wording (DECISIONS 26).
 8. Small commits with clear messages. Run tests before every push.
 9. **One file, one subject, easy to find.** A file is named for what it holds and a new action, rule or screen is its own file, never another block in an existing one. Every file has a header, and every file is listed in its folder's README (the Files table; after adding, renaming or removing a file run `npm run readmes`). 300 lines is an alarm, not a target: `modules/21-standards/structure.test.ts` fails on a bigger file unless it is listed there with its size. Update `docs/ROADMAP.md` in the same commit as each piece of work.
+10. **Keep the testing checklist current.** A sandbox carries a testing checklist (`modules/35-testing/`, DECISIONS 510). When a piece of work changes what a check tests, change that check's words or raise its `rev`, and set its `since`, in the same commit; add a check for anything new; delete one that is no longer true. Where the sample data has to show the new work, update the sample too (DECISIONS 509).
 
 ## Privacy
 

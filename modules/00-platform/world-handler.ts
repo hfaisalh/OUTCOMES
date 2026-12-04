@@ -5,6 +5,9 @@
  * Who calls it: the platform console's `platform-world-step` action in signin-handler.ts, one step at a time. Depends on: the same server actions a person would press (the sample setup and scenario, the Super partner switch, delegating), so the world is made exactly as by hand.
  * Data flow: the world's number and the step in; that step is done and a sentence comes back, with the next step to ask for. The browser asks for the steps in turn, so no single request does it all.
  *
+ * The chain (DECISIONS 509): three sandboxes. The funding organisation; its super partner, which is the middle organisation that receives the funder's gifts; and a partner of the middle
+ * organisation with a sandbox of its own, which delivers. The second level is made with the same steps as the first, run from the middle organisation.
+ *
  * Rules:
  * - Rule: only the platform administrator makes a test world, and everything in it is a sandbox: invented data only.
  * - Rule: each step uses the real action a person would use, as "Test world", so the change logs read as a person's would.
@@ -23,7 +26,9 @@ import { handleOutcomes } from "./outcomes-handler.js";
 import { partnerDelegate, superOrgApi } from "./super-handler.js";
 import { defaultConfig } from "./store.js";
 
-export const WORLD_STEPS = ["make", "scenario", "super", "delegate", "fill", "follow"] as const;
+// Rule (DECISIONS 509): a world is a chain of three sandboxes. The first six steps make the funding organisation and its super partner (the middle organisation).
+// The last four do the same one level down, from the middle organisation, so a gift can be followed from the funder, through the middle, to the partner that delivers.
+export const WORLD_STEPS = ["make", "scenario", "super", "delegate", "fill", "follow", "super2", "delegate2", "fill2", "follow2"] as const;
 type Step = (typeof WORLD_STEPS)[number];
 const funderOf = (n: number): string => `world${n}`;
 const OWN_PARTNER_NAME = "Sample Field Partner"; // the name given, in the super partner's own sandbox, to the sample partner that carries the super partner's name
@@ -40,12 +45,19 @@ export async function worldApi(b: Record<string, unknown>, d: Deps, log: (org: s
   const orgs = await d.store.listOrgs();
   // A new world takes the first free number.
   let n = typeof b["world"] === "number" ? b["world"] : 0;
-  const step = (WORLD_STEPS as readonly string[]).includes(String(b["step"])) ? (b["step"] as Step) : "make";
-  if (step === "make") { n = 1; while (orgs.includes(funderOf(n))) n++; }
-  const funder = funderOf(n);
-  if (step !== "make" && !orgs.includes(funder)) return json(400, { error: "That test world was not found." });
-  const next = WORLD_STEPS[WORLD_STEPS.indexOf(step) + 1];
-  const done = (words: string): HttpResponse => json(200, { world: n, done: step, words, ...(next ? { next } : {}) });
+  const asked = (WORLD_STEPS as readonly string[]).includes(String(b["step"])) ? (b["step"] as Step) : "make";
+  if (asked === "make") { n = 1; while (orgs.includes(funderOf(n))) n++; }
+  const top = funderOf(n);
+  if (asked !== "make" && !orgs.includes(top)) return json(400, { error: "That test world was not found." });
+  // The second level: the same steps, run from the middle organisation (the first level's super partner) instead of the funding one.
+  const second = asked.endsWith("2");
+  const step = (second ? asked.slice(0, -1) : asked) as Step;
+  const middle = second ? ((await d.store.getConfig(PLATFORM_ORG))?.links ?? emptyLinks()).records.find((l) => l.upOrg === top)?.downOrg : undefined;
+  if (second && !middle) return json(400, { error: "The middle organisation was not found. Run the earlier steps first." });
+  const funder = middle ?? top;
+  const level = second ? "partner of the middle organisation" : "super partner";
+  const next = WORLD_STEPS[WORLD_STEPS.indexOf(asked) + 1];
+  const done = (words: string): HttpResponse => json(200, { world: n, done: asked, words, ...(next ? { next } : {}) });
   const outcomes = async (org: string, action: string): Promise<HttpResponse> => handleOutcomes(asWorld(d, org, { action }), d);
 
   if (step === "make") {
@@ -80,7 +92,7 @@ export async function worldApi(b: Record<string, unknown>, d: Deps, log: (org: s
     const own = linkOfPartner((await d.store.getConfig(PLATFORM_ORG))?.links ?? emptyLinks(), funder, partner.id)?.downOrg ?? "";
     // Its own organisation is a sandbox of the same world, and is named so in the list.
     const made = await d.store.getConfig(own);
-    if (made) await d.store.putConfig(own, { ...made, orgName: `Test world ${n}: ${partner.name} (super partner)`, orgKind: "test" });
+    if (made) await d.store.putConfig(own, { ...made, orgName: `Test world ${n}: ${partner.name} (${level})`, orgKind: "test" });
     return done(`${partner.name} was made a super partner, with its own sandbox (${own}).`);
   }
   const own = linkOfPartner(links, funder, partner.id)?.downOrg;
@@ -107,6 +119,7 @@ export async function worldApi(b: Record<string, unknown>, d: Deps, log: (org: s
   }
   const r = await outcomes(own, "sample-scenario-load");
   if (r.status !== 200) return json(400, { error: `The super partner's scenario could not be loaded: ${said(r)}` });
-  await log(funder, "platform-world", `Test world ${n} is ready: ${funder} funds, and ${own} is its super partner`);
-  return done(`The delegated gifts were assigned to the super partner's own partners, answered and followed, the first to complete. Test world ${n} is ready: open "Test world ${n}: Funding organisation", or its super partner's sandbox.`);
+  if (!second) return done(`The delegated gifts were assigned to the super partner's own partners, answered and followed, the first to complete. Next: the same one level down, from the super partner (the middle organisation).`);
+  await log(top, "platform-world", `Test world ${n} is ready: ${top} funds, ${funder} is the middle organisation, and ${own} delivers for it`);
+  return done(`Test world ${n} is ready, as a chain of three sandboxes: the funding organisation, the middle organisation that receives its gifts, and the middle organisation's own partner. Open each from the list to follow a gift from one to the next.`);
 }

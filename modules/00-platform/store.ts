@@ -48,6 +48,7 @@ export interface OrgConfig {
   kindFeatures?: Record<string, unknown>; // the features of each kind a person has changed, by kind id. Absent: the defaults (DECISIONS 146)
   orgName?: string; // the organisation's display name, set when it is made in the platform console (DECISIONS 336)
   orgProfile?: import("../32-org-profile/profile.js").OrgProfile; // the organisation's own details: legal name, country, currency, logo, donor care contact (DECISIONS 452)
+  qaMarks?: import("../35-testing/checks.js").Marks; // a sandbox's marks on the testing checklist: which checks work, which have a problem (DECISIONS 510)
   reps?: import("../34-reps/reps.js").Rep[]; // the rep register: each rep the gifts name, with a standing (DECISIONS 504)
   orgRelation?: import("../20-platform/org-relations.js").OrgRelation; // Internal (one of our own) or External (stands alone). Absent means External (DECISIONS 501)
   orgKind?: "production" | "stage" | "test"; // Live, Stage or Sandbox (DECISIONS 469, modules/20-platform/org-kinds.ts). Earlier note: a test organisation is marked, so its screens say so and sample data may be loaded only there

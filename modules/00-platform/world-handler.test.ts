@@ -49,6 +49,20 @@ describe("a test world", () => {
     expect((await d.store.getConfig(funder))?.features?.["users"]).toBe(true);
     expect((await d.store.getConfig(own))?.features).toEqual((await d.store.getConfig(funder))?.features);
   });
+  it("is a chain of three: the middle organisation has a partner with a sandbox of its own, holding gifts handed down to it (DECISIONS 509)", async () => {
+    const links = (await d.store.getConfig("_platform"))?.links?.records ?? [];
+    const third = links.find((l) => l.upOrg === own)?.downOrg ?? "";
+    expect(third).not.toBe("");
+    const cfg = (await d.store.getConfig(third))!;
+    expect(cfg.orgName).toMatch(/^Test world 1: .+ \(partner of the middle organisation\)$/);
+    expect(cfg.orgKind).toBe("test");
+    expect((await d.store.listWorkOrders(third)).length).toBeGreaterThan(0);
+    // the sample of today's work is in each: reps, funder payments waiting and a removed record
+    const top = (await d.store.getConfig(funder))!;
+    expect((top.reps ?? []).map((r) => r.id).sort()).toEqual(["SAMPLE-C-101", "SAMPLE-C-102"]);
+    expect(((top.proposals as { arrivals?: unknown[] }).arrivals ?? []).length).toBe(4);
+    expect((top.beneficiaries?.kept ?? []).map((k) => k.record.name)).toEqual(["Sample Former Student"]);
+  });
   it("fills the funding sandbox: gifts, partners, funders and proposals, with gifts at every stage", async () => {
     const cfg = (await d.store.getConfig(funder))!;
     expect((await d.store.listWorkOrders(funder)).length).toBeGreaterThan(20);

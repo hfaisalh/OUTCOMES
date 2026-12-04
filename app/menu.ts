@@ -25,10 +25,10 @@ export const PERMISSIONS = {
   approveRelease: "outcomes.approve_release", // a manager may approve releasing a sponsor's place after a missed payment (DECISIONS 74), and approve an agreement for MWF (DECISIONS 343)
 } as const;
 
-export type PageId = "home" | "proposals" | "users" | "workflows" | "benefits" | "templates" | "communications" | "data-feed" | "data-files" | "work-orders" | "attention" | "projects" | "partners" | "beneficiaries" | "outcome-records" | "outcome-list" | "assignment" | "confirmation" | "allocate" | "progress" | "audit" | "categories" | "dashboard" | "sources" | "settings" | "rules";
+export type PageId = "home" | "proposals" | "users" | "workflows" | "benefits" | "templates" | "communications" | "data-feed" | "data-files" | "work-orders" | "attention" | "projects" | "partners" | "beneficiaries" | "outcome-records" | "outcome-list" | "assignment" | "confirmation" | "allocate" | "progress" | "audit" | "categories" | "dashboard" | "sources" | "settings" | "rules" | "testing";
 
 // Rule: the pages a link or a reload may open. Anything else (a mistyped or old address) is ignored and the usual first page is used.
-export const PAGE_IDS: readonly PageId[] = ["home", "proposals", "users", "workflows", "benefits", "templates", "communications", "data-feed", "data-files", "work-orders", "attention", "projects", "partners", "beneficiaries", "outcome-records", "outcome-list", "assignment", "confirmation", "allocate", "progress", "audit", "categories", "dashboard", "sources", "settings", "rules"];
+export const PAGE_IDS: readonly PageId[] = ["home", "proposals", "users", "workflows", "benefits", "templates", "communications", "data-feed", "data-files", "work-orders", "attention", "projects", "partners", "beneficiaries", "outcome-records", "outcome-list", "assignment", "confirmation", "allocate", "progress", "audit", "categories", "dashboard", "sources", "settings", "rules", "testing"];
 export const isPageId = (x: string): x is PageId => (PAGE_IDS as readonly string[]).includes(x);
 
 export interface MenuItem {
@@ -90,10 +90,13 @@ export const MENU: MenuItem[] = [
   { id: "communications", label: "Communications", icon: "✉", permission: PERMISSIONS.mapFrameworks, section: "Set up", module: "setup", feature: "outbox", area: "communications" },
   { id: "users", label: "Users", icon: "☺", permission: PERMISSIONS.settings, section: "Set up", module: "setup", feature: "users" },
   { id: "settings", label: "Organisation", icon: "⚙", permission: PERMISSIONS.settings, section: "Set up", module: "setup" },
+  // Rule (DECISIONS 510): a sandbox carries its own testing checklist, behind the Settings gear. It is shown nowhere else (the "sandbox" feature is on only in a sandbox, see draw.ts).
+  { id: "testing", label: "Testing checklist", icon: "✓", permission: PERMISSIONS.viewWorkOrders, section: "Set up", module: "setup", feature: "sandbox" },
 ];
 
 // Rule: a person must hold the access permission, then each item needs its own permission.
-export function visibleMenu(permissions: string[], featureOn: (id: string) => boolean = () => true): MenuItem[] {
+// Rule (DECISIONS 510): "sandbox" is not a feature a person switches. It is on only where the caller says the organisation is a sandbox, so by default it is off.
+export function visibleMenu(permissions: string[], featureOn: (id: string) => boolean = (id) => id !== "sandbox"): MenuItem[] {
   if (!permissions.includes(PERMISSIONS.access)) return [];
   // Rule (DECISIONS 433): a page of an area of the work is shown to a person who may view that area; an older sign-in is read by its broad permission, exactly as before (areas.ts). Any other page needs its own permission.
   return MENU.filter((m) => (m.area === undefined ? permissions.includes(m.permission) : canArea(permissions, m.area, "view")) && (m.feature === undefined || featureOn(m.feature)));

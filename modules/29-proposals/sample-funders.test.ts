@@ -21,7 +21,10 @@ describe("the sandbox funder scenarios", () => {
     expect(r.value.records[0]!.versions.at(-1)!.status).toBe("sent"); // an amendment waiting for the funder
     expect(r.value.records[0]!.quotes.some((q) => q.lineId === "L3" && q.status === "requested")).toBe(true); // a price request not answered yet
     expect(r.value.records[3]!.versions[0]!.decidedBy).toMatch(/\(funder\)$/); // approved by the funder itself
-    expect(r.value.funders.map((f) => f.currency)).toEqual(["GBP", "CAD"]);
+    expect(r.value.funders.map((f) => f.currency)).toEqual(["GBP", "CAD", "USD"]);
+    // each has its own CRM price list, and four invented payments wait to be counted (DECISIONS 505)
+    expect(r.value.funders.map((f) => f.crmCatalogueId)).toEqual(["SAMPLE-LIST-1", "SAMPLE-LIST-2", "SAMPLE-LIST-3"]);
+    expect((r.value.arrivals ?? []).map((a) => a.amount)).toEqual([1470, 500, 2600, 1000]);
   });
   it("releases work orders whose donor is a sample funder, so they are sample gifts", () => {
     const lines = built().releases.flatMap((x) => x.lines);

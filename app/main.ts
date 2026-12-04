@@ -56,6 +56,7 @@ import "./super/super-events";
 import "./super/funder-org-events";
 import "./beneficiaries/beneficiary-data-events";
 import "./beneficiaries/removed-events";
+import "./testing/testing-events";
 import "./home/home-events";
 import "./setup/profile-events";
 import "./setup/benefits-events";

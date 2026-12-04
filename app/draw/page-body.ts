@@ -6,6 +6,7 @@
  * Depends on: every page file under app/.
  */
 
+import { testingPage, testingUi } from "../testing/testing-page";
 import { crmConnectionCard } from "../setup/crm-connection-card";
 import { crmConnectionUi } from "../session/crm-connection";
 import { incomingCard } from "../super/incoming-card";
@@ -67,6 +68,7 @@ function pageOf(v: View, menuCount: number): string {
   return menuCount === 0
     ? `<h1>No access</h1><p class="sub">Your CRM role has no OUTCOMES permission. In the live product you would not have been shown the OUTCOMES button.</p>`
     : state.page === "home" ? homePage(v, state.home)
+    : state.page === "testing" ? testingPage(v, testingUi)
     : state.page === "users" ? usersPage(v, usersUi, state.me?.email ?? "")
     : state.page === "templates" ? templatesPage(v, state.tplUi)
     : state.page === "communications" ? communicationsPage(v, state.obxUi)
