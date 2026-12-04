@@ -2281,3 +2281,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Anywhere else (a gift opened from another page), on a narrower screen and on a phone, the gift is the pop-up it always was. Nothing inside the gift changed: it is the same window drawn in a different place.
 - Not done yet: the same panel for the other lists (partners, beneficiaries, proposals). To be judged after this one is used for real.
 - Code: `app/windows/gift-dock.ts` (the rule), `app/windows/gift-window.ts` (the selected row, the arrow keys), `app/theme.css` (`.gw-dock`, `.has-gift-dock`).
+
+496. (04/12/26) The settings pages and the remaining windows, checked one by one.
+- Workflows: the workflow tiles fill the row evenly. The long paragraph on units and fulfilment is one sentence, with the rest behind the info button.
+- Benefits: each item is one line (the words "suggested" and "from the workflow" sit beside their box, not under it). The Types tiles fill the row. Properties are four switches in a line, then the two choices with their labels above and room for their full text. The description box looks like every other box.
+- Tiles are one line wherever they sit on a desktop, including inside a tab (Communications) and on the partner's own screen.
+- Looked at and left as they are: Rules, Templates, Communications, Users, Organisation, the batch window, the funder window, the proposal's tabs, the partner's home screen.
+- Checked at phone width with no sideways scroll: the partner, gift, project, beneficiary, proposal, progress review and batch windows, and the partner's home screen. The automatic tour of all 26 pages at desktop and phone width found no fault.
+- Code: `app/theme.css` (the block marked DECISIONS 496), `app/setup/workflows-page.ts`.
