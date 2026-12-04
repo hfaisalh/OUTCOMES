@@ -10,6 +10,14 @@
 import { profileGaps } from "../../modules/32-org-profile/profile";
 import { esc, type View } from "../shared/pages";
 
+// The sites seen on this organisation's CRM gifts so far, most common first, so the codes need not be guessed (DECISIONS 500).
+function sitesSeen(v: View): string {
+  const n = new Map<string, number>();
+  for (const w of v.workOrders) if (!w.source && w.site) n.set(w.site, (n.get(w.site) ?? 0) + 1);
+  const seen = [...n.entries()].sort((a, b) => b[1] - a[1]).map(([s, c]) => `${s} (${c})`).join(", ");
+  return `Country codes as the CRM gives them, such as GB or US. Gifts from any other site are left out. Empty means every site.${seen ? ` In your gifts now: ${seen}.` : ""}`;
+}
+
 // Suggestions only: any country and any three-letter currency can be typed.
 export const CURRENCY_HINTS = ["GBP", "USD", "EUR", "CAD", "AUD", "NOK", "SEK", "DKK", "PKR", "INR", "BDT", "ZAR", "KES", "TRY", "MYR"];
 export const COUNTRY_HINTS = ["United Kingdom", "United States", "Canada", "Australia", "France", "Netherlands", "Norway", "Sweden", "Denmark", "Germany", "Spain", "Italy", "Ireland", "Pakistan", "India", "Bangladesh", "South Africa", "Kenya", "Turkey", "Malaysia"];
@@ -35,6 +43,7 @@ export function profileCard(v: View): string {
       <fieldset class="op-set"><legend>Where you work</legend>
         ${field("country", "Country", p.country ?? "", { needed: true, max: 60, list: "op-countries", hint: "Where the organisation is registered." })}
         ${field("currency", "Main currency", p.currency ?? "", { needed: true, max: 3, list: "op-currencies", place: "GBP", hint: "Type a code or a name and choose from the list. The currency most gifts arrive in." })}
+        ${field("sites", "CRM sites this organisation takes", p.sites ?? "", { max: 80, place: "GB", hint: sitesSeen(v) })}
         ${field("website", "Website", p.website ?? "", { max: 200, type: "url", place: "https://" })}
       </fieldset>
       <fieldset class="op-set"><legend>How donors reach you</legend>

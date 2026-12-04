@@ -2315,3 +2315,15 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - A gift already saved gets its order number the next time its line is read. A pickup reads new lines only, so an organisation read before this rule needs Read everything again once.
 - The request for `receipt_no` is withdrawn (`docs/CRM-API-NEXT.md`). Still asked: the USA website on the live connection. The catalogue call is being built by the CRM developer.
 - Code: `modules/01c-crm-connector/order-number.ts`, `feed.ts`.
+
+500. (04/12/26) The site lock: an organisation says which of the CRM's sites it takes.
+- Why (Faisal): the CRM holds every country's gifts. MWF 2 is becoming the UK office and each sister organisation gets its own OUTCOMES organisation, so a UK organisation must take UK gifts only. Restricting it in the CRM would mean a separate connection for each site, and one wrong tick there would mix two countries.
+- Decision: one CRM connection can serve every site. The restriction is in OUTCOMES, on the organisation: Organisation, Profile, "CRM sites this organisation takes", as the country codes the CRM gives (GB, US). "UK" typed is read as GB. Empty means every site, as before.
+- Rule: a line from a site not on the list is never a gift in that organisation. It is left out before anything else is looked at, on every route (the API, uploaded files, sample data), because the lock goes with the feed's settings into the one pick-up.
+- Rule: with a lock on, a line that does not say its site is left out too. A lock that lets the unknown through protects nothing.
+- A person is told: the pick-up's notices say how many lines were left out, by site. Nothing about those lines is saved, donor emails included.
+- A gift already held from a site now locked out is never removed by itself (decision 21). It is put in front of a person under "No longer paid in the CRM" with the reason, to be excluded or kept.
+- The field shows the sites in the organisation's gifts now, with counts, so the codes need not be guessed.
+- Not covered yet: gifts uploaded from Salesforce files are not held to the lock. No organisation is locked by this change: the list is set by its administrator.
+- Code: `modules/01c-crm-connector/site-lock.ts`, `feed.ts`, `no-longer-paid.ts`; `modules/00-platform/pickup.ts`; `modules/32-org-profile/profile.ts`; `app/setup/profile-card.ts`.
+

@@ -51,5 +51,6 @@ Take the CRM as the data input (DECISIONS 28 to 31): read its feed, turn lines w
 | reader.ts | the two sides of a CRM connector, written as interfaces so a CRM can be read through a database view or an API without changing anything else (DECISIONS 30) |
 | report-back.ts | builds the small message OUTCOMES sends back to the CRM, so the CRM's donor portal and communications can show delivery status and feedback reports... |
 | sample.ts | loads the invented CRM feed sample for the tests (samples/crm-feed-sample.csv) |
+| site-lock.ts | the site lock (DECISIONS 500) |
 | work-orders.ts | turns feed lines that need feedback into work orders (instruction tokens), and compares them with the work orders that already exist, so running the same... |
 <!-- files:end -->

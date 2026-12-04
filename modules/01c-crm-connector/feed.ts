@@ -13,6 +13,7 @@
 
 import { readCredits, supporterKindOf, type Credit } from "./credits.js";
 import { orderNumberOf } from "./order-number.js";
+import { takesSite } from "./site-lock.js";
 
 export type FeedRow = Record<string, string>;
 
@@ -21,6 +22,7 @@ export interface FeedConfig {
   triggerColumn: string; // the item-level "needs feedback" column. Set by the organisation (DECISIONS 30)
   yesValues: string[]; // values in that column that mean yes, compared ignoring case
   paidValues: string[]; // values of the status column that mean paid, compared ignoring case
+  sites?: string[]; // the sites this organisation takes. None means every site (DECISIONS 500)
   legacyRefPrefixes?: string[]; // order reference prefixes of lines uploaded from an old system, whose paid date is the upload date (DECISIONS 55)
 }
 
@@ -100,7 +102,7 @@ export interface FeedLine {
 export interface SkippedRow {
   row: number;
   lineId: string;
-  reason: "not_paid" | "deleted" | "superseded" | "not_a_gift";
+  reason: "not_paid" | "deleted" | "superseded" | "not_a_gift" | "other_site";
 }
 
 export type FeedIssueCode = "trigger_column_missing" | "missing_line_id" | "missing_transaction_ref" | "bad_date" | "bad_amount";
@@ -182,6 +184,8 @@ export function readFeed(rows: FeedRow[], config: FeedConfig = MWF_CRM_CONFIG): 
       return;
     }
     // Rule: an order that is not a donation is never a gift: an event booking (2), or the opening order of a carried plan, which took no payment (3). Blank means a donation.
+    // Rule (DECISIONS 500): a line from a site this organisation does not take is never a gift here, whatever else it says.
+    if (!takesSite(config.sites, r["site"] ?? "")) return void skipped.push({ row, lineId, reason: "other_site" });
     if (!["", "1"].includes((r["order_type"] ?? "").trim())) return void skipped.push({ row, lineId, reason: "not_a_gift" });
     if (!config.paidValues.map(lower).includes(lower(r["status"]))) return void skipped.push({ row, lineId, reason: "not_paid" });
     if (isYes(r["is_deleted"], ["1", "yes", "true", "y"])) return void skipped.push({ row, lineId, reason: "deleted" });

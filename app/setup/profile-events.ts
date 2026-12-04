@@ -48,7 +48,7 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   if (b.dataset.profile === "logo-remove") { pendingLogo = ""; showLogo(""); return; }
   if (b.dataset.profile !== "save") return;
-  const profile = { name: typed("name"), legalName: typed("legalName"), regNumber: typed("regNumber"), country: typed("country"), currency: typed("currency"), website: typed("website"), careEmail: typed("careEmail"), carePhone: typed("carePhone"), ...(pendingLogo !== undefined ? { logo: pendingLogo } : {}) };
+  const profile = { name: typed("name"), legalName: typed("legalName"), regNumber: typed("regNumber"), country: typed("country"), currency: typed("currency"), website: typed("website"), sites: typed("sites"), careEmail: typed("careEmail"), carePhone: typed("carePhone"), ...(pendingLogo !== undefined ? { logo: pendingLogo } : {}) };
   // Rule: the same check as the server runs here first, so a mistake is said beside the form and nothing typed is lost.
   const check = cleanProfile(profile);
   if ("error" in check) { say(check.error); return; }

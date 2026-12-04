@@ -4,14 +4,17 @@
  * What it does: an organisation's own profile (DECISIONS 452): the name people know it by, its legal name and registration number, its country and main currency, a logo, and how a donor reaches its donor care team.
  * It cleans what a person typed and says what is still missing.
  * Who calls it: modules/00-platform/outcomes/profile.ts (the save), app/setup/profile-card.ts (the form) and app/home/setup-steps-more.ts (the first step of the setup guide).
- * Depends on: nothing. Pure: no database and no screen, so it can be ported to another stack.
+ * Depends on: the site lock's cleaning rule (modules/01c-crm-connector/site-lock.ts). Pure: no database and no screen, so it can be ported to another stack.
  *
  * Rules:
  * - Rule: the name, the country and the main currency are needed. Everything else can be left empty, so a new organisation is never stuck.
  * - Rule: a currency is three letters. An email has one @ and a dot after it. A website starts with https:// (added when left off).
  * - Rule: the logo is a small picture (PNG, JPEG or WebP) kept with the settings, at most about 200 KB. Not sent: the saved logo stays. Sent empty: it is removed.
+ * - Rule (DECISIONS 500): the sites it takes are country codes as the CRM gives them (GB, US). Left empty, it takes every site.
  * - Rule (privacy): these are the organisation's public details. No person's own contact details belong here.
  */
+
+import { cleanSites } from "../01c-crm-connector/site-lock.js";
 
 // --- The shape ---
 export interface OrgProfile {
@@ -22,6 +25,7 @@ export interface OrgProfile {
   careEmail?: string; // the donor care team's address, shown to donors
   carePhone?: string; // the donor care team's phone, shown to donors
   website?: string;
+  sites?: string; // the CRM sites it takes, as codes joined by ", " (GB, US). Absent means every site (DECISIONS 500)
   logo?: string; // a small picture as a data URL
 }
 export const MAX_LOGO_CHARS = 280_000; // about 200 KB once written as text
@@ -51,7 +55,7 @@ export function cleanProfile(input: unknown, saved: OrgProfile = {}): { name: st
     if (b["logo"].length > MAX_LOGO_CHARS) return { error: "The logo is too big. Use a picture under 200 KB." };
     logo = b["logo"];
   }
-  const all: Record<string, string> = { legalName: text(b["legalName"], 120), regNumber: text(b["regNumber"], 40), country, currency, careEmail, carePhone: text(b["carePhone"], 40), website, logo };
+  const all: Record<string, string> = { legalName: text(b["legalName"], 120), regNumber: text(b["regNumber"], 40), country, currency, careEmail, carePhone: text(b["carePhone"], 40), website, sites: cleanSites(b["sites"]).join(", "), logo };
   // Empty fields are not kept, so the saved profile holds only what was given.
   return { name, profile: Object.fromEntries(Object.entries(all).filter(([, v]) => v !== "")) as OrgProfile };
 }

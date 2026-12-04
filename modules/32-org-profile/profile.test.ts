@@ -22,6 +22,10 @@ describe("an organisation's profile", () => {
     const r = cleanProfile({ ...typed, legalName: "Sample Relief Trust", regNumber: "0000000", careEmail: "care@sample.example", carePhone: "", website: "sample.example" });
     expect(r).toEqual({ name: "Sample Relief", profile: { legalName: "Sample Relief Trust", regNumber: "0000000", country: "United Kingdom", currency: "GBP", careEmail: "care@sample.example", website: "https://sample.example" } });
   });
+  it("keeps the CRM sites it takes as tidy codes, and nothing when none is typed (DECISIONS 500)", () => {
+    const sitesOf = (sites: string) => { const r = cleanProfile({ ...typed, sites }); return "error" in r ? r.error : r.profile.sites; };
+    expect([sitesOf("uk, us"), sitesOf("")]).toEqual(["GB, US", undefined]);
+  });
   it("refuses an email or a website that does not look like one", () => {
     expect(cleanProfile({ ...typed, careEmail: "care at sample" })).toEqual({ error: "The donor care email does not look like an email address." });
     expect(cleanProfile({ ...typed, website: "nowhere" })).toEqual({ error: "The website does not look like a web address." });

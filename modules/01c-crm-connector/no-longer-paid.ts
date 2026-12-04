@@ -20,6 +20,7 @@ const WHY: Record<SkippedRow["reason"], string> = {
   deleted: "This gift was deleted in the CRM.",
   superseded: "The CRM says the donor paid this in another order, so this one was replaced.",
   not_a_gift: "The CRM now says this order is not a donation.",
+  other_site: "This gift is from a site this organisation does not take (Organisation, Profile).",
 };
 
 export function noLongerPaid(skipped: SkippedRow[], existing: WorkOrder[]): ReviewItem[] {

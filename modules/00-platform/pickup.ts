@@ -14,6 +14,7 @@
 
 import { noLongerPaid } from "../01c-crm-connector/no-longer-paid.js";
 import { currentFeedConfig, readFeed, summariseIssues } from "../01c-crm-connector/feed.js";
+import { cleanSites, otherSitesNote } from "../01c-crm-connector/site-lock.js";
 import { buildReportBack, REPORTABLE } from "../01c-crm-connector/report-back.js";
 import type { CrmReader, CrmReporter } from "../01c-crm-connector/reader.js";
 import { auditFeed, auditRecord } from "../01f-batch-audit/audit.js";
@@ -117,10 +118,14 @@ export async function runPickup(org: string, deps: PickupDeps): Promise<RunInfo>
     // difference between the two servers' clocks, never loses a line. A line that comes twice is the same line (its line ID), so nothing is doubled.
     const since = before?.lastSuccessAt ? new Date(Date.parse(before.lastSuccessAt) - SINCE_OVERLAP_MS).toISOString() : undefined;
     const rows = await reader.readFeed(since);
-    const feed = readFeed(rows, currentFeedConfig(config.feed));
+    // Rule (DECISIONS 500): the organisation's site lock goes with the feed's settings, so every route (API, files, sample) is held to it.
+    const sites = cleanSites(config.orgProfile?.sites);
+    const feed = readFeed(rows, { ...currentFeedConfig(config.feed), sites });
     run.rows = rows.length;
     run.skipped = feed.skipped.length;
     run.issues = summariseIssues(feed.issues);
+    const others = otherSitesNote(sites, rows.map((r) => (r["site"] ?? "").trim().toUpperCase()));
+    if (others !== "") run.issues.push(others);
 
     // Plan and save.
     let existing = await store.listWorkOrders(org);
