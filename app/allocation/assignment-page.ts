@@ -14,6 +14,8 @@ import { siteBadge } from "../shared/site-chip";
 import { assignables, contextFrom, emptyAssignments, projectOfOrder, suggestAssignments, toAssign, type Suggestion } from "../../modules/08-assignment/assignment";
 import { loads } from "../../modules/08-assignment/loads";
 import { batchRollup, batchSizeOf, labelBatches } from "../../modules/08-assignment/batches";
+import { batchId } from "./confirmation-window";
+import { incomingCard } from "../super/incoming-card";
 import { isActive } from "../../modules/09-allocation/allocation";
 import { eligiblePartners } from "../../modules/06-projects/projects";
 import { itemRulesOf } from "../../modules/07-beneficiaries/enrolments";
@@ -71,7 +73,7 @@ export function assignmentPage(v: View): string {
   };
   const batchState = (st: string): string => (st === "closed" ? `<span class="pill done">Closed</span>` : st === "ready" ? `<span class="pill ready">Ready to close</span>` : `<span class="pill${st === "full" ? "" : " ready"}">${st === "full" ? "Full" : "Open"}</span>`);
   const batchAction = (partnerId: string, batch: number, st: string): string => (st === "ready" ? `<button type="button" class="primary" data-prg="close" data-partner="${esc(partnerId)}" data-batch="${batch}">Close batch</button>` : st === "closed" ? `<button type="button" data-prg="open" data-partner="${esc(partnerId)}" data-batch="${batch}">Open again</button>` : "");
-  const batchCard = batchRows.length ? `<div class="card"><h2>Batches</h2><p class="muted">Each partner's assignments are numbered in batches (the partner's batch size, 10 if not set). A batch never waits to fill: every gift is assigned and starts at once. A work order is covered when it has a beneficiary to fund or an outcome. A batch is ready to close when every gift in it is complete (see Progress), and a person closes it.</p><table><thead><tr><th>Partner</th><th class="num">Batch</th><th class="num">Work orders</th><th class="num">Covered</th><th class="num">Complete</th><th>Waiting</th><th>State</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${batchRows.map((b) => `<tr><td>${esc(pname(b.partnerId))}</td><td class="num">${b.batch}</td><td class="num">${b.total} of ${b.size}</td><td class="num">${b.covered} of ${b.total}</td><td class="num">${b.completed} of ${b.total}</td><td>${waitingFor(b.partnerId, b.batch)}</td><td>${batchState(b.state)}</td><td>${batchAction(b.partnerId, b.batch, b.state)}</td></tr>`).join("")}</tbody></table></div>` : "";
+  const batchCard = batchRows.length ? `<div class="card"><h2>Batches sent to partners</h2><p class="muted">Each partner's assignments are numbered in batches (the partner's batch size, 10 if not set). A batch never waits to fill: every gift is assigned and starts at once. A work order is covered when it has a beneficiary to fund or an outcome. A batch is ready to close when every gift in it is complete (see Progress), and a person closes it. Open a batch to see its gifts and their answers.</p><table><thead><tr><th>Partner</th><th class="num">Batch</th><th class="num">Work orders</th><th class="num">Covered</th><th class="num">Complete</th><th>Waiting</th><th>State</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${batchRows.map((b) => `<tr class="rowlink" data-cnfwin="${esc(batchId(b.partnerId, b.batch))}" tabindex="0" title="Open this batch"><td>${esc(pname(b.partnerId))}</td><td class="num">${b.batch}</td><td class="num">${b.total} of ${b.size}</td><td class="num">${b.covered} of ${b.total}</td><td class="num">${b.completed} of ${b.total}</td><td>${waitingFor(b.partnerId, b.batch)}</td><td>${batchState(b.state)}</td><td class="asg-nw"><button type="button" data-cnfwin="${esc(batchId(b.partnerId, b.batch))}">Open</button> ${batchAction(b.partnerId, b.batch, b.state)}</td></tr>`).join("")}</tbody></table></div>` : "";
 
   // The gifts shown: those that still need a partner (with their suggestion) and those already assigned.
   const rowsAll: { key: string; assigned: string; sug?: Suggestion }[] = [
@@ -96,7 +98,10 @@ export function assignmentPage(v: View): string {
   const tile = (id: string, n: number, label: string, cls = ""): string => `<button type="button" class="metric tile${cls ? ` ${cls}` : ""}" data-tile="asg:${id}" aria-pressed="${filter === id ? "true" : "false"}"><b>${n}</b><span>${esc(label)}</span></button>`;
   const filters = `<div class="filters"><select data-asgf="filter" aria-label="Show">${FILTERS.map((f) => `<option value="${f.id}"${f.id === filter ? " selected" : ""}>${f.label}</option>`).join("")}</select></div>`;
 
-  const tabList: PageTab[] = [{ id: "gifts", label: "Gifts", count: shown.length }, { id: "capacity", label: "Capacity with each partner", count: rooms.length }, ...(batchRows.length ? [{ id: "batches", label: "Batches", count: batchRows.length }] : [])];
+  const incoming = v.incoming ?? [];
+  const tabList: PageTab[] = [{ id: "gifts", label: "Gifts", count: shown.length }, { id: "capacity", label: "Capacity with each partner", count: rooms.length }, ...(batchRows.length ? [{ id: "batches", label: "Batches sent", count: batchRows.length }] : []),
+    // Rule (DECISIONS 489): batches come two ways. Sent: ours, handed to partners. Received: sent to us by an organisation that funds us. Each has its own tab with its count; Received is shown once anything has been sent to us.
+    ...(incoming.length ? [{ id: "received", label: "Batches received", count: incoming.length }] : [])];
   const tab = pageTab(v.pageTab, "assignment", tabList);
   return `<h1>Assignment</h1>
     ${introHtml(`Each released gift is handed to a partner. A gift for a project goes to that project's partners in its order, and the first that is active, in date, delivers the item and has room takes it. A gift with no project goes to any partner that delivers its item. A workflow set to automatic assigns at once, one set to suggest waits for a person.`)}
@@ -107,6 +112,7 @@ export function assignmentPage(v: View): string {
     ${tabsHtml("assignment", tabList, tab)}
     <div ${panelAttrs("assignment", "capacity", tab)}><div class="card"><h2>Capacity with each partner</h2>${rooms.length ? `<table><thead><tr><th>Partner</th><th>Benefit</th><th class="num">Registered</th><th class="num">Allowed</th><th class="num">Assigned</th><th class="num">Remaining</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${roomRows}</tbody></table>` : '<div class="empty">No partner delivers a benefit yet.<br><button type="button" class="primary" data-page="partners">Add a partner</button></div>'}</div></div>
     <div ${panelAttrs("assignment", "batches", tab)}>${batchCard}</div>
+    ${incoming.length ? `<div ${panelAttrs("assignment", "received", tab)}>${incomingCard(incoming, v.incomingNote ?? "", [])}</div>` : ""}
     <div ${panelAttrs("assignment", "gifts", tab)}><div class="card"><h2>Gifts <span class="muted">(${shown.length})</span></h2>${filters}
       ${rows ? `<div class="tablewrap"><table><thead><tr><th>Gift</th><th>Project</th><th class="num">Units</th><th>Partner</th><th class="num">Batch</th><th>Why</th></tr></thead><tbody>${rows}</tbody></table></div>${shown.length > MAX_ROWS ? `<p class="muted">The first ${MAX_ROWS} are shown.</p>` : ""}` : '<div class="empty">No gifts here. Gifts appear when they are released and have a workflow.</div>'}</div></div>`;
 }

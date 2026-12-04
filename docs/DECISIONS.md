@@ -2218,3 +2218,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The list is fixed in the code (`modules/20-platform/currencies.ts`), so it is the same for every organisation.
 - Later (roadmap FX1): a currency converter like the CRM's, with the rate locked on the day an agreement is approved, so a later change of rate never changes what was agreed.
 - Code: `modules/20-platform/currencies.ts`, `app/shared/currency-field.ts`; the four forms only mark their box `data-currency`.
+
+489. (04/12/26) A batch opens from the Batches list. Batches sent and batches received have a tab each.
+- Why: the Batches list on Assignment showed counts only, with no way to see what was in a batch. And Faisal asked where batches from a funding organisation would arrive.
+- Open: a row of the list, or its Open button, opens the batch's window: every gift in it, when it was assigned, the answer and the last day to answer. It is the same window Confirmation uses, so there is one batch window in OUTCOMES.
+- Answering in that window (Confirm all waiting, Reject all) is the organisation answering on the partner's behalf, for a partner that told it by phone or message. It is kept, and the answer is recorded as given by the organisation's person.
+- Two tabs, each with its count: "Batches sent" (ours, handed to our partners) and "Batches received" (sent to us by an organisation that funds us, decision 436). Received appears once anything has been sent to us. The same batches are still shown at the top of Gifts, where they arrive.
+- Not built: choosing in Assignment between funding a gift onward to another organisation and giving it to an implementing partner as two separate actions. Today both are "a partner": a super partner is a partner that runs its own organisation, and a gift assigned to it is handed over. See the note in the roadmap (AS1).
+- Code: `app/allocation/assignment-page.ts`, `app/allocation/confirmation-window.ts` (`batchId`), `app/super/incoming-card.ts`.
