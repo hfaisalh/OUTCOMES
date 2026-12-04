@@ -85,3 +85,21 @@ describe("the monthly bars", () => {
     expect(s.series).toEqual([{ label: "Pump", values: [1, 1] }, { label: OTHER_BENEFITS, values: [0, 1] }]);
   });
 });
+
+// Rule (DECISIONS 486): a gift's band stops at the column it has reached. Invented data.
+describe("a gift that has not reached a column", () => {
+  const cols: FlowColumn[] = [{}, { keep: 5, other: OTHER_BENEFITS }, { keep: 5, other: OTHER_PARTNERS }, { steps: ["In delivery", "Delivered"] }, { steps: ["Reported to the donor"] }];
+  const f = flow([
+    { at: ["One payment", "Sample Pump", "", "", ""] }, // no partner yet
+    { at: ["One payment", "Sample Pump", "Sample Partner", "", ""] }, // accepted, not begun
+    { at: ["Recurring", "Sample Sponsorship", "Sample Partner", "In delivery", ""] },
+    { at: ["Recurring", "Sample Sponsorship", "Sample Partner", "Delivered", "Reported to the donor"] },
+  ], cols);
+  it("has no block for it there, and no band beyond where it stands", () => {
+    expect(f.nodes.some((n) => n.label === "")).toBe(false);
+    const count = (c: number): number => f.nodes.filter((n) => n.col === c).reduce((t, n) => t + n.value, 0);
+    expect([0, 1, 2, 3, 4].map(count)).toEqual([4, 4, 3, 2, 1]); // each column holds only the gifts that got that far
+    const into = (c: number): number => f.links.filter((l) => f.nodes[l.to]!.col === c).reduce((t, l) => t + l.value, 0);
+    expect([1, 2, 3, 4].map(into)).toEqual([4, 3, 2, 1]);
+  });
+});

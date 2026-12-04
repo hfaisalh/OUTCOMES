@@ -1451,3 +1451,4 @@ dialog.ask-pop{border:0;border-radius:14px;padding:20px 22px;width:min(460px,cal
 @media (pointer:coarse){.pf-vgrip{display:none}.pf-vendor{grid-template-columns:26px minmax(0,1fr) auto}.pf-vbtns button{width:40px;height:40px}}
 .cl-icon{display:inline-grid;place-items:center;color:var(--accent);margin-right:2px}.cl-trow:not(.cl-top) .cl-icon{color:var(--muted)}
 .cl-add .pl-compact .pl-input{height:32px;padding:5px 10px;box-sizing:border-box}
+input[data-currency]{text-transform:uppercase;min-width:74px}input[data-currency][aria-invalid="true"]{border-color:#c0392b;box-shadow:0 0 0 2px rgba(192,57,43,.15)}

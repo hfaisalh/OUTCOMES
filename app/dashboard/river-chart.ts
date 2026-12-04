@@ -48,11 +48,11 @@ export function riverChart(f: Flow, heads: string[], m: RiverMeasure = { by: "gi
   // Value is shown in whole units of money (for reference only, DECISIONS 81); a count as a plain number.
   const n = (x: number): string => (m.by === "value" ? money(Math.round(x), m.currency) : x.toLocaleString("en-GB"));
   if (f.total === 0) return `<p class="muted">${m.by === "value" ? "No value has been paid on the gifts to fulfil yet." : "No gift has been routed yet. Once gifts are routed, they flow in here."}</p>`;
-  const ncol = colsOf(f);
+  const ncol = Math.max(colsOf(f), heads.length); // every heading keeps its column, even when no gift has reached it yet (DECISIONS 486)
   const shownHeads = heads.length === ncol ? heads : ncol === 3 ? [heads[0]!, heads[1]!, heads[heads.length - 1]!] : heads;
   const cols = Array.from({ length: ncol }, (_, c) => f.nodes.map((node, i) => ({ node, i })).filter((x) => x.node.col === c));
   // One scale for all columns, so a band keeps its width from end to end. A small block still takes a line of text.
-  const scale = Math.min(...cols.map((c) => (H - GAP * (c.length - 1) - c.filter((x) => x.node.value < f.total * 0.08).length * LABEL) / f.total));
+  const scale = Math.min(...cols.filter((c) => c.length > 0).map((c) => (H - GAP * (c.length - 1) - c.filter((x) => x.node.value < f.total * 0.08).length * LABEL) / f.total));
   const box = new Map<number, { x: number; y: number; h: number }>();
   for (const [c, list] of cols.entries()) {
     let y = 0;

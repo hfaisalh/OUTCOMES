@@ -37,12 +37,12 @@ export function flow(rows: FlowRow[], columns: FlowColumn[]): Flow {
   // --- Fold each column of names down to its largest ---
   const tops = columns.map((col, c) => {
     if (col.keep === undefined) return null;
-    const named = rows.filter((r) => !(col.quiet ?? []).includes(r.at[c] ?? ""));
+    const named = rows.filter((r) => (r.at[c] ?? "") !== "" && !(col.quiet ?? []).includes(r.at[c] ?? ""));
     return topNames(named.map((r) => r.at[c] ?? ""), col.keep, named.map(w));
   });
   const place = (r: FlowRow, c: number): string => {
     const label = r.at[c] ?? "", col = columns[c]!;
-    return tops[c] === null || tops[c]!.has(label) || (col.quiet ?? []).includes(label) ? label : col.other ?? label;
+    return label === "" || tops[c] === null || tops[c]!.has(label) || (col.quiet ?? []).includes(label) ? label : col.other ?? label;
   };
   const named = rows.map((r) => ({ ...r, at: columns.map((_, c) => place(r, c)) }));
   // --- The blocks of each column ---
@@ -55,7 +55,7 @@ export function flow(rows: FlowRow[], columns: FlowColumn[]): Flow {
     const labels = col.steps ? [...col.steps.filter((x) => present.includes(x)), ...present.filter((x) => !col.steps!.includes(x))] : present.sort((a, b) => rank(a) - rank(b) || sum(b) - sum(a) || a.localeCompare(b));
     for (const label of labels) {
       const value = sum(label);
-      if (value <= 0) continue;
+      if (value <= 0 || label === "") continue; // "": the gift has not reached this column, so there is no block and its band stops before it
       const at = col.steps ? col.steps.indexOf(label) : -1;
       nodes.push({ col: c, label, value, keys: named.filter((r) => r.at[c] === label && w(r) > 0 && r.key !== undefined).map((r) => r.key!), ...((col.quiet ?? []).includes(label) || label === col.other ? { quiet: true as const } : {}), ...(at >= 0 ? { step: col.steps!.length > 1 ? at / (col.steps!.length - 1) : 1 } : {}) });
     }

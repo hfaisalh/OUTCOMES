@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { NOT_ASSIGNED, phasesOf, RIVER_COLUMNS, RIVER_HEADS, WAITING_PARTNER, type GiftFacts } from "./phases.js";
+import { NOT_THERE, phasesOf, RIVER_COLUMNS, RIVER_HEADS, WAITING_PARTNER, type GiftFacts } from "./phases.js";
 
 const gift = (over: Partial<GiftFacts> = {}): GiftFacts => ({ accepted: false, started: false, phasesDone: false, needsReview: true, reviewed: false, reported: false, ...over });
 
@@ -16,13 +16,13 @@ describe("the five phases of the river", () => {
     expect(RIVER_COLUMNS.length).toBe(5);
   });
   it("is assigned only once the partner has accepted", () => {
-    expect(phasesOf(gift())[0]).toBe(NOT_ASSIGNED);
+    expect(phasesOf(gift())[0]).toBe(NOT_THERE); // no partner: its band ends at Benefit
     expect(phasesOf(gift({ partner: "Sample Care Partners" }))[0]).toBe(WAITING_PARTNER);
     expect(phasesOf(gift({ partner: "Sample Care Partners", accepted: true }))[0]).toBe("Sample Care Partners");
   });
   it("is delivered when the partner's work is done and the organisation has approved it", () => {
     const on = { partner: "P", accepted: true };
-    expect(phasesOf(gift(on))[1]).toBe("Not started");
+    expect(phasesOf(gift(on))[1]).toBe(NOT_THERE); // accepted, not begun: its band ends at the partner
     expect(phasesOf(gift({ ...on, started: true }))[1]).toBe("In delivery");
     expect(phasesOf(gift({ ...on, started: true, phasesDone: true }))[1]).toBe("Waiting for approval");
     expect(phasesOf(gift({ ...on, started: true, phasesDone: true, reviewed: true }))[1]).toBe("Delivered");
@@ -31,7 +31,7 @@ describe("the five phases of the river", () => {
     expect(phasesOf(gift({ partner: "P", accepted: true, started: true, phasesDone: true, needsReview: false }))[1]).toBe("Delivered");
   });
   it("is complete once a report has gone to the donor", () => {
-    expect(phasesOf(gift())[2]).toBe("Not reported yet");
+    expect(phasesOf(gift())[2]).toBe(NOT_THERE);
     expect(phasesOf(gift({ reported: true }))[2]).toBe("Reported to the donor");
   });
 });

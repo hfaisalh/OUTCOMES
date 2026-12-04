@@ -28,6 +28,7 @@ import { boot } from "./session/boot";
 import { draw } from "./draw/draw";
 import { installGiftWindow } from "./windows/gift-window";
 import { installInfo } from "./shared/info";
+import { installCurrencyFields } from "./shared/currency-field";
 import { installPartnerWindowEvents } from "./windows/partner-window-events";
 import { installProjectWindowEvents } from "./windows/project-window";
 import { installProposalsEvents } from "./proposals/proposals-events";
@@ -73,6 +74,7 @@ const { applyExclusion } = installGiftActions({ state, draw, reloadLive, deriveD
 installDialogFocus();
 installGiftWindow();
 installInfo();
+installCurrencyFields();
 installPageClicks({ applyExclusion });
 installLoadGuard();
 installFilterEvents();

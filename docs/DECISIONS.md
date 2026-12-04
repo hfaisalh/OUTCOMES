@@ -2196,10 +2196,13 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - A gift that needs a look has a box at the top of its window: each thing to check, what it means and what to do, and a button "I have checked, it is right" (the check of decision 86, whose button had been lost). Every note now has its explanation.
 - Code: `app/shared/info.ts`, `app/theme.css` (`.info-*`), `app/gifts/gift-detail.ts`.
 
-486. (04/12/26) On the flow chart, a block that means "not there yet" is grey in every column.
-- Why: Faisal saw blue bands running into the Complete column while 0% was complete. The chart draws every gift in every column, so the last column also holds the gifts not reported yet, and that block was drawn in the same blue as real progress.
-- Now: "Not started" (Delivered column) and "Not reported yet" (Complete column) are grey, like "Not assigned yet". Colour reaching the right-hand side always means work done.
-- Code: `modules/17-dashboard/phases.ts`.
+486. (04/12/26) On the flow chart, a gift's band stops at the stage it has reached.
+- Why: Faisal saw bands running into the Complete column while 0% was complete. The chart drew every gift in every column, so the last columns also held the gifts that were "not started" and "not reported yet". Greying those blocks (tried first, the same morning) still carried everything to the right-hand edge. Faisal: "the line of that work order should not flow to the end stage and stop at its current stage, so we can see the flow of the next stages properly too".
+- Now: nothing is drawn for "not yet". A gift with no partner ends at Benefit. One a partner has accepted but not begun ends at its partner. One in delivery ends at In delivery. Only a gift reported to the donor reaches Complete. So each column holds only what truly got that far, and the chart narrows from left to right like a funnel.
+- "Waiting for the partner", "In delivery" and "Waiting for approval" stay: they are where a gift is, not where it is not.
+- Every heading keeps its column, even when no gift has reached it yet.
+- The gifts that have not moved are found from the journey tiles above the chart and from Home, not from a block on the chart.
+- Code: `modules/17-dashboard/phases.ts`, `flow.ts`; `app/dashboard/river-chart.ts`.
 
 487. (04/12/26) The project window: benefits in an even grid, partners as an ordered list that can be dragged, clusters marked as tiers.
 - Why (Faisal, on the live Stage): the benefits were "a jumble box", the order arrows sat wherever each partner's name ended, the cluster tree looked like a file organiser, and the list of places stayed open after leaving the Location field.
@@ -2208,3 +2211,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Clusters: a cluster that holds others is marked with stacked layers (a tier), one that holds none with a place pin. No folders and files.
 - The Location field closes its list when the field is left, and an answer that arrives after that is not shown. What was typed is kept as an unchecked area, as before.
 - Code: `app/projects/project-form.ts`, `app/windows/project-form-events.ts`, `app/projects/clusters-tab.ts`, `app/shared/place-picker.ts`, `app/theme.css`.
+
+488. (04/12/26) A currency is chosen from a checked, searchable list.
+- Why: a currency box took any three letters, so "UKP" or "XYZ" could be saved on a partner's rate.
+- Now: every currency box (a partner's rates, an agreement's rates, a partner's own costs, the organisation's main currency) offers the list of currencies as the person types, by code or by name, and refuses text that is not a currency: the box goes back to what it held and a message says why.
+- The list is fixed in the code (`modules/20-platform/currencies.ts`), so it is the same for every organisation.
+- Later (roadmap FX1): a currency converter like the CRM's, with the rate locked on the day an agreement is approved, so a later change of rate never changes what was agreed.
+- Code: `modules/20-platform/currencies.ts`, `app/shared/currency-field.ts`; the four forms only mark their box `data-currency`.

@@ -39,7 +39,7 @@ function formHtml(v: View, partnerId: string, benefits: { id: string; name: stri
     const r = byItem.get(b.id);
     return `<tr><td><label class="tick"><input type="checkbox" class="ag-inc" value="${esc(b.id)}"${r ? " checked" : ""}> ${esc(b.name)}</label></td>
       <td class="num"><input type="number" class="ag-rate" data-item="${esc(b.id)}" min="0" step="0.01" value="${r ? r.rate : ""}" aria-label="Rate per unit for ${esc(b.name)}"></td>
-      <td><input class="ag-cur" data-item="${esc(b.id)}" value="${esc(r?.currency ?? "GBP")}" maxlength="3" size="4" aria-label="Currency for ${esc(b.name)}"></td>
+      <td><input class="ag-cur" data-currency autocomplete="off" data-item="${esc(b.id)}" value="${esc(r?.currency ?? "GBP")}" maxlength="3" size="4" aria-label="Currency for ${esc(b.name)}"></td>
       <td class="c"><input type="checkbox" class="ag-all" data-item="${esc(b.id)}"${r?.inclusive !== false ? " checked" : ""} aria-label="All inclusive for ${esc(b.name)}"></td>
       <td><input class="ag-note" data-item="${esc(b.id)}" value="${esc(r?.note ?? "")}" aria-label="Note for ${esc(b.name)}"></td></tr>`;
   }).join("");

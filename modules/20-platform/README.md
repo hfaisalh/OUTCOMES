@@ -22,6 +22,7 @@
 
 | File | What it holds |
 |---|---|
+| currencies.ts | the list of currencies a rate, a cost or an organisation's main currency may be in (DECISIONS 488): the ISO 4217 codes in use, each with its name |
 | features.ts | the feature switches of each organisation (DECISIONS 332) |
 | org-code.ts | makes the short code of a new organisation from its name (DECISIONS 448) |
 | org-kinds.ts | the three states an organisation can be in (DECISIONS 469), and which moves between them are allowed |

@@ -16,7 +16,7 @@ export const COUNTRY_HINTS = ["United Kingdom", "United States", "Canada", "Aust
 
 const star = '<abbr title="needed" aria-hidden="true">*</abbr>';
 const field = (id: string, label: string, value: string, o: { needed?: boolean; type?: string; list?: string; max: number; hint?: string; place?: string }): string =>
-  `<label class="wf-field"><span>${esc(label)}${o.needed ? ` ${star}` : ""}</span><input id="op-${id}" type="${o.type ?? "text"}" value="${esc(value)}" maxlength="${o.max}"${o.list ? ` list="${o.list}"` : ""}${o.place ? ` placeholder="${esc(o.place)}"` : ""}${o.needed ? ' required aria-required="true"' : ""} autocomplete="off">${o.hint ? `<small class="muted">${esc(o.hint)}</small>` : ""}</label>`;
+  `<label class="wf-field"><span>${esc(label)}${o.needed ? ` ${star}` : ""}</span><input id="op-${id}" type="${o.type ?? "text"}" value="${esc(value)}" maxlength="${o.max}"${o.list ? ` list="${o.list}"` : ""}${id === "currency" ? " data-currency" : ""}${o.place ? ` placeholder="${esc(o.place)}"` : ""}${o.needed ? ' required aria-required="true"' : ""} autocomplete="off">${o.hint ? `<small class="muted">${esc(o.hint)}</small>` : ""}</label>`;
 
 export function profileCard(v: View): string {
   // The profile is saved, so the card is only for an organisation that is signed in.
@@ -34,7 +34,7 @@ export function profileCard(v: View): string {
       </fieldset>
       <fieldset class="op-set"><legend>Where you work</legend>
         ${field("country", "Country", p.country ?? "", { needed: true, max: 60, list: "op-countries", hint: "Where the organisation is registered." })}
-        ${field("currency", "Main currency", p.currency ?? "", { needed: true, max: 3, list: "op-currencies", place: "GBP", hint: "Three letters. The currency most gifts arrive in." })}
+        ${field("currency", "Main currency", p.currency ?? "", { needed: true, max: 3, list: "op-currencies", place: "GBP", hint: "Type a code or a name and choose from the list. The currency most gifts arrive in." })}
         ${field("website", "Website", p.website ?? "", { max: 200, type: "url", place: "https://" })}
       </fieldset>
       <fieldset class="op-set"><legend>How donors reach you</legend>
