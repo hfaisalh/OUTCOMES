@@ -65,8 +65,9 @@ export interface ServerConfig {
   crmConnected: boolean;
   crmConnection?: CrmConnectionView; // the direct CRM connection, sent to a platform administrator (DECISIONS 467)
   crmDirect?: boolean; // this organisation reads its CRM directly
+  crmShare?: { internal: boolean; exists: boolean }; // for a platform administrator: is this organisation internal, and is a shared connection saved (DECISIONS 502)
 }
-export interface CrmConnectionView { baseUrl: string; hasRead: boolean; hasReport: boolean } // whether each key is saved, never the key (DECISIONS 468)
+export interface CrmConnectionView { baseUrl: string; hasRead: boolean; hasReport: boolean; shared?: boolean /* reads the shared connection (DECISIONS 502) */; blocked?: string /* why it is not read yet */ } // whether each key is saved, never the key (DECISIONS 468)
 export interface WorkOrdersReply {
   workOrders: WorkOrder[];
   review: ReviewItem[];
@@ -144,6 +145,9 @@ export const loadConfig = () => call<ServerConfig>("/api/config");
 export const saveConfig = (c: { categories: Category[]; itemMap: ItemMap; frameworks: FrameworkTemplate[]; itemFramework: Record<string, string>; reapply?: boolean }) => call<{ ok: boolean; routed: number; reapplied?: number }>("/api/config", { method: "PUT", body: c });
 export const loadWorkOrders = () => call<WorkOrdersReply>("/api/work-orders");
 // The direct CRM connection (DECISIONS 467, 468). They share the pick-up's address. A key travels one way only: typed, sent once over https, locked on the server. It is never returned.
+// The shared connection (DECISIONS 502): set this organisation to read it, or make this organisation's own connection the shared one.
+export const crmUseShared = () => call<{ ok: boolean; connection: CrmConnectionView | null }>("/api/pickup", { method: "POST", body: { action: "crm-connect", shared: true } });
+export const crmShare = () => call<{ ok: boolean }>("/api/pickup", { method: "POST", body: { action: "crm-share" } });
 export const crmConnect = (c: { baseUrl: string; token: string; reportToken: string; clearReport?: boolean }) => call<{ ok: boolean; movedTo?: boolean; connection: CrmConnectionView | null }>("/api/pickup", { method: "POST", body: { action: "crm-connect", ...c } });
 export const crmReread = () => call<{ ok: boolean }>("/api/pickup", { method: "POST", body: { action: "crm-reread" } }); // the next pick-up reads the whole feed (DECISIONS 476)
 export const crmCatalogue = () => call<{ ok: boolean; items?: number; feedback?: number; message?: string; notOffered?: boolean; catalogue?: { id: string; name: string; feedback?: true }[] }>("/api/pickup", { method: "POST", body: { action: "crm-catalogue" } }); // read the CRM's items (DECISIONS 481)

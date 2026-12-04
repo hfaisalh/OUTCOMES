@@ -42,7 +42,7 @@ document.addEventListener("click", (e) => {
     const typed = (key: string): string => (document.getElementById(`sup-${key}-${partnerId}`) as HTMLInputElement | null)?.value ?? "";
     // Rule (DECISIONS 445): its own organisation is named here, and a partner with no administrator yet is given one from the three fields (they are not drawn when it has one).
     const admin = document.getElementById(`sup-aemail-${partnerId}`) ? { admin: { name: typed("aname"), email: typed("aemail"), password: typed("apass") } } : {};
-    const body = what === "withdraw" ? { action: "super-withdraw", partnerId } : what === "make" ? { action: "super-make", partnerId, orgName: typed("oname"), relation: (document.querySelector(`input[name="sup-rel-${partnerId}"]:checked`) as HTMLInputElement | null)?.value ?? "external", ...admin } : { action: "super-request", partnerId, code: typed("code") };
+    const body = what === "withdraw" ? { action: "super-withdraw", partnerId } : what === "make" ? { action: "super-make", partnerId, orgName: typed("oname"), relation: (document.querySelector(`input[name="sup-rel-${partnerId}"]:checked`) as HTMLInputElement | null)?.value ?? "external", sites: typed("sites"), ...admin } : { action: "super-request", partnerId, code: typed("code") };
     // A new partner is saved first: the plan is left for the save, which runs it once the partner has its id (after-save.ts).
     if (partnerId === NEW_PARTNER) { leaveSuperPlan(body); pop?.close?.(); return void (document.querySelector('[data-pf="save"]') as HTMLElement | null)?.click(); }
     // A refusal is said inside the popup, which stays open to put it right. A yes closes it: everything is read again and the switch is drawn orange or green.

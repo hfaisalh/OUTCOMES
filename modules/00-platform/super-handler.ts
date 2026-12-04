@@ -30,6 +30,8 @@ import { defaultConfig, type OrgConfig } from "./store.js";
 import { adminOnly } from "../30-privileges/role-sets.js";
 import { orgCode } from "../20-platform/org-code.js";
 import { mayMake, relationLabel, relationOf } from "../20-platform/org-relations.js";
+import { cleanSites } from "../01c-crm-connector/site-lock.js";
+import { sharedOf } from "./shared-crm.js";
 
 const platformOf = async (d: Deps): Promise<OrgConfig> => (await d.store.getConfig(PLATFORM_ORG)) ?? defaultConfig();
 const linksOf = async (d: Deps): Promise<Links> => (await platformOf(d)).links ?? emptyLinks();
@@ -110,12 +112,14 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
     // Rule (DECISIONS 501): Internal or External is chosen here, as the organisation is made. Only an internal organisation makes an internal one.
     const relation = relationOf(b["relation"]), notAllowed = mayMake(config.orgRelation, relation);
     if (notAllowed !== "") return json(400, { error: notAllowed });
+    // Rule (DECISIONS 502): an internal organisation made with its CRM sites reads the shared connection from the start, with no key typed. Without sites, or with no shared connection saved, it starts on uploaded files.
+    const sites = relation === "internal" ? cleanSites(b["sites"]) : [], onShared = sites.length > 0 && sharedOf(await d.store.getConfig(PLATFORM_ORG)) !== undefined;
     // The new organisation takes the name given, or the partner's own.
     const orgName = typeof b["orgName"] === "string" && b["orgName"].trim() !== "" ? b["orgName"].trim().replace(/\s+/g, " ").slice(0, 100) : partner.name;
     const id = orgCode(orgName, [...orgs, PLATFORM_ORG]); // Rule (DECISIONS 448): a short code from the name, never the whole name
     const logins: Login[] = admins.map((l) => ({ email: l.email, name: l.name, role: "admin", hash: l.hash, ...(l.mustChange ? { mustChange: true } : {}) }));
     // Rule (DECISIONS 439): the new organisation starts with the same features switched on or off as the organisation that funds it, so it has the same pages to work with.
-    const fresh: OrgConfig = { ...defaultConfig(), orgName, orgKind: config.orgKind ?? "production", orgRelation: relation, crm: { kind: "upload" }, privileges: adminOnly(), logins, ...(config.features ? { features: config.features } : {}) };
+    const fresh: OrgConfig = { ...defaultConfig(), orgName, orgKind: config.orgKind ?? "production", orgRelation: relation, ...(sites.length > 0 ? { orgProfile: { sites: sites.join(", ") } } : {}), crm: onShared ? { kind: "shared" } : { kind: "upload" }, privileges: adminOnly(), logins, ...(config.features ? { features: config.features } : {}) };
     const made = withFunder(fresh, nameOf(config, c.org), b["currency"]);
     if ("error" in made) return json(400, { error: made.error });
     const r = addLink(links, { upOrg: c.org, partnerId: partner.id, downOrg: id, funderId: made.value.id }, c.name, at);

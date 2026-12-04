@@ -27,6 +27,7 @@ import { defaultConfig, setupOf, type OrgConfig } from "./store.js";
 import { autoCreateProjects } from "../06-projects/projects.js";
 import { partnerPermsFor } from "../13-partner-portal/partner-access.js";
 import { PLATFORM_ORG, publicOf } from "./logins.js";
+import { pickupOne } from "./pickup-one.js";
 import { layersOf } from "./privileges-handler.js"; import { otherSideLabel } from "./super-handler.js";
 import { autoRulesOf } from "../18-automation/rules.js";
 import { featureOn } from "../20-platform/features.js";
@@ -156,14 +157,6 @@ export async function handleWorkOrders(req: HttpRequest, d: Deps): Promise<HttpR
   const workOrders = parted.length > 0 ? listed.map((w) => byKey.get(w.key) ?? w) : listed;
   // Rule (DECISIONS 379): a dashboard-only account gets no donor details.
   return json(200, a.dashboardOnly ? { workOrders: dashboardWorkOrders(workOrders), review: dashboardReview(review), run: undefined } : { workOrders, review, run });
-}
-
-async function pickupOne(org: string, d: Deps) {
-  const config = await d.store.getConfig(org);
-  const link = config ? d.connector(config) : null;
-  if (!link) return { org, skipped: "No CRM is connected for this organisation." };
-  const run = await runPickup(org, { store: d.store, reader: link.reader, reporter: link.reporter, nowIso: new Date(d.nowMs()).toISOString() });
-  return { org, ok: run.ok, error: run.error, created: run.created, rerouted: run.rerouted };
 }
 
 // Rule (DECISIONS 326): after the pick-up, the scheduled job also does the automatic work, if the organisation has it on. It runs as the system: a short session for "Automation" that can do what a person who maps frameworks can, so every change is logged under that name.

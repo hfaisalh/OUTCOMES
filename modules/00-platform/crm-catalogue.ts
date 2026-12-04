@@ -19,6 +19,7 @@ import { cleanCatalogue } from "../01e-crm-export-adapter/catalogue-list.js";
 import { PERMISSIONS as P } from "../../app/menu.js";
 import { json, need, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import type { OrgConfig } from "./store.js";
+import { usedConfig } from "./shared-crm.js";
 
 // --- The request (no server needed to test it) ---
 
@@ -32,7 +33,9 @@ export type CatalogueReply = { status: number; body: Record<string, unknown> };
 export async function crmCatalogueRequest(org: string, d: CatalogueDeps): Promise<CatalogueReply> {
   const config = await d.getConfig(org);
   if (!config) return { status: 404, body: { error: "This organisation has no setup yet." } };
-  const reading = config.crm.kind === "api" ? d.read(config) : null;
+  // Rule (DECISIONS 502): an organisation on the shared connection reads the catalogue through it. The catalogue is the same for every site.
+  const used = await usedConfig(d.getConfig, config);
+  const reading = used.crm.kind === "api" ? d.read(used) : null;
   if (!reading) return { status: 409, body: { error: "No CRM address is set for this organisation yet." } };
   let rows: CatalogueRow[];
   try { rows = await reading; } catch (e) {

@@ -120,6 +120,7 @@ export async function enterLive(me: Me): Promise<void> {
     state.itemCatalogue = c.itemCatalogue ?? [];
     state.sfChoices = c.sfChoices ?? {};
     state.crmConnection = c.crmConnection;
+    state.crmShare = c.crmShare;
     state.crmDirect = c.crmDirect === true;
   } catch (e) {
     state.message = e instanceof Error ? e.message : "Could not load.";

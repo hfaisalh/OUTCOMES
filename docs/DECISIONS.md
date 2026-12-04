@@ -2338,3 +2338,17 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Not built: making an organisation from a funder's profile (the organisation that funds us), which is the direction a sister organisation funding MWF 2 needs.
 - Code: `modules/20-platform/org-relations.ts`; `modules/00-platform/super-handler.ts`, `signin-handler.ts`; `app/super/partner-block.ts`, `app/platform/platform-page.ts`.
 
+502. (04/12/26) One shared CRM connection for internal organisations, typed once.
+- Why (Faisal): every internal organisation reads the same CRM. Typing the address and keys into each one is repetition, and a changed key would have to be changed everywhere.
+- The shared connection is kept once, in the platform's own place. It is made by sharing an internal organisation's own connection (Data, Read the CRM directly, Share this connection): the locked keys are copied as they are, never unlocked and never shown. MWF 2 already holds the keys, so nothing needs typing again.
+- An internal organisation is set to read it with one button (Use the shared connection), or is made already on it: the Super partner window asks an internal organisation's CRM sites, and with them the new organisation reads the shared connection from the start.
+- Rule: only an internal organisation reads the shared connection (decision 501). One made External afterwards stops reading at once.
+- Rule: the shared connection carries every country's gifts, so an organisation reads it only with its site lock set (decision 500). With no sites listed nothing is read, and the card and the pick-up say what to set.
+- Rule: an organisation on the shared connection holds only the word "shared". No address or key is saved on it or sent to its pages.
+- Rule: setting an organisation to the shared connection makes its next pick-up read everything from the start. Stopping puts it back on uploaded files; its gifts stay, and the shared connection is untouched.
+- Only an OUTCOMES platform administrator can share a connection or set an organisation to use one, as with any connection (decision 467).
+- Report-back goes through the shared report-back key, and each organisation reports only its own gifts. A Stage still sends nothing (decision 469).
+- To confirm with the CRM developer: that one read key may serve every site, and that the CRM does not tie "changed since" or report-back to one connection per site.
+- Not built: the same choice in the platform console's Make an organisation; the message key (when sending is built) will be shared the same way.
+- Code: `modules/00-platform/shared-crm.ts`, `pickup-one.ts`, `crm-connection.ts`, `crm-catalogue.ts`, `super-handler.ts`; `app/setup/crm-connection-card.ts`, `app/session/crm-connection.ts`.
+

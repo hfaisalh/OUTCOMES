@@ -33,7 +33,7 @@ import type { PartnerCosts } from "../15-partner-costs/costs.js";
 // How this organisation reads its CRM (DECISIONS 30). The token itself is never stored here, only the name of the setting that holds it.
 // "demo" is the pretend CRM of Module 1d, for testing with live input before a real CRM is connected.
 // "upload" means lines arrive by uploading CRM export files (Module 1e, DECISIONS 42, 43), no live connection.
-export type CrmSetting = { kind: "none" } | { kind: "demo" } | { kind: "upload" } | { kind: "api"; baseUrl: string; tokenEnv: string; reportTokenEnv?: string; tokenSealed?: string; reportTokenSealed?: string }; // the keys are kept locked (tokenSealed, DECISIONS 468) or, the older way, under a named server setting (tokenEnv, "" when unused). Never a readable key
+export type CrmSetting = { kind: "none" } | { kind: "demo" } | { kind: "upload" } | { kind: "shared" } /* an internal organisation reading the shared connection (DECISIONS 502) */ | { kind: "api"; baseUrl: string; tokenEnv: string; reportTokenEnv?: string; tokenSealed?: string; reportTokenSealed?: string }; // the keys are kept locked (tokenSealed, DECISIONS 468) or, the older way, under a named server setting (tokenEnv, "" when unused). Never a readable key
 
 // Everything an organisation sets up in OUTCOMES.
 export interface OrgConfig {

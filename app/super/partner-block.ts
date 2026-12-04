@@ -16,7 +16,8 @@ import { ORG_RELATIONS } from "../../modules/20-platform/org-relations";
 // Rule (DECISIONS 501): Internal or External is chosen as the organisation is made. Internal is offered only to an internal organisation; External is the choice already made, so nothing is shared by accident.
 function relationChoice(id: string, mayInternal: boolean): string {
   const one = (r: (typeof ORG_RELATIONS)[number]): string => { const off = r.id === "internal" && !mayInternal; return `<label class="sup-rel${off ? " off" : ""}"><input type="radio" name="sup-rel-${id}" value="${r.id}"${r.id === "external" ? " checked" : ""}${off ? " disabled" : ""}><span><b>${r.label}</b><small class="muted">${r.what}</small></span></label>`; };
-  return `<fieldset class="sup-rels"><legend>This organisation is</legend>${ORG_RELATIONS.map(one).join("")}${mayInternal ? "" : `<small class="muted">Only an internal organisation can make an internal one. The OUTCOMES administrator can change this later.</small>`}</fieldset>`;
+  return `<fieldset class="sup-rels"><legend>This organisation is</legend>${ORG_RELATIONS.map(one).join("")}${mayInternal ? "" : `<small class="muted">Only an internal organisation can make an internal one. The OUTCOMES administrator can change this later.</small>`}</fieldset>
+    ${mayInternal ? `<label class="wf-field"><span>CRM sites it takes (internal only)</span><input id="sup-sites-${id}" autocomplete="off" placeholder="US" maxlength="80"><small class="muted">Country codes as the CRM gives them. With these, an internal organisation reads the shared CRM connection from the start, with no key to type. Leave empty to set it up later.</small></label>` : ""}`;
 }
 
 type Mine = NonNullable<NonNullable<View["superLinks"]>["partners"]>[number] | undefined;

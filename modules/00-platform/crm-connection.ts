@@ -14,6 +14,8 @@
  *   so keeping it would ask the new one only for what changed since, and every older gift would be missed.
  * - Rule: trying a connection saves nothing and returns names and counts only (see testConnection).
  * - Rule: an empty address takes the connection and its keys away and puts the organisation back on uploaded files. Its gifts stay.
+ * - Rule (DECISIONS 502): an internal organisation can be set to read the shared connection in place of its own (crm-connect with shared), and an internal
+ *   organisation's own connection can be made the shared one (crm-share). The locked keys are copied as they are, never unlocked and never shown.
  * - Rule: the page is told that a direct connection exists. The address goes to a platform administrator only (an older rule, kept: the CRM setting stays out of what a page receives).
  */
 
@@ -22,6 +24,9 @@ import type { ConnectionTest } from "../01c-crm-connector/reader.js";
 import { json, need, sessionOf, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { seal } from "./secret-box.js";
 import type { CrmSetting, OrgConfig } from "./store.js";
+import { PLATFORM_ORG } from "./logins.js";
+import { relationOf } from "../20-platform/org-relations.js";
+import { sharedBlock, sharedOf, usedConfig } from "./shared-crm.js";
 
 // --- Checking what was typed ---
 
@@ -51,9 +56,9 @@ export function cleanConnection(body: unknown, had: CrmSetting, secret: string):
 
 // --- What the screen is told about the connection (never a key, locked or not) ---
 
-export interface ConnectionView { baseUrl: string; hasRead: boolean; hasReport: boolean }
+export interface ConnectionView { baseUrl: string; hasRead: boolean; hasReport: boolean; shared?: boolean /* it reads the shared connection, and holds no key of its own */; blocked?: string /* why the shared connection is not read yet */ }
 export const connectionView = (c: OrgConfig | null | undefined): ConnectionView | undefined =>
-  c?.crm.kind === "api" ? { baseUrl: c.crm.baseUrl, hasRead: !!c.crm.tokenSealed || c.crm.tokenEnv !== "", hasReport: !!c.crm.reportTokenSealed || !!c.crm.reportTokenEnv } : undefined;
+  c?.crm.kind === "shared" ? { baseUrl: "", hasRead: true, hasReport: false, shared: true } : c?.crm.kind === "api" ? { baseUrl: c.crm.baseUrl, hasRead: !!c.crm.tokenSealed || c.crm.tokenEnv !== "", hasReport: !!c.crm.reportTokenSealed || !!c.crm.reportTokenEnv } : undefined;
 
 // --- The two requests ---
 
@@ -71,6 +76,15 @@ export async function crmConnectionRequest(action: string, body: unknown, who: {
   if (!config) return { status: 404, body: { error: "This organisation has no setup yet." } };
   if (action === "crm-connect") {
     if (!who.platform) return { status: 403, body: { error: "Only an OUTCOMES platform administrator can set a CRM connection." } };
+    // Rule (DECISIONS 502): set to read the shared connection. Refused unless the organisation is internal and a shared connection is saved. The site lock is asked for at the pick-up.
+    if ((body as { shared?: unknown } | null)?.shared === true) {
+      if (relationOf(config.orgRelation) !== "internal") return { status: 400, body: { error: "Only an internal organisation can use the shared CRM connection. Set it to Internal in Platform settings first." } };
+      if (!sharedOf(await d.getConfig(PLATFORM_ORG))) return { status: 400, body: { error: "No shared CRM connection is saved yet. Share one from an internal organisation's connection first." } };
+      const next: OrgConfig = { ...config, crm: { kind: "shared" } };
+      await d.putConfig(who.org, next);
+      if (config.crm.kind !== "shared") await d.forgetLastRead(who.org);
+      return { status: 200, body: { ok: true, connection: { ...connectionView(next), blocked: sharedBlock(next, await d.getConfig(PLATFORM_ORG)) } } };
+    }
     const cleaned = cleanConnection(body, config.crm, d.secret);
     if ("error" in cleaned) return { status: 400, body: { error: cleaned.error } };
     await d.putConfig(who.org, { ...config, crm: cleaned.setting });
@@ -78,14 +92,25 @@ export async function crmConnectionRequest(action: string, body: unknown, who: {
     if (was !== now) await d.forgetLastRead(who.org);
     return { status: 200, body: { ok: true, movedTo: was !== "" && now !== "" && was !== now, connection: connectionView({ ...config, crm: cleaned.setting }) ?? null } };
   }
+  // Rule (DECISIONS 502): this organisation's own connection becomes the shared one, kept in the platform's place. Its locked keys are copied as they are.
+  if (action === "crm-share") {
+    if (!who.platform) return { status: 403, body: { error: "Only an OUTCOMES platform administrator can share a CRM connection." } };
+    if (config.crm.kind !== "api") return { status: 409, body: { error: "This organisation has no connection of its own to share." } };
+    if (relationOf(config.orgRelation) !== "internal") return { status: 400, body: { error: "Only an internal organisation's connection can be shared. Set it to Internal in Platform settings first." } };
+    const platform = await d.getConfig(PLATFORM_ORG);
+    if (!platform) return { status: 404, body: { error: "The platform has no setup yet." } };
+    await d.putConfig(PLATFORM_ORG, { ...platform, crm: config.crm });
+    return { status: 200, body: { ok: true, sharedExists: true } };
+  }
   // Rule (DECISIONS 476): Read everything again forgets the last read, so the next pick-up reads the whole feed. Nothing is removed: a gift already
   // saved is the same gift, and what the CRM added to it since (a new column, another website) is filled in.
   if (action === "crm-reread") {
-    if (config.crm.kind !== "api") return { status: 409, body: { error: "No CRM address is set for this organisation yet." } };
+    if (config.crm.kind !== "api" && config.crm.kind !== "shared") return { status: 409, body: { error: "No CRM address is set for this organisation yet." } };
     await d.forgetLastRead(who.org);
     return { status: 200, body: { ok: true } };
   }
-  const run = d.test(config);
+  if (config.crm.kind === "shared") { const why = sharedBlock(config, await d.getConfig(PLATFORM_ORG)); if (why !== "") return { status: 409, body: { error: why } }; }
+  const run = d.test(await usedConfig(d.getConfig, config));
   if (!run) return { status: 409, body: { error: "No CRM address is set for this organisation yet." } };
   return { status: 200, body: { ...(await run) } };
 }
@@ -97,7 +122,7 @@ type Handler = (req: HttpRequest, d: Deps) => Promise<HttpResponse>;
 
 export const withCrmConnection = (pickup: Handler): Handler => async (req, d) => {
   const action = req.method === "POST" ? String((req.body as { action?: unknown } | undefined)?.action ?? "") : "";
-  if (action !== "crm-connect" && action !== "crm-test" && action !== "crm-reread") return pickup(req, d);
+  if (action !== "crm-connect" && action !== "crm-test" && action !== "crm-reread" && action !== "crm-share") return pickup(req, d);
   const a = need(req, d, P.settings);
   if ("response" in a) return a.response;
   const r = await crmConnectionRequest(action, req.body, { org: a.claims.org, platform: a.claims.platform === true }, { getConfig: (o) => d.store.getConfig(o), putConfig: (o, c) => d.store.putConfig(o, c), test: (c) => d.connector(c)?.test?.() ?? null, secret: d.secrets.keys ?? d.secrets.session, forgetLastRead: async (o) => { const run = await d.store.getRun(o); if (run) await d.store.putRun(o, { ...run, lastSuccessAt: "" }); } });
@@ -108,6 +133,10 @@ export const withCrmView = (config: Handler): Handler => async (req, d) => {
   const res = await config(req, d);
   const who = sessionOf(req, d);
   if (req.method !== "GET" || res.status !== 200 || !who || typeof res.body !== "object" || res.body === null) return res;
-  const view = connectionView(await d.store.getConfig(who.org));
-  return { ...res, body: { ...res.body, crmDirect: view !== undefined, ...(view && who.platform === true ? { crmConnection: view } : {}) } };
+  const own = await d.store.getConfig(who.org), view = connectionView(own);
+  // Rule (DECISIONS 502): a platform administrator is also told whether this organisation is internal and whether a shared connection exists, so the card offers only what can be done.
+  const platform = who.platform === true ? await d.store.getConfig(PLATFORM_ORG) : null;
+  const share = who.platform === true ? { crmShare: { internal: relationOf(own?.orgRelation) === "internal", exists: sharedOf(platform) !== undefined } } : {};
+  const told = view?.shared && own ? { ...view, blocked: sharedBlock(own, platform ?? (await d.store.getConfig(PLATFORM_ORG))) } : view;
+  return { ...res, body: { ...res.body, crmDirect: view !== undefined, ...(told && (who.platform === true || told.shared) ? { crmConnection: told } : {}), ...share } };
 };

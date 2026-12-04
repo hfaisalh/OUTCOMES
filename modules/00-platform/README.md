@@ -70,6 +70,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | partner-handler.ts | the partner's own slice, its answers to gifts (accept or refuse) (DECISIONS 254), and its own beneficiaries (add and complete, DECISIONS 260) (DECISIONS... |
 | partner-users.ts | a partner managing its own people (DECISIONS 421), with the partner's roles (administrator, field officer, viewer) |
 | pg-store.ts | the Store (store.ts) on a Postgres database |
+| pickup-one.ts | runs the pick-up for one organisation: finds its connection to the CRM, reads it and makes the work orders |
 | pickup.ts | one pick-up for one organisation |
 | places-handler.ts | answers GET /api/outcomes?places=<letters> with place suggestions for the Area pickers (DECISIONS 274) |
 | privileges-handler.ts | the server side of roles and their privileges (DECISIONS 428, 430) |
@@ -80,6 +81,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | sample-logins.ts | the sample people of a sandbox (DECISIONS 419): one sign-in for each sample partner, and an administrator, an approver and a viewer for each sample funder,... |
 | secret-box.ts | locks and unlocks a small secret (an organisation's CRM key) so it can be kept in the database without being readable there (DECISIONS 468) |
 | session-renew.ts | keeps a working person signed in (DECISIONS 413) |
+| shared-crm.ts | the shared CRM connection (DECISIONS 502) |
 | signin-handler.ts | POST /api/owner-login (DECISIONS 250, 333, 334), the one address for signing in and for the accounts (the host allows only 12 functions) |
 | store.ts | the storage interface OUTCOMES needs from any database, and an in-memory version for tests and for a demo with no database |
 | super-handler.ts | the server side of super partners (DECISIONS 436, 437) |

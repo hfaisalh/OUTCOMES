@@ -21,6 +21,11 @@ export interface CrmConnectionUi {
   hasRead: boolean; // a read key is saved
   hasReport: boolean; // a report-back key is saved
   saved: boolean; // a connection is saved for this organisation
+  shared?: boolean; // it reads the shared connection and holds no key of its own (DECISIONS 502)
+  blocked?: string; // why the shared connection is not read yet
+  mayUseShared?: boolean; // internal, and a shared connection is saved
+  mayShare?: boolean; // internal, with a connection of its own
+  sharedExists?: boolean;
   canSet: boolean; // the person is a platform administrator
   busy: string;
   note: string;
@@ -42,7 +47,31 @@ function results(t: NonNullable<CrmConnectionUi["test"]>): string {
   return `<div class="note ${t.ok ? "" : "warnnote"}" role="status"><b>${t.ok ? "The connection works." : "The connection is not ready."}</b> Nothing was saved and no gift was read into OUTCOMES.<ul class="crm-checks">${rows}</ul></div>`;
 }
 
+// --- The shared connection (DECISIONS 502) ---
+// An organisation on the shared connection has no address or key of its own to show, so the form is replaced by one plain statement.
+function sharedCard(ui: CrmConnectionUi): string {
+  const dis = ui.busy ? " disabled" : "";
+  return `<div class="card crm-conn"><h2>Read the CRM directly</h2>
+    <p><span class="pill ok">Shared connection</span> This organisation reads the group's shared CRM connection. It holds no key of its own, and takes only the sites on its list (Organisation, Profile).</p>
+    ${ui.blocked ? `<div class="note warnnote" role="alert"><b>Not reading yet.</b> ${esc(ui.blocked)}</div>` : ""}
+    ${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
+    ${ui.note ? `<div class="note" role="status">${esc(ui.note)}</div>` : ""}
+    ${ui.busy ? `<div class="progress" role="status"><span class="spinner"></span><span>${esc(ui.busy)}</span></div>` : ""}
+    <div class="actions"><button type="button" data-crm="test"${dis}>Test the connection</button><button type="button" data-crm="reread"${dis}>Read everything again</button><button type="button" data-crm="catalogue"${dis}>Read the catalogue</button>${ui.canSet ? `<button type="button" data-crm="stop-shared"${dis}>Stop using the shared connection</button>` : ""}</div>
+    ${ui.test ? results(ui.test) : ""}
+  </div>`;
+}
+// What a platform administrator can do with the shared connection from an internal organisation's own card.
+function shareRow(ui: CrmConnectionUi): string {
+  if (!ui.canSet || (!ui.mayUseShared && !ui.mayShare)) return "";
+  const dis = ui.busy ? " disabled" : "";
+  return `<div class="crm-share"><b>Shared connection</b><span class="muted">${ui.sharedExists ? "One is saved for internal organisations." : "None is saved yet."}</span>
+    ${ui.mayUseShared ? `<button type="button" data-crm="use-shared"${dis}>Use the shared connection</button>` : ""}
+    ${ui.mayShare ? `<button type="button" data-crm="share"${dis} title="Internal organisations can then read through this connection with no key typed again.">${ui.sharedExists ? "Replace the shared connection with this one" : "Share this connection"}</button>` : ""}</div>`;
+}
+
 export function crmConnectionCard(ui: CrmConnectionUi): string {
+  if (ui.shared) return sharedCard(ui);
   const off = !ui.canSet || ui.busy !== "";
   return `<div class="card crm-conn"><h2>Read the CRM directly</h2>
     ${introHtml("With a connection, OUTCOMES reads new and changed gifts from the CRM by itself, so no files are uploaded. The keys are locked before they are saved and are never shown again, here or anywhere.", "muted")}
@@ -63,6 +92,7 @@ export function crmConnectionCard(ui: CrmConnectionUi): string {
       ${ui.canSet && ui.hasReport ? `<button type="button" data-crm="drop-report"${ui.busy ? " disabled" : ""} title="Use this when the saved report-back key belongs to another CRM address, for example a sandbox.">Remove the report-back key</button>` : ""}
       ${ui.saved ? "" : `<span class="muted">Save the address and the read key first, then test.</span>`}
     </div>
+    ${shareRow(ui)}
     ${ui.test ? results(ui.test) : ""}
   </div>`;
 }
