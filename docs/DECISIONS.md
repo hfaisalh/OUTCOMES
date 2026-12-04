@@ -2388,3 +2388,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Rule (a gift moved to another catalogue): every gift keeps the price list it sits on, and the one it was moved from. A gift already in work as an ordinary gift that is moved to a funder's price list is never changed silently: it stays in its work and is held for review.
 - Not built: the CRM's side (the catalogue on a moved gift, a proposal ID on the gift, catalogues and funders read from the CRM); a funder payment that has several lines counted as one.
 - Code: `modules/29-proposals/arrivals.ts`, `actions.ts` (`prp-arrival`), `funders.ts`; `modules/00-platform/funder-payments.ts`, `pickup.ts`; `app/proposals/arrivals-card.ts`, `proposal-payments.ts`, `funder-window.ts`.
+
+506. (04/12/26) The beneficiary window: Download and Erase work, erasing asks twice, and Active is a switch at the top (Faisal's review).
+- Fault put right: the two buttons under "Download or erase their data" did nothing. Their code sat in the partner window's click handler, which never hears a beneficiary button. They now have their own file.
+- Download: saves `<ID>-data.json` and says so beside the button.
+- Erase: two deliberate steps. The ID must be typed first (said beside the button if it is not), then a question says what will be lost and that it cannot be undone, with Cancel and "Erase for good". A refusal from the server is said beside the button, not at the foot of the window.
+- Active or inactive is a switch in the window's heading, next to the ID, instead of a drop-down among the fields. It is applied with Save, like the rest of the form.
+- Code: `app/beneficiaries/beneficiary-data-events.ts`, `register-form.ts`, `beneficiary-window.ts`.

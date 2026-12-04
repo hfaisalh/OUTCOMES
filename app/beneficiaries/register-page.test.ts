@@ -222,7 +222,8 @@ describe("the beneficiary window", () => {
     const html = registerFormHtml(rec, rec.id, "person", []);
     expect(html).toContain('id="rg-name" value="Ayesha Khan"');
     expect(html).toContain('id="rg-dob" value="2014-03-09"');
-    expect(html).toContain('<select id="rg-status">');
+    expect(html).toContain('role="switch" class="tg-in" id="rg-status" checked'); // the Active switch at the top, on for an active record
+    expect(html).toContain('id="rg-erase-note" role="alert"'); // where a refused download or erase is said, beside its button
     expect(html).toContain('data-bn="remove"');
   });
   it("shows the tick box only when the duplicate check found a possible match, and shows the message where the person is looking", () => {

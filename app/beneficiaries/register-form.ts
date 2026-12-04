@@ -2,7 +2,7 @@
  * register-form.ts
  *
  * What it does: the window that adds or changes one beneficiary (DECISIONS 163). A person has a name, date of birth, gender, place of birth, national ID or B-form number, which parent has died, guardian and relation, the admission decision and its reason, area and notes. Any record may name the partner that gave it and the partner's own ID for it. A household has a name, area, the persons in it
- * (ticked from the register) or a size, and notes. An existing record also has a status and a Remove button. When the duplicate check finds a possible match, a tick box appears so a person can say it is a
+ * (ticked from the register) or a size, and notes. An existing record also has an Active switch at the top (saved with Save) and a Remove button. When the duplicate check finds a possible match, a tick box appears so a person can say it is a
  * different one and save again. Pure: it takes a record and returns HTML, and reads the form back into the request fields.
  * Layout (DECISIONS 241): the same window look as the gift window. A compact header with the ID and status, then cards in two columns (container query, one column when narrow): Identity, Family, Admission, Where and notes, and for a household Members. Every field keeps its id, so the request is read back the same way.
  * Who calls it: app/main.ts. Depends on: modules/07-beneficiaries/beneficiaries.ts and esc from pages.ts.
@@ -45,14 +45,13 @@ export function registerFormHtml(rec: Partial<Beneficiary>, id: string, kind: Be
   const target = person ? `<label class="w">Meant for project<select id="rg-target"><option value="">None (not waiting for a project)</option>${projects.map((p) => `<option value="${esc(p.id)}"${rec.targetProjectId === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>${standing ? `<p class="muted w">${esc(standing)}</p>` : ""}` : "";
   const where = card("Where and source", `${target}${placeFieldHtml("rg-area", rec.area ?? "", rec.locationId ?? "", "A village or district, not a full address.", "Area")}
     <label>Given by partner<select id="rg-partner"><option value="">None</option>${partners.map((p) => `<option value="${esc(p.id)}"${rec.partnerId === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>
-    ${input("rg-partnerref", "The partner's own ID for it", rec.partnerRef ?? "")}${input("rg-notes", "Notes", rec.notes ?? "", "", true)}
-    ${id ? `<label>Status<select id="rg-status"><option value="active"${rec.status !== "inactive" ? " selected" : ""}>Active</option><option value="inactive"${rec.status === "inactive" ? " selected" : ""}>Inactive</option></select></label>` : ""}`);
+    ${input("rg-partnerref", "The partner's own ID for it", rec.partnerRef ?? "")}${input("rg-notes", "Notes", rec.notes ?? "", "", true)}`);
   const same = error.startsWith(SIMILAR_NOTICE) ? `<label class="rg-same"><input type="checkbox" id="rg-different"> This is a different ${person ? "person" : "household"}, not the one above</label>` : "";
   const danger = id ? `<details class="rg-danger"><summary>Download or erase their data</summary>
       <p class="muted">Download everything OUTCOMES holds about ${esc(rec.name ?? id)} as a file, or erase it for good: the record, ${person ? "their enrolments and the funding allocated to them" : "the household and its enrolments"}, and what the change log says about them. ${person ? "" : "The persons in the household stay. "}Gifts that supported them wait to be allocated again. The ID is never used again. This cannot be undone.</p>
-      <div class="rg-dangerrow"><button type="button" data-bn="export">Download their data</button><input id="rg-erase-confirm" placeholder="Type ${esc(id)} to confirm" aria-label="Type ${esc(id)} to confirm erasing" autocomplete="off"><button type="button" class="danger" data-bn="erase">Erase for good</button></div></details>` : "";
+      <div class="rg-dangerrow"><button type="button" data-bn="export">Download their data</button><input id="rg-erase-confirm" placeholder="Type ${esc(id)} to confirm" aria-label="Type ${esc(id)} to confirm erasing" autocomplete="off"><button type="button" class="danger" data-bn="erase">Erase for good</button></div><p class="pf-error" id="rg-erase-note" role="alert"></p></details>` : "";
   // The sub line under the title: the ID, the kind and the status.
-  const sub = id ? `<div class="gw-sub"><span class="muted">${esc(id)}</span><span class="muted">${KIND_LABEL[kind]}</span><span class="dot ${rec.status === "inactive" ? "off" : "on"}" aria-hidden="true"></span><span class="muted">${rec.status === "inactive" ? "Inactive" : "Active"}</span></div>` : `<div class="gw-sub muted">Contact details stay in the CRM</div>`;
+  const sub = id ? `<div class="gw-sub"><span class="muted">${esc(id)}</span><span class="muted">${KIND_LABEL[kind]}</span>${switchHtml({ label: "Active", id: "rg-status", on: rec.status !== "inactive", hint: "Off: inactive, kept on the register but not offered for new support. Applied when you press Save." })}</div>` : `<div class="gw-sub muted">Contact details stay in the CRM</div>`;
 
   // --- The window ---
   return `<div class="pf-overlay" role="dialog" aria-modal="true" aria-label="Beneficiary"><div class="pf-box">

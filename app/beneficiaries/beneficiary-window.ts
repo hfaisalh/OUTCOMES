@@ -59,7 +59,8 @@ document.addEventListener("click", (e) => {
   if (what === "save") {
     const f = readBenWindow();
     const isNew = state.benWin.id === "";
-    const status = (document.getElementById("rg-status") as HTMLSelectElement | null)?.value ?? "";
+    const sw = document.getElementById("rg-status") as HTMLInputElement | null; // the Active switch at the top of the window; a new record has none
+    const status: string = !sw ? "" : sw.checked ? "active" : "inactive";
     const draft: Partial<Beneficiary> = { name: String(f["name"]), dob: String(f["dob"]), gender: f["gender"] as Beneficiary["gender"], guardian: String(f["guardian"]), guardianRelation: String(f["guardianRelation"]), placeOfBirth: String(f["placeOfBirth"]), idNumber: String(f["idNumber"]), fatherStatus: f["fatherStatus"] as Beneficiary["fatherStatus"], motherStatus: f["motherStatus"] as Beneficiary["motherStatus"], eligibility: f["eligibility"] as Beneficiary["eligibility"], eligibilityNote: String(f["eligibilityNote"]), partnerId: String(f["partnerId"]), partnerRef: String(f["partnerRef"]), area: String(f["area"]), locationId: String(f["locationId"]), notes: String(f["notes"]), memberIds: f["memberIds"] as string[], ...(String(f["size"]) !== "" ? { size: Number(f["size"]) } : {}), ...(status !== "" ? { status: status as Beneficiary["status"] } : {}) };
     const body = isNew ? { action: "ben-add", kind: state.benWin.kind, ...f } : { action: "ben-set", id: state.benWin.id, status, ...f };
     void shell.outcomeChange(body).then(() => {

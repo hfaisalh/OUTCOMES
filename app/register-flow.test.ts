@@ -16,7 +16,7 @@ let different = false;
 
 beforeAll(async () => {
   vi.stubGlobal("document", {
-    getElementById: (id: string) => (id === "shell" ? shell : id === "ben-root" ? root : id === "rg-different" ? { checked: different } : id in values ? { value: values[id] } : null),
+    getElementById: (id: string) => (id === "shell" ? shell : id === "ben-root" ? root : id === "rg-different" ? { checked: different } : id in values ? { value: values[id], checked: values[id] !== "inactive" } : null),
     createElement: () => ({}),
     body: { appendChild() {} },
     querySelectorAll: (sel: string) => (sel === ".rg-member:checked" ? members.map((value) => ({ value })) : []),

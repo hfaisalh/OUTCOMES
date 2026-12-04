@@ -8,11 +8,9 @@
 
 import { NO_BEN_FILTER } from "../beneficiaries/beneficiaries-page";
 import { samplePartnerProfile } from "../../modules/06-projects/projects";
-import { exportBeneficiary } from "../../modules/07-beneficiaries/erasure";
 import { benefitRow, NEW_CONTACT_ROW, NEW_DOC_ROW } from "../partners/partner-form";
 import { type PartnerTab } from "../partners/partner-window";
 import { type PageId } from "../menu";
-import { renderBenWindow } from "../beneficiaries/beneficiary-window";
 import { state } from "../state";
 import { view } from "../session/view";
 import { lastError, outcomeChange } from "../outcomes/outcome-change";
@@ -119,23 +117,6 @@ export function installPartnerWindowEvents(): void {
     const root = document.getElementById("modal-root") as HTMLElement | null;
     if (!root) return;
     // Removing a partner (DECISIONS 104). The question says what goes with it. A partner with beneficiaries is removed together with them, only when none has a gift.
-    if (what === "export") {
-      const x = exportBeneficiary(state.beneficiaries, state.enrolments, state.allocations, state.benWin.id);
-      if (!x) return;
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([JSON.stringify(x, null, 2)], { type: "application/json" }));
-      link.download = `${state.benWin.id}-data.json`;
-      link.click();
-      URL.revokeObjectURL(link.href);
-    }
-    if (what === "erase") {
-      const confirm = (document.getElementById("rg-erase-confirm") as HTMLInputElement | null)?.value ?? "";
-      void outcomeChange({ action: "ben-erase", id: state.benWin.id, confirm }).then(() => {
-        if (lastError() !== "") return renderBenWindow(lastError());
-        state.benWin = { ...state.benWin, open: false };
-        renderBenWindow();
-      });
-    }
     if (what === "remove") {
       const id = state.partnerWin.id;
       const p = state.projects.find((x) => x.id === id);
