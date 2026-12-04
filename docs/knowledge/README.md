@@ -22,6 +22,7 @@ Short articles on how OUTCOMES, the MWF CRM and Salesforce work and how they con
 | [missing-instalments.md](missing-instalments.md) | What does "Missing instalments" mean, and when is it a false alarm? |
 | [salesforce-cause-and-project.md](salesforce-cause-and-project.md) | Why did a Salesforce gift show the cause and the project as one name? |
 | [gift-held-by-rep.md](gift-held-by-rep.md) | What does "Held by a rep" mean and does it stop the work? |
+| [crm-outcomes-api.md](crm-outcomes-api.md) | How does the CRM give gifts to OUTCOMES, and what does it hold back? |
 | [salesforce-code-map.md](salesforce-code-map.md) | What does Salesforce's own code do? |
 | [salesforce-donation-intake.md](salesforce-donation-intake.md) | How does a CRM donation get into Salesforce? |
 | [salesforce-water-funding.md](salesforce-water-funding.md) | How does Salesforce decide a water pump is funded? |

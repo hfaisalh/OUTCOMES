@@ -72,15 +72,23 @@ It answers in the shape `feed` already uses, so our reader needs nothing new:
 The first live read worked: 8,546 lines in one run, and every gift matched the Export Centre files of the same day, line for line. Two gaps:
 
 1. ~~Please add `receipt_no` to the feed.~~ **Not needed (04/12/2026).** You told us the order reference carries the same number. We checked it on the files of 03/12/2026: every order reference is a site prefix, a hyphen and the Order No, and an order with no reference sends the Order No alone. OUTCOMES now reads the order number from `transaction_ref` (DECISIONS 499). Please keep that shape; if a site ever builds its reference another way, tell us.
-2. **The live connection covers the UK website only.** Four USA gifts that are in the files did not come through. Please tick the USA website on Integrations > Connections > Outcomes for live (or tell MWF where to do it).
+2. ~~Please tick the USA website on the live connection.~~ **Not asked for (04/12/2026).** The CRM has one Outcomes connection for every website, and OUTCOMES now holds each organisation to its own sites (the site lock, DECISIONS 500, 502). MWF will tick a further website itself when that country's office is set up in OUTCOMES. Nothing for you to do.
 
-## 2. Three questions about the feed you built
+## 2. The three questions: answered from your code (04/12/2026)
 
-Short answers are enough.
+We pulled the repository on 04/12/2026 and read `migrations/092_outcomes_api.php` and `include/functions/outcomes.php`. No answer is needed from you; tell us only if we read it wrongly.
 
-1. **What moves `updated_at`?** We rely on a later read bringing a gift again when its order is refunded or cancelled, when its plan is paused, when the **donor's name is corrected**, and when a **tribute or plate name is added or changed**. Does `updated_at` move for the last two?
-2. **The rep.** The feed has no rep columns. Is the person who brought the gift in held on a live order (we found `id_agent` only on the legacy tables), or is `t.id_added` the nearest thing?
-3. **`plate_name` and `tribute`.** You send both. Which column does `plate_name` come from, and is it filled only for an item with `item_platename` = 1?
+| Question | What the code says |
+|---|---|
+| What moves `updated_at`? | The newest of the order's added, modified, paid, superseded, expired and deleted dates, the plan's added and modified dates, the item's modified date, and the newest `crm_logfile` row of the order. So a refund, a cancel, a plan pause, a tribute or plate name change and the feedback mark all bring the gift again. |
+| The rep | No rep is held on a live order. `channel` says "Website" or "POS / staff" from `t.id_added`. We will keep the rep on our side for now. |
+| `plate_name` and `tribute` | `plate_name` is `tribute_names` of an item with `item_platename` = 1. `donor_note` is sent only for a plate item with no plate name. |
+
+## 2b. Two gaps in `updated_at`, and one note
+
+1. **A corrected plan does not come again. This is the one that matters.** The Assignment tab of a plan (`include/db.classes/subassign.php`) writes the cause, item, post, project and intention to every line of the plan, but moves no date and writes no `crm_logfile` row with `filename = 'donations'`. The feed therefore never sends those lines again on a "changed since" read, and OUTCOMES keeps the old item and project until someone reads everything again. **Ask:** when `subassign` saves (and when it undoes), set `date_modify` on the plan (`crm_subscriptions`), which the view already reads. One line in each place.
+2. **A renamed donor does not come again.** `supporter_name` is the order's own copy first (`crm_transaction_donor`), then the donor record, and neither moves `updated_at`. Small: we only show the name. If it is easy, add the donor's `date_modify` to the `GREATEST(...)` of the view; if not, leave it.
+3. **A note, nothing to change.** `price_line_id` is listed in `outcomes_feed_columns()` as "not recorded on orders", but the view gives `d.id_vdetail` when it is above 0. Which is right?
 
 ## 3. Still to come from the brief, no hurry
 
@@ -90,7 +98,7 @@ Listed so nothing is lost. None of these block us today.
 |---|---|---|
 | A. The feed | Built | Done, thank you |
 | C. Report-back | Built | Done. We will try it from an OUTCOMES sandbox with the write key |
-| B. The catalogue | Section 1 above | **Next** |
+| B. The catalogue | Section 1 above | **Next** (in progress with you, as you told MWF on 04/12/2026) |
 | F. Contract v1 additions | `lineId` on each item and `crmDonorId` on the donor, in what the CRM sends Salesforce. We have asked the Salesforce team to accept them | When both teams agree |
 | X. Export Centre columns | Segment ID, bundle ID, price list line ID and order type on the Donation lines export | Only useful until the catalogue call exists. Skip it if section 1 is quick |
 | D. Sign-in from the CRM | An OUTCOMES button with a signed link ([LAUNCH-SPEC.md](LAUNCH-SPEC.md)) | Later |
