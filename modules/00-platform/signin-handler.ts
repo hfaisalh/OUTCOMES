@@ -8,6 +8,7 @@
 
 import { alsoIn, knownHash, samePasswordIn, switchOwn } from "./one-person.js";
 import { kindLabel, kindMove, kindOf } from "../20-platform/org-kinds.js";
+import { relationLabel, relationOf } from "../20-platform/org-relations.js";
 import { orgMetrics } from "../20-platform/org-metrics.js";
 import { partnerPermsFor } from "../13-partner-portal/partner-access.js";
 import { addProject } from "../06-projects/structure.js";
@@ -185,7 +186,7 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
       const wos = await d.store.listWorkOrders(org);
       // Rule (DECISIONS 423): the OUTCOMES administrator's dashboard: counts and dates only, never a person or an amount.
       const metrics = orgMetrics({ workOrders: wos, ...(cfg?.assignments ? { assignments: cfg.assignments } : {}), ...(cfg?.progress ? { progress: cfg.progress as never } : {}), projects: cfg?.projects ?? [], ...(cfg?.beneficiaries ? { beneficiaries: cfg.beneficiaries } : {}), ...(cfg?.proposals ? { proposals: cfg.proposals } : {}), logins: cfg?.logins ?? [] });
-      out.push({ ...(linked[org] ? { linked: linked[org] } : {}), id: org, name: cfg?.orgName ?? org, kind: cfg?.orgKind ?? "production", gifts: wos.length, users: (cfg?.logins ?? []).length, partners: (cfg?.projects ?? []).length, features: resolvedFeatures(cfg?.features), lastPickup: run?.lastSuccessAt ?? "", lastRun: cfg?.autoLast?.at ?? "", metrics });
+      out.push({ ...(linked[org] ? { linked: linked[org] } : {}), id: org, name: cfg?.orgName ?? org, kind: cfg?.orgKind ?? "production", relation: relationOf(cfg?.orgRelation), gifts: wos.length, users: (cfg?.logins ?? []).length, partners: (cfg?.projects ?? []).length, features: resolvedFeatures(cfg?.features), lastPickup: run?.lastSuccessAt ?? "", lastRun: cfg?.autoLast?.at ?? "", metrics });
     }
     return out;
   };
@@ -213,8 +214,10 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     const was = kindOf(cfg.orgKind), kind = b["kind"] === undefined ? was : kindOf(b["kind"]);
     const refused = kindMove(was, kind, b["makeLive"] === true);
     if (refused !== "") return json(400, { error: refused });
-    await d.store.putConfig(org, { ...cfg, orgName: name, orgKind: kind });
-    await log(org, "platform-update-org", was === "stage" && kind === "production" ? `${name}: the Stage was made Live, with its setup and records as they are` : `Name ${name}, kind ${kindLabel(kind)}`);
+    // Rule (DECISIONS 501): the platform administrator may set Internal or External for any organisation. Not sent: it stays as it is.
+    const relation = b["relation"] === undefined ? relationOf(cfg.orgRelation) : relationOf(b["relation"]);
+    await d.store.putConfig(org, { ...cfg, orgName: name, orgKind: kind, orgRelation: relation });
+    await log(org, "platform-update-org", was === "stage" && kind === "production" ? `${name}: the Stage was made Live, with its setup and records as they are` : `Name ${name}, kind ${kindLabel(kind)}, ${relationLabel(relation)}`);
     return json(200, { ok: true, orgs: await summaries() });
   }
   if (b["action"] === "platform-create-org") {
@@ -229,8 +232,8 @@ async function platformApi(req: HttpRequest, d: Deps): Promise<HttpResponse> {
     if (!uses && pw.length < 12) return json(400, { error: "The first administrator's password needs at least 12 characters." });
     const first = addLogin([], { email: b["adminEmail"], name: b["adminName"], role: "admin", password: pw }, [], [], undefined, uses);
     if ("error" in first) return json(400, { error: first.error });
-    await d.store.putConfig(id, { ...defaultConfig(), orgName: name, orgKind: kind, crm: { kind: "upload" }, privileges: adminOnly(), logins: uses ? first.value : first.value.map((l) => ({ ...l, mustChange: true })) }); // the temporary password must be changed at the first sign-in (DECISIONS 338)
-    await log(id, "platform-create-org", `Organisation made: ${name} (${kind})`);
+    await d.store.putConfig(id, { ...defaultConfig(), orgName: name, orgKind: kind, orgRelation: relationOf(b["relation"]), crm: { kind: "upload" }, privileges: adminOnly(), logins: uses ? first.value : first.value.map((l) => ({ ...l, mustChange: true })) }); // the temporary password must be changed at the first sign-in (DECISIONS 338)
+    await log(id, "platform-create-org", `Organisation made: ${name} (${kind}, ${relationLabel(relationOf(b["relation"]))})`);
     return json(200, { ok: true, orgs: await summaries() });
   }
   if (b["action"] === "platform-feature") {

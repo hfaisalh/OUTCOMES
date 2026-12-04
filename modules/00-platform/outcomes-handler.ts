@@ -87,6 +87,6 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   }
   // Rule (DECISIONS 436): an organisation is told on every read what was sent to it as a super partner, and the state of its own super partner links.
   const sup = dashboardOnly ? null : await superFor(d, org);
-  const full = reply({ ...S.extra, ...(sup && sup.incoming.length > 0 ? { incoming: sup.incoming } : {}), ...(sup && (sup.links.partners.length > 0 || sup.links.requests.length > 0) ? { links: sup.links } : {}) });
+  const full = reply({ ...S.extra, ...(sup && sup.incoming.length > 0 ? { incoming: sup.incoming } : {}), ...(sup && (sup.links.internal || sup.links.partners.length > 0 || sup.links.requests.length > 0) ? { links: sup.links } : {}) });
   return dashboardOnly ? { ...full, body: dashboardOutcomes(full.body as Record<string, unknown>) } : full;
 }

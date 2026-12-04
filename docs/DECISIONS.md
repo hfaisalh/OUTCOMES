@@ -2327,3 +2327,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Not covered yet: gifts uploaded from Salesforce files are not held to the lock. No organisation is locked by this change: the list is set by its administrator.
 - Code: `modules/01c-crm-connector/site-lock.ts`, `feed.ts`, `no-longer-paid.ts`; `modules/00-platform/pickup.ts`; `modules/32-org-profile/profile.ts`; `app/setup/profile-card.ts`.
 
+501. (04/12/26) An organisation is Internal or External, chosen as it is made.
+- Why (Faisal): every sister organisation will have its own OUTCOMES organisation, and so will external funder organisations. The protocols are the same (the super partner link), but we manage the internal ones and share with them; an external one stands alone. Nothing told them apart. The words are his: Internal and External.
+- Internal: one of our own offices or sister organisations, managed by us. External: another organisation that stands alone.
+- Rule: the choice is made in the window that makes the organisation (the Super partner window on a partner's profile, and Make an organisation in the platform console), never by a switch found afterwards in its settings.
+- Rule: an organisation with nothing saved is External, and External is the choice already made in the window. Sharing is given on purpose, never by default.
+- Rule: only an internal organisation may make another internal one, so no organisation can give itself into the group. In any other organisation the Internal choice is shown but cannot be picked, with the reason.
+- The OUTCOMES platform administrator sets either for any organisation in its Details, and sees an Internal pill in the list. Existing organisations are External until set: MWF 2 needs setting to Internal there.
+- What the word does today: it is saved, shown and logged. What it will decide next: the shared CRM connection for internal organisations, and who may go in and manage one.
+- Not built: making an organisation from a funder's profile (the organisation that funds us), which is the direction a sister organisation funding MWF 2 needs.
+- Code: `modules/20-platform/org-relations.ts`; `modules/00-platform/super-handler.ts`, `signin-handler.ts`; `app/super/partner-block.ts`, `app/platform/platform-page.ts`.
+

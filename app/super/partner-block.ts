@@ -11,6 +11,13 @@
 import type { View } from "../shared/pages";
 import { esc } from "../shared/pages";
 import { switchHtml } from "../shared/switch";
+import { ORG_RELATIONS } from "../../modules/20-platform/org-relations";
+
+// Rule (DECISIONS 501): Internal or External is chosen as the organisation is made. Internal is offered only to an internal organisation; External is the choice already made, so nothing is shared by accident.
+function relationChoice(id: string, mayInternal: boolean): string {
+  const one = (r: (typeof ORG_RELATIONS)[number]): string => { const off = r.id === "internal" && !mayInternal; return `<label class="sup-rel${off ? " off" : ""}"><input type="radio" name="sup-rel-${id}" value="${r.id}"${r.id === "external" ? " checked" : ""}${off ? " disabled" : ""}><span><b>${r.label}</b><small class="muted">${r.what}</small></span></label>`; };
+  return `<fieldset class="sup-rels"><legend>This organisation is</legend>${ORG_RELATIONS.map(one).join("")}${mayInternal ? "" : `<small class="muted">Only an internal organisation can make an internal one. The OUTCOMES administrator can change this later.</small>`}</fieldset>`;
+}
 
 type Mine = NonNullable<NonNullable<View["superLinks"]>["partners"]>[number] | undefined;
 const mineOf = (links: View["superLinks"], partnerId: string): Mine => (links?.partners ?? []).find((p) => p.partnerId === partnerId);
@@ -46,6 +53,7 @@ export function superPopup(links: View["superLinks"], partnerId: string, admins:
     <p class="muted">A super partner runs its own organisation on OUTCOMES. For each batch it chooses to deliver the work itself, as now, or to delegate it to its own partners there. It never sees your donors.</p>
     <details class="sup-way" name="sup-way-${id}" open><summary>It has no organisation yet</summary>
       ${field("oname", "Organisation's name", ' placeholder="The same as the partner\'s name"')}${who}
+      ${relationChoice(id, links?.internal === true)}
       <p class="muted">This is approved at once, and cannot be undone from here.</p>
       <button type="button" class="primary" data-sup-org="make" data-partner="${id}">${save ? `${save}give` : "Give"} it its own organisation</button></details>
     <details class="sup-way" name="sup-way-${id}"><summary>It already has an organisation</summary>

@@ -29,6 +29,7 @@ import { saveReleases } from "./outcomes/proposals.js";
 import { defaultConfig, type OrgConfig } from "./store.js";
 import { adminOnly } from "../30-privileges/role-sets.js";
 import { orgCode } from "../20-platform/org-code.js";
+import { mayMake, relationLabel, relationOf } from "../20-platform/org-relations.js";
 
 const platformOf = async (d: Deps): Promise<OrgConfig> => (await d.store.getConfig(PLATFORM_ORG)) ?? defaultConfig();
 const linksOf = async (d: Deps): Promise<Links> => (await platformOf(d)).links ?? emptyLinks();
@@ -106,12 +107,15 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
       withAdmin = added.value.map((l) => (l.email === normEmail(who.email) ? { ...l, mustChange: true } : l));
       admins = withAdmin.filter((l) => l.email === normEmail(who.email));
     }
+    // Rule (DECISIONS 501): Internal or External is chosen here, as the organisation is made. Only an internal organisation makes an internal one.
+    const relation = relationOf(b["relation"]), notAllowed = mayMake(config.orgRelation, relation);
+    if (notAllowed !== "") return json(400, { error: notAllowed });
     // The new organisation takes the name given, or the partner's own.
     const orgName = typeof b["orgName"] === "string" && b["orgName"].trim() !== "" ? b["orgName"].trim().replace(/\s+/g, " ").slice(0, 100) : partner.name;
     const id = orgCode(orgName, [...orgs, PLATFORM_ORG]); // Rule (DECISIONS 448): a short code from the name, never the whole name
     const logins: Login[] = admins.map((l) => ({ email: l.email, name: l.name, role: "admin", hash: l.hash, ...(l.mustChange ? { mustChange: true } : {}) }));
     // Rule (DECISIONS 439): the new organisation starts with the same features switched on or off as the organisation that funds it, so it has the same pages to work with.
-    const fresh: OrgConfig = { ...defaultConfig(), orgName, orgKind: config.orgKind ?? "production", crm: { kind: "upload" }, privileges: adminOnly(), logins, ...(config.features ? { features: config.features } : {}) };
+    const fresh: OrgConfig = { ...defaultConfig(), orgName, orgKind: config.orgKind ?? "production", orgRelation: relation, crm: { kind: "upload" }, privileges: adminOnly(), logins, ...(config.features ? { features: config.features } : {}) };
     const made = withFunder(fresh, nameOf(config, c.org), b["currency"]);
     if ("error" in made) return json(400, { error: made.error });
     const r = addLink(links, { upOrg: c.org, partnerId: partner.id, downOrg: id, funderId: made.value.id }, c.name, at);
@@ -119,7 +123,7 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
     if (withAdmin) await d.store.putConfig(c.org, { ...config, logins: withAdmin });
     await d.store.putConfig(id, { ...fresh, proposals: made.value.proposals });
     await saveLinks(d, r.value);
-    await note(d, c.org, c.name, "super-make", r.link.id, `${partner.name} is now a super partner, with its own organisation (${id})${withAdmin ? `, run by ${admins[0]!.name}, added as its administrator` : ""}`);
+    await note(d, c.org, c.name, "super-make", r.link.id, `${partner.name} is now a super partner, with its own ${relationLabel(relation).toLowerCase()} organisation (${id})${withAdmin ? `, run by ${admins[0]!.name}, added as its administrator` : ""}`);
     await note(d, id, `${c.name} (${nameOf(config, c.org)})`, "super-make", r.link.id, `This organisation was made for ${partner.name}, a super partner of ${nameOf(config, c.org)}`);
     return json(200, { ok: true, message: `${partner.name} now has its own organisation. Its administrator signs in as before and can switch between the two.` });
   }
@@ -157,7 +161,7 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
 }
 
 // --- What a read tells an organisation about its links (names and states only) ---
-export interface SuperSummary { partners: { partnerId: string; org: string; name: string; pending: boolean }[]; requests: { id: string; from: string }[] }
+export interface SuperSummary { internal?: boolean /* this organisation is internal, so it may make an internal one (DECISIONS 501) */; partners: { partnerId: string; org: string; name: string; pending: boolean }[]; requests: { id: string; from: string }[] }
 export async function superFor(d: Deps, org: string): Promise<{ incoming: IncomingBatch[]; links: SuperSummary }> {
   const links = await linksOf(d);
   const incoming: IncomingBatch[] = [];
@@ -166,7 +170,7 @@ export async function superFor(d: Deps, org: string): Promise<{ incoming: Incomi
   for (const l of links.records.filter((x) => x.upOrg === org)) partners.push({ partnerId: l.partnerId, org: l.downOrg, name: nameOf(await d.store.getConfig(l.downOrg), l.downOrg), pending: l.status === "pending" });
   const requests = [];
   for (const l of requestsFor(links, org)) requests.push({ id: l.id, from: nameOf(await d.store.getConfig(l.upOrg), l.upOrg) });
-  return { incoming, links: { partners, requests } };
+  return { incoming, links: { ...(relationOf((await d.store.getConfig(org))?.orgRelation) === "internal" ? { internal: true } : {}), partners, requests } };
 }
 
 // --- Delegating: the gifts become work orders in the super partner's organisation, and the answer is marked delegated ---

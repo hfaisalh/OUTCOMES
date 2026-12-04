@@ -9,6 +9,7 @@
  */
 
 import { kindLabel, ORG_KINDS, type OrgKind } from "../../modules/20-platform/org-kinds";
+import { ORG_RELATIONS, relationLabel, relationOf } from "../../modules/20-platform/org-relations";
 import { introHtml } from "../shared/intro";
 import { FEATURES } from "../../modules/20-platform/features";
 import type { PlatformLogEntry, PlatformOrg } from "../shared/api";
@@ -32,7 +33,7 @@ const when = (iso: string): string => (iso === "" ? '<span class="muted">Never</
 const names = (o: PlatformOrg): string => `<b>${esc(o.name)}</b>`;
 
 // Rule (DECISIONS 441): one row an organisation, in one table: what it is, its figures, when it was last used, and its buttons. The last automatic run is in its details.
-const row = (o: PlatformOrg, open: boolean): string => `<tr${open ? ' class="on"' : ""}><th scope="row">${names(o)} ${kindPill(o.kind)}</th>
+const row = (o: PlatformOrg, open: boolean): string => `<tr${open ? ' class="on"' : ""}><th scope="row">${names(o)} ${kindPill(o.kind)} ${relationPill(o)}</th>
   ${figureCells(o)}<td>${when(o.lastPickup)}</td>
   <td class="pf-btns"><button type="button" data-plat="details" data-org="${esc(o.id)}" aria-expanded="${open}">Details</button> <button type="button" class="primary" data-action="switch-org" data-org="${esc(o.id)}">Open</button></td></tr>`;
 
@@ -43,6 +44,7 @@ function detail(o: PlatformOrg, d: Detail): string {
       <label class="wf-field"><span>Name</span><input id="plat-dname" value="${esc(o.name)}" autocomplete="off"></label>
       ${o.kind === "production" ? `<label class="wf-field"><span>Kind</span><select id="plat-dkind">${kindChoices(o.kind)}</select></label>` : `<input type="hidden" id="plat-dkind" value="${o.kind}"><div class="wf-field"><span>Kind</span><div>${kindPill(o.kind)}</div></div>`}
       <p class="muted">${o.kind === "test" ? "A sandbox holds invented data, so it never becomes a Stage or a Live organisation. Sample data can only be loaded here." : o.kind === "stage" ? "A Stage holds real data and the real setup. Nothing leaves it: no message to a donor, nothing reported back to the CRM." : "Live: real data, in use. It can be moved back to Stage."}</p>
+      <label class="wf-field"><span>Internal or external</span><select id="plat-drel">${relationChoices(relationOf(o.relation))}</select></label>
       <p class="muted">Last automatic run: ${when(o.lastRun)}</p>
       <p class="muted" title="Only needed when another organisation asks this one to be its super partner: they type this code in the Super partner popup.">Organisation code: <b>${esc(o.id)}</b></p>
       <div class="actions"><button class="primary" type="button" data-plat="save" data-org="${esc(o.id)}">Save</button></div></div>
@@ -51,6 +53,11 @@ function detail(o: PlatformOrg, d: Detail): string {
     ${o.kind === "stage" ? goLive(o, d.goLive === true) : ""}
     <h3>People with an account</h3>${people}${removal(o, d.delError)}</section>`;
 }
+
+// --- Internal or external (DECISIONS 501) ---
+// Internal is said with a pill; External is the ordinary case and is said only in the details, so the list stays quiet.
+const relationPill = (o: PlatformOrg): string => (relationOf(o.relation) === "internal" ? `<span class="pill" title="One of our own offices or sister organisations">${relationLabel("internal")}</span>` : "");
+const relationChoices = (now: string): string => ORG_RELATIONS.map((r) => `<option value="${r.id}"${r.id === now ? " selected" : ""}>${r.label}: ${r.what}</option>`).join("");
 
 // --- The three states (DECISIONS 469) ---
 const kindPill = (k: OrgKind): string => `<span class="pill ${k === "test" ? "review" : k === "stage" ? "stage" : "ready"}">${kindLabel(k)}</span>`;
@@ -78,6 +85,7 @@ const form = (): string => `<form class="card pf-form" data-plat="create-form" a
   <div class="pf-grid">
     <label class="wf-field"><span>Name</span><input id="plat-name" autocomplete="off" placeholder="Alpha Welfare Trust" required></label>
     <label class="wf-field"><span>Kind</span><select id="plat-kind">${ORG_KINDS.map((k) => `<option value="${k.id}"${k.id === "stage" ? " selected" : ""}>${k.label}: ${k.what}</option>`).join("")}</select></label>
+    <label class="wf-field"><span>Internal or external</span><select id="plat-rel">${relationChoices("external")}</select></label>
     <label class="wf-field"><span>First administrator's name</span><input id="plat-aname" autocomplete="off" required></label>
     <label class="wf-field"><span>Their email</span><input id="plat-aemail" type="email" autocomplete="off" required></label>
     <label class="wf-field"><span>Temporary password</span><input id="plat-apass" type="password" autocomplete="new-password" required></label>
