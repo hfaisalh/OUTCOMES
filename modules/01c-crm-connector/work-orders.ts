@@ -96,7 +96,7 @@ export interface PlanOptions {
 
 export interface ReviewItem {
   key: string;
-  reason: "changed" | "no_longer_needs_feedback" | "missing_from_feed";
+  reason: "changed" | "no_longer_needs_feedback" | "missing_from_feed" | "no_longer_paid"; // no_longer_paid: it came again refunded, cancelled, deleted or replaced (DECISIONS 477)
   message: string;
   was?: string; // for "changed": what was saved, in words, so a person can see the difference (DECISIONS 48)
   now?: string; // for "changed": what the CRM says now
@@ -222,13 +222,13 @@ export function planWorkOrders(feed: FeedLine[], existing: WorkOrder[], options:
     const orderFilled = have !== current;
     const refFilled = current.transactionRef === "" && line.transactionRef !== "";
     const planFactsChanged = (current.planStatus ?? "") !== line.planStatus || (current.carriedOver === true) !== line.carriedOver || (current.byHand === true) !== (line.byHand === true) || (current.heldByRep === true) !== line.heldByRep || (current.repName ?? "") !== line.repName || JSON.stringify(current.prior ?? null) !== JSON.stringify(line.prior) || (current.planNextDue ?? "") !== line.planNextDue || (current.planPaid ?? null) !== line.planPaid;
-    const planChanged = refFilled || planFactsChanged || current.subscriptionId !== line.subscriptionId || current.instalmentNumber !== line.instalmentNumber || current.instalmentCount !== line.instalmentCount;
+    const planChanged = refFilled || planFactsChanged || (current.supporterId === line.supporterId && current.supporterName !== line.supporterName && line.supporterName !== "") || current.subscriptionId !== line.subscriptionId || current.instalmentNumber !== line.instalmentNumber || current.instalmentCount !== line.instalmentCount;
     if (fwMissing || (current.currency ?? "") !== line.currency || (current.lineTotal ?? null) !== line.lineTotal || (current.bundleQty ?? 1) !== line.bundleQty || (current.periodCount ?? 0) !== line.periodCount || (current.projectName ?? "") !== line.projectName || (current.cause ?? "") !== line.cause || (current.site ?? "") !== line.site || (current.tribute ?? "") !== line.tribute || (current.customAmount === true) !== line.customAmount || (current.legacyUpload === true) !== line.legacyUpload || planChanged || orderFilled) {
       const { customAmount: _cu2, cause: _ca, tribute: _tr, site: _si, lineTotal: _lt, currency: _cu, bundleQty: _b, periodCount: _c, projectName: _j, legacyUpload: _l, planStatus: _s, planNextDue: _n, planPaid: _p, carriedOver: _co, byHand: _bh, heldByRep: _hb, repName: _rn, prior: _pr, ...rest } = have;
       have = {
         ...rest,
         ...(fwMissing ? fwOf(current.itemId, options) : {}),
-        transactionRef: current.transactionRef || line.transactionRef,
+        transactionRef: current.transactionRef || line.transactionRef, ...(current.supporterId === line.supporterId && line.supporterName !== "" ? { supporterName: line.supporterName } : {}), // a corrected name follows the CRM (DECISIONS 477)
         subscriptionId: line.subscriptionId,
         instalmentNumber: line.instalmentNumber,
         instalmentCount: line.instalmentCount,

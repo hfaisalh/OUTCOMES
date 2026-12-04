@@ -17,7 +17,7 @@ import type { SavedPayRules } from "../04b-commitments/pay-rules.js";
 import { openContinuations } from "../04b-commitments/continuation.js";
 import type { ReviewItem, WorkOrder } from "../01c-crm-connector/work-orders.js";
 
-export type AttentionKind = "by_hand" | "unrouted" | "import" | "changed" | "no_longer_needs_feedback" | "missing_from_feed" | "messages_waiting" | "continuation";
+export type AttentionKind = "by_hand" | "no_longer_paid" | "unrouted" | "import" | "changed" | "no_longer_needs_feedback" | "missing_from_feed" | "messages_waiting" | "continuation";
 
 // One work order shown under an entry, so a person can see exactly which lines it is about (DECISIONS 48). No contact details.
 export interface AttentionLine {
@@ -87,6 +87,7 @@ const REVIEW_TITLE: Record<ReviewItem["reason"], string> = {
   changed: "Changed in the CRM",
   no_longer_needs_feedback: "No longer needs feedback",
   missing_from_feed: "No longer in the CRM",
+  no_longer_paid: "No longer paid in the CRM",
 };
 
 export function buildAttention(input: TriageInput): AttentionItem[] {

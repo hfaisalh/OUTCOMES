@@ -45,6 +45,7 @@ Take the CRM as the data input (DECISIONS 28 to 31): read its feed, turn lines w
 | credits.ts | reads the optional "credit chain" of a feed line, and decides who a feedback report goes to |
 | feed.ts | reads the CRM feed (one row per line, see docs/CRM-FEED-SPEC.md) into clean "feed lines", and says which rows were left out and why |
 | filter.ts | narrows the list of work orders by what a person types or picks: free text, item, category, one-off or recurring, and paid dates |
+| no-longer-paid.ts | notices when a gift OUTCOMES already holds comes from the CRM again as refunded, cancelled, failed, deleted or replaced (DECISIONS 477), and asks a person... |
 | reader.ts | the two sides of a CRM connector, written as interfaces so a CRM can be read through a database view or an API without changing anything else (DECISIONS 30) |
 | report-back.ts | builds the small message OUTCOMES sends back to the CRM, so the CRM's donor portal and communications can show delivery status and feedback reports... |
 | sample.ts | loads the invented CRM feed sample for the tests (samples/crm-feed-sample.csv) |

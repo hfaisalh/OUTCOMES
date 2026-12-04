@@ -12,6 +12,7 @@
  * run only moves forward when a run succeeds, so nothing is skipped after a failure.
  */
 
+import { noLongerPaid } from "../01c-crm-connector/no-longer-paid.js";
 import { currentFeedConfig, readFeed, summariseIssues } from "../01c-crm-connector/feed.js";
 import { buildReportBack, REPORTABLE } from "../01c-crm-connector/report-back.js";
 import type { CrmReader, CrmReporter } from "../01c-crm-connector/reader.js";
@@ -147,7 +148,8 @@ export async function runPickup(org: string, deps: PickupDeps): Promise<RunInfo>
     run.created = plan.created.length;
     run.rerouted = plan.rerouted.length;
     run.unchanged = plan.unchanged.length;
-    await store.putReview(org, mergeReview(await store.getReview(org), plan.review, new Set(feed.lines.map((l) => l.lineId))));
+    // Rule (DECISIONS 477): a gift held here that came again refunded, cancelled, deleted or replaced is put in front of a person.
+    await store.putReview(org, mergeReview(await store.getReview(org), [...plan.review, ...noLongerPaid(feed.skipped, existing)], new Set(feed.lines.map((l) => l.lineId))));
 
     // Rule (DECISIONS 155): a gift that carries a project creates that project, the way an item appears with its first gift.
     const all = await store.listWorkOrders(org);

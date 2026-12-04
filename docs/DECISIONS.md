@@ -2120,3 +2120,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Done on Faisal's word the same day: the last pick-up of his Stage (427 gifts, no work started) was removed after a backup, so its gifts are read again under their item codes (decision 475). Its workflows, projects, people and connection were kept.
 - Code: `modules/01c-crm-connector/feed.ts`, `work-orders.ts` (`byHand`); `modules/04-triage/triage.ts` (`by_hand`); `modules/00-platform/crm-connection.ts` (`crm-reread`); `app/setup/crm-connection-card.ts`, `app/gifts/gift-detail.ts`.
 
+477. (04/12/26) A gift already held that the CRM later refunds, cancels or deletes is put in front of a person; a corrected donor name follows.
+- Faisal asked whether the API also brings changes to data already loaded. Checked: partly. Found two gaps.
+- What a later read already refreshed quietly: a plan's status, next date and payments; the tribute, cause, project, site, currency, line total and bundle; the order number when it was missing; the marks By hand and Held by a rep.
+- What a later read already put to a person, changing nothing: a changed amount or donor; an item that no longer asks for feedback.
+- Gap 1, closed: a gift that came again as refunded, cancelled, failed, deleted or replaced was counted as left out and nothing else. Its work order carried on as if still paid, until a full read happened to notice it missing. Now it is put in Needs attention under "No longer paid in the CRM", saying which it was. The work order is kept (decision 21): work may have started, so a person decides.
+- Gap 2, closed: a donor's name was kept as it was when the gift first arrived. Now a corrected name follows on the gifts already held, when the gift still belongs to the same donor.
+- All sites (Faisal has asked the developer to switch on every website, so new ones fall in by themselves): a new site's gifts arrive from the day it is switched on. Its older gifts did not change, so they come only after Read everything again (decision 476). Every site lands in the one organisation, told apart by its site mark; the legal entity of a record is not modelled yet (roadmap SL6).
+- Code: `modules/01c-crm-connector/no-longer-paid.ts`, `work-orders.ts`; `modules/00-platform/pickup.ts`; `modules/04-triage/triage.ts`.
+
