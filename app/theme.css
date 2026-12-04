@@ -1499,3 +1499,20 @@ input[data-currency]{text-transform:uppercase;min-width:74px}input[data-currency
 }
 .pf-switchline{display:flex;align-items:center;gap:2px}
 @container win (min-width:1100px){.pf-body.gw .gw-cols.rg-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-cols .rg-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+
+/* --- The top of a list page on a desktop (DECISIONS 492): less height before the first row. Tiles are one line (number, then label), the "How this works" link sits at the end of the sentence it belongs to, and gaps are tighter. A phone keeps the taller tiles, which are easier to press. --- */
+@media (min-width:1100px){
+  .content > h1{margin:0 0 2px}.content > p.sub{margin:0 0 10px}
+  .content > p.sub:has(+ details.more){display:inline}
+  .content > p.sub + details.more{display:inline-block;margin:0 0 0 8px;vertical-align:baseline}.content > p.sub + details.more[open]{display:block;margin:6px 0 10px}
+  .content > p.sub + details.more + *{margin-top:10px}
+  .content > .metrics{gap:10px;margin-bottom:10px}
+  .content > .metrics .metric{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;text-align:left;gap:2px 10px;padding:9px 14px;min-height:0}
+  .content > .metrics .metric > b{font-size:24px;line-height:1.1}
+  .content > .metrics .metric > span{margin-top:0;font-size:13px}
+  .content > .metrics .metric .smrow{margin:0 0 0 auto;justify-content:flex-end;gap:2px 10px}
+  .content > p.muted{margin:0 0 8px}.content > .actions{margin:0 0 10px}
+  .content .card > h2{margin-bottom:8px}
+}
+@media (min-width:1100px){.content .card > h2:has(+ .filters){float:left;margin:5px 16px 8px 0}.content .card > h2 + .filters{margin:0 0 8px}.content .card > .filters + *{clear:both}}
+@media (min-width:1100px){.content > p.sub + details.more:not([open]){display:inline}.content > p.sub + details.more:not([open]) > summary{display:inline;padding:0;margin:0;line-height:inherit}.content > h1 + p.sub:has(+ details.more){line-height:1.5}}

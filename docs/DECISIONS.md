@@ -2247,3 +2247,13 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Tried and taken back the same day: the Proposal window with every part at once. A real proposal ran to more than three screens and its tables were squeezed, so tabs are right there. The rule is: all at once only when it fits one screen for a typical record.
 - A form opts in (`subTabs(..., together = true)`), so each window is decided on its own.
 - Code: `app/shared/sub-tabs.ts`, `app/projects/project-form.ts`, `app/theme.css` (`.pf-together`, `.rg-cols`).
+
+492. (04/12/26) On a desktop, a list page shows its first rows sooner.
+- Why: on Allocate the first row of the list began about 770 pixels down a 900 pixel screen, under the title, two lines of text, a "How this works" line, tall tiles, a line of reasons, the buttons, the tabs, a heading and a filter. The list is what the person came for.
+- Tiles are one line on a desktop: the number, then its label, with any small counts at the right. About 46 high, where they were 84 to 110.
+- "How this works" sits at the end of the sentence it explains, on the same line, and opens underneath as before.
+- A list's heading and its filter share one line.
+- Gaps between the title, the text, the tiles and the buttons are tighter.
+- Result on a 1440 by 900 screen: Allocate's first row moved from about 770 to 560, Assignment's from 650 to 590, Gifts' from 540 to 470.
+- A phone keeps the taller tiles: they are easier to press, and there is no room to gain sideways.
+- Code: `app/theme.css` (the blocks marked DECISIONS 492). No page's markup changed.
