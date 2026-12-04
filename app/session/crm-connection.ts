@@ -56,3 +56,10 @@ export const readTheCatalogue = (): Promise<void> => run("Asking the CRM for its
   if (r.ok && r.catalogue) state.itemCatalogue = r.catalogue;
   ui.note = r.ok ? `Kept ${r.items ?? 0} catalogue items, ${r.feedback ?? 0} of them need feedback. No gifts were read. Next: match the items to workflows on the Workflows page.` : r.message ?? "The catalogue could not be read.";
 });
+
+/** Takes the saved report-back key away and keeps everything else (DECISIONS 482). */
+export const removeReportKey = (): Promise<void> => run("Taking the report-back key away", async () => {
+  const r = await crmConnect({ baseUrl: state.crmConnection?.baseUrl ?? "", token: "", reportToken: "", clearReport: true });
+  state.crmConnection = r.connection ?? undefined;
+  ui.note = "The report-back key was taken away. Reading the CRM carries on, and nothing is sent back until a new key is saved.";
+});

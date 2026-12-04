@@ -2162,3 +2162,9 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Not built yet, on purpose: segments, bundles, price lines and sites (waiting to see the real answer first), and reading the catalogue in the nightly run (only after it has been tried by hand on the real CRM).
 - Tested against the written spec only. The first read on the real CRM is to be compared with the Catalogue items file of the same day, as the feed was (decision 475).
 - Code: `modules/01c-crm-connector/catalogue-reader.ts`, `modules/00-platform/crm-catalogue.ts`, `api/pickup.ts`, `api/_server.ts`; `app/setup/crm-connection-card.ts`, `app/session/crm-connection.ts`.
+
+482. (04/12/26) A saved report-back key can be taken away on its own.
+- Why: a key box left empty keeps the key already saved, so there was no way to remove one. MWF's Stage was first tried against the CRM sandbox and then pointed at the live CRM: the sandbox's report-back key stayed saved beside the live address. A Stage sends nothing out (decision 469), so no harm was done, but it must not be there the day the Stage is made live.
+- Now: "Remove the report-back key" on the CRM connection card, shown to a platform administrator when a key is saved. It asks first. The address and the read key stay, so reading carries on, and nothing is sent back until a new key is saved.
+- Before making a Stage live: check the report-back key is the live CRM's, or remove it.
+- Code: `modules/00-platform/crm-connection.ts` (`clearReport`), `app/setup/crm-connection-card.ts`, `app/session/crm-connection.ts`, `app/events/crm-connection-events.ts`.

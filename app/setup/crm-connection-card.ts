@@ -60,6 +60,7 @@ export function crmConnectionCard(ui: CrmConnectionUi): string {
       <button type="button" data-crm="test"${ui.busy || !ui.saved ? " disabled" : ""}>Test the connection</button>
       ${ui.saved ? `<button type="button" data-crm="reread"${ui.busy ? " disabled" : ""} title="Use this after the CRM adds a column or another website. A pick-up normally reads only what changed since the last one.">Read everything again</button>` : ""}
       ${ui.saved ? `<button type="button" data-crm="catalogue"${ui.busy ? " disabled" : ""} title="Reads the CRM's list of items, so they can be set up before their first gift. No gift is read.">Read the catalogue</button>` : ""}
+      ${ui.canSet && ui.hasReport ? `<button type="button" data-crm="drop-report"${ui.busy ? " disabled" : ""} title="Use this when the saved report-back key belongs to another CRM address, for example a sandbox.">Remove the report-back key</button>` : ""}
       ${ui.saved ? "" : `<span class="muted">Save the address and the read key first, then test.</span>`}
     </div>
     ${ui.test ? results(ui.test) : ""}

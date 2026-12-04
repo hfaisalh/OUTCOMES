@@ -44,6 +44,17 @@ describe("what may be typed", () => {
     const r = cleanConnection({ ...good, reportToken: "" }, NONE, SECRET);
     expect("setting" in r && api(r.setting).reportTokenSealed).toBeUndefined();
   });
+  it("takes the report-back key away on its own and keeps the read key (DECISIONS 482)", () => {
+    const first = cleanConnection(good, NONE, SECRET);
+    if ("error" in first) throw new Error(first.error);
+    const r = cleanConnection({ baseUrl: good.baseUrl, token: "", reportToken: "", clearReport: true }, first.setting, SECRET);
+    if ("error" in r) throw new Error(r.error);
+    expect(api(r.setting).reportTokenSealed).toBeUndefined();
+    expect(unseal(api(r.setting).tokenSealed ?? "", SECRET)).toBe("sample-read-key-0000000001");
+    // Without the word to clear it, an empty box keeps the saved key.
+    const kept = cleanConnection({ baseUrl: good.baseUrl, token: "", reportToken: "" }, first.setting, SECRET);
+    expect("setting" in kept && api(kept.setting).reportTokenSealed).toBeTruthy();
+  });
   it("says so when the server has nothing to lock a key with", () => {
     expect("error" in cleanConnection(good, NONE, "")).toBe(true);
   });

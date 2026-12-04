@@ -42,9 +42,11 @@ export function cleanConnection(body: unknown, had: CrmSetting, secret: string):
   if (token !== "" && token === reportToken) return { error: "The read key and the report-back key are two different keys. The CRM gives one of each." };
   if (secret === "" && (token !== "" || reportToken !== "")) return { error: "This server cannot lock keys yet: it has no secret to lock them with. Ask whoever set the server up." };
   const tokenSealed = token !== "" ? seal(token, secret) : before?.tokenSealed ?? "";
-  const reportTokenSealed = reportToken !== "" ? seal(reportToken, secret) : before?.reportTokenSealed ?? "";
+  // Rule (DECISIONS 482): the report-back key can be taken away on its own, so a key of another CRM (a sandbox's) is never left beside a live address. Reading carries on.
+  const dropReport = b["clearReport"] === true && reportToken === "";
+  const reportTokenSealed = dropReport ? "" : reportToken !== "" ? seal(reportToken, secret) : before?.reportTokenSealed ?? "";
   if (tokenSealed === "" && !(before?.tokenEnv)) return { error: "Type the read key. Without it OUTCOMES cannot read the CRM." };
-  return { setting: { kind: "api", baseUrl, tokenEnv: before?.tokenEnv ?? "", ...(before?.reportTokenEnv ? { reportTokenEnv: before.reportTokenEnv } : {}), ...(tokenSealed ? { tokenSealed } : {}), ...(reportTokenSealed ? { reportTokenSealed } : {}) } };
+  return { setting: { kind: "api", baseUrl, tokenEnv: before?.tokenEnv ?? "", ...(before?.reportTokenEnv && !dropReport ? { reportTokenEnv: before.reportTokenEnv } : {}), ...(tokenSealed ? { tokenSealed } : {}), ...(reportTokenSealed ? { reportTokenSealed } : {}) } };
 }
 
 // --- What the screen is told about the connection (never a key, locked or not) ---

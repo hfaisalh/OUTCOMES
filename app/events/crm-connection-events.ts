@@ -1,12 +1,13 @@
 /**
  * crm-connection-events.ts
  *
- * What it does: listens to the CRM connection card (DECISIONS 467, 468): typing the address, Save and Test.
+ * What it does: listens to the CRM connection card (DECISIONS 467, 468): typing the address, Save, Test, Read everything again, Read the catalogue and Remove the report-back key (DECISIONS 476, 481, 482).
  * Who calls it: app/main.ts, once. Depends on: app/session/crm-connection.ts.
  * Rule: the two keys are read from their boxes only when Save is pressed, and are handed straight on.
  */
 
-import { readEverythingAgain, readTheCatalogue, saveConnection, testTheConnection, typeAddress } from "../session/crm-connection";
+import { readEverythingAgain, readTheCatalogue, removeReportKey, saveConnection, testTheConnection, typeAddress } from "../session/crm-connection";
+import { askSure } from "../shared/ask";
 
 const boxValue = (id: string): string => (document.getElementById(id) as HTMLInputElement | null)?.value.trim() ?? "";
 
@@ -22,5 +23,6 @@ export function installCrmConnectionEvents(): void {
     else if (b.dataset.crm === "test") void testTheConnection();
     else if (b.dataset.crm === "reread") void readEverythingAgain();
     else if (b.dataset.crm === "catalogue") void readTheCatalogue();
+    else if (b.dataset.crm === "drop-report") void askSure("Take the report-back key away? Reading the CRM carries on. Nothing is sent back to the CRM until a new key is saved.", "Take the key away").then((yes) => { if (yes) void removeReportKey(); });
   });
 }
