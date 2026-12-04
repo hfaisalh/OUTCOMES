@@ -15,4 +15,5 @@ Where things are in this folder. Each file's own header says what it does, who c
 | setup-steps-more.ts | the steps of the setup guide that sit behind a feature switch (DECISIONS 359, 451, 452): the organisation's own profile, roles and the team, funders, and... |
 | setup-steps.ts | the steps of the setup guide (DECISIONS 328, 359, 451), written for a person who has never seen OUTCOMES: from an empty organisation to gifts reaching... |
 | today-guide.ts | the "Work today" door of the Home page (DECISIONS 359): the things that need a person today, in the order a gift travels, each with how many there are, what... |
+| today-strip.ts | the row under the doors on the Home page (DECISIONS 479): what needs a person now, each as one tile with its count that goes straight to the page where it... |
 <!-- files:end -->

@@ -1396,3 +1396,14 @@ dialog.sup-pop{border:0;border-radius:14px;padding:20px 22px;width:min(520px,cal
 @media (prefers-reduced-motion:no-preference){dialog.sup-pop[open]{animation:sup-pop-in .2s var(--ease-out)}}@keyframes sup-pop-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 .pf-kind{margin:12px 0 10px}.pf-kind button{display:inline-flex;gap:6px;align-items:center}
 .pf-kind button.on .muted{color:inherit;opacity:.8}
+
+/* --- Home: the Needs you now row under the doors (DECISIONS 479). One tile for each thing to do, straight to its page. --- */
+.hn{margin:4px 0 18px}.hn-h{font-size:15px;font-weight:600;margin:0 0 10px}
+.hn-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.hn-t{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;animation:hn-in .35s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+.hn-t:hover,.hn-t:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(30,50,120,.12);border-color:var(--accent)}
+.hn-n{grid-row:1 / span 2;min-width:44px;height:44px;padding:0 8px;border-radius:11px;display:grid;place-items:center;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--accent-bg);color:var(--accent)}
+.hn-w{font-weight:600;font-size:13.5px;line-height:1.25}.hn-go{font-size:12.5px;color:var(--accent);font-weight:600}
+.hn-clear{margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);background:var(--card)}.hn-clear span{color:#1a7f4b;font-weight:700;margin-right:6px}
+@keyframes hn-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hn-t{animation:none;transition:none}}

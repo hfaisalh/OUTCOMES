@@ -96,6 +96,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | UP1 | Salesforce upload: an unknown benefit is asked about and remembered, the second file is optional; Direct Debit plans are read from the reference (DECISIONS 465) | Medium | Done 03/12/26 |
 | UP2 | Salesforce upload: lines not loaded shown in tabs by reason, with what to do for each (DECISIONS 465) | Small | Done 03/12/26 |
 | UP5 | List rows one line where they can be, two at most, buttons always on screen (DECISIONS 478) | Small | Done 04/12/26 for Progress, Partners, Assignment and Proposals. Other lists checked as they are reviewed |
+| UP6 | Home: a "Needs you now" row under the doors, one tile for each thing to do, straight to its page (DECISIONS 479) | Small | Done 04/12/26 |
 | UP4 | The remaining browser "are you sure" boxes become questions inside the page, as on the Salesforce upload (DECISIONS 466) | Small | Salesforce upload done 03/12/26. Nine other places not done |
 | UP3 | The same diagnostics tabs for the CRM upload, and tick-many actions inside a tab | Medium | Not built |
 | API1 | Connect the CRM's API: the reader follows the CRM's pages and two keys; a connection card where the address and keys are typed, locked and saved, with Test the connection (DECISIONS 467, 468) | Medium | Built 03/12/26. Next: Faisal types the sandbox keys on the card of a sandbox organisation and presses Test |

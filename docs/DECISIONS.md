@@ -2138,3 +2138,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Proposals: the Next step is cut to fit and shown in full on the pointer; the heading "Payments released" is "Released", so the list fits a laptop without scrolling sideways.
 - Rule for new lists: nothing in a row wraps to a third line. What does not fit is cut with the full text one pointer away, or goes in the window the row opens.
 - Code: `app/theme.css` (`.prg-table`, `.asg-why`, `.prp-nx`), `app/allocation/progress-page.ts`, `app/allocation/assignment-page.ts`, `app/partners/partners-page.ts`, `app/proposals/proposals-page.ts`.
+
+479. (04/12/26) Home shows what needs a person now, under the doors.
+- Why: Home was three doors and an empty page. A person who knows the work had to open the Work today door, find the step and press its button: three presses to reach a list.
+- Now: with no door open, a row called "Needs you now" has one tile for each thing with something to do (gifts that need a look, to assign, late answers, to allocate, to review, late deliveries, releases, messages, proposals), with its count. A tile opens the page where that work is done. What is clear is not shown. With nothing to do the row says so in one line.
+- The counts are the same ones the Work today door shows, worked out once. A person who may not see the Dashboard sees no row, as with the doors (decision 359).
+- The doors stay: they explain. The row is the short way for someone who needs no explanation.
+- Code: `app/home/today-strip.ts`, `app/home/home-page.ts`, `app/theme.css` (`.hn-*`).

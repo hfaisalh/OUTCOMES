@@ -1,7 +1,7 @@
 /**
  * home-page.ts
  *
- * What it does: the Home page (DECISIONS 328): the front doors of OUTCOMES. A person chooses what they came to do: set up, do the work of today, or see how it is going. All three doors are built (DECISIONS 359). Choosing a door opens it below.
+ * What it does: the Home page (DECISIONS 328): the front doors of OUTCOMES. A person chooses what they came to do: set up, do the work of today, or see how it is going. All three doors are built (DECISIONS 359). Choosing a door opens it below. With no door open, a row shows what needs a person now (DECISIONS 479).
  * Who calls it: app/main.ts. Depends on: the setup guide and steps in this folder, esc and View from app/shared/pages.ts. Pure: it takes the View and which door and step are open, and returns HTML.
  * Data flow: a door button sets the open door (app/home/home-events.ts); the progress on the Set up door comes from the data on every draw.
  * UX: three cards in a row with a name, a promise in one line and one action; the recommended door says Start here until setup is done; the doors not built yet are shown but disabled and say so in words.
@@ -14,6 +14,7 @@ import { guideHtml } from "./guide-view";
 import { healthGuide } from "./health-guide";
 import { setupGuideHtml } from "./setup-guide";
 import { todayGuide } from "./today-guide";
+import { todayStripHtml } from "./today-strip";
 import { guideSteps } from "./setup-steps";
 
 export interface HomeUi { door: string; step: string }
@@ -49,5 +50,6 @@ export function homePage(v: View, ui: HomeUi): string {
       ${today ? door("today", "Work today", "See what needs a person today: late answers, work to review, gifts to assign.", open === "today" ? "Close" : "Open today's list", { on: true, open: open === "today", progress: today.summary(0, 0) }) : ""}
       ${health ? door("health", "See how it is going", "Is delivery improving? Scores, what is late, quality and trends, explained.", open === "health" ? "Close" : "Open the guide", { on: true, open: open === "health", progress: health.summary(0, 0) }) : ""}
     </div>
+    ${!open && today ? todayStripHtml(today.steps) : ""}
     ${open === "setup" ? setupGuideHtml(v, ui.step) : ""}${open === "today" && today ? guideHtml(today, ui.step) : ""}${open === "health" && health ? guideHtml(health, ui.step) : ""}`;
 }
