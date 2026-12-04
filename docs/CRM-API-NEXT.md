@@ -71,7 +71,7 @@ It answers in the shape `feed` already uses, so our reader needs nothing new:
 
 The first live read worked: 8,546 lines in one run, and every gift matched the Export Centre files of the same day, line for line. Two gaps:
 
-1. **Please add `receipt_no` to the feed** (`crm_transaction.receipt_no`, the Export Centre's "Order No"). It is the number Salesforce holds for a website order, so it is how OUTCOMES recognises that a Salesforce gift is a copy of a CRM gift. `transaction_ref` gives it only for an older order with no reference, so today we cannot rely on it.
+1. ~~Please add `receipt_no` to the feed.~~ **Not needed (04/12/2026).** You told us the order reference carries the same number. We checked it on the files of 03/12/2026: every order reference is a site prefix, a hyphen and the Order No, and an order with no reference sends the Order No alone. OUTCOMES now reads the order number from `transaction_ref` (DECISIONS 499). Please keep that shape; if a site ever builds its reference another way, tell us.
 2. **The live connection covers the UK website only.** Four USA gifts that are in the files did not come through. Please tick the USA website on Integrations > Connections > Outcomes for live (or tell MWF where to do it).
 
 ## 2. Three questions about the feed you built

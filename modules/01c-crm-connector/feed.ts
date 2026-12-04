@@ -12,6 +12,7 @@
  */
 
 import { readCredits, supporterKindOf, type Credit } from "./credits.js";
+import { orderNumberOf } from "./order-number.js";
 
 export type FeedRow = Record<string, string>;
 
@@ -230,7 +231,7 @@ export function readFeed(rows: FeedRow[], config: FeedConfig = MWF_CRM_CONFIG): 
       cause: (r["cause"] ?? "").trim(),
       site: (r["site"] ?? "").trim().toUpperCase().slice(0, 12),
       tribute: (r["tribute"] ?? "").trim().slice(0, 500),
-      orderNo: ((r["order_no"] ?? "").trim() || (r["receipt_no"] ?? "").trim()).slice(0, 60), // the number another system holds for the same order: the CRM's files call it Order No, its API receipt_no (DECISIONS 475)
+      orderNo: orderNumberOf(r), // the number another system holds for the same order: its own column, or the digits of the order reference (DECISIONS 475, 499)
       source: (r["source"] ?? "").trim().slice(0, 30),
       customAmount: isYes(r["custom_amount"], ["1", "yes", "true", "y"]),
       intention: (r["intention"] ?? "").trim(),

@@ -1,7 +1,7 @@
 /**
  * feed-item-code.test.ts
  *
- * What it does: shows that an item is known by its code when the feed gives one, and that the order number is read under either of its names (DECISIONS 475).
+ * What it does: shows that an item is known by its code when the feed gives one, and that the order number is read under either of its names, or from the order reference (DECISIONS 475, 499).
  * Invented data only.
  * Who calls it: vitest. Depends on: feed.ts and work-orders.ts.
  */
@@ -24,7 +24,13 @@ describe("the item of a gift", () => {
 
 describe("the order number another system holds", () => {
   it("is read as order_no (the CRM's files) or receipt_no (its API)", () => {
-    expect([line({ order_no: "5001" }).orderNo, line({ receipt_no: "5002" }).orderNo, line().orderNo]).toEqual(["5001", "5002", ""]);
+    expect([line({ order_no: "5001" }).orderNo, line({ receipt_no: "5002" }).orderNo]).toEqual(["5001", "5002"]);
+  });
+  it("is read from the order reference when the feed has no column for it: the digits after the site prefix, or the whole of a number", () => {
+    expect([line({ transaction_ref: "SITEA-123456" }).orderNo, line({ transaction_ref: "123457" }).orderNo]).toEqual(["123456", "123457"]);
+  });
+  it("is blank when the reference is of another shape, and its own column wins over the reference", () => {
+    expect([line({ transaction_ref: "Donation 4411" }).orderNo, line({ transaction_ref: "" }).orderNo, line({ transaction_ref: "SITEA-123456", order_no: "9" }).orderNo]).toEqual(["", "", "9"]);
   });
 });
 

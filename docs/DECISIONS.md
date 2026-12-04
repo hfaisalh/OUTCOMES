@@ -2306,3 +2306,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The figures are the list's own rows, worked out in one place, so the window cannot disagree with the line that opened it.
 - Known limit, unchanged from the list: the stage says Allocated or Ended only. Delivered, reviewed, reported and complete are in its History, not yet in the stage.
 - Code: `app/beneficiaries/outcome-window.ts`, `outcome-rows.ts`, `outcome-records-page.ts`; `app/windows/outcome-window-events.ts`.
+
+499. (04/12/26) The order number is read from the order reference, so the feed needs no `receipt_no`.
+- The CRM developer's answer to the request in decision 475: the order reference is the same number as the receipt number, and the feed already sends the order reference.
+- Checked against the real files of 03/12/26 before relying on it (7,965 lines): every order reference is a site prefix, a hyphen and the Order No (2,178 lines, no exception); 5,787 lines have no order reference and do have an Order No. The API read shows the same two shapes in `transaction_ref`: the prefixed reference, or the order number alone where the order has no reference.
+- Rule: the order number is the row's own column where the feed has one (`order_no`, `receipt_no`). Where it has neither, it is the digits after the last hyphen of the order reference, or the whole reference when that is digits only. A reference of any other shape gives no order number.
+- Effect: a Salesforce upload into an organisation fed by the API recognises its copies by order number, not only by look-alike.
+- A gift already saved gets its order number the next time its line is read. A pickup reads new lines only, so an organisation read before this rule needs Read everything again once.
+- The request for `receipt_no` is withdrawn (`docs/CRM-API-NEXT.md`). Still asked: the USA website on the live connection. The catalogue call is being built by the CRM developer.
+- Code: `modules/01c-crm-connector/order-number.ts`, `feed.ts`.
