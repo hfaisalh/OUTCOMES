@@ -831,6 +831,11 @@ tr.clickrow{cursor:pointer}tr.clickrow:hover{background:color-mix(in srgb,var(--
 .no-costs .pf-bentable th:nth-child(3),.no-costs .pf-bentable th:nth-child(4),.no-costs .pf-bentable th:nth-child(5),.no-costs .pf-bentable td:nth-child(3),.no-costs .pf-bentable td:nth-child(4),.no-costs .pf-bentable td:nth-child(5){display:none}
 /* Progress list (DECISIONS 458): one line a row; the row's action is a compact button, so a long list is not a wall of big buttons */
 .prg-table td:nth-child(4),.prg-table td:nth-child(5),.prg-table td:nth-child(6){white-space:nowrap}.prg-table td:nth-child(4) .pill{white-space:nowrap}.prg-table td:last-child{white-space:nowrap;text-align:right}.prg-table td:last-child button{padding:5px 10px;font-size:12.5px;white-space:nowrap}.prg-table td:first-child{min-width:200px}
+/* Progress list, one line a row (DECISIONS 458, 478): the gift and the partner are cut with dots, not wrapped, and a long "sent back" note is cut too, so the
+   buttons at the end of the row are always on screen. The full words are in each cell's tooltip. */
+.prg-table td.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}.prg-table td.clip:nth-child(2){max-width:190px}
+.prg-table .rj-note{max-width:min(38vw,460px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prg-table td:last-child{position:sticky;right:0;background:var(--card)}.prg-table tr.clickrow:hover td:last-child{background:inherit}
 /* Tidier setup pages (DECISIONS 456): feature tiles, the folded technical card, Benefits hints, and text areas in the page's own type */
 textarea{font:inherit}
 .ft-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin-top:10px}.ft-tile{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}.ft-tile.on{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--accent-bg)}.ft-tile p{margin:8px 0 0;font-size:13px;line-height:1.5}

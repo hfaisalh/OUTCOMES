@@ -72,7 +72,7 @@ export function progressPage(v: View): string {
       ? `<span class="muted">${esc(s.next.label)}</span>${s.next.lateDays > 0 ? ` <span class="pill unrouted" title="Past its due day. This is only advice: nothing moves by itself.">${SYM.pastDue} Late ${s.next.lateDays} day${s.next.lateDays === 1 ? "" : "s"}</span>` : ""}`
       : `<span class="pill ready">${SYM.ok} All steps taken</span>`;
     // Rule (DECISIONS 320): a rejected review shows why, until the partner has done the phase again.
-    const back = s.sentBack ? `<div class="muted rj-note" title="Rejected at review">${SYM.pastDue} Sent back to the partner (${esc(s.sentBack.phase)}): ${esc(s.sentBack.reason)}</div>` : "";
+    const back = s.sentBack ? `<div class="muted rj-note" title="${esc(`Rejected at review. Sent back to the partner (${s.sentBack.phase}): ${s.sentBack.reason}`)}">${SYM.pastDue} Sent back to the partner (${esc(s.sentBack.phase)}): ${esc(s.sentBack.reason)}</div>` : "";
     // Rule (DECISIONS 322): the review step opens the gift's window, where the work is looked at and Reviewed or Reject is chosen; the other steps keep their one-click button.
     const reviewBtn = s.next?.id === "review";
     const any = s.steps.some((x) => x.done);
