@@ -2129,3 +2129,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - All sites (Faisal has asked the developer to switch on every website, so new ones fall in by themselves): a new site's gifts arrive from the day it is switched on. Its older gifts did not change, so they come only after Read everything again (decision 476). Every site lands in the one organisation, told apart by its site mark; the legal entity of a record is not modelled yet (roadmap SL6).
 - Code: `modules/01c-crm-connector/no-longer-paid.ts`, `work-orders.ts`; `modules/00-platform/pickup.ts`; `modules/04-triage/triage.ts`.
 
+
+478. (04/12/26) A list row is one line where it can be, two at most, and its buttons stay on screen.
+- Why: thick rows (a long note, a list of projects, a reason in a sentence) pushed the list down the page and the action buttons off the right edge, so a person scrolled both ways to do one thing.
+- Progress: one line a row. A long note (why it was sent back) is cut with three dots and shown in full when the pointer rests on it. The cell with the buttons stays fixed at the right edge when the list is wider than the screen.
+- Partners: the first two projects, then a count of the rest (the partner window lists them all).
+- Assignment: the reason is one line, in full on the pointer; dates are DD/MM/YY like everywhere else.
+- Proposals: the Next step is cut to fit and shown in full on the pointer; the heading "Payments released" is "Released", so the list fits a laptop without scrolling sideways.
+- Rule for new lists: nothing in a row wraps to a third line. What does not fit is cut with the full text one pointer away, or goes in the window the row opens.
+- Code: `app/theme.css` (`.prg-table`, `.asg-why`, `.prp-nx`), `app/allocation/progress-page.ts`, `app/allocation/assignment-page.ts`, `app/partners/partners-page.ts`, `app/proposals/proposals-page.ts`.

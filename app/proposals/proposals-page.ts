@@ -37,9 +37,9 @@ export function proposalsPage(v: View): string {
       <td><span class="pill ${TONE[s]}">${STATUS_WORDS[s]}</span>${amend ? ` <span class="pill unrouted">${esc(amend)}</span>` : ""}</td>
       <td class="num">${money(agreedValue(p), p.currency)}</td><td class="num">${money(receivedValue(p), p.currency)}</td>
       <td class="num">${p.tranches.length ? `${released} of ${p.tranches.length}` : '<span class="muted">None set</span>'}</td>
-      <td class="muted">${esc(nextStep(p))}</td></tr>`;
+      <td class="muted clip prp-nx" title="${esc(nextStep(p))}">${esc(nextStep(p))}</td></tr>`;
   }).join("");
-  return `${head}<div class="card"><div class="twrap"><table class="ptable"><thead><tr><th>Proposal</th><th>Funder</th><th>Where it stands</th><th class="num">Agreed</th><th class="num">Received</th><th class="num">Payments released</th><th>Next</th></tr></thead><tbody>${rows}</tbody></table></div>
+  return `${head}<div class="card"><div class="twrap"><table class="ptable"><thead><tr><th>Proposal</th><th>Funder</th><th>Where it stands</th><th class="num">Agreed</th><th class="num">Received</th><th class="num" title="Payments released">Released</th><th>Next</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="muted">Money is shown for reference only. OUTCOMES records what was agreed and paid; it never moves money.</p></div>`;
 }
 
