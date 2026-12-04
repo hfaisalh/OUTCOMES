@@ -26,6 +26,7 @@ import { autoCreateProjects } from "../06-projects/projects.js";
 import { keepJoined } from "../04b-commitments/continuation.js";
 import { fillChosen, keepChosen } from "../04b-commitments/chosen-benefit.js";
 import { repsSeen } from "../34-reps/reps.js";
+import { funderPayments } from "./funder-payments.js";
 import { setupOf, type OrgConfig, type RunInfo, type Store } from "./store.js";
 
 export interface PickupDeps {
@@ -141,10 +142,13 @@ export async function runPickup(org: string, deps: PickupDeps): Promise<RunInfo>
     const complete = deps.complete ?? since === undefined;
     // Batch audit (DECISIONS 21, 43): compare this import with what is saved and keep the report. It changes nothing.
     feed.lines = keepChosen(keepJoined(feed.lines, existing), existing); // Rule (DECISIONS 383): a plan a person joined to an earlier one stays joined
+    // Rule (DECISIONS 505): a gift on a funder's own price list is a funder payment. It leaves the ordinary route here and waits to be counted on a proposal.
+    const funded = funderPayments(config, feed.lines, existing, nowIso);
+    feed.lines = funded.lines;
     const audit = auditFeed(feed.lines, existing, { complete });
     await store.addAudit(org, auditRecord(deps.newId?.() ?? nowIso, nowIso, deps.source ?? (since === undefined ? "Full read of the CRM" : "Pick-up since the last one"), feed.lines.length, complete, audit, deps.notes));
     const plan = planWorkOrders(feed.lines, existing, { categoryByItem: config.itemMap, frameworkByItem: frameworkByItem(setupOf(config)), usesFrameworks: config.usesFrameworks, feedIsComplete: complete, coverage: audit.coverage });
-    await store.saveWorkOrders(org, [...plan.created, ...plan.updated, ...plan.rerouted]);
+    await store.saveWorkOrders(org, [...plan.created, ...funded.noteMoves(plan.updated), ...plan.rerouted]);
     // Rule (DECISIONS 384): a new payment of a plan with a benefit chosen by hand takes the same one.
     const chosen = fillChosen(await store.listWorkOrders(org));
     if (chosen.length > 0) await store.saveWorkOrders(org, chosen);
@@ -155,7 +159,7 @@ export async function runPickup(org: string, deps: PickupDeps): Promise<RunInfo>
     run.rerouted = plan.rerouted.length;
     run.unchanged = plan.unchanged.length;
     // Rule (DECISIONS 477): a gift held here that came again refunded, cancelled, deleted or replaced is put in front of a person.
-    await store.putReview(org, mergeReview(await store.getReview(org), [...plan.review, ...noLongerPaid(feed.skipped, existing)], new Set(feed.lines.map((l) => l.lineId))));
+    await store.putReview(org, mergeReview(await store.getReview(org), [...plan.review, ...funded.review, ...noLongerPaid(feed.skipped, existing)], new Set(feed.lines.map((l) => l.lineId))));
 
     // Rule (DECISIONS 155): a gift that carries a project creates that project, the way an item appears with its first gift.
     const all = await store.listWorkOrders(org);
@@ -164,7 +168,7 @@ export async function runPickup(org: string, deps: PickupDeps): Promise<RunInfo>
     const emails = (config.outbox as { settings?: { keepDonorEmail?: boolean } } | undefined)?.settings?.keepDonorEmail === true ? mergeEmails(config.donorEmails, collectEmails(rows, feed.lines)) : undefined;
     // Rule (DECISIONS 504): a rep named on a gift, by contact ID, is added to the register as Trusted. A gift with no rep adds nothing.
     const reps = repsSeen(config.reps, feed.lines, nowIso.slice(0, 10));
-    if (made.added.length > 0 || emails?.changed || reps.changed) await store.putConfig(org, { ...config, ...(made.added.length > 0 ? { giftProjects: made.projects } : {}), ...(emails?.changed ? { donorEmails: emails.value } : {}), ...(reps.changed ? { reps: reps.reps } : {}) });
+    if (made.added.length > 0 || emails?.changed || reps.changed || funded.proposals) await store.putConfig(org, { ...config, ...(funded.proposals ? { proposals: funded.proposals } : {}), ...(made.added.length > 0 ? { giftProjects: made.projects } : {}), ...(emails?.changed ? { donorEmails: emails.value } : {}), ...(reps.changed ? { reps: reps.reps } : {}) });
 
     // Report back: only work orders whose status the CRM has not heard yet.
     const due = all.filter((w) => REPORTABLE.includes(w.status) && run.reported[w.key] !== w.status);

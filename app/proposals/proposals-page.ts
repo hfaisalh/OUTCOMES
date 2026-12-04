@@ -7,6 +7,7 @@
  * UX: one main action (New proposal); an empty page says what to do first (a funder, then a proposal); a status is always a word, never colour alone.
  */
 
+import { arrivalsCard } from "./arrivals-card";
 import { agreedValue, receivedValue } from "../../modules/29-proposals/proposals";
 import { amendmentNote, nextStep, statusOf, STATUS_WORDS, type ProposalStatus } from "../../modules/29-proposals/status";
 import { money } from "../gifts/gift-money";
@@ -23,6 +24,7 @@ export function proposalsPage(v: View): string {
   const head = `<h1>Proposals</h1>
     ${introHtml("A proposal is what a funder (a B2B organisation or a sister entity) agrees to pay for: items from the funder's own price list, how many, and the payment terms. Partners price the lines and you choose who delivers each. When the funder pays, the work orders that payment covers go into Gifts and their workflows, like any gift.")}
     ${v.message ? `<div class="note" role="status">${esc(v.message)}</div>` : ""}
+    ${arrivalsCard(v)}
     <div class="pf-head"><nav class="tabs us-tabs" role="tablist" aria-label="Proposals and funders"><button type="button" role="tab" aria-selected="${proposalsUi.page === "proposals"}" class="${proposalsUi.page === "proposals" ? "on" : ""}" data-prp="page" data-page-tab="proposals">Proposals <span class="muted">(${ps.records.length})</span></button><button type="button" role="tab" aria-selected="${proposalsUi.page === "funders"}" class="${proposalsUi.page === "funders" ? "on" : ""}" data-prp="page" data-page-tab="funders">Funders <span class="muted">(${ps.funders.length})</span></button></nav>
       ${proposalsUi.page === "funders" ? `<button class="primary" data-prp="new-funder">New funder</button>` : `<button class="primary" data-prp="new"${ps.funders.length ? "" : " disabled title=\"Add a funder first\""}>New proposal</button>`}</div>`;
   if (proposalsUi.page === "funders") return head + fundersList(v);

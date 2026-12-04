@@ -48,6 +48,16 @@ What each field means. Names are generic and say what a thing means (DECISIONS 2
 | `supporterType` | For example individual, or a group booked on their behalf |
 | `group` | The group the transaction came through. When there is no individual supporter the report goes to the group (DECISIONS 8) |
 
+## Price list and funder payments (DECISIONS 414, 505)
+
+| Field | Meaning |
+|---|---|
+| `priceListId` (feed: `price_list_id`) | The CRM price list (catalogue) the gift sits on now. A catalogue only prices an item; the item is the same in every catalogue |
+| `priceListWas` | The price list the gift sat on before it was moved in the CRM. Absent when it never moved |
+| `proposalRef` (feed: `proposal_id`) | The proposal the gift pays, when the CRM sends one |
+| `crmCatalogueId` (on a funder) | The ID of the funder's own price list in the CRM. A gift on it is the funder's payment |
+| `arrivals` (in the proposals) | Funder payments that arrived from the CRM and are not counted on a proposal yet: `id` (the gift's line ID), `funderId`, `date`, `amount`, `currency`, `ref`, `payer` |
+
 ## Rep (DECISIONS 463, 464, 504)
 
 A rep is a person who brings gifts in: a field representative who collects a donor's money, or a call centre rep who enters the order. In the CRM a rep is a contact. Not every gift has one.

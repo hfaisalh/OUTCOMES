@@ -2374,3 +2374,17 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Privacy: the contact ID and a display name only. No phone, email or address.
 - Not built: the rules of Caution (what a cautioned rep's gifts wait for, decisions 463 and 464 stay as they are until then); the CRM's side.
 - Code: `modules/34-reps/reps.ts`; `modules/01c-crm-connector/feed.ts`, `work-orders.ts`; `modules/00-platform/pickup.ts`; `app/setup/reps-card.ts`.
+
+505. (04/12/26) A funder's payment arrives from the CRM as a gift, and is counted on its proposal.
+- Why (Faisal): a funder pays a lump sum that lands in the CRM like any gift, but it is priced on the funder's own catalogue, not the main one. The CRM developer is building catalogues so that a gift can be connected by hand to a different catalogue. OUTCOMES has the structure ready now; the CRM field is blank until then, and no gift is connected to another catalogue yet.
+- This follows decision 414 and changes none of it. A catalogue is a CRM price list. An item is built once in the items list; a catalogue only prices it, so the same item is never built again for another catalogue. Any tag the CRM puts on a bespoke item means nothing to OUTCOMES.
+- Now: a funder has a "CRM price list ID" on its Details tab (empty for now). A price list belongs to one funder.
+- Rule: a gift on a funder's price list is that funder's payment. It makes no work order by itself: it waits under "Funder payments waiting", on Gifts and on Proposals.
+- Rule: only a gift that asks for feedback reaches OUTCOMES, and a funder's payment is no exception.
+- Rule (matching, decision 414): the proposal the gift carries wins; otherwise the funder's open proposal whose next payment expects this amount is suggested; a funder's only open proposal is suggested with a warning when the amount differs; anything else a person chooses. A person always presses the button.
+- Rule: a funder with no proposal yet: the payment waits, says "No proposal for this funder yet", and releases nothing.
+- Rule: counted, it becomes a payment of the proposal that names the gift, so it can never be counted twice, and it releases what its payment term says, like any payment. Prices are never converted: a payment in another currency is refused and recorded by hand.
+- Rule (the breakdown): what a payment releases is written in a payment term, never worked out from the money. When a payment comes and no term is waiting, it is counted and waits. The Payments tab says what it could cover at the proposal's own prices (whole units only, what is left over is said) and fills that into "Add a payment term". The term goes to the funder in an amendment; once approved, the waiting payment pays it and the work is released, with no second entry.
+- Rule (a gift moved to another catalogue): every gift keeps the price list it sits on, and the one it was moved from. A gift already in work as an ordinary gift that is moved to a funder's price list is never changed silently: it stays in its work and is held for review.
+- Not built: the CRM's side (the catalogue on a moved gift, a proposal ID on the gift, catalogues and funders read from the CRM); a funder payment that has several lines counted as one.
+- Code: `modules/29-proposals/arrivals.ts`, `actions.ts` (`prp-arrival`), `funders.ts`; `modules/00-platform/funder-payments.ts`, `pickup.ts`; `app/proposals/arrivals-card.ts`, `proposal-payments.ts`, `funder-window.ts`.

@@ -7,6 +7,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 
 | File | What it holds |
 |---|---|
+| arrivals-card.ts | the "Funder payments waiting" card (DECISIONS 505): each gift that arrived from the CRM on a funder's own price list and is not counted on a proposal yet,... |
 | funder-window.ts | a funder's profile (DECISIONS 414, laid out as a profile in DECISIONS 421), in four tabs: Details (name, currency, the other names its payments come from,... |
 | proposal-close.ts | the "Close and log" tab of a proposal (DECISIONS 414): closing it (each partner's actual cost and admin charge from its completion report, and what happens... |
 | proposal-items.ts | the Items tab of a proposal (DECISIONS 414): its lines (transactional, delivered once; or living, running monthly), what each is worth, how much is... |

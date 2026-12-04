@@ -16,6 +16,7 @@ export interface Funder {
   catalogue: CatalogueItem[];
   contacts: string[]; // other names payments may come from (a finance office, a director): a payment from any of them is still this funder's
   crmId?: string; // the funder's id in the CRM, once the CRM issues it
+  crmCatalogueId?: string; // the ID of the funder's own price list in the CRM. A gift bought on that list is this funder's payment (DECISIONS 505)
 }
 
 // --- Proposal lines ---
@@ -55,6 +56,9 @@ export interface Tranche {
 }
 export interface Payment { id: string; date: string; amount: number; currency: string; ref: string; source: "manual" | "upload" | "crm"; giftKey?: string; trancheId?: string; at: string; by: string }
 
+// A funder's payment that arrived from the CRM as a gift and is not counted on a proposal yet (DECISIONS 505). Its id is the gift's line ID.
+export interface Arrival { id: string; funderId: string; date: string; amount: number; currency: string; ref: string; payer: string; proposalRef?: string; at: string }
+
 // --- Price requests to partners ---
 export interface Quote { lineId: string; partnerId: string; status: "requested" | "quoted" | "declined"; price?: number; currency?: string; note?: string; at: string }
 
@@ -81,7 +85,7 @@ export interface Proposal {
   closeOut?: CloseOut;
 }
 
-export interface Proposals { funders: Funder[]; records: Proposal[]; counter: number; funderCounter: number }
+export interface Proposals { funders: Funder[]; records: Proposal[]; counter: number; funderCounter: number; arrivals?: Arrival[] }
 export const emptyProposals = (): Proposals => ({ funders: [], records: [], counter: 0, funderCounter: 0 });
 
 export type Done<T> = { value: T } | { error: string };

@@ -136,7 +136,8 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | SP4 | Super partners: the transfer on a proposal with payment terms; taking a gift back; the whole chain on one screen; what "sees its partners" shows | Medium, in steps | Agreed, not built |
 | U12 | Privileges, later: hide each button of an area from a View only person, page by page; withhold the records of the other five areas from a person with None | Medium, in steps | Not built. The tester guide was rebuilt 02/12/26: one page by role, with Roles and access, the five phases and the platform console |
 | PR9 | Funders sign in with their CRM credentials | Small | Waits for the CRM |
-| PR7 | Connect the CRM: B2B gift type to proposal payments; funders, catalogues and proposals read from the CRM | Small | Waits for the CRM developer |
+| PR7a | A funder's payment arriving from the CRM: recognised by the funder's CRM price list, waiting on Gifts and Proposals, matched and counted on a proposal, with a suggested breakdown when no payment term is waiting; a gift moved to another price list keeps a note and is never changed silently | Medium | Built 04/12/26 (DECISIONS 505). Idle until a funder is given its CRM price list ID |
+| PR7 | The CRM's side: a gift's price list after it is moved by hand, a proposal ID on the gift, and funders, catalogues and proposals read from the CRM | Small | Waits for the CRM developer (catalogues in progress) |
 
 ## Suggested order (parked 30/11/26, to be built when Faisal says)
 

@@ -28,7 +28,7 @@ export function addFunder(ps: Proposals, input: { name: unknown; currency: unkno
 }
 
 // Rule: the currency is fixed once a proposal uses the funder, so prices already agreed keep their meaning.
-export function editFunder(ps: Proposals, id: string, input: { name: unknown; currency: unknown; contacts: unknown }): Done<Proposals> {
+export function editFunder(ps: Proposals, id: string, input: { name: unknown; currency: unknown; contacts: unknown; crmCatalogueId?: unknown }): Done<Proposals> {
   const f = ps.funders.find((x) => x.id === id);
   if (!f) return { error: "That funder was not found." };
   const name = clean(input.name), currency = clean(input.currency, 3).toUpperCase();
@@ -36,7 +36,11 @@ export function editFunder(ps: Proposals, id: string, input: { name: unknown; cu
   if (!CURRENCY.test(currency)) return { error: "Choose the funder's currency, as a three letter code such as GBP." };
   if (currency !== f.currency && ps.records.some((p) => p.funderId === id)) return { error: "The currency cannot change once a proposal uses this funder." };
   const contacts = [...new Set((Array.isArray(input.contacts) ? input.contacts : String(input.contacts ?? "").split(/\n|,/)).map((c) => clean(c)).filter((c) => c !== ""))].slice(0, 50);
-  return { value: { ...ps, funders: ps.funders.map((x) => (x.id === id ? { ...x, name, currency, contacts } : x)) } };
+  // Rule (DECISIONS 505): a CRM price list belongs to one funder, so two funders can never claim the same gift. Left out of the request, it stays as it was.
+  const list = input.crmCatalogueId === undefined ? (f.crmCatalogueId ?? "") : clean(input.crmCatalogueId, 40);
+  if (list !== "" && ps.funders.some((x) => x.id !== id && (x.crmCatalogueId ?? "") === list)) return { error: "Another funder already has that CRM price list." };
+  const { crmCatalogueId: _was, ...rest } = f;
+  return { value: { ...ps, funders: ps.funders.map((x) => (x.id === id ? { ...rest, name, currency, contacts, ...(list !== "" ? { crmCatalogueId: list } : {}) } : x)) } };
 }
 
 // --- The catalogue ---

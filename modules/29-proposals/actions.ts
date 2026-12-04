@@ -15,6 +15,7 @@ import { addLine, closeLine, createProposal, editDetails, proposalOf, removeLine
 import { answerQuote, choosePartner, requestQuotes } from "./quotes.js";
 import { dueToRelease, releaseTranche, type Release } from "./release.js";
 import { addTranche, markMilestone, recordPayment, removeTranche } from "./terms.js";
+import { acceptArrival, attachWaiting } from "./arrivals.js";
 import { ORG_WORDS, possibleMatch } from "../33-look-alike/look-alike.js";
 import type { Proposals } from "./types.js";
 
@@ -29,7 +30,9 @@ const list = (b: Record<string, unknown>, k: string): string[] => (Array.isArray
 
 // Releases every tranche of a proposal that is now due, in order.
 function releaseDue(ps: Proposals, id: string, by: string, at: string): { value: Proposals; releases: Release[] } {
-  let value = ps;
+  // Rule (DECISIONS 505): a payment that came before its payment term pays the term once it is agreed.
+  const waited = attachWaiting(proposalOf(ps, id)!);
+  let value: Proposals = { ...ps, records: ps.records.map((x) => (x.id === id ? waited : x)) };
   const releases: Release[] = [];
   for (const t of dueToRelease(proposalOf(value, id)!)) {
     const day = t.trigger === "payment" ? (proposalOf(value, id)!.payments.find((x) => x.trancheId === t.id)?.date ?? at.slice(0, 10)) : at.slice(0, 10);
@@ -64,7 +67,7 @@ export function applyProposalAction(ps: Proposals, b: Record<string, unknown>, w
   switch (action) {
     // Rule (DECISIONS 461): a new or renamed funder whose name looks like another is asked about first. "It is a different one" (allowSimilar) saves it.
     case "prp-funder-add": { const ask = b["allowSimilar"] === true ? "" : possibleMatch("funder", String(b["name"] ?? ""), ps.funders, "", ORG_WORDS); if (ask !== "") return { error: ask }; const r = addFunder(ps, { name: b["name"], currency: b["currency"] }); return "error" in r ? r : { value: r.value.proposals, message: "Funder added.", releases: [], id: r.value.id }; }
-    case "prp-funder-edit": { const ask = b["allowSimilar"] === true ? "" : possibleMatch("funder", String(b["name"] ?? ""), ps.funders, s(b, "funderId"), ORG_WORDS); if (ask !== "") return { error: ask }; return plain(editFunder(ps, s(b, "funderId"), { name: b["name"], currency: b["currency"], contacts: b["contacts"] }), "Funder saved."); }
+    case "prp-funder-edit": { const ask = b["allowSimilar"] === true ? "" : possibleMatch("funder", String(b["name"] ?? ""), ps.funders, s(b, "funderId"), ORG_WORDS); if (ask !== "") return { error: ask }; return plain(editFunder(ps, s(b, "funderId"), { name: b["name"], currency: b["currency"], contacts: b["contacts"], crmCatalogueId: b["crmCatalogueId"] }), "Funder saved."); }
     case "prp-cat-set": return plain(setCatalogueItem(ps, s(b, "funderId"), { itemId: b["itemId"], itemName: b["itemName"], price: b["price"] }), "Price saved in the funder's catalogue.");
     case "prp-cat-remove": return plain(removeCatalogueItem(ps, s(b, "funderId"), s(b, "itemId")), "Taken out of the catalogue.");
     case "prp-create": { const r = createProposal(ps, { name: b["name"], funderId: b["funderId"], start: b["start"], end: b["end"], id: b["proposalId"] }, who.name, at); return "error" in r ? r : { value: r.value.proposals, message: `Proposal ${r.value.id} made.`, releases: [], id: r.value.id }; }
@@ -89,6 +92,13 @@ export function applyProposalAction(ps: Proposals, b: Record<string, unknown>, w
       if ("error" in r) return r;
       const due = releaseDue(r.value.proposals, id, who.name, at);
       return { value: due.value, message: `Payment recorded. ${r.value.note}${due.releases.length ? ` ${due.releases.map((x) => x.text).join(" ")}` : ""}`, releases: due.releases };
+    }
+    // Rule (DECISIONS 505): a funder payment from the CRM is counted on a proposal by a person, then releases what its payment term says, like any payment.
+    case "prp-arrival": {
+      const r = acceptArrival(ps, s(b, "arrivalId"), id, who.name, at);
+      if ("error" in r) return r;
+      const due = releaseDue(r.value.proposals, id, who.name, at);
+      return { value: due.value, message: `Counted as a payment of ${id}. ${r.value.note}${due.releases.length ? ` ${due.releases.map((x) => x.text).join(" ")}` : ""}`, releases: due.releases };
     }
     case "prp-release": { const r = releaseTranche(ps, id, s(b, "trancheId"), at.slice(0, 10), who.name, at, true); return "error" in r ? r : { value: r.value.proposals, message: r.value.text, releases: [r.value] }; }
     case "prp-quote-ask": { const r = requestQuotes(ps, id, list(b, "lineIds"), list(b, "partnerIds"), who.name, at); return "error" in r ? r : { value: r.value.proposals, message: `${r.value.asked} price request${r.value.asked === 1 ? "" : "s"} sent. Partners see them as price requests, not orders.`, releases: [] }; }

@@ -10,6 +10,7 @@
  * The pieces: gift-money.ts, gift-payments.ts, gift-data.ts, gift-cells.ts, gift-allocation.ts and gift-detail.ts.
  */
 
+import { arrivalsCard } from "../proposals/arrivals-card";
 import { siteChip } from "../shared/site-chip";
 import { filterWorkOrders, isFiltering } from "../../modules/01c-crm-connector/filter";
 import { lineValue } from "../../modules/01c-crm-connector/work-orders";
@@ -179,6 +180,7 @@ export function giftsPage(v: View): string {
     <div class="pagehead"><h1>Gifts</h1><span class="muted pickup">${v.live && v.run?.ok ? `Last pick-up ${esc(shortDateTime(v.run.at))} UTC. ` : ""}Gifts come in under <a data-page="data-feed">Data</a>${v.live ? "" : ", where the demo can be refreshed and your own files loaded"}.</span></div>
     <p class="sub">Every gift from the CRM that needs feedback. A subscription is one row, a single payment is one row. Click a row for its payments.</p>
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
+    ${arrivalsCard(v)}
     <div class="metrics" data-list="main-metrics">${giftMetricsHtml(v)}</div>
     <div class="tabrow"><div class="tabs">${TABS.map(([id, label]) => tab(id, label)).join("")}${tab("excluded", "Excluded")}</div>
 </div>

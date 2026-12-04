@@ -105,6 +105,15 @@ Listed so nothing is lost. None of these block us today.
 | E. Donor messages | OUTCOMES writes a message, the CRM's email queue sends it | Later |
 | G. Name check for a new item | A possible-match question before a look-alike item is made | When convenient |
 
+## 3b. Funder catalogues: what OUTCOMES now does with them (04/12/2026)
+
+For when your catalogue work reaches orders. Nothing to build for us now.
+
+- OUTCOMES ties a funder to its price list by the list's ID, and treats a gift on that list as the funder's payment (it waits to be counted on a proposal, and makes no work order by itself).
+- It reads the list from `price_list_id`, which you already send. **When an order is connected by hand to a different catalogue, please make `price_list_id` give the new one, and let that move `updated_at`** so the gift comes again.
+- If an order can carry the proposal it pays, send it as `proposal_id` (text). OUTCOMES already reads it and uses it first.
+- An item stays one item whatever catalogue prices it; a tag on a bespoke item is not needed in the feed.
+
 ## 4. One thing to plan for, nothing to build yet
 
 Reps collect cash and enter it later, and bank it later still. Today OUTCOMES only hears of such a gift once it is banked. When the POS app lets a rep enter a gift on the day:

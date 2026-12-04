@@ -86,7 +86,7 @@ function bodyOf(form: HTMLFormElement, submitter: HTMLElement | null): Record<st
   const f = new FormData(form), id = form.dataset.id ?? "";
   switch (form.dataset.prpForm) {
     case "funder-add": return { action: "prp-funder-add", name: text(f, "name"), currency: text(f, "currency") };
-    case "funder-edit": return { action: "prp-funder-edit", funderId: id, name: text(f, "name"), currency: text(f, "currency"), contacts: text(f, "contacts") };
+    case "funder-edit": return { action: "prp-funder-edit", funderId: id, name: text(f, "name"), currency: text(f, "currency"), contacts: text(f, "contacts"), crmCatalogueId: text(f, "crmCatalogueId") };
     case "cat-set": { const sel = form.querySelector<HTMLSelectElement>("select[name=itemId]"); return { action: "prp-cat-set", funderId: id, itemId: text(f, "itemId"), itemName: sel?.selectedOptions[0]?.dataset.name ?? "", price: num(f, "price") }; }
     case "create": return { action: "prp-create", funderId: text(f, "funderId"), name: text(f, "name"), start: text(f, "start"), end: text(f, "end"), proposalId: text(f, "proposalId") };
     case "edit": return { action: "prp-edit", id, name: text(f, "name"), start: text(f, "start"), end: text(f, "end") };
@@ -94,6 +94,7 @@ function bodyOf(form: HTMLFormElement, submitter: HTMLElement | null): Record<st
     case "line-close": return { action: "prp-line-close", id, lineId: form.dataset.line ?? "", reason: text(f, "reason") };
     case "decide": return { action: "prp-decide", id, approve: (submitter as HTMLButtonElement | null)?.value === "1", note: text(f, "note") };
     case "tranche-add": return { action: "prp-tranche-add", id, label: text(f, "label"), trigger: text(f, "trigger"), amount: num(f, "amount"), milestone: text(f, "milestone"), releases: [...f.keys()].filter((k) => k.startsWith("rel:")).map((k) => ({ lineId: k.slice(4), qty: num(f, k) })).filter((r) => r.qty > 0) };
+    case "arrival": return { action: "prp-arrival", id: text(f, "proposalId"), arrivalId: form.dataset.arrival ?? "" }; // a funder payment from the CRM, counted on the proposal chosen (DECISIONS 505)
     case "pay": return { action: "prp-pay", id, date: text(f, "date"), amount: num(f, "amount"), ref: text(f, "ref"), source: "manual" };
     case "quote-ask": return { action: "prp-quote-ask", id, lineIds: f.getAll("lineIds").map(String), partnerIds: f.getAll("partnerIds").map(String) };
     case "choose": return { action: "prp-choose", id, lineId: form.dataset.line ?? "", partnerId: text(f, "partnerId") };
