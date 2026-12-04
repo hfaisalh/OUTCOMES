@@ -12,6 +12,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | gift-dock.ts | the rule for where a gift opens (DECISIONS 495): as a side panel beside the list, or as a pop-up over the page |
 | gift-window.ts | the gift details window (DECISIONS 78): a pop-up outside the redrawn page, drawn again from the new state after every change, and closed by itself when the... |
 | history-window.ts | the allocation history window (DECISIONS 186): a pop-up for one gift or one place, outside the page that is redrawn |
+| outcome-window-events.ts | opens, draws and closes an outcome's own window (DECISIONS 498) |
 | partner-window-events.ts | the events of the partner window and of the forms that offer places and parents: open and close, tabs, benefits line by line, contacts and documents, extra... |
 | partner-window-view.ts | the partner window (DECISIONS 69, 70): drawn from the current state outside the page that is redrawn, so nothing typed in the profile is lost when the page... |
 | project-form-events.ts | the small behaviours of the project window's Benefits and Partners sections (DECISIONS 487): find a benefit by typing, count the ticked ones, and drag a... |

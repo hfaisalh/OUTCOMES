@@ -31,7 +31,7 @@ export function giftTotals(g: GiftRow): GiftTotals {
   const nums = real.map((w) => Number(w.instalmentNumber)).filter((n) => Number.isInteger(n) && n > 0);
   const first = nums.length ? Math.min(...nums) : 0;
   // Payments numbered by more than one system (Salesforce, then the CRM; or a plan joined to an earlier one).
-  const mixed = new Set(real.map((w) => `${w.source ?? ""}|${w.crmSubscriptionId ?? ""}`)).size > 1;
+  const mixed = new Set(real.map((w) => (w.source ? `src:${w.source}` : `crm:${w.crmSubscriptionId ?? ""}`))).size > 1; // the same runs the missing-instalment check uses
   // Nothing found on the old site, one system's numbering, starting above 1: the CRM's own count stands in for the earlier payments.
   const byCrmCount = t.earlier === 0 && !t.ambiguous && !mixed && first > 1 ? first - 1 : 0;
   return { ...t, payments: t.payments + byCrmCount, byCrmCount, mixed, first };

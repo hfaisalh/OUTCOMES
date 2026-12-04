@@ -1566,3 +1566,7 @@ input[data-currency]{text-transform:uppercase;min-width:74px}input[data-currency
 .wf-layout>.card:first-child > h2,.wf-layout>.card:first-child > .wf-h{flex:0 0 100%}
 @media (min-width:900px){.ot-props > label.ot-check:has(select){grid-column:span 2}}
 @media (min-width:1100px){.phome-main .metrics{gap:10px;margin-bottom:12px}.phome-main .metrics .metric{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;text-align:left;gap:2px 10px;padding:10px 14px;min-height:0}.phome-main .metrics .metric > b{font-size:24px;line-height:1.1}.phome-main .metrics .metric > span{margin-top:0;font-size:13px}.phome-main .metrics .metric .smrow{margin:0 0 0 auto}}
+
+/* --- An outcome's own window (DECISIONS 498) --- */
+.ow-months{display:flex;flex-wrap:wrap;gap:6px 12px}.ow-m{display:grid;justify-items:center;gap:2px}.ow-m small{font-size:11px;color:var(--muted)}
+#gift-root{position:relative;z-index:70}#gift-root:not(.gw-dock) > .pf-overlay{z-index:70} /* a gift opened from another window sits on top of it */

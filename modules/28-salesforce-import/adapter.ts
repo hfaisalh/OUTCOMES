@@ -26,6 +26,7 @@ import { lookalikes } from "./lookalikes.js";
 import { plansOf, unsureLines } from "./plans.js";
 import { joinParts } from "./split-parts.js";
 import { payRulesOf, type SavedPayRules } from "../04b-commitments/pay-rules.js";
+import { causeAndProject } from "./cause-project.js";
 
 
 export interface SfOptions {
@@ -179,6 +180,7 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
     item.lines++;
     if (plan) item.recurring++;
     if (saved.has(lineId)) alreadySaved++;
+    const where = causeAndProject(g["Outcome Activity: Name"], g["Outcome Activity: Benefit: Benefit Name"]); // "Orphan Sponsorship Aghosh Lahore" is the cause and the project (DECISIONS 497)
     return {
       line_id: lineId, transaction_ref: (g["Legacy Reference No."] ?? "").trim() || (g["Name"] ?? ""), order_no: /^\d+$/.test(website) ? website : "", source: "salesforce", status: "Paid", paid_at: day,
       supporter_id: donor.id, supporter_name: donor.name, item_id: item.itemId, item_name: item.itemName, item_feedback: "2",
@@ -186,7 +188,7 @@ export function adaptSalesforce(files: SfFiles, existing: Existing[], options: S
       plan_status: plan?.status ?? "", plan_next_due: plan?.nextDue ?? "", plan_paid: plan ? String(plan.paid) : "",
       amount: String(Math.round((total / quantity) * 100) / 100), line_total: String(total), currency: "GBP", quantity: String(quantity), bundle_qty: "1",
       held_by_rep: norm(g["Status"] ?? "") === HELD_BY_REP ? "1" : "", rep_name: (g["Legacy Rep"] ?? "").trim(),
-      site: no.startsWith("US") ? "US" : no.startsWith("AU") ? "AU" : "GB", cause: (g["Outcome Activity: Name"] ?? "").trim(), intention: (g["Intention"] ?? "").trim(),
+      site: no.startsWith("US") ? "US" : no.startsWith("AU") ? "AU" : "GB", cause: where.cause, project_name: where.project, intention: (g["Intention"] ?? "").trim(),
     };
   });
   const planList = [...new Map([...plans.values()].map((p) => [p.id, p.status])).values()];

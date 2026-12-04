@@ -11,6 +11,7 @@ import type { View } from "../shared/pages";
 import type { WorkOrder } from "../../modules/01c-crm-connector/work-orders";
 import type { FrameworkTemplate } from "../../modules/02-project-rules/categories";
 import type { Allocation } from "../../modules/09-allocation/allocation";
+import { outcomeWindowHtml } from "./outcome-window";
 
 const wo = (n: number, paid: string, over: Partial<WorkOrder> = {}): WorkOrder => ({
   key: `L${n}`, lineId: `L${n}`, transactionRef: `T${n}`, paidDate: paid, supporterId: "S1", supporterName: "Invented Donor", group: "", itemId: "I20", itemName: "Small Pump", amount: 300, quantity: 1,
@@ -26,10 +27,17 @@ const view = (over: Partial<View> = {}): View => ({
 }) as View;
 
 describe("the Outcomes list", () => {
-  it("opens a one-off outcome's gift as once-<line>, even when a subscription has the same number as the line (the wrong gift opened before)", () => {
-    const html = outcomeRecordsPage(view({ workOrders: [wo(104, "2026-10-05", { key: "104", lineId: "104" })], allocations: { records: [out({ key: "104" })], counter: 1 }, assignments: { records: [{ key: "104", partnerId: "builders", giftProjectId: "villages", itemId: "I20", parts: 1, how: "auto", at: "x" }] } }));
-    expect(html).toContain('data-gift-open="once-104"');
-    expect(html).not.toContain('data-gift-open="104"');
+  it("opens the outcome from its row, and from the outcome each gift that funds it by the gift's own key (DECISIONS 498)", () => {
+    const v = view({ workOrders: [wo(104, "2026-10-05", { key: "104", lineId: "104" })], allocations: { records: [out({ key: "104" })], counter: 1 }, assignments: { records: [{ key: "104", partnerId: "builders", giftProjectId: "villages", itemId: "I20", parts: 1, how: "auto", at: "x" }] } });
+    const html = outcomeRecordsPage(v);
+    expect(html).toContain('data-outcome-open="OUT-0001"'); // a row opens the outcome, not a gift
+    expect(html).not.toContain("data-gift-open");
+    const win = outcomeWindowHtml(v, "OUT-0001");
+    expect(win).toContain('data-ow-gift="once-104"'); // a one-off gift is once-<line>, even when a subscription has the same number as the line
+    expect(win).not.toContain('data-ow-gift="104"');
+    expect(win).toContain("Gifts that fund it (1)");
+    expect(win).toContain("Sample Builders Foundation");
+    expect(outcomeWindowHtml(v, "OUT-9999")).toBe(""); // an outcome that is not there opens nothing
   });
   it("shows one line for each outcome with its reference, benefit, project, partner, donor, plan, funded and stage", () => {
     const html = outcomeRecordsPage(view());

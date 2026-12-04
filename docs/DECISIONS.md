@@ -2289,3 +2289,20 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Looked at and left as they are: Rules, Templates, Communications, Users, Organisation, the batch window, the funder window, the proposal's tabs, the partner's home screen.
 - Checked at phone width with no sideways scroll: the partner, gift, project, beneficiary, proposal, progress review and batch windows, and the partner's home screen. The automatic tour of all 26 pages at desktop and phone width found no fault.
 - Code: `app/theme.css` (the block marked DECISIONS 496), `app/setup/workflows-page.ts`.
+
+497. (04/12/26) A Salesforce activity is read as a cause and a project. A joined Salesforce plan is one run of numbers.
+- Found by Faisal on a gift in MWF Rehearsal: it said "Missing instalments 5 to 11" while every month was paid and payments 5 to 11 were in the list. And its Cause read "Orphan Sponsorship Aghosh Lahore", where the cause is Orphan Sponsorship and Aghosh Lahore is the project.
+- The missing instalments: the plan was two Salesforce chains joined into one (decision 464) and numbered 1 to 12 as a whole by OUTCOMES. Decision 484 had made each earlier chain a run of its own, so payments 1 to 4 and 12 were compared without 5 to 11. Rule now: payments from a source other than the CRM are numbered by OUTCOMES over the whole joined plan, so they are one run. CRM payments keep the CRM's numbers, so each CRM plan ID is its own run (as decision 484).
+- Cause and project: Salesforce names an activity with the benefit first, then where it goes. When the activity name begins with its benefit's name, the benefit is the cause and the rest is the project ("Aghosh Lahore"). "Where Most Needed", or nothing after the benefit, is no project: the gift is general (decision 66). An activity that does not begin with its benefit ("Sadqah General Aid" under Sadaqah) is left whole as the cause, and no project is guessed.
+- Effect: a Salesforce gift for a named project now carries that project, so Assignment sends it to that project's partners. The OUTCOMES project must answer to that name (its Original Name, or an alias), or the gift waits for a person, as a CRM gift for an unknown project does.
+- Gifts already loaded keep their old cause until the Salesforce files are loaded again: a later load refreshes the cause and the project quietly (decision 477).
+- This plan mixes the two: its first four payments are for Aghosh Lahore and the rest for Where Most Needed. The plan shows the project of its first payment. Whether a plan should follow its latest payment's project instead is an open question for Faisal.
+- Code: `modules/28-salesforce-import/cause-project.ts`, `adapter.ts`; `modules/04b-commitments/commitments.ts`; `app/gifts/gift-totals.ts`.
+
+498. (04/12/26) An outcome has its own window.
+- Why (Faisal): a beneficiary's row opens the beneficiary, but an outcome's row opened a gift. An outcome is a thing in its own right, and several gifts may fund one.
+- Now: a row of the Outcomes list opens the outcome: how far it is funded (with the units behind the figure), its stage, since when, its benefit, type, project, who delivers it and where, a pie for each month, every gift that funds it, and its history.
+- Each funding gift has "Open the gift", which opens the gift's own window on top. Escape closes the gift first, then the outcome.
+- The figures are the list's own rows, worked out in one place, so the window cannot disagree with the line that opened it.
+- Known limit, unchanged from the list: the stage says Allocated or Ended only. Delivered, reviewed, reported and complete are in its History, not yet in the stage.
+- Code: `app/beneficiaries/outcome-window.ts`, `outcome-rows.ts`, `outcome-records-page.ts`; `app/windows/outcome-window-events.ts`.

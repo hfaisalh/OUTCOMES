@@ -29,6 +29,7 @@ import { platformShellHtml } from "./platform-shell";
 import { pageBody } from "./page-body";
 import { appShellHtml } from "./shell-html";
 import { renderCnfWindow } from "../windows/cnf-window";
+import { renderOutcomeWindow } from "../windows/outcome-window-events";
 import { renderGiftWindow } from "../windows/gift-window";
 import { renderPartnerWindow } from "../windows/partner-window-view";
 import { fitLists } from "../shared/list-height";
@@ -100,6 +101,7 @@ export function draw(): void {
   placePopover();
   renderGiftWindow();
   renderCnfWindow();
+  renderOutcomeWindow();
   renderPrgWindow();
   fitFlow();
   toastFor(state.message); // a short message at the bottom, so it is seen wherever the person is on the page (DECISIONS 364)

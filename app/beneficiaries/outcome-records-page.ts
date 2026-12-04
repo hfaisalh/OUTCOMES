@@ -8,25 +8,22 @@
  */
 
 import { introHtml } from "../shared/intro";
-import { commitmentsFor, giftKeyOfAllocationKey } from "../../modules/07-beneficiaries/implementation";
 import { normName } from "../../modules/07-beneficiaries/beneficiaries";
-import { itemRulesOf } from "../../modules/07-beneficiaries/enrolments";
-import { monthsAround, perPeriodRule, type UnitStatus } from "../../modules/05-outcomes/outcomes";
-import { unitsOfItem } from "../../modules/02-project-rules/benefits";
-import type { SavedFeatures } from "../../modules/02-project-rules/kind-features";
-import { outcomeRows, type OutcomeRow } from "../../modules/10-outcome-records/outcome-records";
+import type { UnitStatus } from "../../modules/05-outcomes/outcomes";
+import type { OutcomeRow } from "../../modules/10-outcome-records/outcome-records";
 import { icon, SYMBOL } from "../gifts/gifts-page";
 import { SYM } from "../shared/symbols";
 import { siteOptions } from "../../modules/06-projects/institutes";
 import { esc, type View } from "../shared/pages";
+import { outcomeData } from "./outcome-rows";
 
 const MAX_ROWS = 300;
-const NAME = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const NAME = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const KEY: [string, string][] = [["p", "Paid"], ["e", "Expected"], ["m", "Missed"], ["g", "Unfilled"]];
 export const NO_OUTCOME_FILTER = { text: "", project: "", type: "", show: "" as "" | "underfunded" | "missed" | "ended" };
 
 // One small pie for a month: a slice for each unit of the whole outcome, coloured by what its gift did that month. A thin ring marks the edge so a white (unfilled) unit still shows.
-function pie(slots: { status: UnitStatus | "g" }[], label: string): string {
+export function pie(slots: { status: UnitStatus | "g" }[], label: string): string {
   const n = slots.length;
   // Rule (decision 201): an item of one unit has nothing to slice, so it is a rounded square, not a pie.
   if (n === 1) return `<svg class="mpie" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="${esc(label)}"><rect class="ring" x="1.2" y="1.2" width="21.6" height="21.6" rx="7" stroke-width=".7"/><rect class="sq ${slots[0]?.status}" x="4" y="4" width="16" height="16" rx="5"/></svg>`;
@@ -38,19 +35,8 @@ function pie(slots: { status: UnitStatus | "g" }[], label: string): string {
 export function outcomeRecordsPage(v: View): string {
   const f = v.outcomeRecFilter ?? NO_OUTCOME_FILTER;
   const today = v.today ?? "2026-01-01";
-  const fws = v.frameworks ?? [];
-  const projects = v.giftProjects ?? [];
-  const stockName = (id: string): string => (v.allocations?.stock ?? []).find((s) => s.id === id)?.name ?? "";
-  const months = monthsAround(today, 5, 6);
-  const itemName = new Map((v.workOrders ?? []).map((w) => [w.itemId, w.itemName]));
-  const itemFw = new Map<string, string>();
-  for (const w of v.workOrders ?? []) if (w.frameworkId && !itemFw.has(w.itemId)) itemFw.set(w.itemId, w.frameworkId);
-  const whole = (itemId: string): number => unitsOfItem(v.itemUnits, itemId, fws.find((x) => x.id === itemFw.get(itemId))?.unitsPerBeneficiary ?? 1);
-  const partnerOfKey = new Map((v.assignments?.records ?? []).map((x) => [x.key, x.partnerId]));
-  const partnerName = (id: string): string => (v.projects ?? []).find((p) => p.id === id)?.name ?? id;
-  const typeOf = (itemId: string): string => itemRulesOf(v.itemKinds ?? {}, (v.kindFeatures ?? {}) as SavedFeatures, itemId, itemName.get(itemId) ?? "")?.kindLabel ?? "No type yet";
-  const projectName = (id: string): string => projects.find((p) => p.id === id)?.name ?? "";
-  const all = outcomeRows({ allocations: v.allocations?.records ?? [], commitments: commitmentsFor(v.workOrders ?? [], perPeriodRule(fws), today), partnerOf: (k) => partnerOfKey.get(k) ?? "", whole, months, today });
+  // The rows and the names they need are worked out in one place, shared with the outcome's own window (DECISIONS 498).
+  const { all, months, projects, itemName, typeOf, partnerName, projectName, stockName } = outcomeData(v);
 
   // Rule: the search finds an outcome by its reference, benefit, donor, partner or project.
   const text = normName(f.text);
@@ -101,7 +87,7 @@ export function outcomeRecordsPage(v: View): string {
     const donor = shared ? `${icon("rec", SYMBOL.recurring, "Shared by several gifts")} ${donors.length} donors` : g ? `${icon(g.once ? "one" : "rec", g.once ? SYMBOL.one : SYMBOL.recurring, g.once ? "One payment" : "Recurring gift")} ${esc(g.donor)}` : "";
     const stage = r.live ? `<span class="pill stage st-allocated" title="Allocated to ${esc(partnerName(r.partnerId) || "a partner")}">Allocated</span>` : `<span class="pill muted" title="${esc(r.why)}">Ended</span>`;
     const status = r.live ? `<span class="dot on" role="img" title="Live" aria-label="Live"></span>` : `<span class="dot off" role="img" title="${esc(`Ended ${r.endedOn}: ${r.why}`)}" aria-label="Ended"></span>`;
-    return `<tr class="rowlink" data-gift-open="${esc(giftKeyOfAllocationKey(r.key))}" tabindex="0" title="Open the gift"><td class="nm"><span class="refbox">${esc(r.ref)}</span> <button type="button" class="linkish" data-tl-open="outcome:${esc(r.ref)}" aria-label="History of outcome ${esc(r.ref)}">History</button>${r.stockId ? ` <span class="muted">${esc(stockName(r.stockId))}</span>` : ""}</td><td class="clip">${esc(itemName.get(r.itemId) ?? r.itemId)}</td><td>${esc(typeOf(r.itemId))}</td><td>${esc(projectName(r.giftProjectId))}</td><td>${esc(partnerName(r.partnerId))}</td>${sites.length ? `<td>${placeCell(r)}</td>` : ""}<td class="dn" title="${esc(shared ? donors.map((c) => `${c.gift?.donor ?? ""} (${c.parts} unit${c.parts === 1 ? "" : "s"})`).join(", ") : g?.donor ?? "")}">${donor}</td><td class="num">${shared ? "" : g ? planOf(g) : ""}</td><td class="num" title="${r.parts} of the ${r.whole} units that make one whole outcome, counting only the instalments paid so far">${r.funded}%</td>${r.cells.map((c) => `<td class="m">${pie(c.slots, `${NAME[Number(c.month.slice(5, 7)) - 1]} ${c.month.slice(0, 4)}`)}</td>`).join("")}<td>${stage}</td><td class="c st">${status}</td></tr>`;
+    return `<tr class="rowlink" data-outcome-open="${esc(r.ref)}" tabindex="0" title="Open this outcome"><td class="nm"><span class="refbox">${esc(r.ref)}</span> <button type="button" class="linkish" data-tl-open="outcome:${esc(r.ref)}" aria-label="History of outcome ${esc(r.ref)}">History</button>${r.stockId ? ` <span class="muted">${esc(stockName(r.stockId))}</span>` : ""}</td><td class="clip">${esc(itemName.get(r.itemId) ?? r.itemId)}</td><td>${esc(typeOf(r.itemId))}</td><td>${esc(projectName(r.giftProjectId))}</td><td>${esc(partnerName(r.partnerId))}</td>${sites.length ? `<td>${placeCell(r)}</td>` : ""}<td class="dn" title="${esc(shared ? donors.map((c) => `${c.gift?.donor ?? ""} (${c.parts} unit${c.parts === 1 ? "" : "s"})`).join(", ") : g?.donor ?? "")}">${donor}</td><td class="num">${shared ? "" : g ? planOf(g) : ""}</td><td class="num" title="${r.parts} of the ${r.whole} units that make one whole outcome, counting only the instalments paid so far">${r.funded}%</td>${r.cells.map((c) => `<td class="m">${pie(c.slots, `${NAME[Number(c.month.slice(5, 7)) - 1]} ${c.month.slice(0, 4)}`)}</td>`).join("")}<td>${stage}</td><td class="c st">${status}</td></tr>`;
   }).join("");
   const th = (key: string, label: string, cls = "", tip = ""): string => `<th${cls ? ` class="${cls}"` : ""}${tip ? ` title="${esc(tip)}"` : ""}><button type="button" class="sortbtn" data-orsort="${key}">${label}${sort?.key === key ? (sort.dir === "desc" ? " ▼" : " ▲") : ""}</button></th>`;
   const head = `<thead><tr>${th("ref", "Outcome")}${th("benefit", "Benefit")}${th("type", "Type")}${th("project", "Project")}${th("partner", "Partner")}${sites.length ? "<th>Delivered at</th>" : ""}${th("donor", "Donor")}${th("plan", "Plan")}${th("funded", "Funded", "num", "The units the gift holds out of the units that make one whole outcome, counting only the instalments paid so far")}${months.map((m) => `<th class="m${m === today.slice(0, 7) ? " now" : ""}">${NAME[Number(m.slice(5, 7)) - 1]}</th>`).join("")}${th("stage", "Stage")}<th>Status</th></tr></thead>`;
@@ -114,7 +100,7 @@ export function outcomeRecordsPage(v: View): string {
     <select data-orf="show" aria-label="Show"><option value="">All</option><option value="underfunded"${sel(f.show, "underfunded")}>Under-funded</option><option value="missed"${sel(f.show, "missed")}>Failed payments</option><option value="ended"${sel(f.show, "ended")}>Ended</option></select>
     <span class="searchbox">${SYM.search}<input type="search" data-orf="text" value="${esc(f.text)}" placeholder="Search outcome, benefit, donor, partner or project" aria-label="Search" /></span></div>`;
   return `<h1>Outcomes</h1>
-    ${introHtml(`What gifts have created where the gift comes first (a pump, a camp) or there is no beneficiary (a mosque). Each is one outcome with its own reference. Gifts that together fund one outcome share it, and its donors are counted. Open a row for the gift. Stages after allocation (delivered, confirmed, reported) come later.`)}
+    ${introHtml(`What gifts have created where the gift comes first (a pump, a camp) or there is no beneficiary (a mosque). Each is one outcome with its own reference. Gifts that together fund one outcome share it, and its donors are counted. Open a row for the outcome, and from there the gifts that fund it. Stages after allocation (delivered, confirmed, reported) come later.`)}
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     ${all.length === 0 ? "" : tiles}
     ${filters}

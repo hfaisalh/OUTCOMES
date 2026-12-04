@@ -16,6 +16,7 @@
 | File | What it holds |
 |---|---|
 | adapter.ts | turns the two Salesforce export files into feed rows, so everything after it (work orders, items, workflows, Needs attention) is the same as for the CRM... |
+| cause-project.ts | reads a Salesforce activity name as a cause and a project (DECISIONS 497) |
 | donor-contacts.ts | reads email, phone and postcode from the Salesforce reports and the CRM Donors export, and says whether two donors' details are the same (DECISIONS 405) |
 | donor-join.ts | keeps the answers to "is this the same donor?" and moves the Salesforce gifts to the CRM donor, or back again (DECISIONS 403) |
 | donor-match.ts | finds Salesforce donors who are probably a CRM donor, from every order in the CRM files (the current site and the old one), and failing that by name... |
