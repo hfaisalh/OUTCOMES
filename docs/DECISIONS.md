@@ -2168,3 +2168,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Now: "Remove the report-back key" on the CRM connection card, shown to a platform administrator when a key is saved. It asks first. The address and the read key stay, so reading carries on, and nothing is sent back until a new key is saved.
 - Before making a Stage live: check the report-back key is the live CRM's, or remove it.
 - Code: `modules/00-platform/crm-connection.ts` (`clearReport`), `app/setup/crm-connection-card.ts`, `app/session/crm-connection.ts`, `app/events/crm-connection-events.ts`.
+
+483. (04/12/26) A person in several organisations is asked where they want to work, straight after signing in.
+- Why: decision 473 gave one sign-in across organisations, but a person landed in whichever organisation answered first and had to find the switch in the account menu. Faisal's example was Facebook, which asks which page you act for.
+- Now: after sign-in, a person who belongs to more than one organisation sees a small window, "Where do you want to work?", with each organisation by name. The one they are in is marked "You are here. Carry on". Pressing another switches to it.
+- Asked once for each sign-in, not on every reload. Escape or a click outside means carry on. The account menu still switches at any time.
+- Not asked: a platform administrator (they have the console), and a person with one organisation.
+- Still to do from ID2: the add forms and the invitation words for a person who already uses OUTCOMES; a partner's or funder's own administrator adding a known person.
+- Code: `app/session/org-chooser.ts` (and its test), `app/session/boot.ts`, `app/theme.css` (`.oc-*`).

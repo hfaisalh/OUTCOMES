@@ -12,6 +12,7 @@ import { signinNote } from "../shared/pages";
 import { state } from "../state";
 import { refresh, enterPartner, enterFunder, enterLive } from "./live";
 import { draw } from "../draw/draw";
+import { forgetOrgChoice, offerOrgChoice } from "./org-chooser";
 
 export function boot(): void {
   refresh();
@@ -29,6 +30,8 @@ export function boot(): void {
   // If the person arrived from the CRM there is a session: switch from demo to live data.
   void fetchMe().then((me) => {
     if (me?.mustChange) { state.me = me; state.gate = "password"; draw(); return undefined; } // a temporary password must be changed before anything else (DECISIONS 338)
+    if (!me) forgetOrgChoice(); // signed out or timed out: the next sign-in asks again
+    if (me) offerOrgChoice(me); // a person in several organisations is asked where to work, once for each sign-in (DECISIONS 483)
     if (me?.partner) return enterPartner(me);
     if (me?.funder) return enterFunder(me);
     if (me?.platform && me.org === "_platform") { state.me = me; state.gate = "platform"; draw(); return void loadPlatform(); } // the platform console (DECISIONS 336)
