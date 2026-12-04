@@ -32,6 +32,9 @@ export interface StageInput {
   assignedTo?: string; // the partner it was assigned to (DECISIONS 176), when it has one and is not allocated yet
 }
 
+// The note of a released gift with no partner yet: the lists use it to send a person to Assignment (DECISIONS 512).
+export const RELEASED_NOTE = "Released, waiting for a partner";
+
 export interface StageResult { stage: GiftStage | null; note: string }
 
 export function giftStage(i: StageInput): StageResult {
@@ -48,6 +51,6 @@ export function giftStage(i: StageInput): StageResult {
   }
   if (i.allocation === "allocated") return { stage: "allocation", note: i.where };
   // Rule (DECISIONS 189): Assigned means a partner has been given. A released gift with no partner yet is still at WO created.
-  if (i.allocation === "waiting") return i.assignedTo ? { stage: "assignment", note: `Assigned to ${i.assignedTo}, waiting to be allocated` } : { stage: "work-order", note: "Released, waiting for a partner" };
+  if (i.allocation === "waiting") return i.assignedTo ? { stage: "assignment", note: `Assigned to ${i.assignedTo}, waiting to be allocated` } : { stage: "work-order", note: RELEASED_NOTE };
   return { stage: "gift", note: "" };
 }

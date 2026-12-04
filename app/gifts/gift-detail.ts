@@ -23,6 +23,7 @@ import { INFINITY, giftIcon, SYMBOL } from "./gift-cells";
 import { giftAllocationKey, stageFor, stagePill, allocationContext } from "./gift-allocation";
 import { historyCount, timelineCard } from "../timeline/timeline-card";
 import { giftBenefitHtml } from "./gift-benefit";
+import { giftPlace, placeButton } from "./gift-place";
 import { stageTracker } from "./stage-tracker";
 import { windowTabs, winPanel, winTabOf, type WinTab } from "../shared/window-tabs";
 
@@ -98,7 +99,7 @@ export function giftDetailHtml(v: View, giftKey: string, logOpen = false): strin
       <div class="gw-cols">
         <div class="gw-col">
         <section class="gw-card"><h3>Delivery</h3><div class="fgrid two">
-        ${row("Stage", `${stagePill(stageFor(v, g, a))}${stageFor(v, g, a).note ? `<div class="muted">${esc(stageFor(v, g, a).note)}</div>` : ""}`)}
+        ${row("Stage", `${stagePill(stageFor(v, g, a))}${stageFor(v, g, a).note ? `<div class="muted">${esc(stageFor(v, g, a).note)}</div>` : ""}${placeButton(giftPlace(v, g, a))}`)}
         ${row("Assigned to", a.partner ? `${esc(a.partner)}${a.batch !== undefined ? ` <span class="muted">Batch ${a.batch}</span>` : ""}` : `<span class="muted">Not assigned to a partner yet</span>`)}
         ${row("Allocated to", allocation)}
         ${(() => { const hk = giftAllocationKey(g); const hn = hk === "" ? 0 : countOfGift(v.allocations?.records ?? [], hk); return hn > 0 ? row("Allocation history", `<button type="button" class="linkish" data-hist="gift" data-id="${esc(hk)}">View history (${hn})</button>`) : ""; })()}

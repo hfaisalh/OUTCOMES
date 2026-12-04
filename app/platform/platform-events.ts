@@ -40,7 +40,7 @@ document.addEventListener("click", (e) => {
   if (what === "tab") { const t = b.dataset.tab; platformUi.tab = t === "privileges" || t === "activity" || t === "links" ? t : "orgs"; shell.draw(); if (t === "privileges") void loadPrivileges(); else if (t === "links") void loadLinks(); else if (t === "activity") void platformLog().then((r) => { platformUi.log = r.log; shell.draw(); }).catch(fail); }
   // Rule (DECISIONS 438): a test world is made one step at a time, each step shown as it finishes, so a slow step never looks stuck.
   else if (what === "world") {
-    if (platformUi.worldBusy || globalThis.confirm?.("Make a test world? It adds two sandboxes filled with invented data: a funding organisation and its super partner.") === false) return;
+    if (platformUi.worldBusy || globalThis.confirm?.("Make a test world? It adds three sandboxes filled with invented data: a funding organisation, its super partner and that organisation's own partner.") === false) return;
     Object.assign(platformUi, { world: [], worldBusy: true, message: "", error: "" }); shell.draw();
     void (async () => {
       try {
@@ -60,13 +60,12 @@ document.addEventListener("click", (e) => {
   }
   else if (what === "new") { platformUi.invite = null; platformUi.creating = true; platformUi.message = ""; platformUi.error = ""; shell.draw(); }
   else if (what === "cancel") { platformUi.creating = false; shell.draw(); }
-  else if (what === "close") { platformUi.detail = null; shell.draw(); }
+  else if (what === "close" || what === "close-overlay") { if (what === "close-overlay" && e.target !== b) return; platformUi.detail = null; platformUi.message = ""; platformUi.error = ""; shell.draw(); } // a click on the dimmed page closes the window; a click inside it does not
   else if (what === "details") {
     const id = b.dataset.org ?? "";
-    if (platformUi.detail?.id === id) { platformUi.detail = null; return shell.draw(); }
-    platformUi.detail = { id, people: [], loaded: false }; platformUi.creating = false; shell.draw();
-    document.querySelector(".pf-detail")?.scrollIntoView?.({ behavior: "smooth", block: "nearest" }); // the details open under the table, so they are brought into view
-    void platformPeople(id).then((r) => { if (platformUi.detail?.id === id) { platformUi.detail = { id, people: r.people, loaded: true }; shell.draw(); } }).catch(fail);
+    // Rule (DECISIONS 511): the details open in a window over the list, with the people in their own tab.
+    platformUi.detail = { id, people: [], loaded: false }; platformUi.creating = false; platformUi.message = ""; platformUi.error = ""; shell.draw();
+    void platformPeople(id).then((r) => { if (platformUi.detail?.id === id) { platformUi.detail = { ...platformUi.detail, people: r.people, loaded: true }; shell.draw(); } }).catch(fail);
   }
   else if (what === "delete") {
     const id = b.dataset.org ?? "";

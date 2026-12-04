@@ -24,7 +24,7 @@ export const giftAllocationKey = (g: GiftRow): string => (g.kind === "recurring"
 // Rule (DECISIONS 232): a allocated gift moves on through the partner's phases, then Reviewed, Reported, Completed and Feedback, as a person takes the steps on the Progress page.
 // The standings are worked out once for each View, since the list asks for every row.
 const standingCache = new WeakMap<View, Map<string, GiftStanding>>();
-function standingFor(v: View, g: GiftRow): GiftStanding | undefined {
+export function standingFor(v: View, g: GiftRow): GiftStanding | undefined {
   let m = standingCache.get(v);
   if (!m) { m = new Map(standingsOf(v).map((x) => [giftKeyOfAllocationKey(x.key), x])); standingCache.set(v, m); }
   return m.get(g.key);

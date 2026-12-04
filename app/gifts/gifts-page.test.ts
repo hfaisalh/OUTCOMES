@@ -97,7 +97,7 @@ describe("giftsPage", () => {
     const mk = (frameworkId: string, over: Partial<WorkOrder> = {}) => [1, 2, 3, 4].map((n) => sub(n, { instalmentCount: "12", frameworkId, ...over }));
     const list = giftListHtml(view({ workOrders: mk("sponsorship-shared-parts"), frameworks: fws }));
     expect(list).toContain("<th>Stage<button");
-    expect(list).toMatch(/<span class="pill stage st-work-order" title="Released, waiting for a partner">WO created<\/span>/); // released, but no partner yet: not "Assigned" (DECISIONS 189)
+    expect(list).toMatch(/<button type="button" class="pill stage st-work-order golink" data-goto="assignment" title="Released, waiting for a partner. Go to Assignment, to give it a partner">WO created<\/button>/); // the pill goes to where the gift is worked on (DECISIONS 512) // released, but no partner yet: not "Assigned" (DECISIONS 189)
     const detail = giftDetailHtml(view({ workOrders: mk("sponsorship-shared-parts"), frameworks: fws }), "S9");
     expect(detail).toContain("<span>Stage</span>");
     // a gift whose workflow releases only when fully paid is funding at Work order
@@ -126,7 +126,7 @@ describe("giftsPage", () => {
     const partners = [{ id: "trust", name: "Sample Trust", aliases: [], levels: [], types: [] }] as unknown as View["projects"];
     const assignments = { records: [{ key: "sub:S9", partnerId: "trust", giftProjectId: "", itemId: base.itemId, parts: 1, how: "auto" as const, at: "x" }] };
     const assigned = giftListHtml(view({ workOrders: orders, frameworks: fws, projects: partners, assignments }));
-    expect(assigned).toContain('title="Assigned to Sample Trust, waiting to be allocated">Assigned</span>'); // no longer "waiting for a partner"
+    expect(assigned).toMatch(/data-goto="allocate" title="Assigned to Sample Trust, waiting to be allocated\. Go to Allocate, to give it a beneficiary or an outcome">Assigned<\/button>/); // no longer "waiting for a partner"; the pill goes to where it is worked on (DECISIONS 512)
     expect(assigned).not.toContain("Released, waiting for a partner");
     const detail = giftDetailHtml(view({ workOrders: orders, frameworks: fws, projects: partners, assignments }), "S9");
     expect(detail).toContain("Assigned to Sample Trust, waiting to be allocated");
@@ -134,7 +134,7 @@ describe("giftsPage", () => {
     const enrolments = { counter: 1, records: [{ id: "EN-1", beneficiaryId: "B1", giftProjectId: "p", clusterId: "c", itemId: base.itemId, role: "", status: "active" as const, since: "x" }] };
     const allocations = { counter: 0, records: [{ key: "sub:S9", kind: "beneficiary" as const, enrolmentId: "EN-1", outcomeRef: "", giftProjectId: "p", itemId: base.itemId, parts: 1, how: "auto" as const, at: "x" }] };
     const allocated = giftListHtml(view({ workOrders: orders, frameworks: fws, projects: partners, assignments, allocations, enrolments, beneficiaries: { records: [child], counters: {} } }));
-    expect(allocated).toMatch(/class="pill stage st-allocation"[^>]*>Allocated<\/span>/);
+    expect(allocated).toMatch(/class="pill stage st-allocation[^>]*>Allocated<\/(span|button)>/);
     expect(allocated).toContain("Sample Amina");
     // Assigned to is the partner, Allocated to is the beneficiary, in their own columns (DECISIONS 184).
     expect(allocated).toContain("<th>Assigned to<button");
@@ -156,7 +156,7 @@ describe("giftsPage", () => {
     }
     // An allocation whose beneficiary is gone is not an allocation: the gift is assigned and waiting to be allocated again.
     const stale = giftListHtml(view({ workOrders: orders, frameworks: fws, projects: partners, assignments, allocations, enrolments: { counter: 0, records: [] }, beneficiaries: { records: [], counters: {} } }));
-    expect(stale).toContain('title="Assigned to Sample Trust, waiting to be allocated">Assigned</span>');
+    expect(stale).toMatch(/title="Assigned to Sample Trust, waiting to be allocated[^"]*">Assigned<\/(span|button)>/);
     expect(stale).not.toMatch(/class="pill stage st-allocation"/);
   });
   it("calls a completed plan neither Assigned nor waiting: it holds no place (DECISIONS 189)", () => {
@@ -245,7 +245,7 @@ describe("giftsPage", () => {
   it("has no info button at the end of a row, since the row opens the details, and short dates (DECISIONS 109)", () => {
     const html = giftListHtml(view({ workOrders: [sub(1, { paidDate: "2026-11-20 10:00:00", planNextDue: "2026-12-20" })] }));
     expect(html).not.toContain("gi-open");
-    expect(html).toContain('<tr class="grow" data-gift-open="S9" tabindex="0"');
+    expect(html).toContain('<tr class="grow" data-gift-open="S9" title="Open the details" tabindex="0"');
     expect(html).toContain('title="2026-11-20">20/11/26');
     expect(html).toContain('title="2026-12-20">20/12/26');
     expect(shortDate("2026-01-05")).toBe("05/01/26");

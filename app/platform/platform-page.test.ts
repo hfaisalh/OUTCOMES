@@ -1,6 +1,10 @@
 /** platform-page.test.ts: the platform console, with invented organisations (decisions 336, 337). */
 import { describe, expect, it } from "vitest";
-import { noPlatformUi, platformPage } from "./platform-page";
+import { orgWindowHtml } from "./org-window";
+import { noPlatformUi, platformPage as listPage, type PlatformUi } from "./platform-page";
+
+// The screen as a person sees it: the list, with the open organisation's window over it (decision 511).
+const platformPage = (ui: PlatformUi): string => { const o = ui.detail ? ui.orgs.find((x) => x.id === ui.detail?.id) : undefined; return listPage(ui) + (o && ui.detail ? orgWindowHtml(o, ui.detail, ui.message, ui.error) : ""); };
 
 const org = (over = {}) => ({ id: "alpha", name: "Alpha Trust", kind: "production" as const, gifts: 12, users: 3, partners: 2, features: { home: true, partnerDashboard: false, automation: true }, lastPickup: "2026-11-27T03:00:00Z", lastRun: "", ...over });
 const loaded = (over = {}) => ({ ...noPlatformUi(), loaded: true, ...over });
@@ -11,7 +15,7 @@ describe("the platform console", () => {
     expect(html).toContain("<h1>Platform settings</h1>");
     expect(html).toContain("Alpha Trust");
     expect(html).toContain('<span class="pill review">Sandbox</span>');
-    expect(html).toContain("Last CRM pick-up");
+    expect(html).not.toContain("Last CRM pick-up"); // in the organisation's window, so the list fits its width (decision 511)
     expect(html.match(/<table/g)?.length).toBe(1); // one table of organisations, figures and all (decision 441)
     expect(html).toContain('<span class="pill ready">Live</span>'); // the three states are Sandbox, Stage and Live (DECISIONS 469)
     expect(html).toContain('data-plat="details" data-org="alpha"');
@@ -24,7 +28,8 @@ describe("the platform console", () => {
   });
   it("opens one organisation's details: its people, name and kind, and every feature switch with its name beside it", () => {
     const html = platformPage(loaded({ orgs: [org()], detail: { id: "alpha", loaded: true, people: [{ email: "ada@alpha.org", name: "Ada", role: "admin" }] } }));
-    expect(html).toContain("People with an account");
+    expect(html).toContain('data-wtab="org:people">People <span class="muted" data-wcount="org:people">(1)</span>'); // the people have their own tab (decision 511)
+    expect(listPage(loaded({ orgs: [org()], detail: { id: "alpha", loaded: true, people: [] } }))).not.toContain("plat-dname"); // the details are in the window, not under the table
     expect(html).toContain("ada@alpha.org");
     expect(html).toContain("Home and the setup guide"); // the name is shown, not only a switch
     expect(html).toContain('data-plat-feature="alpha|home"');
@@ -91,8 +96,9 @@ describe("the invitation for a new organisation's administrator (decision 377)",
   it("shows each organisation's figures in the same row as its buttons, and its last automatic run in its details (decision 441)", () => {
     const m = { gifts: 32, recurring: 20, assigned: 25, complete: 3, partners: 6, activePartners: 5, served: 83, funders: 2, proposals: 4, people: { organisation: 1, partner: 6, funder: 6 }, lastSignIn: "2026-12-01T21:29:00Z" };
     const html = platformPage(loaded({ orgs: [org({ metrics: m })], detail: { id: "alpha", loaded: true, people: [] } }));
-    expect(html).toContain('<td class="num">32</td><td class="num">78%</td><td class="num">9%</td><td class="num">5 of 6</td><td class="num">83</td><td class="num">4</td><td class="num">1 / 6 / 6</td>');
-    expect(html).toContain("Last automatic run:");
+    expect(html).toContain('<td>32</td><td>78%</td><td>9%</td><td>5 of 6</td><td title="1 staff, 6 partner, 6 funder">13</td><td><span title="01/12/26 21:29">01/12/26</span></td>'); // one line a row: the rest is in the window (decision 511)
+    expect(html).toContain("<span>Beneficiaries</span><b>83</b>");
+    expect(html).toContain("<span>Last automatic run</span>");
     expect(html).toContain("The totals leave sandboxes out.");
   });
 });

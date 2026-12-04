@@ -23,6 +23,8 @@ import { money, currencyOf, valueByCurrency } from "./gift-money";
 import { GIFT_COLUMNS, GIFT_HIDDEN_DEFAULT, FILTER_COLUMNS, carried, heldByRep, siteOf, columnValue, colFilterOn, listData } from "./gift-data";
 import { projectCell, giftIcon, SYMBOL, icon, PLAN_ICON, legacyIcon, heldIcon, kindIcon, statusIcons } from "./gift-cells";
 import { giftAllocationKey, stageFor, stagePill, allocationContext } from "./gift-allocation";
+import { STAGE_TITLES, type StageResult } from "../../modules/04b-commitments/stage";
+import { giftPlace, placeAttrs, type GiftPlace } from "./gift-place";
 
 const TABS: [Filter, string][] = [["all", "All"], ["unrouted", "Unrouted"], ["review", "To review"], ["look", "Needs a look"], ["manual", "Manual"]];
 
@@ -101,6 +103,7 @@ export function giftListHtml(v: View): string {
 
   const row = (g: GiftRow): string => {
     const first = g.payments[0];
+    const place = giftPlace(v, g, where(g)); // where the gift is worked on now, if anywhere (DECISIONS 512)
     const ticked = g.payments.length > 0 && g.payments.every((w) => picked.has(w.key));
     const paid = g.kind === "excluded" ? (g.payments[0]?.paidDate ?? "").slice(0, 10) : g.lastPaid || g.firstPaid;
     const reason = g.kind === "excluded" ? g.payments[0]?.exclusion?.reason ?? "" : "";
@@ -118,14 +121,15 @@ export function giftListHtml(v: View): string {
       ["value", `<td class="num muted" title="Total of its payments, for reference">${money(g.payments.reduce((t, w) => t + (Number.isFinite(lineValue(w)) ? lineValue(w) : 0), 0), currencyOf(g))}</td>`],
       ["paid", `<td class="num" title="${esc(paid)}">${esc(shortDate(paid))}</td>`],
       ["next", `<td class="num muted" title="${esc(g.nextDue)}">${esc(shortDate(g.nextDue))}</td>`],
-      ["stage", `<td class="clip">${stagePill(stageFor(v, g, where(g)))}</td>`],
+      ["stage", `<td class="clip">${stageLink(stageFor(v, g, where(g)), place)}</td>`],
       ["assigned", `<td class="clip">${assignedCell(g)}</td>`],
       ["alloc", `<td class="clip">${allocCell(g)}</td>`],
       ["status", `<td class="c st">${statusIcons(g)}${g.kind === "excluded" && first ? `<button data-excl="${esc(first.key)}" data-excl-action="restore" title="${esc(reason || "Excluded")}">Restore</button>` : ""}</td>`],
     ];
+    // Rule (DECISIONS 512): in a list opened from the Dashboard or a proposal, a row goes to where the gift is worked on; a gift with no such place opens its details, as every row does on the plain list.
     // A row that needs a person has a short amber edge, and a ticked row is shaded. The icons in its Status cell say why, so the edge is never the only signal.
     const attn = g.kind !== "excluded" && (g.needsLook || g.inReview || g.unrouted);
-    return `<tr class="grow${g.kind === "excluded" ? " off" : ""}${attn ? " attn" : ""}${ticked ? " sel" : ""}" data-gift-open="${esc(g.key)}" tabindex="0" title="Open the details">${cells.filter(([id]) => !hidden.has(id)).map(([, html]) => html).join("")}</tr>`;
+    return `<tr class="grow${g.kind === "excluded" ? " off" : ""}${attn ? " attn" : ""}${ticked ? " sel" : ""}" ${v.giftKeys && place ? `${placeAttrs(place)} title="${esc(place.label)}"` : `data-gift-open="${esc(g.key)}" title="Open the details"`} tabindex="0">${cells.filter(([id]) => !hidden.has(id)).map(([, html]) => html).join("")}</tr>`;
   };
   // A sortable heading is a button, and says which way it is sorted for a screen reader (aria-sort).
   const sort = v.giftSort;
@@ -178,7 +182,7 @@ export function giftsPage(v: View): string {
   const base = listBase(v, "main");
   return `
     <div class="pagehead"><h1>Gifts</h1><span class="muted pickup">${v.live && v.run?.ok ? `Last pick-up ${esc(shortDateTime(v.run.at))} UTC. ` : ""}Gifts come in under <a data-page="data-feed">Data</a>${v.live ? "" : ", where the demo can be refreshed and your own files loaded"}.</span></div>
-    <p class="sub">Every gift from the CRM that needs feedback. A subscription is one row, a single payment is one row. Click a row for its payments.</p>
+    <p class="sub">Every gift from the CRM that needs feedback. A subscription is one row, a single payment is one row. ${v.giftKeys ? "Click a row to go to where that gift is worked on now." : "Click a row for its payments, or its Stage to go to where it is worked on."}</p>
     ${v.message ? `<div class="note">${esc(v.message)}</div>` : ""}
     ${arrivalsCard(v)}
     <div class="metrics" data-list="main-metrics">${giftMetricsHtml(v)}</div>
@@ -190,6 +194,9 @@ export function giftsPage(v: View): string {
 
 
 // The gifts the ticked payments belong to, as assignment keys (DECISIONS 288). A recurring gift is one assignment, so its payments give one key; an excluded payment gives none.
+// Rule (DECISIONS 512): the Stage pill is a button when the gift is worked on somewhere: it goes there. Its tooltip says where, after the reason for the stage.
+const stageLink = (r: StageResult, place: GiftPlace | null): string => (r.stage === null || !place ? stagePill(r) : `<button type="button" class="pill stage st-${r.stage} golink" ${placeAttrs(place)} title="${esc(`${r.note || STAGE_TITLES[r.stage]}. ${place.label}`)}">${esc(STAGE_TITLES[r.stage])}</button>`);
+
 export function giftKeysOfPayments(v: View, paymentKeys: readonly string[]): string[] {
   const ticked = new Set(paymentKeys);
   const keys = giftRows(v.workOrders, v.workOrders, new Set(v.review.map((r) => r.key))).filter((g) => g.kind !== "excluded" && g.payments.some((w) => ticked.has(w.key))).map(giftAllocationKey).filter((k) => k !== "");

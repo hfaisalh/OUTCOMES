@@ -23,6 +23,7 @@ export const WORK_GROUPS: Group[] = [
     { id: "prg-1", title: "Stages and review", steps: "Progress. Open a gift that is part-way.", see: "The steps done and due. A step a partner reported waits for your review." },
     { id: "prg-2", title: "Complete and report", steps: "Take one gift to complete.", see: "Its report can be made, and the gift shows as complete on Gifts and the Dashboard.", needs: "asg-4" },
     { id: "prg-3", title: "Dashboard", steps: "Open the Dashboard from the side menu.", see: "The gift journey tiles and the charts. Clicking a part of a chart opens the gifts behind it." },
+    { id: "prg-4", title: "From the Dashboard to the work", steps: "On the Dashboard's river chart press Waiting for the partner, then press a line of the list that opens. Go back and do the same with Reported to the donor.", see: "A line of Waiting for the partner opens that gift's batch on Confirmation, ready to answer. A line of Reported to the donor opens the gift's Progress window, on its donor report where it has one. A gift with nowhere to go opens its details.", needs: "asg-4", since: D },
   ] },
   { id: "comms", name: "10. Templates and Communications", about: "What donors are told. Nothing is sent from a sandbox.", checks: [
     { id: "com-1", title: "The outbox", steps: "Settings, Communications.", see: "Messages made for donors, none sent. Each can be previewed." },
@@ -57,6 +58,7 @@ export const WORK_GROUPS: Group[] = [
   { id: "platform", name: "15. Platform console (OUTCOMES administrator)", about: "Across organisations. Only the OUTCOMES administrator sees it.", checks: [
     { id: "pf-1", title: "Make a test world", steps: "Press Make a test world and wait.", see: "Ten steps are listed as they finish, ending with the chain of three sandboxes.", rev: 1, since: D },
     { id: "pf-2", title: "Internal or External", steps: "Open an organisation's Details. Change Internal or external and save. Open Make an organisation.", see: "An Internal pill shows on the list for an internal one. A new organisation is External unless chosen otherwise.", since: D },
+    { id: "pf-5", title: "The organisations fit the screen", steps: "Look at the Organisations list, then press Details on one and go through its tabs.", see: "Each organisation is on one line and the list does not scroll sideways. Details opens a window with four tabs: Details (all its figures, name and kind), People, Features and Delete. Flipping a feature keeps you on the Features tab.", since: D },
     { id: "pf-3", title: "Removing a link or a role asks in the page", steps: "On Links press Remove on a link, then Cancel. On Privileges do the same for a role you added.", see: "Each asks inside the page and removes nothing on Cancel.", since: D },
     { id: "pf-4", title: "Delete a sandbox", steps: "Delete a sandbox you no longer need, typing DELETE.", see: "Only a sandbox can be deleted. A test world's sandboxes can go together." },
   ] },

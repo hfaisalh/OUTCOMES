@@ -50,6 +50,7 @@ import { installAgreementEvents, installReleaseEvents, installSampleEvents } fro
 import "./shared/list-controls";
 import "./setup/workflow-events";
 import "./dashboard/scatter-open";
+import "./gifts/gift-place-events";
 import "./dashboard/flow-open";
 import "./session/keep-alive";
 import "./super/super-events";

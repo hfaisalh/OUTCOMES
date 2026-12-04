@@ -2432,3 +2432,21 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Rule (for whoever changes OUTCOMES, added to CLAUDE.md): when a piece of work changes what a check tests, change the check or raise its `rev` in the same commit, and add a check for anything new.
 - Filters: Still to do, New or changed (checks carrying a date), Problems, All.
 - Code: `modules/35-testing/` (rules and the checks), `modules/00-platform/outcomes/testing.ts`, `app/testing/`.
+
+511. (04/12/26) The platform console's list of organisations fits its width, and one organisation opens in a window with tabs (Faisal's request).
+- Why: the list had eleven columns, scrolled sideways and broke some cells onto two lines; the details opened below the table, out of sight.
+- The list keeps what is compared across organisations, one line each: Gifts, Assigned, Complete, Partners, People (one total, the three kinds on hover), Last sign-in (the day, the time on hover), Details and Open. Figures are centred, with a faint line between columns.
+- Details opens a window over the list, in four tabs: Details (every figure, including Beneficiaries, Proposals, people by kind, last CRM pick-up and last automatic run; name, kind, Internal or external; Make this stage live), People (who has an account), Features (the switches) and Delete. Saving or flipping a switch keeps the window, its tab and its place.
+- Code: `app/platform/org-window.ts`, `org-window-session.ts`, `platform-dashboard.ts`, `platform-page.ts`.
+
+512. (04/12/26) A list is a way to the work: a gift's Stage, and a line of a list opened from the Dashboard, go to where that gift is worked on (Faisal's request).
+- Why (Faisal): the Dashboard opened a list of, say, the gifts waiting for a partner, but a line only opened the gift's details, which does nothing to resolve it.
+- Rule: where a gift is worked on now is decided in one place. Released with no partner: Assignment. Assigned and waiting for the partner's answer, or rejected: its batch on Confirmation, opened. Confirmed: Allocate. Allocated and beyond: its Progress window, opened; on the donor report once it is reported and has one. A gift with nothing to do elsewhere (no workflow, parked, funding, excluded) has no such place: its details are the place.
+- On any Gifts list the Stage pill is now a button that goes there (it says where on hover). In a list opened from the Dashboard or from a proposal, the whole line goes there. The gift's own window has the same button under Stage.
+- Not built: Allocate opened on the one gift (it opens the page); a slide-in panel that changes with the list.
+- Code: `app/gifts/gift-place.ts`, `gift-place-events.ts`; `app/gifts/gifts-page.ts`, `gift-detail.ts`.
+
+513. (04/12/26) Funder payments waiting is a list, and a payment is counted in its own window (Faisal's request).
+- One line a payment: funder, paid, order, amount, and the suggestion in a few words (Suggested: the proposal, Choose a proposal, or No proposal yet).
+- A line opens a window with the payment, why that proposal is suggested and the button to count it. Where the proposal has no payment term waiting, it also suggests what the money could pay for on the proposal's lines (decision 505). With no proposal there is no button, only a way to Proposals. Once counted the window closes by itself.
+- Code: `app/proposals/arrivals-card.ts`, `arrival-window.ts`, `arrival-window-session.ts`.

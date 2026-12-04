@@ -28,6 +28,8 @@ import { buildLabel } from "./build-label";
 import { platformShellHtml } from "./platform-shell";
 import { pageBody } from "./page-body";
 import { appShellHtml } from "./shell-html";
+import { renderArrivalWindow } from "../proposals/arrival-window-session";
+import { renderOrgWindow } from "../platform/org-window-session";
 import { renderCnfWindow } from "../windows/cnf-window";
 import { renderOutcomeWindow } from "../windows/outcome-window-events";
 import { renderGiftWindow } from "../windows/gift-window";
@@ -62,6 +64,7 @@ export function draw(): void {
   if (state.gate === "platform" && state.me) {
     (document.getElementById("shell") as HTMLElement).innerHTML = platformShellHtml(state.me);
     document.title = "Platform settings \u00B7 OUTCOMES";
+    renderOrgWindow(); // one organisation's window sits outside the page (DECISIONS 511)
     return;
   }
   if (state.gate !== "app") {
@@ -101,6 +104,7 @@ export function draw(): void {
   placePopover();
   renderGiftWindow();
   renderCnfWindow();
+  renderArrivalWindow(); // one waiting funder payment (DECISIONS 513)
   renderOutcomeWindow();
   renderPrgWindow();
   fitFlow();

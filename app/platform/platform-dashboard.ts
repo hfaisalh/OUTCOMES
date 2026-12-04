@@ -30,10 +30,23 @@ export function platformTilesHtml(orgs: PlatformOrg[]): string {
 }
 
 // --- One organisation's figures, as the cells of its row ---
-export const FIGURE_HEADS = `<th class="num" title="Gifts to fulfil: a recurring plan counts once">Gifts</th><th class="num">Assigned</th><th class="num">Complete</th><th class="num" title="Active partners, of all its partners">Partners</th><th class="num">Beneficiaries</th><th class="num">Proposals</th><th class="num" title="Staff / partner / funder">People</th><th>Last sign-in</th>`;
+// Rule (DECISIONS 511): the row keeps what is compared across organisations and fits one line. Beneficiaries, proposals, the people by type and the times are in the organisation's window.
+const day = (iso: string): string => (iso ? `<span title="${esc(shortDateTime(iso))}">${esc(shortDateTime(iso).split(" ")[0] ?? "")}</span>` : '<span class="muted">Never</span>');
+export const FIGURE_HEADS = `<th title="Gifts to fulfil: a recurring plan counts once">Gifts</th><th>Assigned</th><th>Complete</th><th title="Active partners, of all its partners">Partners</th><th title="Everyone who signs in: staff, partner and funder people">People</th><th>Last sign-in</th>`;
 export function figureCells(o: PlatformOrg): string {
   const m = o.metrics;
   // An organisation whose figures were not sent shows what the list always knew.
-  if (!m) return `<td class="num">${n(o.gifts)}</td><td class="num">–</td><td class="num">–</td><td class="num">${n(o.partners)}</td><td class="num">–</td><td class="num">–</td><td class="num">${n(o.users)}</td><td><span class="muted">–</span></td>`;
-  return `<td class="num">${n(m.gifts)}</td><td class="num">${pct(m.assigned, m.gifts)}</td><td class="num">${pct(m.complete, m.gifts)}</td><td class="num">${n(m.activePartners)} of ${n(m.partners)}</td><td class="num">${n(m.served)}</td><td class="num">${n(m.proposals)}</td><td class="num">${n(m.people.organisation)} / ${n(m.people.partner)} / ${n(m.people.funder)}</td><td>${m.lastSignIn ? esc(shortDateTime(m.lastSignIn)) : '<span class="muted">Never</span>'}</td>`;
+  if (!m) return `<td>${n(o.gifts)}</td><td>–</td><td>–</td><td>${n(o.partners)}</td><td>${n(o.users)}</td><td><span class="muted">–</span></td>`;
+  const p = m.people;
+  return `<td>${n(m.gifts)}</td><td>${pct(m.assigned, m.gifts)}</td><td>${pct(m.complete, m.gifts)}</td><td>${n(m.activePartners)} of ${n(m.partners)}</td><td title="${n(p.organisation)} staff, ${n(p.partner)} partner, ${n(p.funder)} funder">${n(p.organisation + p.partner + p.funder)}</td><td>${day(m.lastSignIn ?? "")}</td>`;
+}
+
+// --- One organisation's figures in full, for its window ---
+export function figuresHtml(o: PlatformOrg): string {
+  const m = o.metrics;
+  const f = (label: string, value: string): string => `<div class="f"><span>${label}</span><b>${value}</b></div>`;
+  const time = (iso: string): string => (iso ? esc(shortDateTime(iso)) : "Never");
+  const times = `${f("Last CRM pick-up", time(o.lastPickup))}${f("Last automatic run", time(o.lastRun))}`;
+  if (!m) return `<div class="fgrid">${f("Gifts", n(o.gifts))}${f("Partners", n(o.partners))}${f("People", n(o.users))}${times}</div>`;
+  return `<div class="fgrid">${f("Gifts", `${n(m.gifts)} <span class="muted">(${n(m.recurring)} recurring)</span>`)}${f("Assigned", `${pct(m.assigned, m.gifts)} <span class="muted">(${n(m.assigned)})</span>`)}${f("Complete", `${pct(m.complete, m.gifts)} <span class="muted">(${n(m.complete)})</span>`)}${f("Partners", `${n(m.activePartners)} active of ${n(m.partners)}`)}${f("Beneficiaries", n(m.served))}${f("Proposals", `${n(m.proposals)} <span class="muted">(${n(m.funders)} funders)</span>`)}${f("Staff", n(m.people.organisation))}${f("Partner people", n(m.people.partner))}${f("Funder people", n(m.people.funder))}${f("Last sign-in", time(m.lastSignIn ?? ""))}${times}</div>`;
 }
