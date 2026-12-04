@@ -2257,3 +2257,18 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Result on a 1440 by 900 screen: Allocate's first row moved from about 770 to 560, Assignment's from 650 to 590, Gifts' from 540 to 470.
 - A phone keeps the taller tiles: they are easier to press, and there is no room to gain sideways.
 - Code: `app/theme.css` (the blocks marked DECISIONS 492). No page's markup changed.
+
+493. (04/12/26) A long list scrolls inside its own frame, so its column headings stay in view.
+- Why: headings were meant to stay in view (decision 208) but did not: the frame was allowed a fixed height that was taller than the room left under the tiles and filters, so the whole page scrolled and the headings went with it.
+- Now: on a desktop each list's frame runs from where it starts to the bottom of the screen. The rows scroll inside it, the headings stay, and the tiles and filters above stay too. It is worked out again when the window is resized.
+- A frame is never shorter than about seven rows. A list that already fits is left as it is. A phone scrolls the whole page as before.
+- Code: `app/shared/list-height.ts`, called from `app/draw/draw.ts`.
+
+494. (04/12/26) Each person's lists open the way they left them, and rows can be compact.
+- Why (Faisal agreed three suggestions): remember column choices and widths for each person; a compact or comfortable switch; headings that stay (decision 493).
+- Remembered for each person, in each organisation: the columns hidden on every list, how each list is sorted, the width a column was dragged to, and compact or comfortable rows.
+- Never remembered: a filter. A list that opens with rows silently hidden would mislead.
+- Column widths: drag the right edge of a heading. A double press on the edge gives the column its own width again. With a mouse only: a touch screen scrolls the list sideways.
+- Compact rows: "Compact rows" in the account menu (the person icon). Rows are about a fifth shorter, so more fit a screen. On a touch screen rows keep a height that is easy to press.
+- Where it is kept: in the browser, under the person and the organisation. Two people who share a computer keep their own. It does not yet follow a person to another computer: that needs a place on the server for a person's own settings (roadmap UP11).
+- Code: `app/shared/person-prefs.ts`, `app/shared/col-resize.ts`, `app/draw/shell-html.ts` (the menu item), `app/theme.css`.

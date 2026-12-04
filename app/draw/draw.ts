@@ -31,6 +31,9 @@ import { appShellHtml } from "./shell-html";
 import { renderCnfWindow } from "../windows/cnf-window";
 import { renderGiftWindow } from "../windows/gift-window";
 import { renderPartnerWindow } from "../windows/partner-window-view";
+import { fitLists } from "../shared/list-height";
+import { syncPrefs } from "../shared/person-prefs";
+import { fitColumns } from "../shared/col-resize";
 
 // --- Keeping the focus and the motion between draws ---
 let lastFocusedPage = ""; // the page focus was last moved to, so a redraw of the same page does not steal focus
@@ -90,7 +93,10 @@ export function draw(): void {
   if (sig !== lastListSig) { lastListSig = sig; if (!reducedMotion()) { document.querySelector?.(".giftlist")?.classList.add("rows-in"); document.querySelector?.("main.content")?.classList.add("fx"); } }
   // The partner window sits outside the page, so it is drawn again from the new state, except on the profile tab, and on the Agreements tab while its form is open, which keep what is being typed (DECISIONS 343).
   if (state.partnerWin.open && state.partnerWin.tab !== "profile" && !(state.partnerWin.tab === "agreements" && state.agrEdit !== "")) renderPartnerWindow();
+  syncPrefs(state.me, state.tt); // each person's lists open the way they left them (DECISIONS 494)
   enhanceTables(document.querySelector?.("main.content") as ParentNode, state.tt, state.page);
+  fitColumns(state.page);
+  fitLists(); // a long list scrolls inside its frame, so its headings stay in view (DECISIONS 493)
   placePopover();
   renderGiftWindow();
   renderCnfWindow();
