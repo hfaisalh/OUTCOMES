@@ -32,6 +32,7 @@ describe("sample data in an empty sandbox", () => {
     expect(gifts.every((w) => isSampleGift(w) && (w.customAmount === true || (w.frameworkId ?? "") !== ""))).toBe(true);
     // The two cases a tester could not otherwise see: a custom amount, and a plan replaced by a new one.
     expect(gifts.filter((w) => w.customAmount === true)).toHaveLength(1);
+    expect(gifts.filter((w) => w.heldByRep === true && w.repName === "Sample Rep A").length).toBeGreaterThanOrEqual(1); // a rep-held gift to look at (DECISIONS 464)
     const asked = openContinuations(gifts, "2027-03-15");
     expect(asked.map((c) => c.supporterName)).toEqual(["Sample Supporter P"]);
     const c = (await d.store.getConfig("demo"))!;

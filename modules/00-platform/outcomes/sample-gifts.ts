@@ -36,5 +36,8 @@ export async function seedSampleGifts(d: Deps, org: string, config: OrgConfig): 
     if (workflow !== "") setup = assignToWorkflow(setup, id, workflow).value;
   }
   await d.store.putConfig(org, { ...config, categories: setup.categories, itemMap: setup.itemMap, itemFramework: setup.itemFramework, frameworks: setup.frameworks, outcomeTypes: linkStarterTypes(added.types, ids), usesFrameworks: true, crm: config.crm.kind === "none" ? { kind: "upload" } : config.crm });
-  await runPickup(org, { store: d.store, reader: rowsReader(read.rows), reporter: { send: async () => undefined }, nowIso: now, complete: false, source: "Sample data", newId: d.newId });
+  // Rule (DECISIONS 464, roadmap ENV2): two one-off sample gifts are held by a rep, not banked yet, so the icon and the Money line can be seen in a sandbox. They count as received like any other.
+  const held = new Set(read.rows.filter((r) => (r["is_recurring"] ?? "") !== "1").slice(0, 2).map((r) => r["line_id"]));
+  const rows = read.rows.map((r) => (held.has(r["line_id"]) ? { ...r, held_by_rep: "1", rep_name: "Sample Rep A" } : r));
+  await runPickup(org, { store: d.store, reader: rowsReader(rows), reporter: { send: async () => undefined }, nowIso: now, complete: false, source: "Sample data", newId: d.newId });
 }
