@@ -35,9 +35,10 @@ const input = (id: string, label: string, value = "", type = "text", extra = "")
 const area = (id: string, label: string, value = "") => `<label class="pf-field wide"><span>${esc(label)}</span><textarea id="${id}" rows="2">${esc(value)}</textarea></label>`;
 const select = (id: string, label: string, options: { id: string; label: string }[], value: string) => `<label class="pf-field"><span>${esc(label)}</span><select id="${id}">${options.map((o) => `<option value="${esc(o.id)}"${o.id === value ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>`;
 
+// One contact: each box has its label above it, so a filled box still says what it is. On a wide window a contact is one line and only the first line shows the labels (DECISIONS 490).
+const CONTACT_FIELDS: [string, string, string][] = [["name", "Name", ""], ["position", "Position", ""], ["phone", "Phone", ""], ["mobile", "Mobile", ""], ["email", "Email", ""], ["handles", "Deals with", "For example updates"]];
 const contactRow = (c: { name?: string; position?: string; phone?: string; mobile?: string; email?: string; handles?: string } = {}) => `<div class="pf-row pf-contact">
-  <input data-f="name" aria-label="Name" placeholder="Name" value="${esc(c.name ?? "")}" /><input data-f="position" aria-label="Position" placeholder="Position" value="${esc(c.position ?? "")}" /><input data-f="phone" aria-label="Phone" placeholder="Phone" value="${esc(c.phone ?? "")}" />
-  <input data-f="mobile" aria-label="Mobile" placeholder="Mobile" value="${esc(c.mobile ?? "")}" /><input data-f="email" aria-label="Email" placeholder="Email" value="${esc(c.email ?? "")}" /><input data-f="handles" aria-label="Deals with" placeholder="Deals with, e.g. updates" value="${esc(c.handles ?? "")}" /></div>`;
+  ${CONTACT_FIELDS.map(([f, label, hint]) => `<label class="pf-cf"><span>${label}</span><input data-f="${f}"${hint ? ` placeholder="${hint}"` : ""}${f === "email" ? ' type="email" autocomplete="off"' : f === "phone" || f === "mobile" ? ' type="tel"' : ""} value="${esc((c as Record<string, string | undefined>)[f] ?? "")}" /></label>`).join("")}</div>`;
 const docRow = (d: { title?: string; url?: string } = {}) => `<div class="pf-row pf-doc"><input data-f="title" list="pf-doctitles" aria-label="Document" placeholder="Document, for example Agreement" value="${esc(d.title ?? "")}" /><input data-f="url" aria-label="Link to the document" placeholder="Link to the document" value="${esc(d.url ?? "")}" /></div>`;
 export const NEW_CONTACT_ROW = contactRow();
 export const NEW_DOC_ROW = docRow();
@@ -51,24 +52,24 @@ function profileHtml(p: Partial<Project>, id: string, ctx: FormContext, error = 
   const docs = p.documents && p.documents.length ? p.documents : [{}];
   const sections = `
       <!--sub:identity-->
-      <section><h3>Who they are</h3><div class="pf-grid">
+      <section class="pf-wide"><h3>Who they are</h3><div class="pf-grid">
         ${input("pf-name", "Name (working name)", p.name ?? "", "text", "required")}${input("pf-officialName", "Official name", p.officialName ?? "")}
         <label class="pf-field"><span>Type</span><select id="pf-type"><option value="">Choose a type...</option>${types.map((t) => `<option value="${esc(t)}"${t === p.type ? " selected" : ""}>${esc(t)}</option>`).join("")}<option value="__new__">New type...</option></select></label>
         <label class="pf-field" id="pf-newtype-wrap" hidden><span>Name of the new type</span><input id="pf-newtype" placeholder="For example Mosque, Hospital, Supplier" /></label>
         ${select("pf-status", "Status", PARTNER_STATUSES, p.status ?? "pending")}${input("pf-reference", "Partner reference", p.reference ?? "")}
         ${input("pf-parent", "Part of a larger organisation", p.parent ?? "")}${input("pf-established", "Date established", p.established ?? "", "date")}${input("pf-partnershipStart", "Partnership started", p.partnershipStart ?? "", "date")}
       </div></section>
-      <section><h3>Contacts</h3><div id="pf-contacts">${contacts.map(contactRow).join("")}</div><button data-pf="add-contact">Add a contact</button></section>
+      <section class="pf-wide"><h3>Contacts</h3><div id="pf-contacts">${contacts.map(contactRow).join("")}</div><button data-pf="add-contact">Add a contact</button></section>
       <!--sub:delivery-->
       <section><h3>Where they work</h3><div class="pf-grid">${input("pf-countries", "Countries of operation", p.countries ?? "")}${input("pf-regions", "Regions and cities", p.regions ?? "")}</div>
         <p class="muted">Branches, regions and classrooms are clusters. They are set on the project: Projects, a project, then its Clusters tab.</p></section>
+      <section><h3>How they report</h3><div class="pf-grid">${input("pf-reportVia", "How they send updates", p.reportVia ?? "")}${input("pf-reportContact", "Who to chase", p.reportContact ?? "")}${input("pf-language", "Language", p.language ?? "")}</div>${area("pf-media", "Media capacity: cameras, video, trained staff", p.media ?? "")}</section>
       <section><h3>Benefits they are active for</h3>
         <p class="muted">Add the benefits (gift items) this partner can fulfil, one line each. With none added it can take any item.</p><details class="more"><summary>How capacity and rates work</summary><p class="muted">A gift for an item is only offered to partners active for it. For each, you can set its capacity (how many at once) and the cost per unit agreed with this partner, for reference only. A capacity of 0 stops new work orders for that item. Without one, the capacity below is used. For a sponsorship benefit (where a beneficiary comes first) the room is worked out from the partner's own enrolled beneficiaries, so leave the capacity empty: a number typed here is only a ceiling that can hold the partner below what it has registered.</p></details>
         ${ctx.items.length ? `<div class="pf-bentable"><table><thead><tr><th>Benefit</th><th class="num">Capacity</th><th class="num">Agreed rate per unit</th><th>Currency</th><th class="c">All inclusive</th><th>Note</th><th class="actcol"><span class="sr-only">Actions</span></th></tr></thead><tbody id="pf-bentbody">${ctx.items.filter((i) => picked.has(i.id)).map((i) => benefitRow(i.id, i.name, p.benefitTerms?.[i.id])).join("")}</tbody></table>
           <p class="muted" id="pf-benempty"${picked.size ? " hidden" : ""}>No benefits added: this partner can take any benefit.</p></div>
           <div class="pf-additem"><select id="pf-additem" aria-label="Add a benefit"><option value="">Add a benefit...</option>${ctx.items.filter((i) => !picked.has(i.id)).map((i) => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join("")}</select></div>` : `<span class="muted">No items need feedback yet. Load the CRM files first.</span>`}
         <div class="pf-grid">${input("pf-capacity", "Capacity, jobs at once", p.capacity === undefined ? "" : String(p.capacity), "number", 'min="0"')}${input("pf-batchSize", "Batch size, work orders (10 if empty)", p.batchSize === undefined ? "" : String(p.batchSize), "number", 'min="1"')}${input("pf-capacityNote", "Capacity note", p.capacityNote ?? "")}</div></section>
-      <section><h3>How they report</h3><div class="pf-grid">${input("pf-reportVia", "How they send updates", p.reportVia ?? "")}${input("pf-reportContact", "Who to chase", p.reportContact ?? "")}${input("pf-language", "Language", p.language ?? "")}</div>${area("pf-media", "Media capacity: cameras, video, trained staff", p.media ?? "")}</section>
       <!--sub:compliance-->
       <section><h3>Legal and funding</h3><div class="pf-grid">
         ${input("pf-registrationNumber", "Registration number", p.registrationNumber ?? "")}${input("pf-legalStatus", "Legal status", p.legalStatus ?? "", "text", 'placeholder="For example Registered charity, NGO, Company"')}${input("pf-sectors", "What they work in", p.sectors ?? "", "text", 'placeholder="For example Education, Health, WASH"')}

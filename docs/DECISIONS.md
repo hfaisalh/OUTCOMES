@@ -2226,3 +2226,15 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Two tabs, each with its count: "Batches sent" (ours, handed to our partners) and "Batches received" (sent to us by an organisation that funds us, decision 436). Received appears once anything has been sent to us. The same batches are still shown at the top of Gifts, where they arrive.
 - Not built: choosing in Assignment between funding a gift onward to another organisation and giving it to an implementing partner as two separate actions. Today both are "a partner": a super partner is a partner that runs its own organisation, and a gift assigned to it is handed over. See the note in the roadmap (AS1).
 - Code: `app/allocation/assignment-page.ts`, `app/allocation/confirmation-window.ts` (`batchId`), `app/super/incoming-card.ts`.
+
+490. (04/12/26) On a desktop a window uses the room the screen has, and shows as much as it can without scrolling.
+- Why (Faisal): "Maximise available space on desktop. Use the free spaces to bring max info on one screen without needing to scroll unless necessary." Every window was 860 wide on any screen, with facts one under another, so a 1440 screen showed a narrow column and a scroll bar.
+- A window is up to 1,240 wide on a desktop (never wider than the screen less a margin). Small question windows keep their size. A phone is unchanged: one column.
+- A window with tabs keeps one height, and its buttons stay at the bottom, so nothing jumps when the tab changes.
+- A form's sections sit in two balanced columns in a wide window. A section never splits. A wide one (a table, or a section marked `pf-wide`) takes the full width.
+- The facts of a card sit several to a line (Donor, Gave for, Value, Plan, Paid ...), not one under another.
+- The gift window puts Delivery, Donor and status and The gift side by side, so the payments are seen without scrolling.
+- Partner window: Identity is two lines of fields and a contact is one line. Every contact box has its label above it (before, a filled box did not say what it was). "How they report" sits beside "Where they work", with the benefits table under both.
+- A thing marked hidden is hidden, whatever its class says ("Name of the new type" was showing when it should not).
+- The layout follows the width of the window, not of the screen (container queries), so the same rules hold wherever a window is shown.
+- Code: `app/theme.css` (the blocks marked DECISIONS 490), `app/partners/partner-form.ts`.

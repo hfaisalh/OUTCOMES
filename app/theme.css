@@ -1452,3 +1452,38 @@ dialog.ask-pop{border:0;border-radius:14px;padding:20px 22px;width:min(460px,cal
 .cl-icon{display:inline-grid;place-items:center;color:var(--accent);margin-right:2px}.cl-trow:not(.cl-top) .cl-icon{color:var(--muted)}
 .cl-add .pl-compact .pl-input{height:32px;padding:5px 10px;box-sizing:border-box}
 input[data-currency]{text-transform:uppercase;min-width:74px}input[data-currency][aria-invalid="true"]{border-color:#c0392b;box-shadow:0 0 0 2px rgba(192,57,43,.15)}
+
+/* --- Wide windows on a desktop (DECISIONS 490): a window uses the room the screen has, and a form's sections sit side by side, so a section rarely needs scrolling.
+   A phone and a narrow window keep one column. Small question windows keep their size. --- */
+@media (min-width:1100px){.pf-box:not(.small){max-width:min(1240px,calc(100vw - 64px))}}
+.pf-box{container-type:inline-size;container-name:win}
+@container win (min-width:980px){
+  /* Two balanced columns of sections. A section never splits. A wide one (a table, or one marked pf-wide) takes the full width. */
+  .pf-subpanel:not([hidden]){display:block;columns:2;column-gap:14px}
+  .pf-subpanel > *{break-inside:avoid;margin:0 0 12px!important}
+  .pf-subpanel > :has(table),.pf-subpanel > :only-child,.pf-subpanel > .pf-wide,.pf-subpanel > .note{column-span:all}
+}
+[hidden]{display:none!important} /* a hidden thing is hidden, whatever display its class sets */
+.pf-cf{display:flex;flex-direction:column;gap:2px;font-size:12px;min-width:0}.pf-cf > span{color:var(--muted)}.pf-cf > input{width:100%;min-width:0}
+@container win (min-width:980px){
+  .pf-subpanel .pf-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .pf-contact{grid-template-columns:1.1fr 1fr .9fr .9fr 1.4fr 1.1fr!important;margin-bottom:4px}.pf-contact + .pf-contact .pf-cf > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+/* A window with tabs keeps one height, so its buttons do not jump as the tab changes. */
+@media (min-width:800px) and (min-height:640px){.pf-box:has(.win-tabs,.pf-tabs,[role=tablist]):not(.small){height:min(780px,calc(100dvh - 48px))}.pf-box:has(.win-tabs,.pf-tabs,[role=tablist]) > .pf-body,.pf-box:has(.win-tabs,.pf-tabs,[role=tablist]) > form{flex:1 1 auto}}
+/* The body of a window takes the room left, so the buttons stay at the bottom of a window of fixed height. */
+.pf-box > div:has(> .pf-body),.pf-box > div:has(> div > .pf-body),.pf-box > div > div:has(> .pf-body),.pf-box > form:has(> .pf-body){display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.pf-box .pf-body{flex:1 1 auto;min-height:0}
+/* In a wide window the facts of a card sit several to a line, not one under another (DECISIONS 490). */
+@container win (min-width:980px){
+  .pf-body.gw .gw-card .fgrid.two{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important;gap:8px 16px!important}
+  .pf-body.gw .gw-card .fgrid.two .f.w{grid-column:1 / -1}
+  .pf-body.gw > .gw-card,.pf-body.gw > section.gw-card{margin-top:8px}
+}
+@container win (min-width:1100px){
+  /* The gift window: Delivery, Donor and The gift side by side, so the payments are seen without scrolling. */
+  .pf-body.gw .gw-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}.pf-body.gw .gw-cols > .gw-col{display:contents}
+  .pf-body.gw .gw-cols .gw-card{margin:0;height:100%}
+  .pf-body.gw .gw-cols .gw-card .fgrid.two{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
+}
+.pf-subpanel{grid-template-columns:minmax(0,1fr)}.pf-subpanel > *{min-width:0}.pf-bentable{overflow-x:auto;-webkit-overflow-scrolling:touch}
