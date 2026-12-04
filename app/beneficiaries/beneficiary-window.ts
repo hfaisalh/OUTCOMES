@@ -6,6 +6,7 @@
  * Data flow: a click sets state.benWin and draws the window; Save reads the fields, sends a request through the shell, and on a refusal draws the window again with what was typed and the reason.
  */
 
+import { removeThen } from "../shared/ask";
 import { shell } from "../shell";
 import { state } from "../state";
 import { dropWindow, putWindow } from "../shared/windows";
@@ -70,11 +71,12 @@ document.addEventListener("click", (e) => {
     });
   }
   if (what === "remove") {
-    void shell.outcomeChange({ action: "ben-remove", id: state.benWin.id }).then(() => {
+    const id = state.benWin.id;
+    removeThen(`${state.beneficiaries.records.find((r) => r.id === id)?.name ?? "this beneficiary"} (${id})`, () => void shell.outcomeChange({ action: "ben-remove", id }).then(() => {
       if (shell.lastError() !== "") return renderBenWindow(shell.lastError());
       state.benWin = { ...state.benWin, open: false };
       renderBenWindow();
-    });
+    }), "A beneficiary who is enrolled or has a gift allocated is not removed. To stop supporting them, switch Active off instead.");
   }
 });
 document.addEventListener("keydown", (e) => {

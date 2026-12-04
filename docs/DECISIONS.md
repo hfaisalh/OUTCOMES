@@ -2395,3 +2395,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Erase: two deliberate steps. The ID must be typed first (said beside the button if it is not), then a question says what will be lost and that it cannot be undone, with Cancel and "Erase for good". A refusal from the server is said beside the button, not at the foot of the window.
 - Active or inactive is a switch in the window's heading, next to the ID, instead of a drop-down among the fields. It is applied with Save, like the rest of the form.
 - Code: `app/beneficiaries/beneficiary-data-events.ts`, `register-form.ts`, `beneficiary-window.ts`.
+
+507. (04/12/26) One "are you sure" for every removal (Faisal: it should be a general component for deletes).
+- Rule: nothing is removed on a single click. Every Remove button asks first, in the page, in the same words: what is removed, what goes with it when something does, and "This cannot be undone." Cancel has the focus; the yes button names the action.
+- The component: `removeQuestion`, `askRemove` and `removeThen` in `app/shared/ask.ts`, beside `askSure` (decisions 466, 480).
+- Now asking, where one click removed before: a beneficiary (Remove), an outcome type and its fields, a benefit's fields and their reset, a parked outcome, a cluster, a project, a level, a beneficiary type, a location or group, a price list item, a proposal line, a payment term, one outbox message, and Reset allocations and Reset assignments.
+- Moved from the browser's own box to the in-page question (the rule of decision 480 had been missed in four places): removing a user, a partner's cost, a link between organisations and a role.
+- Left as they are: removing Salesforce gifts and a template, which already ask in the page with their own two buttons.
+- A standing test (`app/shared/ask.test.ts`) fails if a screen file sends a remove, delete or erase request without taking the question from the shared file.

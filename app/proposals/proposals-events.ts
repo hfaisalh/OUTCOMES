@@ -6,6 +6,7 @@
  * Data flow: a click or a submitted form -> a request -> the new proposals in the state -> the page and the open window drawn again. When work orders were released, Gifts is reloaded so they show at once.
  */
 
+import { removeThen } from "../shared/ask";
 import { roleChoices } from "../../modules/30-privileges/role-sets";
 import { PERMISSIONS } from "../menu";
 import { lastError, outcomeChange } from "../outcomes/outcome-change";
@@ -153,6 +154,9 @@ export function installProposalsEvents(): void {
       : what === "release" ? { action: "prp-release", id, trancheId: el.dataset.tranche }
       : what === "tranche-remove" ? { action: "prp-tranche-remove", id, trancheId: el.dataset.tranche }
       : null;
+    // Rule (DECISIONS 507): a removal asks first, in the same words as everywhere else.
+    const asks: Record<string, string> = { "cat-remove": "this item from the funder's price list", "line-remove": "this line from the proposal", "tranche-remove": "this payment term" };
+    if (body && what && asks[what]) return removeThen(asks[what]!, () => void send(body), what === "cat-remove" ? "Proposals already made keep their prices." : "");
     if (body) void send(body);
   });
 }

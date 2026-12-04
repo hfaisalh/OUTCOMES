@@ -6,6 +6,7 @@
  * Data flow: a click asks the server; the list of people is then read again from /api/me and the page drawn again. Removing a person asks first. Nothing is kept in the browser.
  */
 
+import { removeThen } from "../shared/ask";
 import { changePassword, fetchMe, userAction } from "../shared/api";
 import { shell } from "../shell";
 import { state } from "../state";
@@ -95,6 +96,6 @@ document.addEventListener("click", (e) => {
     case "reset-open": usersUi.resetFor = email; usersUi.error = ""; return shell.draw();
     case "reset-cancel": usersUi.resetFor = ""; return shell.draw();
     case "reset": return void run({ action: "user-reset", email, password: value("us-temp") }, "The temporary password was set.").then((ok) => { if (ok) { usersUi.resetFor = ""; shell.draw(); } });
-    case "remove": if (globalThis.confirm?.(`Remove ${email}? They will no longer be able to sign in.`) === false) return; return void run({ action: "user-remove", email }, "The person was removed.");
+    case "remove": return removeThen(email, () => void run({ action: "user-remove", email }, "The person was removed."), "They will no longer be able to sign in.", "Remove this person");
   }
 });

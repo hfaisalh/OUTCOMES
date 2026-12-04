@@ -6,6 +6,7 @@
  * Data flow: Record or Edit opens the form in partnerUi.cost. Save reads the fields (pk-...), sends cost-add or cost-set, and on success applies the fresh slice and closes the form; on a refusal the form stays with the error.
  */
 
+import { askRemove } from "../shared/ask";
 import { partnerAnswer } from "../shared/api";
 import type { CostForm } from "./partner-costs";
 import { partnerUi } from "./partner-state";
@@ -34,8 +35,8 @@ export async function costAction(action: string, el: HTMLElement, current: Partn
     }
   } else if (action === "pt-cost-remove") {
     const id = el.dataset["id"] ?? "";
-    // The confirm is the browser's own, so a slip does not remove a cost.
-    if (!(globalThis as { confirm?: (m: string) => boolean }).confirm?.(`Remove cost ${id}? This cannot be undone.`)) return;
+    // Rule (DECISIONS 507): the shared question, asked in the page, so a slip does not remove a cost.
+    if (!(await askRemove(`cost ${id}`, "", "Remove the cost"))) return;
     try {
       const { message, ...slice } = await partnerAnswer({ action: "cost-remove", id });
       apply(slice as PartnerSlice);

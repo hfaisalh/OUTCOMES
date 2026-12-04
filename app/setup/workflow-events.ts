@@ -6,6 +6,7 @@
  * Data flow: a click or a change builds the new setup with the pure rules, or sends a request through the shell, then asks the shell to save and draw again.
  */
 
+import { removeThen } from "../shared/ask";
 import { applyStageSet } from "../../modules/02-project-rules/stage-sets";
 import { shell } from "../shell";
 import { state } from "../state";
@@ -24,10 +25,10 @@ document.addEventListener("click", (e) => {
   const val = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
   switch (b.dataset.otAct) {
     case "add": return void shell.outcomeChange({ action: "ot-add", name: val("newot") });
-    case "remove": return void shell.outcomeChange({ action: "ot-remove", typeId });
+    case "remove": return removeThen("this outcome type", () => shell.outcomeChange({ action: "ot-remove", typeId }), "Its fields go with it.");
     case "up": return void shell.outcomeChange({ action: "ot-field-move", typeId, fieldId, by: -1 });
     case "down": return void shell.outcomeChange({ action: "ot-field-move", typeId, fieldId, by: 1 });
-    case "field-remove": return void shell.outcomeChange({ action: "ot-field-remove", typeId, fieldId });
+    case "field-remove": return removeThen("this field", () => shell.outcomeChange({ action: "ot-field-remove", typeId, fieldId }), "What was entered in it is no longer shown.");
     case "field-add": return void shell.outcomeChange({ action: "ot-field-add", typeId, label: val(`otf-label-${typeId}`), kind: val(`otf-kind-${typeId}`) });
   }
 });
@@ -108,10 +109,10 @@ document.addEventListener("click", (e) => {
     const val = (i: string) => (document.getElementById(i) as HTMLInputElement | null)?.value ?? "";
     switch (kfAct.dataset.kfAct) {
       case "field-add": return void shell.outcomeChange({ action: "kf-field-add", kind, label: val(`kf-label-${kind}`), type: val(`kf-type-${kind}`) });
-      case "field-remove": return void shell.outcomeChange({ action: "kf-field-remove", kind, fieldId });
+      case "field-remove": return removeThen("this field", () => shell.outcomeChange({ action: "kf-field-remove", kind, fieldId }), "What was entered in it is no longer shown.");
       case "up": return void shell.outcomeChange({ action: "kf-field-move", kind, fieldId, by: -1 });
       case "down": return void shell.outcomeChange({ action: "kf-field-move", kind, fieldId, by: 1 });
-      case "reset": return void shell.outcomeChange({ action: "kf-reset", kind });
+      case "reset": return removeThen("the fields you added or changed here", () => shell.outcomeChange({ action: "kf-reset", kind }), "The standard fields come back.", "Reset the fields");
     }
     return;
   }

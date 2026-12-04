@@ -6,6 +6,7 @@
  * Data flow: every change asks the server, which answers with the links and the organisations again; they are kept in `linksUi` and the page is drawn again. Nothing is kept in the browser.
  */
 
+import { removeThen } from "../shared/ask";
 import { platformLinkChange, platformLinks } from "../shared/api";
 import { shell } from "../shell";
 import { linksUi } from "./links-ui";
@@ -30,5 +31,5 @@ document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest?.("[data-link]") as HTMLElement | null;
   if (!b || b.dataset.link === undefined || b.tagName !== "BUTTON") return;
   // Rule: removing asks first. Gifts already handed over stay where they are.
-  if (b.dataset.link === "remove") { if (globalThis.confirm?.(`Remove the link between ${b.dataset.words ?? "these organisations"}? Gifts already handed over stay where they are.`) === false) return; void change({ action: "platform-link-remove", id: b.dataset.id ?? "" }, "The link was removed."); }
+  if (b.dataset.link === "remove") removeThen(`the link between ${b.dataset.words ?? "these organisations"}`, () => void change({ action: "platform-link-remove", id: b.dataset.id ?? "" }, "The link was removed."), "Gifts already handed over stay where they are.", "Remove the link");
 });

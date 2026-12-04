@@ -6,6 +6,10 @@
  */
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+// The person answers yes to every "are you sure" (DECISIONS 507): these tests are about what the request then does. The question itself is tested in shared/ask.test.ts.
+vi.mock("./shared/ask", async (orig) => ({ ...(await orig<typeof import("./shared/ask")>()), askSure: async () => true, askRemove: async () => true, removeThen: (_what: string, act: () => unknown) => void act() }));
+
+
 type Handler = (e: unknown) => void;
 const handlers: Record<string, Handler[]> = {};
 const shell = { innerHTML: "" };

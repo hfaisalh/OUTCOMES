@@ -12,6 +12,7 @@
  * - Rule (DECISIONS 355): switching a link off, making a new one and switching off all the links of a donor ask for a second press, and anything else the person does cancels the question.
  */
 
+import { removeThen } from "../shared/ask";
 import { parseResults } from "../../modules/23-outbox/results";
 import { emptyEmailSettings, type EmailSettings } from "../../modules/27-email/types";
 import { shell } from "../shell";
@@ -56,7 +57,7 @@ document.addEventListener("click", (e) => {
   else if (what === "revoke-one") void run({ action: "obx-revoke", ids: [d["id"]] });
   else if (what === "reissue-one") void run({ action: "obx-reissue", id: d["id"] });
   else if (what === "revoke-donor") void run({ action: "obx-revoke", donorId: d["donor"] });
-  else if (what === "remove-one") void run({ action: "obx-remove", ids: [d["id"]] });
+  else if (what === "remove-one") removeThen("this message", () => void run({ action: "obx-remove", ids: [d["id"]] }), "It is not sent.");
   else if (what === "upload") document.getElementById("obx-file")?.click();
   else if (what === "save-email") { // what was typed is kept on screen until the save is accepted, so a refusal loses nothing
     const f = emailForm();

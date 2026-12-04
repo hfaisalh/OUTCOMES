@@ -10,7 +10,7 @@ import { state } from "../state";
 import { outcomeChange } from "../outcomes/outcome-change";
 import { draw } from "../draw/draw";
 import { NEXT } from "./next";
-import { askSure } from "../shared/ask";
+import { askSure, removeThen } from "../shared/ask";
 
 export function projectClicks(el: HTMLElement, action: string | undefined): unknown {
   // Matching a CRM project name to a project (DECISIONS 67).
@@ -25,11 +25,11 @@ export function projectClicks(el: HTMLElement, action: string | undefined): unkn
     const val = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
     const pid = (state.projects.find((p) => p.id === state.openProject) ?? state.projects[0])?.id ?? "";
     if (action === "add-level") void outcomeChange({ action: "add-level", projectId: pid, name: val("pj-level"), parentId: val("pj-level-parent") });
-    if (action === "remove-level") void outcomeChange({ action: "remove-level", projectId: pid, levelId: el.dataset.id });
+    if (action === "remove-level") removeThen("this level", () => outcomeChange({ action: "remove-level", projectId: pid, levelId: el.dataset.id }));
     if (action === "add-type") void outcomeChange({ action: "add-type", projectId: pid, name: val("pj-type-name"), levelId: val("pj-type-level"), frameworkId: val("pj-type-fw"), groupingIds: [...document.querySelectorAll(".pj-type-group:checked")].map((i) => (i as HTMLInputElement).value) });
-    if (action === "remove-type") void outcomeChange({ action: "remove-type", projectId: pid, typeId: el.dataset.id });
+    if (action === "remove-type") removeThen("this beneficiary type", () => outcomeChange({ action: "remove-type", projectId: pid, typeId: el.dataset.id }));
     if (action === "add-node") void outcomeChange({ action: "add-node", projectId: pid, levelId: val("pj-node-level"), parentId: val("pj-node-parent"), name: val("pj-node-name"), field: val("pj-node-loc") !== "" ? "Location" : "", fieldValue: val("pj-node-loc") });
-    if (action === "remove-node") void outcomeChange({ action: "remove-node", nodeId: el.dataset.id });
+    if (action === "remove-node") removeThen("this location or group", () => outcomeChange({ action: "remove-node", nodeId: el.dataset.id }));
     if (action === "add-beneficiaries") void outcomeChange({ action: "add-beneficiaries", projectId: pid, typeId: val("pj-ben-type"), frameworkId: val("pj-ben-fw"), nodeId: val("pj-ben-node"), groupIds: [...document.querySelectorAll(".pj-ben-group")].filter((i) => !(i as HTMLElement).hidden).map((i) => (i as HTMLSelectElement).value).filter((x) => x !== ""), name: val("pj-ben-name"), count: Number(val("pj-ben-count") || 1) });
     return;
   }

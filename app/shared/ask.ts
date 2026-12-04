@@ -2,7 +2,7 @@
  * ask.ts
  *
  * What it does: asks "are you sure" inside the page, in place of the browser's own box (DECISIONS 466, 480). A small window with the question, a button that says what will happen, and Cancel.
- * Who calls it: any click handler that removes something or acts on many records at once. Depends on: the page only (a dialog element), and esc.
+ * Who calls it: any click handler that removes something or acts on many records at once. A removal uses `askRemove` or `removeThen`, so every one asks in the same words (DECISIONS 507). Depends on: the page only (a dialog element), and esc.
  * Data flow: the question and the label of the yes button in; a promise of true (yes) or false (Cancel, Escape, or a click outside) out. Nothing is saved.
  *
  * Rules:
@@ -42,3 +42,15 @@ export function askSure(question: string, yes: string, danger = true): Promise<b
     (box.querySelector('[data-ask="no"]') as HTMLElement | null)?.focus();
   });
 }
+
+// --- The one question for every removal (DECISIONS 507) ---
+/**
+ * Rule: nothing is removed on a single click. Every Remove button asks this first, in the same words everywhere:
+ * what is being removed, what goes with it (when something does), and that it cannot be undone.
+ * `what` is the thing in plain words ("this payment term", "Sample Partner"); `detail` is one sentence about what else is lost.
+ */
+export const removeQuestion = (what: string, detail = ""): string => `Remove ${what}?${detail ? ` ${detail}` : ""} This cannot be undone.`;
+export const askRemove = (what: string, detail = "", yes = "Remove"): Promise<boolean> => askSure(removeQuestion(what, detail), yes);
+/** Asks, and runs `act` only on yes. For a click handler that would otherwise send the request at once. */
+export const removeThen = (what: string, act: () => unknown, detail = "", yes = "Remove"): void => void askRemove(what, detail, yes).then((ok) => { if (ok) act(); });
+

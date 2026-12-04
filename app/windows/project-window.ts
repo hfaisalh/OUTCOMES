@@ -6,6 +6,7 @@
  * Depends on: app/state.ts, app/session/view.ts, app/projects/ and app/outcomes/outcome-change.ts.
  */
 
+import { removeThen } from "../shared/ask";
 import { crmNamesOf, type GiftProject } from "../../modules/06-projects/projects";
 import { itemRulesOf } from "../../modules/07-beneficiaries/enrolments";
 import { projectFormHtml, readProjectForm } from "../projects/project-form";
@@ -101,7 +102,7 @@ export function installProjectWindowEvents(): void {
     const root = document.getElementById("project-root");
     if (!root) return;
     if (what === "remove") {
-      void outcomeChange({ action: "remove-gift-project", giftProjectId: state.projectWin.id }).then(() => closeProjectWindow());
+      removeThen(state.giftProjects.find((x) => x.id === state.projectWin.id)?.name ?? "this project", () => void outcomeChange({ action: "remove-gift-project", giftProjectId: state.projectWin.id }).then(() => closeProjectWindow()));
       return;
     }
     if (what === "save") {

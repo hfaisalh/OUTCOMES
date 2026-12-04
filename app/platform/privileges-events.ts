@@ -6,6 +6,7 @@
  * Data flow: a click or a switch asks the server, which answers with the saved layer; it is kept in `privilegesUi` (and, for an organisation, in what the Users page reads) and the page is drawn again. The screen says whose roles it shows in data-priv-scope, and the change goes to that place. Nothing is kept in the browser.
  */
 
+import { removeThen } from "../shared/ask";
 import { isAccountType } from "../../modules/30-privileges/catalogue";
 import { roleSetsOf } from "../../modules/30-privileges/role-sets";
 import { orgPrivilegeChange, platformPrivilegeChange, platformPrivileges } from "../shared/api";
@@ -77,5 +78,5 @@ document.addEventListener("click", (e) => {
   }
   else if (what === "rename") void change({ op: "rename", role, name: value("pv-rename") }, "The name was saved.");
   // Rule: removing asks first. The server refuses while anyone holds the role.
-  else if (what === "remove") { if (globalThis.confirm?.(`Remove the role "${b.dataset.name ?? ""}"?`) === false) return; void change({ op: "remove", role }, "The role was removed.").then((ok) => { if (ok) { ui.open = ""; shell.draw(); } }); }
+  else if (what === "remove") removeThen(`the role "${b.dataset.name ?? ""}"`, () => void change({ op: "remove", role }, "The role was removed.").then((ok) => { if (ok) { ui.open = ""; shell.draw(); } }), "", "Remove the role");
 });

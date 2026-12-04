@@ -6,6 +6,7 @@
  * Depends on: app/outcomes/outcome-change.ts, app/windows/project-window.ts and app/projects/clusters-tab.ts.
  */
 
+import { removeThen } from "../shared/ask";
 import { placeOfWindow } from "../beneficiaries/beneficiary-window";
 import { placeOf } from "../shared/place-picker";
 import { clusterStateOf } from "../../modules/06-projects/clusters";
@@ -37,7 +38,7 @@ export function installClusterEvents(): void {
       case "enr-add": return clusterRequestThen("Enrolled.", { action: "enr-add", beneficiaryId: val("en-ben"), clusterId: id, itemId: val("en-item"), role: val("en-role") });
       case "enr-end": return clusterRequestThen("Enrolment ended.", { action: "enr-end", id });
       case "stock-add": return clusterRequestThen("Parked outcome added.", { action: "alc-stock-add", clusterId: id, itemId: val("st-item"), partnerId: val("st-partner"), name: val("st-name") });
-      case "stock-rm": return clusterRequestThen("Parked outcome removed.", { action: "alc-stock-remove", id });
+      case "stock-rm": return removeThen("this parked outcome", () => clusterRequestThen("Parked outcome removed.", { action: "alc-stock-remove", id }));
       case "node-tab": clusterUi.nodeTab = b.dataset.tab === "inside" ? "inside" : b.dataset.tab === "people" ? "people" : b.dataset.tab === "outcomes" ? "outcomes" : b.dataset.tab === "received" ? "received" : "details"; clusterUi.adding = ""; return clusterView();
       case "node-save": return clusterRequestThen("Saved.", { action: "cluster-set", clusterId: id, name: val("cn-name"), label: val("cn-label"), place: val("cn-place"), ...placeOfWindow(), roles: val("cn-roles"), status: val("cn-status"), ...(document.getElementById("cn-partner") ? { partnerId: val("cn-partner") } : {}), ...(document.getElementById("cn-site") ? { atSite: val("cn-site") } : {}), ...(document.getElementById("cn-capacity") ? { capacity: val("cn-capacity") } : {}) });
       case "cluster-add": { // Rule: capacity belongs to the master cluster only, so a sub cluster is sent none.
@@ -47,7 +48,7 @@ export function installClusterEvents(): void {
         return clusterRequest({ action: "cluster-add", name: val("cl-sname"), label: val("cl-slabel"), parentId: id, place: val("cl-splace"), ...placeOf("cl-s") });
       }
       case "cluster-add-b": closedClusters.delete(id); return clusterRequest({ action: "cluster-add", name: val("cl-bname"), label: val("cl-blabel"), parentId: id, place: val("cl-bplace"), ...placeOf("cl-b") });
-      case "cluster-rm": return clusterRequest({ action: "cluster-remove", clusterId: id });
+      case "cluster-rm": return removeThen("this cluster", () => clusterRequest({ action: "cluster-remove", clusterId: id }), "A cluster that still has people or outcomes in it is not removed.");
     }
   });
   // Moving an enrolment to another cluster of the project, from the list on its row.

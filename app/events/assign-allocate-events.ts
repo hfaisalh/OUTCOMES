@@ -6,6 +6,7 @@
  * Depends on: app/outcomes/outcome-change.ts and app/state.ts.
  */
 
+import { askSure } from "../shared/ask";
 import { state } from "../state";
 import { outcomeChange } from "../outcomes/outcome-change";
 import { draw } from "../draw/draw";
@@ -24,7 +25,7 @@ export function installAssignEvents(): void {
     const what = b.dataset.asg;
     if (what === "run") void outcomeChange({ action: "asg-run" });
     else if (what === "confirm") void outcomeChange({ action: "asg-confirm" });
-    else if (what === "reset") void outcomeChange({ action: "asg-reset" });
+    else if (what === "reset") void askSure("Reset assignments? The assignments made here are taken back, and the gifts wait to be assigned again.", "Reset assignments").then((ok) => { if (ok) void outcomeChange({ action: "asg-reset" }); });
     else if (what === "unassign") void outcomeChange({ action: "asg-unassign", key: b.dataset.key ?? "" });
   });
   document.addEventListener("change", (e) => {
@@ -40,7 +41,7 @@ export function installAllocateEvents(): void {
     if (!b || b.tagName === "SELECT") return;
     const what = b.dataset.alc;
     if (what === "run") void outcomeChange({ action: "alc-run" });
-    else if (what === "reset") void outcomeChange({ action: "alc-reset" });
+    else if (what === "reset") void askSure("Reset allocations? The allocations made here are taken back, and the gifts wait to be allocated again.", "Reset allocations").then((ok) => { if (ok) void outcomeChange({ action: "alc-reset" }); });
     else if (what === "undo") void outcomeChange({ action: "alc-undo", key: b.dataset.key ?? "" });
   });
   document.addEventListener("change", (e) => {
