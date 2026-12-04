@@ -10,6 +10,7 @@
 
 **Rules:**
 - The new organisation is Internal or External, chosen in the same window (DECISIONS 501, `modules/20-platform/org-relations.ts`). Only an internal organisation makes an internal one.
+- A link can also start from a funder's profile (DECISIONS 503, `modules/00-platform/super-funder.ts`): the funder is given its own organisation, which funds this one.
 - A link starts from the partner's profile (DECISIONS 437): the funding organisation gives the partner its own organisation, or asks one that exists, whose administrator accepts. A link only asked for hands nothing over. The platform administrator watches every link and can remove one. Links never make a circle.
 - The super partner chooses for each batch: Accept (it delivers the work itself, as an ordinary partner, and nothing leaves the funding organisation) or Delegate (the gifts become work orders in its own organisation, and its answer is marked delegated).
 - One sign-in, two views: a person with the same email on both sides switches between the partner's view and its organisation.

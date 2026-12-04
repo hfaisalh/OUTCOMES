@@ -32,6 +32,7 @@ import { orgCode } from "../20-platform/org-code.js";
 import { mayMake, relationLabel, relationOf } from "../20-platform/org-relations.js";
 import { cleanSites } from "../01c-crm-connector/site-lock.js";
 import { sharedOf } from "./shared-crm.js";
+import { makeFunderOrg } from "./super-funder.js";
 
 const platformOf = async (d: Deps): Promise<OrgConfig> => (await d.store.getConfig(PLATFORM_ORG)) ?? defaultConfig();
 const linksOf = async (d: Deps): Promise<Links> => (await platformOf(d)).links ?? emptyLinks();
@@ -80,6 +81,16 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
   if (c.partner !== undefined || c.funder !== undefined) return json(403, { error: "Your account may not change this." });
   const config = (await d.store.getConfig(c.org)) ?? defaultConfig();
   const links = await linksOf(d), orgs = await d.store.listOrgs();
+
+  // Rule (DECISIONS 503): a funder is given its own organisation, which funds this one as its super partner (super-funder.ts).
+  if (b["action"] === "super-make-funder") {
+    const m = await makeFunderOrg(c.org, config, b, links, c.name, at, d);
+    if ("error" in m) return json(400, { error: m.error });
+    await saveLinks(d, m.links);
+    await note(d, c.org, c.name, "super-make-funder", m.linkId, m.words);
+    await note(d, m.id, `${c.name} (${nameOf(config, c.org)})`, "super-make-funder", m.linkId, `This organisation was made for ${m.funderName}, which funds ${nameOf(config, c.org)} as its super partner`);
+    return json(200, { ok: true, message: m.words });
+  }
 
   // The partner's side of the two ways to start (super-make, super-request).
   if (b["action"] === "super-make" || b["action"] === "super-request") {
@@ -165,7 +176,7 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
 }
 
 // --- What a read tells an organisation about its links (names and states only) ---
-export interface SuperSummary { internal?: boolean /* this organisation is internal, so it may make an internal one (DECISIONS 501) */; partners: { partnerId: string; org: string; name: string; pending: boolean }[]; requests: { id: string; from: string }[] }
+export interface SuperSummary { funders?: { funderId: string; org: string; name: string }[] /* the funders that run their own organisation (DECISIONS 503) */; internal?: boolean /* this organisation is internal, so it may make an internal one (DECISIONS 501) */; partners: { partnerId: string; org: string; name: string; pending: boolean }[]; requests: { id: string; from: string }[] }
 export async function superFor(d: Deps, org: string): Promise<{ incoming: IncomingBatch[]; links: SuperSummary }> {
   const links = await linksOf(d);
   const incoming: IncomingBatch[] = [];
@@ -174,7 +185,9 @@ export async function superFor(d: Deps, org: string): Promise<{ incoming: Incomi
   for (const l of links.records.filter((x) => x.upOrg === org)) partners.push({ partnerId: l.partnerId, org: l.downOrg, name: nameOf(await d.store.getConfig(l.downOrg), l.downOrg), pending: l.status === "pending" });
   const requests = [];
   for (const l of requestsFor(links, org)) requests.push({ id: l.id, from: nameOf(await d.store.getConfig(l.upOrg), l.upOrg) });
-  return { incoming, links: { ...(relationOf((await d.store.getConfig(org))?.orgRelation) === "internal" ? { internal: true } : {}), partners, requests } };
+  const funders = [];
+  for (const l of linksInto(links, org)) funders.push({ funderId: l.funderId, org: l.upOrg, name: nameOf(await d.store.getConfig(l.upOrg), l.upOrg) });
+  return { incoming, links: { ...(funders.length > 0 ? { funders } : {}), ...(relationOf((await d.store.getConfig(org))?.orgRelation) === "internal" ? { internal: true } : {}), partners, requests } };
 }
 
 // --- Delegating: the gifts become work orders in the super partner's organisation, and the answer is marked delegated ---

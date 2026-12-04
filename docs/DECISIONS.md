@@ -2352,3 +2352,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Not built: the same choice in the platform console's Make an organisation; the message key (when sending is built) will be shared the same way.
 - Code: `modules/00-platform/shared-crm.ts`, `pickup-one.ts`, `crm-connection.ts`, `crm-catalogue.ts`, `super-handler.ts`; `app/setup/crm-connection-card.ts`, `app/session/crm-connection.ts`.
 
+503. (04/12/26) A funder can be given its own organisation, from its profile.
+- Why (Faisal): a sister office funding MWF 2, and an external funder organisation, both fund us and we deliver. Until now an organisation could only be made from a partner's profile, which is the other direction (we fund, it delivers).
+- Now: on a funder's Details tab, "Give this funder its own organisation" asks its name, its first administrator, Internal or External (decision 501) and, for an internal one, its CRM sites (decision 502).
+- What is made in the one step: the organisation, with its administrator and with us as its one partner; and a link from it to us that points at the funder we already hold. It assigns gifts to us there, and they arrive here as its batches, by the super partner rules already built (decision 436).
+- Rule: the funder we hold stays as it is: its prices, proposals and people are untouched, and no second funder is made.
+- Rule: a funder has one organisation. A second try is refused.
+- Rule: the first administrator who already uses OUTCOMES keeps their password; anyone else gets the temporary one and chooses their own at the first sign-in (decision 473).
+- Rule: nothing about a donor crosses, as with every super partner link.
+- Not built: asking a funder's existing organisation by its code from this side (the partner's side has it); the same gaps as every link (progress and the report flowing back to the funding organisation).
+- Code: `modules/00-platform/super-funder.ts`, `super-handler.ts`; `app/super/funder-block.ts`, `funder-org-events.ts`; `app/proposals/funder-window.ts`.
+
