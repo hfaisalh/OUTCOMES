@@ -2195,3 +2195,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Used first in the gift window: the totals, Old site, Special request, Money held by a rep, and each "needs a look" note. Other screens take it as they are reviewed.
 - A gift that needs a look has a box at the top of its window: each thing to check, what it means and what to do, and a button "I have checked, it is right" (the check of decision 86, whose button had been lost). Every note now has its explanation.
 - Code: `app/shared/info.ts`, `app/theme.css` (`.info-*`), `app/gifts/gift-detail.ts`.
+
+486. (04/12/26) On the flow chart, a block that means "not there yet" is grey in every column.
+- Why: Faisal saw blue bands running into the Complete column while 0% was complete. The chart draws every gift in every column, so the last column also holds the gifts not reported yet, and that block was drawn in the same blue as real progress.
+- Now: "Not started" (Delivered column) and "Not reported yet" (Complete column) are grey, like "Not assigned yet". Colour reaching the right-hand side always means work done.
+- Code: `modules/17-dashboard/phases.ts`.

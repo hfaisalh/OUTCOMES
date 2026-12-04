@@ -9,6 +9,7 @@
  * - Rule: Gift is how it is paid (one payment, or recurring). Benefit is what it was turned into: the item it is to be delivered as.
  * - Rule: a gift is Assigned once a partner has been given it and has accepted. Until the partner answers it is "Waiting for the partner"; before that, "Not assigned yet".
  * - Rule: a gift is Delivered when the partner's phases are all done and, where its workflow asks for a review, the organisation has approved it. Done but not yet approved is "Waiting for approval".
+ * - Rule (DECISIONS 486): every gift is drawn in every column, so the last two columns also hold the gifts that are not there yet. Those blocks ("Not started", "Not reported yet") are drawn in grey like "Not assigned yet", so colour reaching the right-hand side always means work done.
  * - Rule: a gift is Complete when a report has gone to the donor. A living sponsorship that carries on round after round is complete once its first report is sent.
  */
 
@@ -25,8 +26,8 @@ export const RIVER_COLUMNS: FlowColumn[] = [
   {},
   { keep: 5, other: OTHER_BENEFITS },
   { keep: 5, other: OTHER_PARTNERS, quiet: [WAITING_PARTNER, NOT_ASSIGNED] },
-  { steps: DELIVERED_STEPS },
-  { steps: COMPLETE_STEPS },
+  { steps: DELIVERED_STEPS, quiet: ["Not started"] },
+  { steps: COMPLETE_STEPS, quiet: ["Not reported yet"] },
 ];
 
 // The facts of one gift the phases are decided from.
