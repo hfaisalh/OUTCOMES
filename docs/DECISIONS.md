@@ -2200,3 +2200,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Why: Faisal saw blue bands running into the Complete column while 0% was complete. The chart draws every gift in every column, so the last column also holds the gifts not reported yet, and that block was drawn in the same blue as real progress.
 - Now: "Not started" (Delivered column) and "Not reported yet" (Complete column) are grey, like "Not assigned yet". Colour reaching the right-hand side always means work done.
 - Code: `modules/17-dashboard/phases.ts`.
+
+487. (04/12/26) The project window: benefits in an even grid, partners as an ordered list that can be dragged, clusters marked as tiers.
+- Why (Faisal, on the live Stage): the benefits were "a jumble box", the order arrows sat wherever each partner's name ended, the cluster tree looked like a file organiser, and the list of places stayed open after leaving the Location field.
+- Benefits offered: an even grid in name order, ticked ones first. More than twelve gives a "Find a benefit" box and a count of the ticked ones. A long name is cut with the full name on the pointer.
+- Partners: one row each with its place in the order (1, 2, 3), the tick and name, and the two arrows in one line at the right. A row can be dragged to its new place. The arrows stay for a keyboard and for a phone, where the drag grip is not shown. A partner not ticked shows its number faintly: it holds a place but takes no work.
+- Clusters: a cluster that holds others is marked with stacked layers (a tier), one that holds none with a place pin. No folders and files.
+- The Location field closes its list when the field is left, and an answer that arrives after that is not shown. What was typed is kept as an unchecked area, as before.
+- Code: `app/projects/project-form.ts`, `app/windows/project-form-events.ts`, `app/projects/clusters-tab.ts`, `app/shared/place-picker.ts`, `app/theme.css`.

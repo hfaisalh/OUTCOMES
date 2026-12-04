@@ -61,6 +61,7 @@ import { installAttentionEvents } from "./events/attention-events";
 import { installDashboardEvents } from "./events/dashboard-events";
 import "./portal/partner-history-load";
 import { installDialogFocus } from "./shared/dialog-focus";
+import { installProjectFormEvents } from "./windows/project-form-events";
 
 // --- Set-up that needs the shell's calls ---
 initStepOrder(() => state.allocationSteps, (steps) => void outcomeChange({ action: "alloc-steps", steps }));
@@ -84,6 +85,7 @@ boot();
 installDragEvents();
 installPartnerWindowEvents();
 installProjectWindowEvents();
+installProjectFormEvents();
 installProposalsEvents();
 installFunderEvents();
 setPeopleRedraw(draw); // the partner's people card draws the screen again after each answer (DECISIONS 421)

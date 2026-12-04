@@ -81,7 +81,7 @@ export function initPlacePicker(search: (text: string) => Promise<Place[]>): voi
     setStatus(input, false);
     clearTimeout(timer);
     if (input.value.trim().length < 3) return show(input, []);
-    timer = setTimeout(() => { const asked = input.value; void search(asked).then((p) => { if (input.value === asked) show(input, p); }); }, WAIT_MS);
+    timer = setTimeout(() => { const asked = input.value; void search(asked).then((p) => { if (input.value === asked && document.activeElement === input) show(input, p); }); }, WAIT_MS); // an answer that arrives after the person has moved on is not shown
   });
   document.addEventListener("keydown", (e) => {
     const input = e.target as HTMLInputElement | null;
@@ -90,6 +90,13 @@ export function initPlacePicker(search: (text: string) => Promise<Place[]>): voi
     else if (e.key === "Enter" && active >= 0) { e.preventDefault(); choose(input, shown[active] as Place); }
     else if (e.key === "Escape") { e.stopPropagation(); show(input, []); } // closes the list, not the window
   }, true);
+  // Rule: leaving the field closes its list. What was typed is kept as it is (an unchecked area). Choosing with the mouse does not leave the field, so it still works.
+  document.addEventListener("focusout", (e) => {
+    const input = e.target as HTMLInputElement | null;
+    if (!input?.classList?.contains("pl-input")) return;
+    clearTimeout(timer);
+    show(input, []);
+  });
   document.addEventListener("mousedown", (e) => {
     const opt = (e.target as HTMLElement | null)?.closest?.(".pl-opt") as HTMLElement | null;
     const input = opt?.closest(".pl")?.querySelector(".pl-input") as HTMLInputElement | null; // the field this list belongs to

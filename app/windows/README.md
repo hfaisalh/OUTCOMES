@@ -13,5 +13,6 @@ Where things are in this folder. Each file's own header says what it does, who c
 | history-window.ts | the allocation history window (DECISIONS 186): a pop-up for one gift or one place, outside the page that is redrawn |
 | partner-window-events.ts | the events of the partner window and of the forms that offer places and parents: open and close, tabs, benefits line by line, contacts and documents, extra... |
 | partner-window-view.ts | the partner window (DECISIONS 69, 70): drawn from the current state outside the page that is redrawn, so nothing typed in the profile is lost when the page... |
+| project-form-events.ts | the small behaviours of the project window's Benefits and Partners sections (DECISIONS 487): find a benefit by typing, count the ticked ones, and drag a... |
 | project-window.ts | the project form (DECISIONS 76): a pop-up like the partner window, outside the page that is redrawn |
 <!-- files:end -->

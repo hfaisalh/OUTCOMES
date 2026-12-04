@@ -19,6 +19,10 @@ import { instituteTabHtml, type InstituteData } from "./institute-tab";
 import { siteKey, siteOptions } from "../../modules/06-projects/institutes";
 import { esc } from "../shared/pages";
 
+// The marks of the tree (DECISIONS 487): a cluster that holds others is a tier (stacked layers), one that holds none is a single place. They are levels of an organisation, not folders and files.
+const TIER_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 3.5 8 12 12.5 20.5 8z"/><path d="M3.5 12 12 16.5 20.5 12"/><path d="M3.5 16 12 20.5 20.5 16"/></svg>';
+const LEAF_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-5.6 6.5-10.5a6.5 6.5 0 0 0-13 0C5.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.300"/></svg>';
+
 // What is shown, kept for the session so editing does not change it: the folders a person has closed (every folder is open until closed), the cluster a sub cluster is being added to, and the cluster window that is open ("" is the list).
 export const closedClusters = new Set<string>();
 export const clusterUi = { adding: "", node: "", nodeTab: "details" as "details" | "inside" | "people" | "outcomes" | "received", notice: "" };
@@ -51,7 +55,7 @@ function treeHtml(state: ClusterState, rootId: string, adding: string): string {
     const toggle = n > 0 ? `<button type="button" class="iconact tgl" data-cl="toggle" data-id="${esc(x.id)}" aria-expanded="${!isClosed}" title="${isClosed ? "Show" : "Hide"} what is inside" aria-label="${isClosed ? "Show" : "Hide"} what is inside ${esc(x.name)}">${isClosed ? "&#9656;" : "&#9662;"}</button>` : '<span class="cl-nobtn"></span>';
     const share = evenShare(state, x.id);
     const cap = depth === 0 && x.parentId === "" ? (x.capacity !== undefined ? String(x.capacity) : '<span class="muted">-</span>') : share !== undefined ? `<span class="muted" title="The total shared evenly down">about ${share}</span>` : '<span class="muted">-</span>';
-    const row = `<tr class="cl-trow${x.parentId === "" ? " cl-top" : ""}" data-find="${esc(`${x.name} ${x.label} ${x.place}`.toLowerCase())}"><td class="cl-treecell"><div class="cl-node">${lines(guides, last, depth)}${toggle}<span class="cl-icon" aria-hidden="true">${n > 0 ? "&#128193;" : "&#128196;"}</span><b>${esc(x.name)}</b>${n > 0 ? `<span class="pill" title="Directly inside">${n}</span>` : ""}</div></td><td>${esc(x.label)}</td><td class="muted">${esc(x.place)}</td><td class="num">${cap}</td><td>${statusPill(x)}</td>
+    const row = `<tr class="cl-trow${x.parentId === "" ? " cl-top" : ""}" data-find="${esc(`${x.name} ${x.label} ${x.place}`.toLowerCase())}"><td class="cl-treecell"><div class="cl-node">${lines(guides, last, depth)}${toggle}<span class="cl-icon" aria-hidden="true">${n > 0 ? TIER_ICON : LEAF_ICON}</span><b>${esc(x.name)}</b>${n > 0 ? `<span class="pill" title="Directly inside">${n}</span>` : ""}</div></td><td>${esc(x.label)}</td><td class="muted">${esc(x.place)}</td><td class="num">${cap}</td><td>${statusPill(x)}</td>
       <td class="actcol">${gear(x)}<button type="button" class="iconact ok" data-cl="sub-open" data-id="${esc(x.id)}" title="Add a sub cluster inside" aria-label="Add a sub cluster inside ${esc(x.name)}">+</button>${remove(x)}</td></tr>`;
     return row + (adding === x.id ? addSub(x.id, depth) : "");
   }).join("");

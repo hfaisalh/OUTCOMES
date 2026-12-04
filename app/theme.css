@@ -1433,3 +1433,21 @@ dialog.ask-pop{border:0;border-radius:14px;padding:20px 22px;width:min(460px,cal
 /* --- The gift window's one total (DECISIONS 484) --- */
 .gt-fig{display:inline-flex;align-items:center;gap:0}.gt-unit{font-size:12.5px;font-weight:500;color:var(--muted);margin-left:4px}.gt-sub{font-size:12px;font-weight:400}.gt-more{font-size:12.5px;font-weight:400}
 .gw-looklist{margin:6px 0 8px;padding-left:18px;display:grid;gap:4px;font-size:13px}.gw-look .actions{align-items:center;flex-wrap:wrap}
+
+/* --- Project window: benefits as an even grid with a finder, partners as an ordered list with a grip and arrows in one line (DECISIONS 487) --- */
+.pf-itemtools{display:flex;align-items:center;gap:12px;margin:6px 0 0}.pf-itemtools input{flex:0 1 260px;min-width:0}
+.pf-items{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px;max-height:240px;padding:8px 10px}
+.pf-items .tick{margin:0;padding:5px 6px;border-radius:7px;min-width:0;gap:8px;cursor:pointer}.pf-items .tick:hover{background:var(--accent-bg)}
+.pf-items .tick > span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-items .tick:has(input:checked) > span{font-weight:600}
+.pf-vendors{display:grid;gap:6px;margin-top:8px;max-width:560px;counter-reset:vendor}
+.pf-vendor{display:grid;grid-template-columns:22px 26px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px 6px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);counter-increment:vendor;transition:box-shadow .15s,border-color .15s,opacity .15s}
+.pf-vendor:hover{border-color:rgba(80,100,170,.4)}.pf-vendor.dragging{opacity:.55;border-color:var(--accent);box-shadow:0 8px 22px rgba(30,50,120,.16)}
+.pf-vgrip{display:grid;place-items:center;color:var(--muted);cursor:grab}.pf-vendor.dragging .pf-vgrip{cursor:grabbing}
+.pf-vnum::before{content:counter(vendor);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.pf-vendor .tick{margin:0;min-width:0;gap:8px;cursor:pointer}.pf-vendor .tick > span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-vendor:has(input:checked) .tick > span{font-weight:600}
+.pf-vendor:not(:has(input:checked)) .pf-vnum::before{background:none;color:var(--muted);border:1px dashed var(--line)}
+.pf-vbtns{display:inline-flex;gap:4px}.pf-vbtns button{width:32px;height:32px;padding:0;display:grid;place-items:center}
+.pf-vendor:first-child [data-pj="vup"],.pf-vendor:last-child [data-pj="vdown"]{opacity:.35}
+@media (pointer:coarse){.pf-vgrip{display:none}.pf-vendor{grid-template-columns:26px minmax(0,1fr) auto}.pf-vbtns button{width:40px;height:40px}}
+.cl-icon{display:inline-grid;place-items:center;color:var(--accent);margin-right:2px}.cl-trow:not(.cl-top) .cl-icon{color:var(--muted)}
+.cl-add .pl-compact .pl-input{height:32px;padding:5px 10px;box-sizing:border-box}
