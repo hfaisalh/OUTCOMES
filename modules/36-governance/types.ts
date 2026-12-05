@@ -1,7 +1,7 @@
 /**
  * types.ts
  *
- * What it does: the records Governance keeps for one organisation (DECISIONS 515): its own standing profile, its governance protocol, the due diligence files it holds on others, its board mandates and its calls for proposal.
+ * What it does: the records Governance keeps for one organisation (DECISIONS 515): its own standing profile, its governance protocol, the due diligence files it holds on others, its memoranda of understanding, its board mandates and its calls for proposal.
  * Who calls it: every file of this module, the saved setup (modules/00-platform/store.ts) and the screens. Depends on: forms.ts and assessment.ts. Types and one empty value only.
  */
 
@@ -37,9 +37,23 @@ export interface Mandate {
 export type CallStatus = "draft" | "issued" | "closed";
 export interface Call { id: string; ref: string; mandateId: string; form: FormData; status: CallStatus; made: Stamp; issued?: Stamp; closed?: Stamp }
 
-export interface Governance { profile: Profile; protocol: FormData; files: DueFile[]; mandates: Mandate[]; calls: Call[]; counter: number }
+// A memorandum of understanding with another organisation (DECISIONS 516, 517): the relationship, not a project.
+export type MouStatus = "draft" | "signing" | "countersign" | "signed" | "ended";
+export interface Mou {
+  id: string; ref: string; kind: SubjectKind; refId: string; name: string; version: number; replaces?: string; // replaces: the MoU this version takes over from
+  form: FormData; status: MouStatus;
+  needed: number; signatures: Signature[]; // our side
+  theirs?: { names: string; on: string; recordedBy: string }; // the other side's signature, as recorded by us
+  inForce?: string; until?: string; // the day it came into force, and its last day (YYYY-MM-DD)
+  ended?: { by: string; at: string; why: string };
+  made: Stamp; sent?: Stamp;
+}
 
-export const emptyGovernance = (): Governance => ({ profile: { form: { values: {}, rows: {} }, answers: {} }, protocol: { values: {}, rows: {} }, files: [], mandates: [], calls: [], counter: 0 });
+export interface Governance { profile: Profile; protocol: FormData; files: DueFile[]; mandates: Mandate[]; calls: Call[]; mous: Mou[]; counter: number }
+
+export const emptyGovernance = (): Governance => ({ profile: { form: { values: {}, rows: {} }, answers: {} }, protocol: { values: {}, rows: {} }, files: [], mandates: [], calls: [], mous: [], counter: 0 });
+// Records saved before MoUs existed have no list of them.
+export const withMous = (g: Governance): Governance => (Array.isArray((g as Partial<Governance>).mous) ? g : { ...g, mous: [] });
 
 // What a rule gives back: the new records and a line for the screen, or the reason it is refused.
 export type Done = { value: Governance; message: string; openId?: string } | { error: string };

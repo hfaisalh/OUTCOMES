@@ -9,6 +9,8 @@ import { fieldHtml, sectionHtml } from "./form-html";
 import { govUi } from "./governance-state";
 import { governanceWindowHtml } from "./governance-windows";
 import { callsPage, filesPage, libraryLines, mandatesPage } from "./lists-page";
+import { mouDocument } from "./mou-window";
+import { mousPage } from "./mous-page";
 import { profilePage, protocolPage } from "./profile-page";
 
 const g = sampleGovernance("2026-12-05T09:00:00.000Z");
@@ -88,5 +90,35 @@ describe("the Governance windows", () => {
     const html = assessmentHtml({ "1.1a": "yes" }, "");
     expect(html).toContain('class="on" aria-pressed="true" data-gov="answer" data-q="1.1a" data-a=""');
     expect(html).toContain('aria-pressed="false" data-gov="answer" data-q="1.1a" data-a="no"');
+  });
+});
+
+describe("memoranda of understanding (decisions 516, 517)", () => {
+  it("lists every partner and funder, with or without an MoU, and offers to start one", () => {
+    const html = mousPage(view(), ui());
+    expect(html).toContain('data-gov="mou-new" data-kind="partner" data-ref="p1" data-name="Sample Partner One"');
+    expect(html).toContain('<span class="pill">No MoU</span>');
+    expect(html).toContain("Waiting for their signature");
+    expect(html).toMatch(/<span class="pill ready">In force<\/span>/);
+  });
+  it("draws the document from the form: the parties, each clause, which bind, and who signed", () => {
+    const signed = g.mous[0]!;
+    const doc = mouDocument(g, signed, signed.form);
+    expect(doc).toContain("<h3>Sample Relief Foundation and Sample Field Partner</h3>");
+    expect(doc.match(/<span class="pill">binding<\/span>/g)?.length).toBe(3);
+    expect(doc).toContain("2. No commitment to fund");
+    expect(doc).toContain("Sample Partner Director, 05/12/26");
+    const theirs = mouDocument(g, signed, { values: { ...signed.form.values, terms: "Theirs (the other organisation's own document)", theirRef: "SAMPLE-DOC-9", theirSummary: "Sample points" }, rows: {} });
+    expect(theirs).toContain("signed on the terms of Sample Field Partner, in its document SAMPLE-DOC-9");
+    expect(theirs).not.toContain("2. No commitment to fund");
+  });
+  it("shows a frozen MoU as text, asks for their signature when ours are in, and offers a new version when in force", () => {
+    const waiting = governanceWindowHtml(view(), { ...ui(), win: { kind: "mou" as const, id: g.mous[1]!.id } }, "Sample Chair");
+    expect(waiting).toContain('data-gov-form="countersign"');
+    expect(waiting).not.toContain('data-gf="years"');
+    const inForce = governanceWindowHtml(view(), { ...ui(), win: { kind: "mou" as const, id: g.mous[0]!.id } }, "Sample Chair");
+    expect(inForce).toContain('data-gov="mou-renew"');
+    expect(inForce).toContain("a solicitor to confirm");
+    expect(inForce).toContain('data-gov="print"');
   });
 });

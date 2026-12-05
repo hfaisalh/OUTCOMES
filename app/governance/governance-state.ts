@@ -9,8 +9,8 @@
 
 import type { FormData } from "../../modules/36-governance/forms";
 
-export type WinKind = "" | "file" | "mandate" | "call";
-export interface GovUi { note: string; error: string; win: { kind: WinKind; id: string }; drafts: Record<string, FormData>; askDecline: boolean }
+export type WinKind = "" | "file" | "mandate" | "call" | "mou";
+export interface GovUi { note: string; error: string; win: { kind: WinKind; id: string }; drafts: Record<string, FormData>; askDecline: boolean /* the "why" box is open: declining a mandate, or ending an MoU */ }
 export const govUi: GovUi = { note: "", error: "", win: { kind: "", id: "" }, drafts: {}, askDecline: false };
 
 // The saved form with any draft laid over it.

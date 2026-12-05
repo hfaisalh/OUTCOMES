@@ -25,10 +25,10 @@ export const PERMISSIONS = {
   approveRelease: "outcomes.approve_release", // a manager may approve releasing a sponsor's place after a missed payment (DECISIONS 74), and approve an agreement for MWF (DECISIONS 343)
 } as const;
 
-export type PageId = "home" | "proposals" | "users" | "workflows" | "benefits" | "templates" | "communications" | "data-feed" | "data-files" | "work-orders" | "attention" | "projects" | "partners" | "beneficiaries" | "outcome-records" | "outcome-list" | "assignment" | "confirmation" | "allocate" | "progress" | "audit" | "categories" | "dashboard" | "sources" | "settings" | "rules" | "testing" | "gov-profile" | "gov-files" | "gov-protocol" | "gov-mandates" | "gov-calls";
+export type PageId = "home" | "proposals" | "users" | "workflows" | "benefits" | "templates" | "communications" | "data-feed" | "data-files" | "work-orders" | "attention" | "projects" | "partners" | "beneficiaries" | "outcome-records" | "outcome-list" | "assignment" | "confirmation" | "allocate" | "progress" | "audit" | "categories" | "dashboard" | "sources" | "settings" | "rules" | "testing" | "gov-profile" | "gov-mous" | "gov-files" | "gov-protocol" | "gov-mandates" | "gov-calls";
 
 // Rule: the pages a link or a reload may open. Anything else (a mistyped or old address) is ignored and the usual first page is used.
-export const PAGE_IDS: readonly PageId[] = ["home", "proposals", "users", "workflows", "benefits", "templates", "communications", "data-feed", "data-files", "work-orders", "attention", "projects", "partners", "beneficiaries", "outcome-records", "outcome-list", "assignment", "confirmation", "allocate", "progress", "audit", "categories", "dashboard", "sources", "settings", "rules", "testing", "gov-profile", "gov-files", "gov-protocol", "gov-mandates", "gov-calls"];
+export const PAGE_IDS: readonly PageId[] = ["home", "proposals", "users", "workflows", "benefits", "templates", "communications", "data-feed", "data-files", "work-orders", "attention", "projects", "partners", "beneficiaries", "outcome-records", "outcome-list", "assignment", "confirmation", "allocate", "progress", "audit", "categories", "dashboard", "sources", "settings", "rules", "testing", "gov-profile", "gov-mous", "gov-files", "gov-protocol", "gov-mandates", "gov-calls"];
 export const isPageId = (x: string): x is PageId => (PAGE_IDS as readonly string[]).includes(x);
 
 export interface MenuItem {
@@ -93,8 +93,9 @@ export const MENU: MenuItem[] = [
   { id: "settings", label: "Organisation", icon: "⚙", permission: PERMISSIONS.settings, section: "Set up", module: "setup" },
   // Rule (DECISIONS 510): a sandbox carries its own testing checklist, behind the Settings gear. It is shown nowhere else (the "sandbox" feature is on only in a sandbox, see draw.ts).
   { id: "testing", label: "Testing checklist", icon: "✓", permission: PERMISSIONS.viewWorkOrders, section: "Set up", module: "setup", feature: "sandbox" },
-  // Rule (DECISIONS 515): Governance is one menu entry with five tabs, behind its own switch and its own area, shown in the Work part of the menu. It is last in this list so nobody lands on it by default.
+  // Rule (DECISIONS 515): Governance is one menu entry with six tabs, behind its own switch and its own area, shown in the Work part of the menu. It is last in this list so nobody lands on it by default.
   { id: "gov-profile", label: "Profile", icon: "⚖", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "governance", feature: "governance", area: "governance" },
+  { id: "gov-mous", label: "MoUs", icon: "⚖", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "governance", feature: "governance", area: "governance" },
   { id: "gov-files", label: "Due diligence", icon: "⚖", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "governance", feature: "governance", area: "governance" },
   { id: "gov-protocol", label: "Protocol", icon: "⚖", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "governance", feature: "governance", area: "governance" },
   { id: "gov-mandates", label: "Mandates", icon: "⚖", permission: PERMISSIONS.viewWorkOrders, section: "Work", module: "governance", feature: "governance", area: "governance" },

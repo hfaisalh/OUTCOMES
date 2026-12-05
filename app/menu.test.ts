@@ -23,7 +23,7 @@ describe("visibleMenu", () => {
   });
 
   it("shows everything to a role with every permission", () => {
-    expect(visibleMenu(Object.values(P))).toHaveLength(30); // 25, and the five Governance pages (decision 515)
+    expect(visibleMenu(Object.values(P))).toHaveLength(31); // 25, and the six Governance pages (decisions 515, 517)
   });
 
   it("keeps the registers and the journey in the side menu (Gifts, Projects, Partners, Beneficiaries, Outcomes, Allocation) and puts setup behind one Settings entry", () => {

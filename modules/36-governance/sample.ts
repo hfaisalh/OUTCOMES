@@ -1,7 +1,7 @@
 /**
  * sample.ts
  *
- * What it does: invented Governance records for a sandbox and for the tests (DECISIONS 515): a complete, confirmed profile; a protocol with two signatories; one approved mandate with a call drafted from it; one mandate waiting for its second signature; and two due diligence files, one approved and one in review.
+ * What it does: invented Governance records for a sandbox and for the tests (DECISIONS 515): a complete, confirmed profile; a protocol with two signatories; one approved mandate with a call drafted from it; one mandate waiting for its second signature; two due diligence files, one approved and one in review; and two MoUs, one in force and one waiting for the other side to sign.
  * Who calls it: the sample setup of a sandbox (modules/00-platform/outcomes/sample.ts) and the tests of this module. Depends on: the rules of this module, so the sample is made the same way a person would make it. Pure.
  * Rule: every name here is invented. Nothing is taken from a real organisation.
  */
@@ -51,7 +51,7 @@ export const SAMPLE_MANDATE: FormData = {
 // Is this still the sample, untouched enough to be taken away with the rest of the sample data.
 export const isSampleGovernance = (g: Governance | undefined): boolean => g?.profile.form.values["legalName"] === SAMPLE_PROFILE.values["legalName"];
 // Has nobody started Governance here yet.
-export const isEmptyGovernance = (g: Governance | undefined): boolean => !g || (Object.keys(g.profile.form.values).length === 0 && g.files.length === 0 && g.mandates.length === 0 && g.calls.length === 0 && Object.keys(g.protocol.values).length === 0);
+export const isEmptyGovernance = (g: Governance | undefined): boolean => !g || (Object.keys(g.profile.form.values).length === 0 && g.files.length === 0 && (g.mous ?? []).length === 0 && g.mandates.length === 0 && g.calls.length === 0 && Object.keys(g.protocol.values).length === 0);
 
 // Runs a list of requests, as a person would press them, and stops on the first that is refused.
 function run(g: Governance, steps: [Record<string, unknown>, string][], at: string): Governance {
@@ -77,6 +77,12 @@ export function sampleGovernance(at: string, partner?: { id: string; name: strin
   const p = partner ?? { id: "", name: "Sample Field Partner" }, f = funder ?? { id: "", name: "Sample Funder" };
   g = run(g, [[{ action: "gov-file-open", kind: partner ? "partner" : "other", refId: p.id, name: p.name }, admin], [{ action: "gov-file-open", kind: funder ? "funder" : "other", refId: f.id, name: f.name }, admin]], at);
   const done = g.files[0]?.id ?? "";
+  // An MoU in force with the first organisation (so its file can be approved), and one with the second that waits for their signature.
+  for (const [i, x] of g.files.slice(0, 2).entries()) {
+    g = run(g, [[{ action: "gov-mou-new", kind: x.kind, refId: x.refId, name: x.name }, admin]], at);
+    const mid = g.mous[g.mous.length - 1]?.id ?? "";
+    g = run(g, [[{ action: "gov-mou-send", id: mid }, admin], [{ action: "gov-mou-sign", id: mid }, SAMPLE_SIGNATORIES[0]!], [{ action: "gov-mou-sign", id: mid }, SAMPLE_SIGNATORIES[1]!], ...(i === 0 ? [[{ action: "gov-mou-countersign", id: mid, names: "Sample Partner Director", on: at.slice(0, 10) }, admin] as [Record<string, unknown>, string]] : [])], at);
+  }
   g = run(g, [
     [{ action: "gov-file-save", id: done, form: { values: { ...held("doc", DOCUMENTS), ...held("pol", POLICIES), "scr.org": at.slice(0, 10), "scr.people": at.slice(0, 10), "scr.lists": "UK, UN and US lists", "scr.result": "Clear", "bank.verified": at.slice(0, 10), "bank.how": "Bank letter and a call to a known number", "bank.by": admin, conditions: "Two instalments. A monitoring call every two weeks.", validMonths: "12" } } }, admin],
     ...Object.entries(allYes()).map(([question, answer], i): [Record<string, unknown>, string] => [{ action: "gov-answer", file: done, question, answer: i % 9 === 4 ? "unable" : answer }, admin]),

@@ -4,7 +4,7 @@
 
 ## Where it is
 
-Governance, in the side menu. Five tabs. An administrator can switch it off on the Organisation page, and gives each role a level for it on Users, Roles.
+Governance, in the side menu. Six tabs. An administrator can switch it off on the Organisation page, and gives each role a level for it on Users, Roles.
 
 ## The order to do it in
 
@@ -12,9 +12,10 @@ Governance, in the side menu. Five tabs. An administrator can switch it off on t
 |---|---|---|
 | 1 | Profile | Fill in the sections, answer the assessment, then press Confirm as current |
 | 2 | Protocol | Say who may sign, and how many signatures each amount needs |
-| 3 | Due diligence | Open a file for each partner and funder, record the checks, and decide |
-| 4 | Mandates | Write the board's decision, send it for signature, and sign |
-| 5 | Calls for proposal | Draft a call from an approved mandate, complete it, and issue it |
+| 3 | MoUs | Start an MoU with an organisation you intend to work with, sign it, send it, and record their signature |
+| 4 | Due diligence | Open a file for each partner and funder, record the checks, and decide |
+| 5 | Mandates | Write the board's decision, send it for signature, and sign |
+| 6 | Calls for proposal | Draft a call from an approved mandate, complete it, and issue it |
 
 ## Things people ask
 
@@ -23,6 +24,10 @@ Governance, in the side menu. Five tabs. An administrator can switch it off on t
 - **Why can I not sign a mandate?** Only a signatory named on the Protocol tab can sign, and the name there must be the same as on your OUTCOMES account.
 - **Why was my mandate not sent?** The Ready to send? tab lists what is missing. Every alignment check must be Yes.
 - **Why can a call not be issued?** Its Preview tab lists why: something needed is empty, the dates are out of order, the instalments or scoring weights do not add up to 100, or it asks for more than its mandate allows.
+- **What is an MoU here?** The general terms two organisations work within. It commits no money: each project has its own funding agreement. It is a form, and its document is drawn from the form.
+- **Why can I not change an MoU?** Once sent for signature its wording is frozen. Take it back to draft (signatures are cleared), or start a new version if it is in force.
+- **Why can I not approve a due diligence file?** An approval is recorded only while an MoU is in force with that organisation. Declining needs none.
+- **Is the MoU wording final?** No. It is a first draft from sector practice. A solicitor should confirm it before you send one.
 - **Why did the decision on a file disappear?** Any change to a file takes its decision away, so it is reviewed as it now reads.
 - **What is the difference between the two packs?** The Public pack holds only what anyone could look up, and goes with a proposal. The Full pack adds trustees' details for screening, funders and the banking route, and goes only after an MoU is signed. A field marked "after MoU" is never in the Public pack.
 - **Where do I put a passport or ID number?** Nowhere in OUTCOMES. An identity document is given only when asked for, with a reason, after an MoU.

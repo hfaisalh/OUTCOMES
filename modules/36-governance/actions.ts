@@ -8,6 +8,8 @@
  *   gov-profile-save { form }            gov-profile-confirm            gov-answer { file?, question, answer }
  *   gov-protocol-save { form }
  *   gov-file-open { kind, refId, name }  gov-file-save { id, form }     gov-file-decide { id, result }
+ *   gov-mou-new { kind, refId, name }    gov-mou-save { id, form }      gov-mou-send { id }          gov-mou-sign { id }
+ *   gov-mou-countersign { id, names, on } gov-mou-reopen { id }         gov-mou-renew { id }         gov-mou-end { id, why }    gov-mou-remove { id }
  *   gov-mandate-new                      gov-mandate-save { id, form }  gov-mandate-send { id }      gov-mandate-sign { id }
  *   gov-mandate-decline { id, why }      gov-mandate-reopen { id }      gov-mandate-remove { id }
  *   gov-call-new { mandateId }           gov-call-save { id, form }     gov-call-issue { id }        gov-call-close { id }      gov-call-remove { id }
@@ -20,13 +22,15 @@ import { closeCall, draftFromMandate, issueCall, saveCall } from "./calls.js";
 import { changeFile, decideFile, isKind, openFile, saveFile } from "./files.js";
 import { declineMandate, newMandate, refOf, reopenMandate, saveMandate, sendMandate, signMandate } from "./mandates.js";
 import { confirmProfile, saveProfile } from "./profile.js";
+import { countersignMou, endMou, inForce, mouOf, newMou, reopenMou, saveMou, sendMou, signMou } from "./mous.js";
 import { saveProtocol } from "./protocol.js";
-import type { Call, Done, DueFile, Governance, Mandate, Stamp } from "./types.js";
+import { withMous, type Call, type Done, type DueFile, type Governance, type Mandate, type Mou, type Stamp, type SubjectKind } from "./types.js";
 
 const str = (b: Record<string, unknown>, k: string): string => (typeof b[k] === "string" ? (b[k] as string) : "");
 const put = <T extends { id: string }>(list: T[], item: T): T[] => list.map((x) => (x.id === item.id ? item : x));
 
-export function applyGovernanceAction(g: Governance, body: Record<string, unknown>, by: string, at: string): Done | null {
+export function applyGovernanceAction(saved: Governance, body: Record<string, unknown>, by: string, at: string): Done | null {
+  const g = withMous(saved);
   const action = str(body, "action"), who: Stamp = { by, at }, id = str(body, "id");
   const mandate = (): Mandate | undefined => g.mandates.find((m) => m.id === id);
   const call = (): Call | undefined => g.calls.find((c) => c.id === id);
@@ -62,7 +66,40 @@ export function applyGovernanceAction(g: Governance, body: Record<string, unknow
     return "error" in r ? r : { value: { ...g, files: r.files, counter: r.made ? g.counter + 1 : g.counter }, message: r.made ? "The file is opened." : "", openId: r.id };
   }
   if (action === "gov-file-save") { const x = file(); if (!x) return none("file"); const r = saveFile(x, body["form"], who); return "error" in r ? r : { value: { ...g, files: put(g.files, r.value) }, message: "Saved." }; }
-  if (action === "gov-file-decide") { const x = file(); if (!x) return none("file"); const r = decideFile(x, body["result"], who); return "error" in r ? r : { value: { ...g, files: put(g.files, r.value) }, message: `Recorded. The file is valid until ${r.value.decision?.until.split("-").reverse().join("/")}.` }; }
+  if (action === "gov-file-decide") {
+    const x = file(); if (!x) return none("file");
+    // Rule (DECISIONS 516): full due diligence is done under an MoU, so an approval is recorded only while one is in force with that organisation. Declining needs none.
+    const r = decideFile(x, body["result"], who);
+    if (!("error" in r) && body["result"] !== "declined" && !inForce(mouOf(g.mous, x.kind, x.refId, x.name), at.slice(0, 10))) return { error: "Sign an MoU with this organisation first. Full due diligence is shared under it, so an approval is recorded only while an MoU is in force." }; return "error" in r ? r : { value: { ...g, files: put(g.files, r.value) }, message: `Recorded. The file is valid until ${r.value.decision?.until.split("-").reverse().join("/")}.` };
+  }
+
+  // --- Memoranda of understanding ---
+  if (action === "gov-mou-new" || action === "gov-mou-renew") {
+    const old = action === "gov-mou-renew" ? g.mous.find((m) => m.id === id) : undefined;
+    if (action === "gov-mou-renew" && !old) return none("MoU");
+    if (!old && !isKind(body["kind"])) return { error: "Say whether it is a partner, a funder or another organisation." };
+    const r = newMou(g.mous, g.counter + 1, refOf("MOU", g.counter + 1), old ? old.kind : (body["kind"] as SubjectKind), old ? old.refId : str(body, "refId"), old ? old.name : str(body, "name"), who, old);
+    return "error" in r ? r : { value: { ...g, mous: [...g.mous, r.value], counter: g.counter + 1 }, message: old ? `${r.value.ref} is started as version ${r.value.version}, with the wording of ${old.ref}.` : `${r.value.ref} is drafted with the mutual wording.`, openId: r.value.id };
+  }
+  if (action.startsWith("gov-mou-")) {
+    const m = g.mous.find((x) => x.id === id);
+    if (!m) return none("MoU");
+    const on = (r: { value: Mou } | { error: string }, message: string): Done => ("error" in r ? r : { value: { ...g, mous: put(g.mous, r.value) }, message });
+    if (action === "gov-mou-save") return on(saveMou(m, body["form"]), "Saved.");
+    if (action === "gov-mou-send") { const r = sendMou(m, g.protocol, who); return on(r, "error" in r ? "" : `Sent for signature. ${r.value.needed} of our signature${r.value.needed === 1 ? " is" : "s are"} needed, then theirs.`); }
+    if (action === "gov-mou-sign") { const r = signMou(m, g.protocol, who); return on(r, "error" in r ? "" : r.value.status === "countersign" ? "Signed. Our side is complete: send it to the other organisation, then record their signature." : `Signed. ${r.value.needed - r.value.signatures.length} more of ours needed.`); }
+    if (action === "gov-mou-countersign") {
+      const r = countersignMou(m, body["names"], body["on"], who);
+      if ("error" in r) return r;
+      // The version it replaces ends the day this one comes into force.
+      const mous = put(g.mous, r.value).map((x) => (x.id === m.replaces && x.status === "signed" ? { ...x, status: "ended" as const, ended: { by, at, why: `Replaced by ${m.ref}, version ${m.version}.` } } : x));
+      return { value: { ...g, mous }, message: `${m.ref} is in force until ${(r.value.until ?? "").split("-").reverse().join("/")}.` };
+    }
+    if (action === "gov-mou-reopen") return on(reopenMou(m), `${m.ref} is a draft again. Its signatures were cleared.`);
+    if (action === "gov-mou-end") return on(endMou(m, body["why"], who), `${m.ref} is ended.`);
+    if (action === "gov-mou-remove") return m.status === "draft" ? { value: { ...g, mous: g.mous.filter((x) => x.id !== m.id) }, message: `${m.ref} was removed.` } : { error: "Only a draft can be removed. An MoU that was sent for signature is kept as a record." };
+    return null;
+  }
 
   // --- Mandates ---
   if (action === "gov-mandate-new") { const m = newMandate(g.counter + 1, who); return { value: { ...g, mandates: [...g.mandates, m], counter: g.counter + 1 }, message: `${m.ref} is started as a draft.`, openId: m.id }; }

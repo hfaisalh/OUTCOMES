@@ -50,7 +50,7 @@ await ev(readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8
 // --- The scenes ---
 const go = (p) => `(()=>{const b=document.createElement('button');b.dataset.page=${JSON.stringify(p)};document.body.appendChild(b);b.click();b.remove();return 1})()`;
 const click = (sel) => `(()=>{const r=document.querySelector(${JSON.stringify(sel)});if(r)r.click();return !!r})()`;
-const PAGES = ["work-orders", "proposals", "projects", "partners", "beneficiaries", "outcome-records", "assignment", "confirmation", "allocate", "progress", "dashboard", "workflows", "rules", "benefits", "settings", "data-feed", "data-files", "audit", "attention", "sources", "gov-profile", "gov-files", "gov-protocol", "gov-mandates", "gov-calls"];
+const PAGES = ["work-orders", "proposals", "projects", "partners", "beneficiaries", "outcome-records", "assignment", "confirmation", "allocate", "progress", "dashboard", "workflows", "rules", "benefits", "settings", "data-feed", "data-files", "audit", "attention", "sources", "gov-profile", "gov-mous", "gov-files", "gov-protocol", "gov-mandates", "gov-calls"];
 const scenes = [{ name: "settings", js: go("settings") }, { name: "load the sample setup", js: click("[data-sample=load]") }, ...PAGES.map((p) => ({ name: p, js: go(p) })),
   { name: "gifts, gift window", js: `${go("work-orders")};${click("tr[data-gift-open]")}` }, { name: "gift window, History tab", js: click("[data-wtab='gift:history']") }, { name: "close the gift window", js: click("[data-gift-close]") },
   { name: "templates, empty", js: go("templates") }, { name: "templates, the starters added", js: click("[data-tpl=starters]") }, { name: "templates, one open with its preview", js: click("[data-tpl=open][data-id=TPL-0001]") },

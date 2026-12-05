@@ -19,16 +19,17 @@ import type { Section } from "../../modules/36-governance/forms";
 import { contextRisk, mandateProblems, MANDATE_WORDS } from "../../modules/36-governance/mandates";
 import { isSignatory, signatoriesOf } from "../../modules/36-governance/protocol";
 import { DUE_FILE, MANDATE } from "../../modules/36-governance/templates";
-import { emptyGovernance, type Governance } from "../../modules/36-governance/types";
+import { emptyGovernance, withMous, type Governance } from "../../modules/36-governance/types";
 import { shortDate, shortDateTime } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
 import { windowTabs, winPanel, winTabOf, type WinTab } from "../shared/window-tabs";
 import { assessmentHtml } from "./assessment-html";
 import { sectionHtml } from "./form-html";
 import { isDraft, shown, type GovUi } from "./governance-state";
+import { mouWindow } from "./mou-window";
 
 // --- The frame every Governance window shares ---
-function frame(v: View, o: { key: string; title: string; sub: string; tabs: WinTab[]; panels: Record<string, string>; footer: string; ui: GovUi }): string {
+export function frame(v: View, o: { key: string; title: string; sub: string; tabs: WinTab[]; panels: Record<string, string>; footer: string; ui: GovUi }): string {
   const tab = winTabOf(v.winTabs?.["gov"], o.key, o.tabs);
   return `<div class="pf-overlay" role="dialog" aria-modal="true" aria-labelledby="gv-h" data-gov="close-overlay"><div class="pf-box gv-box" data-gov-form="${esc(o.key)}">
     <header role="none" class="gw-head"><div><h2 id="gv-h">${o.title}</h2><div class="gw-sub">${o.sub}</div></div><button type="button" data-gov="close" aria-label="Close">Close</button></header>
@@ -36,10 +37,10 @@ function frame(v: View, o: { key: string; title: string; sub: string; tabs: WinT
     ${o.tabs.map((t) => `<div class="pf-body gv-body" ${winPanel("gov", t.id, tab)}>${o.panels[t.id] ?? ""}</div>`).join("")}
     <footer><span class="pf-error${o.ui.error ? "" : " ok"}" role="status">${esc(o.ui.error || o.ui.note)}</span>${isDraft(o.key) ? '<span class="pill unrouted">Not saved yet</span>' : ""}${o.footer}</footer></div></div>`;
 }
-const sectionsOf = (t: readonly Section[], key: string, form: Parameters<typeof sectionHtml>[1], frozen: boolean): Record<string, string> => Object.fromEntries(t.map((s) => [s.id, sectionHtml(s, form, key, frozen)]));
-const tabsOf = (t: readonly Section[]): WinTab[] => t.map((s) => ({ id: s.id, label: s.title }));
-const problemsHtml = (list: string[], none: string): string => (list.length === 0 ? `<div class="note" role="status">${esc(none)}</div>` : `<div class="note warnnote" role="status"><b>${list.length} thing${list.length === 1 ? "" : "s"} to settle first:</b><ul>${list.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>`);
-const btn = (what: string, label: string, id: string, cls = "", more = ""): string => `<button type="button"${cls ? ` class="${cls}"` : ""} data-gov="${what}" data-id="${esc(id)}"${more}>${label}</button>`;
+export const sectionsOf = (t: readonly Section[], key: string, form: Parameters<typeof sectionHtml>[1], frozen: boolean): Record<string, string> => Object.fromEntries(t.map((s) => [s.id, sectionHtml(s, form, key, frozen)]));
+export const tabsOf = (t: readonly Section[]): WinTab[] => t.map((s) => ({ id: s.id, label: s.title }));
+export const problemsHtml = (list: string[], none: string): string => (list.length === 0 ? `<div class="note" role="status">${esc(none)}</div>` : `<div class="note warnnote" role="status"><b>${list.length} thing${list.length === 1 ? "" : "s"} to settle first:</b><ul>${list.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>`);
+export const btn = (what: string, label: string, id: string, cls = "", more = ""): string => `<button type="button"${cls ? ` class="${cls}"` : ""} data-gov="${what}" data-id="${esc(id)}"${more}>${label}</button>`;
 
 // --- A due diligence file ---
 function fileWindow(v: View, g: Governance, id: string, ui: GovUi): string {
@@ -104,6 +105,7 @@ function callWindow(v: View, g: Governance, id: string, ui: GovUi): string {
 
 // The open window, or "" when nothing is open or the record is gone.
 export function governanceWindowHtml(v: View, ui: GovUi, me: string): string {
-  const g = v.governance ?? emptyGovernance();
+  const g = withMous(v.governance ?? emptyGovernance());
+  if (ui.win.kind === "mou") return mouWindow(v, g, ui.win.id, ui, me);
   return ui.win.kind === "file" ? fileWindow(v, g, ui.win.id, ui) : ui.win.kind === "mandate" ? mandateWindow(v, g, ui.win.id, ui, me) : ui.win.kind === "call" ? callWindow(v, g, ui.win.id, ui) : "";
 }

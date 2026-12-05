@@ -13,7 +13,7 @@ import { state } from "../state";
 import { govUi, type WinKind } from "./governance-state";
 
 // Which window a thing just made opens in, from its id.
-const kindOfId = (id: string): WinKind => (id.startsWith("dd") ? "file" : id.startsWith("man") ? "mandate" : id.startsWith("call") ? "call" : "");
+const kindOfId = (id: string): WinKind => (id.startsWith("dd") ? "file" : id.startsWith("mou") ? "mou" : id.startsWith("man") ? "mandate" : id.startsWith("call") ? "call" : "");
 
 export function applyGovernanceReply(g: Governance, note?: { message: string; openId?: string }): void {
   state.governance = g;

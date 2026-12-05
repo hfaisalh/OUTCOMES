@@ -70,7 +70,7 @@ export function todaySteps(v: View, d: DashData = dashboardData(v)): GuideStep[]
     const t = governanceTodo(v.governance, today);
     steps.push(step("t-governance", "Governance to keep current", t.page, "Open Governance", t.count, ["Governance is up to date.", t.words],
       "Your standing profile and the due diligence files stand for a set time, and a mandate waits until it has its signatures. Kept current, they are ready whenever a funder or a partner asks.",
-      ["Open Governance.", "Sign or decline a mandate that waits, if you are a signatory.", "Review a due diligence file that is due or lapsed.", "Confirm your profile as current once it is right."]));
+      ["Open Governance.", "Sign a mandate or an MoU that waits, if you are a signatory.", "Renew an MoU that is due or expired.", "Review a due diligence file that is due or lapsed.", "Confirm your profile as current once it is right."]));
   }
   return steps;
 }

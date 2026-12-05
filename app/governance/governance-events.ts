@@ -23,7 +23,7 @@ import { govUi, type WinKind } from "./governance-state";
 // --- Drafts: what is typed and not saved ---
 const savedOf = (key: string): FormData | undefined => {
   const g = state.governance ?? emptyGovernance();
-  return key === "profile" ? g.profile.form : key === "protocol" ? g.protocol : (g.files.find((x) => x.id === key) ?? g.mandates.find((x) => x.id === key) ?? g.calls.find((x) => x.id === key))?.form;
+  return key === "profile" ? g.profile.form : key === "protocol" ? g.protocol : (g.files.find((x) => x.id === key) ?? g.mandates.find((x) => x.id === key) ?? g.calls.find((x) => x.id === key) ?? (g.mous ?? []).find((x) => x.id === key))?.form;
 };
 const tidy = (d: FormData): string => JSON.stringify([Object.entries(d.values).filter(([, v]) => v !== "").sort(), Object.entries(d.rows).filter(([, r]) => r.length > 0).sort()]);
 // Every form on the page is read; one that differs from what is saved is kept as a draft.
@@ -103,6 +103,15 @@ page?.addEventListener("click", (e) => {
   if (what === "mandate-sign") return void askSure("Sign this mandate? Your name and the time are recorded as your signature.", "Sign", false).then((ok) => { if (ok) void send({ action: "gov-mandate-sign", id }); });
   if (what === "mandate-reopen") return void askSure("Take this mandate back to draft? Its signatures are cleared, and it must be sent for signature again.", "Take back to draft", false).then((ok) => { if (ok) void send({ action: "gov-mandate-reopen", id }); });
   if (what === "mandate-remove") return removeThen("this draft mandate", () => void send({ action: "gov-mandate-remove", id }));
+  if (what === "mou-new") return void send({ action: "gov-mou-new", kind: b.dataset["kind"], refId: b.dataset["ref"] ?? "", name: b.dataset["name"] ?? "" });
+  if (what === "mou-save") return void send({ action: "gov-mou-save", id, form: formOf(id) }, id);
+  if (what === "mou-send") return void saveFirst("gov-mou-save", id).then((ok) => { if (ok) void askSure("Send this MoU for signature? Its wording is frozen from now: a change after this is a new version.", "Send for signature", false).then((yes) => { if (yes) void send({ action: "gov-mou-send", id }); }); });
+  if (what === "mou-sign") return void askSure("Sign this MoU? Your name and the time are recorded as your signature.", "Sign", false).then((ok) => { if (ok) void send({ action: "gov-mou-sign", id }); });
+  if (what === "mou-reopen") return void askSure("Take this MoU back to draft? Its signatures are cleared, and it must be sent for signature again.", "Take back to draft", false).then((ok) => { if (ok) void send({ action: "gov-mou-reopen", id }); });
+  if (what === "mou-renew") return void send({ action: "gov-mou-renew", id });
+  if (what === "mou-remove") return removeThen("this draft MoU", () => void send({ action: "gov-mou-remove", id }));
+  // Rule: printing shows only the document, so what is printed or saved as a PDF is the MoU and nothing else.
+  if (what === "print") { document.documentElement.classList.add("gv-printing"); const done = (): void => { document.documentElement.classList.remove("gv-printing"); window.removeEventListener("afterprint", done); }; window.addEventListener("afterprint", done); window.print(); return; }
   if (what === "call-new") return void send({ action: "gov-call-new", mandateId: id });
   if (what === "call-save") return void send({ action: "gov-call-save", id, form: formOf(id) }, id);
   if (what === "call-issue") return void saveFirst("gov-call-save", id).then((ok) => { if (ok) void askSure("Issue this call? It is given its number and can no longer be changed. A correction would be a new call.", "Issue the call", false).then((yes) => { if (yes) void send({ action: "gov-call-issue", id }); }); });
@@ -113,10 +122,13 @@ page?.addEventListener("click", (e) => {
 page?.addEventListener("submit", (e) => {
   const form = (e.target as HTMLElement).closest?.("form[data-gov-form]") as HTMLFormElement | null;
   const kind = form?.dataset["govForm"];
-  if (!form || (kind !== "file-new" && kind !== "call-new" && kind !== "decline")) return;
+  if (!form || !["file-new", "call-new", "decline", "mou-new", "countersign", "mou-end"].includes(kind ?? "")) return;
   e.preventDefault();
   const data = new FormData(form);
   if (kind === "file-new") void send({ action: "gov-file-open", kind: "other", refId: "", name: String(data.get("name") ?? "") });
+  else if (kind === "mou-new") void send({ action: "gov-mou-new", kind: "other", refId: "", name: String(data.get("name") ?? "") });
+  else if (kind === "countersign") void send({ action: "gov-mou-countersign", id: form.dataset["id"] ?? "", names: String(data.get("names") ?? ""), on: String(data.get("on") ?? "") });
+  else if (kind === "mou-end") void send({ action: "gov-mou-end", id: form.dataset["id"] ?? "", why: String(data.get("why") ?? "") }).then((ok) => { if (ok) { govUi.askDecline = false; shell.draw(); } });
   else if (kind === "call-new") void send({ action: "gov-call-new", mandateId: String(data.get("mandateId") ?? "") });
   else void send({ action: "gov-mandate-decline", id: form.dataset["id"] ?? "", why: String(data.get("why") ?? "") }).then((ok) => { if (ok) { govUi.askDecline = false; shell.draw(); } });
 });

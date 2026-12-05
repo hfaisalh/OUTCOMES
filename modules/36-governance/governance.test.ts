@@ -6,6 +6,8 @@ import { callProblems } from "./calls";
 import { cleared, fileStanding } from "./files";
 import { cleanForm, cleanValue, emptyForm, filledShare, missingOf } from "./forms";
 import { contextRisk, mandateProblems } from "./mandates";
+import { CLAUSES } from "./mou-template";
+import { mouProblems, mouStanding } from "./mous";
 import { contactFor, packFill, packTemplate, profileSummary, standingOf } from "./profile";
 import { signaturesNeeded } from "./protocol";
 import { allYes, SAMPLE_MANDATE, SAMPLE_PROFILE, SAMPLE_PROTOCOL, sampleGovernance } from "./sample";
@@ -176,12 +178,63 @@ describe("the due diligence library", () => {
   });
 });
 
+describe("a memorandum of understanding (decisions 516, 517)", () => {
+  it("starts with the mutual wording, three years, and nothing that promises funding", () => {
+    const g = ok(act(emptyGovernance(), { action: "gov-mou-new", kind: "other", refId: "", name: "Sample Other Org" }));
+    const m = g.mous[0]!;
+    expect(m).toMatchObject({ ref: "MOU-0001", version: 1, status: "draft" });
+    expect(m.form.values).toMatchObject({ years: "3", theirName: "Sample Other Org", terms: "Mutual (the default wording, the same duties on both sides)" });
+    expect(m.form.values["cl.nofunding"]).toContain("commits neither party to give or accept funding");
+    expect(CLAUSES.filter((c) => c.binding).map((c) => c.id)).toEqual(["confidentiality", "data", "binding"]);
+  });
+  it("needs our signatures, then theirs, and stands for its term from the later signing day", () => {
+    const g = sampleGovernance(AT), [inForceOne, waiting] = g.mous;
+    expect(inForceOne).toMatchObject({ status: "signed", needed: 2, inForce: "2026-12-05", until: "2029-12-04", theirs: { names: "Sample Partner Director" } });
+    expect(waiting?.status).toBe("countersign");
+    expect([mouStanding(inForceOne, TODAY), mouStanding(inForceOne, "2029-10-01"), mouStanding(inForceOne, "2029-12-05"), mouStanding(waiting, TODAY), mouStanding(undefined, TODAY)]).toEqual(["current", "due", "expired", "progress", "none"]);
+    expect(refused(act(g, { action: "gov-mou-countersign", id: waiting!.id, names: "", on: "2026-12-05" }))).toContain("Say who signed");
+    expect(refused(act(g, { action: "gov-mou-countersign", id: waiting!.id, names: "Sample Signer", on: "2027-01-01" }))).toContain("cannot be in the future");
+  });
+  it("is frozen once sent, is one per organisation at a time, and a new version ends the old when it comes into force", () => {
+    const g = sampleGovernance(AT), first = g.mous[0]!;
+    expect(refused(act(g, { action: "gov-mou-save", id: first.id, form: { values: { scope: "x" } } }))).toContain("no longer a draft");
+    expect(refused(act(g, { action: "gov-mou-new", kind: first.kind, refId: first.refId, name: first.name }))).toContain("in force. Start a new version");
+    let v2 = ok(act(g, { action: "gov-mou-renew", id: first.id }));
+    const next = v2.mous[v2.mous.length - 1]!;
+    expect(next).toMatchObject({ version: 2, replaces: first.id, status: "draft" });
+    v2 = ok(act(v2, { action: "gov-mou-send", id: next.id }));
+    v2 = ok(act(v2, { action: "gov-mou-sign", id: next.id }, "Sample Chair"));
+    v2 = ok(act(v2, { action: "gov-mou-sign", id: next.id }, "Sample Director"));
+    v2 = ok(act(v2, { action: "gov-mou-countersign", id: next.id, names: "Sample Signer", on: TODAY }));
+    expect(v2.mous.find((m) => m.id === first.id)).toMatchObject({ status: "ended", ended: { why: `Replaced by ${next.ref}, version 2.` } });
+    expect(refused(act(g, { action: "gov-mou-remove", id: first.id }))).toContain("Only a draft");
+  });
+  it("on their terms asks for their reference and main points, not our clauses", () => {
+    const g = ok(act(sampleGovernance(AT), { action: "gov-mou-new", kind: "other", refId: "", name: "Sample Large Funder" }));
+    const m = g.mous[g.mous.length - 1]!;
+    const theirs = { values: { ...m.form.values, terms: "Theirs (the other organisation's own document)", "cl.purpose": "" }, rows: {} };
+    expect(mouProblems(theirs, SAMPLE_PROTOCOL)).toEqual(["Still needed: their document reference, since it is on their terms.", "Still needed: the main points of their terms."]);
+    expect(mouProblems({ values: { ...m.form.values, "cl.purpose": "" }, rows: {} }, SAMPLE_PROTOCOL)).toEqual(['The clause "Purpose and principles" is empty.']);
+  });
+  it("lets a due diligence approval be recorded only while an MoU is in force, and a decline at any time", () => {
+    const g = sampleGovernance(AT), open = g.files[1]!;
+    let x = g;
+    for (const [question, answer] of Object.entries(allYes())) x = ok(act(x, { action: "gov-answer", file: open.id, question, answer }));
+    x = ok(act(x, { action: "gov-file-save", id: open.id, form: { values: { "scr.result": "Clear", "bank.verified": TODAY } } }));
+    expect(refused(act(x, { action: "gov-file-decide", id: open.id, result: "approved" }))).toContain("Sign an MoU with this organisation first");
+    expect(ok(act(x, { action: "gov-file-decide", id: open.id, result: "declined" })).files[1]?.decision?.result).toBe("declined");
+    const signed = ok(act(x, { action: "gov-mou-countersign", id: g.mous[1]!.id, names: "Sample Funder Director", on: TODAY }));
+    expect(ok(act(signed, { action: "gov-file-decide", id: open.id, result: "approved" })).files[1]?.decision?.result).toBe("approved");
+  });
+});
+
 describe("what needs a person today", () => {
   it("counts a mandate waiting, a file that ran out and a profile to confirm, and says nothing of an untouched profile", () => {
     expect(governanceTodo(emptyGovernance(), TODAY)).toMatchObject({ count: 0, words: "" });
     const g = sampleGovernance(AT);
     expect(governanceTodo(g, TODAY)).toEqual({ count: 1, words: "1 mandate waits for signatures.", page: "gov-mandates" });
     expect(governanceTodo(g, "2027-12-20")).toMatchObject({ count: 3, words: "1 mandate waits for signatures; 1 due diligence file is due or lapsed; your profile has lapsed." });
+    expect(governanceTodo(g, "2029-11-01")).toMatchObject({ page: "gov-mous" }); // the MoU in force is in its last 90 days
   });
 });
 
