@@ -9,11 +9,12 @@
  * - Rule: any change after it was confirmed takes the confirmation away, so "current" always means "as it reads now".
  * - Rule: a profile can be confirmed only when every required field is filled.
  * - Rule: it stays current for 12 months from the day it was confirmed, and is "due soon" in its last 60 days.
+ * - Rule (DECISIONS 516): the profile gives two packs. The public pack is cut to the fields marked tier 1; the full pack is everything. No identity document is in either.
  * - Rule: something that runs out (accounts, insurance, a permission) is flagged from its own date, whatever the profile's standing.
  */
 
 import { assess, type Assessed } from "./assessment.js";
-import { addDaysTo, addMonthsTo, cleanForm, filledShare, missingOf, type FormData, type Row } from "./forms.js";
+import { addDaysTo, addMonthsTo, cleanForm, filledShare, forTier, missingOf, type FormData, type Row, type Template, type Tier } from "./forms.js";
 import { DECLARATIONS, DOCUMENTS, POLICIES, PROFILE } from "./templates.js";
 import type { Profile, Stamp } from "./types.js";
 
@@ -63,6 +64,20 @@ export function profileSummary(p: Profile, today: string): ProfileSummary {
     held: { documents: count("doc", DOCUMENTS), policies: count("pol", POLICIES), ofDocuments: DOCUMENTS.length, ofPolicies: POLICIES.length },
     expiries: expiriesOf(p.form, today), concerns: concernsOf(p.form), assessed: assess(p.answers),
   };
+}
+
+// --- Packs: what leaves, by tier (DECISIONS 516) ---
+// Rule: the public pack (tier 1) goes with a proposal. The full pack (tier 2) goes only after an MoU is signed. Identity documents (tier 3) are in neither: they are asked for one at a time, with a reason.
+export const PACK_WORDS: Record<Tier, { name: string; when: string }> = {
+  1: { name: "Public pack", when: "Sent with a proposal, before anything is agreed. It holds only what anyone could look up or what you choose to publish." },
+  2: { name: "Full pack", when: "Sent only after an MoU is signed, under its confidentiality terms. It adds trustees' details for screening, funders and banking route." },
+};
+export const PACK_STATEMENT = "This information is given in confidence, for the purpose of assessing a partnership, and is not to be shared outside the receiving organisation without written permission. Approval of a partnership is not a commitment to fund. A decision not to proceed now does not rule out working together later.";
+export const packTemplate = (tier: Tier): Template => forTier(PROFILE, tier);
+// How many fields a pack holds that the profile has filled, of how many it could hold.
+export function packFill(p: Profile, tier: Tier): { filled: number; of: number } {
+  const fields = packTemplate(tier).flatMap((s) => [...s.fields]);
+  return { filled: fields.filter((f) => (p.form.values[f.id] ?? "") !== "").length, of: fields.length };
 }
 
 // --- The contacts, by purpose ---

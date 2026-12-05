@@ -24,6 +24,8 @@ Governance, in the side menu. Five tabs. An administrator can switch it off on t
 - **Why was my mandate not sent?** The Ready to send? tab lists what is missing. Every alignment check must be Yes.
 - **Why can a call not be issued?** Its Preview tab lists why: something needed is empty, the dates are out of order, the instalments or scoring weights do not add up to 100, or it asks for more than its mandate allows.
 - **Why did the decision on a file disappear?** Any change to a file takes its decision away, so it is reviewed as it now reads.
+- **What is the difference between the two packs?** The Public pack holds only what anyone could look up, and goes with a proposal. The Full pack adds trustees' details for screening, funders and the banking route, and goes only after an MoU is signed. A field marked "after MoU" is never in the Public pack.
+- **Where do I put a passport or ID number?** Nowhere in OUTCOMES. An identity document is given only when asked for, with a reason, after an MoU.
 - **Where is the bank account?** It is not kept. OUTCOMES records that a bank letter is held, and that an account was verified, by whom and how.
 - **Does a higher score mean better?** Yes. Yes earns the points, Unable to say earns half.
 

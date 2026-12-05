@@ -22,7 +22,7 @@ export function frameLists(html: string): string {
   let at = 0;
   for (const s of spans) {
     const table = html.slice(s.start, s.end);
-    if (!table.includes("<thead")) continue; // not a list
+    if (!table.includes("<thead") || /^<table\b[^>]*\bdata-form\b/.test(table)) continue; // not a list: no headings, or a table that lays out a form (marked data-form), which needs no sort, filter or column tools
     const before = html.slice(at, s.start);
     const wrapper = WRAPPER.exec(before);
     if (wrapper) {

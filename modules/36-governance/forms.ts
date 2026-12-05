@@ -8,12 +8,15 @@
  * Rules:
  * - Rule: every value is kept as text. A date is YYYY-MM-DD, a number is digits with an optional decimal point, yes or no is "yes" or "no".
  * - Rule: a field the template does not name is dropped, so a request cannot add one.
+ * - Rule (DECISIONS 516): each field says which tier of due diligence it belongs to, so the same form gives a public pack and a full pack.
  * - Rule: a required field is only demanded when a form is sent on (confirmed, sent for signature, issued), never while it is a draft, so work can be saved half done.
  */
 
 // --- Types ---
 export type FieldKind = "text" | "long" | "date" | "number" | "percent" | "choice" | "yesno" | "email";
-export interface Field { id: string; label: string; kind: FieldKind; options?: readonly string[]; hint?: string; required?: boolean }
+// tier (DECISIONS 516): 1 is public, shared with a proposal. 2 is shared only after an MoU is signed. A field with no tier is 2, so nothing is public by accident.
+export type Tier = 1 | 2;
+export interface Field { id: string; label: string; kind: FieldKind; options?: readonly string[]; hint?: string; required?: boolean; tier?: Tier }
 export interface ListDef { id: string; title: string; about?: string; columns: readonly Field[]; max: number; addLabel: string }
 export interface Section { id: string; title: string; about?: string; fields: readonly Field[]; lists?: readonly ListDef[] }
 export type Template = readonly Section[];
@@ -97,6 +100,15 @@ export function filledShare(t: Template, d: FormData): number {
   if (total === 0) return 100;
   const done = f.filter((x) => (d.values[x.id] ?? "") !== "").length + l.filter((x) => (d.rows[x.id] ?? []).length > 0).length;
   return Math.round((done / total) * 100);
+}
+
+// --- A template cut down to what one tier may see ---
+// Rule (DECISIONS 516): the public pack holds only the fields and list columns marked tier 1. The full pack holds everything. A section or a list left with nothing is dropped.
+export const tierOf = (f: Field): Tier => f.tier ?? 2;
+export function forTier(t: Template, tier: Tier): Template {
+  if (tier === 2) return t;
+  return t.map((s) => ({ ...s, fields: s.fields.filter((f) => tierOf(f) === 1), lists: (s.lists ?? []).map((l) => ({ ...l, columns: l.columns.filter((c) => tierOf(c) === 1) })).filter((l) => l.columns.length > 0) }))
+    .filter((s) => s.fields.length > 0 || (s.lists ?? []).length > 0);
 }
 
 // --- Small helpers the other files share ---

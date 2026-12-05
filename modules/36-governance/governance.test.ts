@@ -6,7 +6,7 @@ import { callProblems } from "./calls";
 import { cleared, fileStanding } from "./files";
 import { cleanForm, cleanValue, emptyForm, filledShare, missingOf } from "./forms";
 import { contextRisk, mandateProblems } from "./mandates";
-import { contactFor, profileSummary, standingOf } from "./profile";
+import { contactFor, packFill, packTemplate, profileSummary, standingOf } from "./profile";
 import { signaturesNeeded } from "./protocol";
 import { allYes, SAMPLE_MANDATE, SAMPLE_PROFILE, SAMPLE_PROTOCOL, sampleGovernance } from "./sample";
 import { MANDATE, PROFILE } from "./templates";
@@ -76,6 +76,20 @@ describe("the standing profile", () => {
     expect(profileSummary(odd.profile, TODAY).concerns).toHaveLength(1);
     expect(contactFor(g.profile, "Finance")?.["name"]).toBe("Sample Finance Lead");
     expect(contactFor(g.profile, "Reports and media")?.["name"]).toBe("Sample Programmes Lead"); // none of that purpose: the main focal person
+  });
+});
+
+describe("the packs, by tier (decision 516)", () => {
+  it("keeps what is not public out of the public pack, and puts everything in the full pack", () => {
+    const pub = packTemplate(1), full = packTemplate(2);
+    const ids = (t: typeof pub): string[] => t.flatMap((s) => [...s.fields.map((f) => f.id), ...(s.lists ?? []).flatMap((l) => l.columns.map((c) => `${l.id}.${c.id}`))]);
+    expect(ids(pub)).toEqual(expect.arrayContaining(["legalName", "regNumber", "people.name", "people.role", "pol.safeguarding", "pol.safeguarding.status", "dec.litigation"]));
+    for (const secret of ["people.dob", "people.nationality", "bankName", "largestFunder", "funders.name", "dec.detail"]) { expect(ids(pub)).not.toContain(secret); expect(ids(full)).toContain(secret); }
+    expect(packFill(sampleGovernance(AT).profile, 1).filled).toBeGreaterThan(40);
+  });
+  it("holds no identity document and no bank account number in either pack", () => {
+    const labels = packTemplate(2).flatMap((s) => [...s.fields, ...(s.lists ?? []).flatMap((l) => [...l.columns])]).map((f) => `${f.id} ${f.label}`).join(" | ");
+    expect(labels).not.toMatch(/passport|id number|account number|iban|sort code/i);
   });
 });
 

@@ -13,7 +13,7 @@ import { DOCUMENTS, POLICIES } from "./templates.js";
 import { emptyGovernance, type Governance } from "./types.js";
 
 export const SAMPLE_SIGNATORIES = ["Sample Chair", "Sample Director"];
-const held = (prefix: string, list: readonly { id: string; expires?: boolean }[]): Record<string, string> => Object.fromEntries(list.flatMap((h) => [[`${prefix}.${h.id}`, "yes"], [`${prefix}.${h.id}.date`, "2026-03-01"], ...(h.expires ? [[`${prefix}.${h.id}.until`, "2027-09-30"]] : [])]));
+const held = (prefix: string, list: readonly { id: string; expires?: boolean }[]): Record<string, string> => Object.fromEntries(list.flatMap((h) => [[`${prefix}.${h.id}`, "yes"], ...(prefix === "pol" ? [[`${prefix}.${h.id}.status`, "Implemented"]] : []), [`${prefix}.${h.id}.date`, "2026-03-01"], ...(h.expires ? [[`${prefix}.${h.id}.until`, "2027-09-30"]] : [])]));
 export const allYes = (): Answers => Object.fromEntries(ALL_QUESTIONS.map((x) => [x.id, x.bad ? "no" : "yes"])) as Answers;
 
 export const SAMPLE_PROFILE: FormData = {
@@ -22,10 +22,17 @@ export const SAMPLE_PROFILE: FormData = {
     address: "1 Sample Street, Sample Town", website: "sample.example.org", countries: "Pakistan, Kenya", mission: "Relief and development for families in need.",
     currency: "GBP", yearEnd: "31 March", income1: "2400000", income2: "2100000", spend1: "2250000", largestFunder: "18", auditor: "Sample Auditors LLP", bankName: "Sample Bank, United Kingdom", transfer: "Bank to bank",
     ...held("doc", DOCUMENTS), ...held("pol", POLICIES),
-    "dec.investigated": "no", "dec.sanctions": "no", "dec.political": "no", "dec.conflicts": "yes", "dec.incidents": "no", "dec.accurate": "yes",
+    "dec.investigated": "no", "dec.sanctions": "no", "dec.political": "no", "dec.conflicts": "yes", "dec.incidents": "no", "dec.litigation": "no", "dec.terminated": "no", "dec.accurate": "yes",
+    orgType: "International organisation", officesAbroad: "no", officeCountries: "Delivery in Pakistan and Kenya is through partners.", beneficiaries: "Families in need, orphans and communities without safe water.", memberships: "Sample Network of Relief Agencies",
+    staffFull: "23", staffPart: "5", volunteers: "22", staffRoles: "Programmes 6, fundraising 10, finance 3, administration 9", budgetUsd: "3000000",
   },
   rows: {
-    people: [{ name: "Sample Chair", role: "Chair of trustees", since: "2019-01-01" }, { name: "Sample Director", role: "Managing director", since: "2015-06-01" }, { name: "Sample Trustee", role: "Trustee" }],
+    people: [{ name: "Sample Chair", role: "Chair of trustees", since: "2019-01-01", occupation: "Doctor", nationality: "British", dob: "1970-01-01" }, { name: "Sample Director", role: "Managing director", since: "2015-06-01", nationality: "British" }, { name: "Sample Trustee", role: "Trustee" }],
+    areas: [{ area: "Emergency response", years: "20" }, { area: "Water and sanitation", years: "12" }, { area: "Orphan and child care", years: "15" }],
+    income: [{ type: "Individual donors", share: "82", where: "United Kingdom" }, { type: "Donor organisations", share: "18", where: "United Kingdom and Europe" }],
+    funders: [{ name: "Sample Supporter Foundation", project: "Water and care, Sindh", amount: "60000", where: "United Kingdom" }],
+    record: [{ sector: "Water and sanitation", years: "12", project: "Village hand pumps", budget: "400000", where: "South Asia", partner: "Sample Field Partner" }, { sector: "Emergency response", years: "20", project: "Winter relief", budget: "250000", where: "South Asia" }],
+    largest: [{ project: "Sample Orphan Care Home", donor: "Many individual donors", budget: "GBP 2 million" }],
     contacts: [{ role: "Main focal person", name: "Sample Programmes Lead", title: "Head of programmes", email: "programmes@sample.example.org" }, { role: "Finance", name: "Sample Finance Lead", title: "Finance manager", email: "finance@sample.example.org" }, { role: "Safeguarding lead", name: "Sample Safeguarding Lead", email: "safeguarding@sample.example.org" }],
   },
 };

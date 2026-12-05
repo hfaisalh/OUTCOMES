@@ -34,4 +34,8 @@ describe("frameLists", () => {
   it("returns text with no table as it was", () => {
     expect(frameLists("<p>none</p>")).toBe("<p>none</p>");
   });
+  it("leaves a table that lays out a form alone, since it needs no list tools (decision 516)", () => {
+    const form = '<div class="tablewrap"><table class="gv-rows" data-form><thead><tr><th>Name</th></tr></thead><tbody><tr><td><input></td></tr></tbody></table></div>';
+    expect(frameLists(form)).toBe(form);
+  });
 });

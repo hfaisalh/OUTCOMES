@@ -28,10 +28,15 @@ function control(f: Field, v: string, attr: string, id: string): string {
   return `<input ${base} type="${type}" value="${esc(v)}"${f.kind === "number" || f.kind === "percent" ? ' inputmode="decimal"' : ""} autocomplete="off">`;
 }
 
+// Rule (DECISIONS 516): a field that is not public says so beside its label, so a person knows what leaves with a proposal and what waits for an MoU. Shown only where the template uses tiers.
+let showTiers = false;
+export const withTiers = <T>(on: boolean, draw: () => T): T => { const was = showTiers; showTiers = on; try { return draw(); } finally { showTiers = was; } };
+const tierTag = (f: Field): string => (showTiers && (f.tier ?? 2) === 2 ? ' <span class="gv-tier" title="Shared only after an MoU is signed">after MoU</span>' : "");
+
 // --- One field with its label ---
 export function fieldHtml(f: Field, v: string, key: string, frozen: boolean): string {
   const id = `gf-${key}-${f.id.replace(/[^a-z0-9]/gi, "_")}`;
-  const need = f.required ? ' <span class="gv-req">needed</span>' : "";
+  const need = `${f.required ? ' <span class="gv-req">needed</span>' : ""}${tierTag(f)}`;
   const wide = f.kind === "long" || f.label.length > 46 ? " wide" : "";
   if (frozen && v === "" && !f.required) return ""; // read only: an optional field left empty is not shown, so the page is not a wall of "not given"
   if (frozen) return `<div class="gv-field${wide}"><span class="gv-label">${esc(f.label)}</span><div class="gv-read">${v === "" ? '<span class="muted">not given</span>' : esc(shownValue(f, v))}</div></div>`;
@@ -44,9 +49,9 @@ function rowHtml(l: ListDef, r: Row, key: string, n: number): string {
 }
 export function listHtml(l: ListDef, rows: Row[], key: string, frozen: boolean): string {
   const head = `<div class="gv-list-title">${esc(l.title)}</div>${l.about ? `<p class="muted">${esc(l.about)}</p>` : ""}`;
-  if (frozen) return `<div class="gv-list">${head}${rows.length === 0 ? '<p class="muted">None.</p>' : `<div class="tablewrap"><table class="gridlines"><thead><tr>${l.columns.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${l.columns.map((c) => `<td>${esc(shownValue(c, r[c.id] ?? ""))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}</div>`;
+  if (frozen) return `<div class="gv-list">${head}${rows.length === 0 ? '<p class="muted">None.</p>' : `<div class="tablewrap"><table class="gridlines" data-form><thead><tr>${l.columns.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${l.columns.map((c) => `<td>${esc(shownValue(c, r[c.id] ?? ""))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}</div>`;
   const all = rows.length < l.max ? [...rows, {}] : rows;
-  return `<div class="gv-list">${head}<div class="tablewrap"><table class="gv-rows" data-gl="${esc(l.id)}" data-max="${l.max}"><thead><tr>${l.columns.map((c) => `<th>${esc(c.label)}${c.required ? ' <span class="gv-req">needed</span>' : ""}</th>`).join("")}<th><span class="sr-only">Remove</span></th></tr></thead><tbody>${all.map((r, n) => rowHtml(l, r, key, n)).join("")}</tbody></table></div>
+  return `<div class="gv-list">${head}<div class="tablewrap"><table class="gv-rows" data-form data-gl="${esc(l.id)}" data-max="${l.max}"><thead><tr>${l.columns.map((c) => `<th>${esc(c.label)}${c.required ? ' <span class="gv-req">needed</span>' : ""}${tierTag(c)}</th>`).join("")}<th><span class="sr-only">Remove</span></th></tr></thead><tbody>${all.map((r, n) => rowHtml(l, r, key, n)).join("")}</tbody></table></div>
     <button type="button" data-gov="row-add">${esc(l.addLabel)}</button></div>`;
 }
 
@@ -56,8 +61,9 @@ function heldHtml(s: Section, d: FormData, key: string, frozen: boolean): string
   if (held.length === 0) return null;
   const by = new Map(s.fields.map((f) => [f.id, f]));
   const cell = (f: Field | undefined, n: number): string => (!f ? "<td></td>" : frozen ? `<td>${esc(shownValue(f, d.values[f.id] ?? ""))}</td>` : `<td>${control(f, d.values[f.id] ?? "", `data-gf="${esc(f.id)}" aria-label="${esc(`${f.label}, ${held[n]?.label ?? ""}`)}"`, `gf-${key}-${f.id.replace(/[^a-z0-9]/gi, "_")}`)}</td>`);
-  const line = (h: Field, n: number): string => `<tr><th scope="row">${esc(h.label)}${h.required ? ' <span class="gv-req">needed</span>' : ""}</th>${cell(h, n)}${cell(by.get(`${h.id}.date`), n)}${cell(by.get(`${h.id}.until`), n)}</tr>`;
-  const group = (prefix: string, title: string, dateWord: string): string => { const mine = held.filter((h) => h.id.startsWith(prefix)); return mine.length === 0 ? "" : `<div class="tablewrap"><table class="gv-held gridlines"><thead><tr><th>${title}</th><th>Held</th><th>${dateWord}</th><th>Valid until</th></tr></thead><tbody>${mine.map((h) => line(h, held.indexOf(h))).join("")}</tbody></table></div>`; };
+  // A policy also says how far it has got (in development, drafted, implemented).
+  const line = (h: Field, n: number, status: boolean): string => `<tr><th scope="row">${esc(h.label)}${h.required && !frozen ? ' <span class="gv-req">needed</span>' : ""}</th>${cell(h, n)}${status ? cell(by.get(`${h.id}.status`), n) : ""}${cell(by.get(`${h.id}.date`), n)}${cell(by.get(`${h.id}.until`), n)}</tr>`;
+  const group = (prefix: string, title: string, dateWord: string): string => { const mine = held.filter((h) => h.id.startsWith(prefix)), status = mine.some((h) => by.has(`${h.id}.status`)); return mine.length === 0 ? "" : `<div class="tablewrap"><table class="gv-held gridlines" data-form><thead><tr><th>${title}</th><th>Held</th>${status ? "<th>Status</th>" : ""}<th>${dateWord}</th><th>Valid until</th></tr></thead><tbody>${mine.map((h) => line(h, held.indexOf(h), status)).join("")}</tbody></table></div>`; };
   return `${group("doc.", "Document", "Dated")}${group("pol.", "Policy", "Last reviewed")}`;
 }
 
