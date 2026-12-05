@@ -2,6 +2,8 @@
 
 A first map (05/12/26), for MWF's Programmes, Finance and management to correct. It is drawn from 41 working documents of 2026 (calls for proposal, proposals, due diligence, agreements, addenda, payment requests, fund release papers, screening reports) and from mainstream sector practice. No partner, person or bank detail is named here on purpose.
 
+**See also:** [FUNDER-FUNDEE-JOURNEY.md](FUNDER-FUNDEE-JOURNEY.md), the journey step by step from a funder's board to closure, with what OUTCOMES covers.
+
 **What it is for.** One set of steps, each with a gate, that is the same whichever side MWF is on. So nothing depends on memory, and every project leaves the same trail.
 
 ## 1. The three positions MWF takes
