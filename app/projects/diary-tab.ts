@@ -33,7 +33,7 @@ function entryHtml(e: DiaryEntry, today: string): string {
 }
 
 // --- The tab ---
-export function diaryTabHtml(g: Partial<GiftProject>, id: string, diary: Diary, today: string, error = ""): string {
+export function diaryTabHtml(g: Partial<GiftProject>, id: string, diary: Diary, today: string, error = "", attach = false): string {
   const list = entriesOf(diary, id), open = list.filter(isOpenBlock).length, s = projectStanding(g, today);
   const fact = (label: string, value: string): string => (value ? `<span><span class="muted">${label}</span> ${esc(value)}</span>` : "");
   return `<div class="pf-body dy">
@@ -44,8 +44,8 @@ export function diaryTabHtml(g: Partial<GiftProject>, id: string, diary: Diary, 
       <label class="pf-field dy-wide"><span>What happened</span><textarea id="dy-text" rows="2" dir="auto" placeholder="A few words, in any language"></textarea></label>
       <label class="pf-field"><span>Link (optional)</span><input id="dy-link" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false"></label>
       <label class="pf-field"><span>Blocked? Waiting for</span><input id="dy-wait" placeholder="For example Accounts" autocomplete="off"></label></div>
-      <div class="dy-actions"><span id="dy-error" class="pf-error" role="alert">${esc(error)}</span><button type="button" class="primary" data-dry="add">Add update</button></div>
-      <p class="muted">Keep people's personal details out of an update: say "house 41", not a name.</p></section>
+      <div class="dy-actions">${attach ? `<span class="pjf"><button type="button" data-pjf="attach" data-into="dy-link" data-said="dy-filed" data-date="dy-date" data-label="Update">Attach a file</button><span id="dy-filed" class="muted" role="status"></span></span>` : ""}<span id="dy-error" class="pf-error" role="alert">${esc(error)}</span><button type="button" class="primary" data-dry="add">Add update</button></div>
+      <p class="muted">Keep people's personal details out of an update: say "house 41", not a name.${attach ? " A file you attach is filed in this project's Evidence folder of your document store, and its link is put in the Link box. Attach a photo of a person only where they agreed to it." : ""}</p></section>
     ${list.length ? `<ol class="dy-list" aria-label="Updates, newest first">${list.map((e) => entryHtml(e, today)).join("")}</ol>` : '<div class="empty">No updates yet. Add the first one above: what happened, and when.</div>'}
   </div>`;
 }

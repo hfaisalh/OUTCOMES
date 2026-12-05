@@ -8,6 +8,8 @@
 import { describe, expect, it } from "vitest";
 import { applyDistributionAction, emptyDistributions, type Distributions } from "../../modules/40-distributions/distributions";
 import type { ReportInput } from "../../modules/41-project-reports/report";
+import { emptyDiary } from "../../modules/38-diary/diary";
+import { diaryTabHtml } from "./diary-tab";
 import { distributionsTabHtml } from "./distributions-tab";
 import { projectFormHtml } from "./project-form";
 import { reportsTabHtml, type ReportsTabData } from "./reports-tab";
@@ -54,6 +56,17 @@ describe("the Reports tab of a project", () => {
   });
   it("falls back to this month when the month is not one", () => {
     expect(reportsTabHtml(data({ month: "soon" }))).toContain("February 2027");
+  });
+});
+
+describe("attaching a file (DECISIONS 533)", () => {
+  it("is offered on a distribution and on an update only when the document store is on", () => {
+    expect(distributionsTabHtml("winter", saved(), "2027-02-20")).not.toContain("data-pjf");
+    const on = distributionsTabHtml("winter", saved(), "2027-02-20", "", true);
+    expect(on).toContain('data-pjf="attach" data-into="dst-link"');
+    expect(on).toContain("Evidence folder");
+    expect(diaryTabHtml({ name: "Winter appeal" }, "winter", emptyDiary(), "2027-02-20", "", true)).toContain('data-pjf="attach" data-into="dy-link"');
+    expect(diaryTabHtml({ name: "Winter appeal" }, "winter", emptyDiary(), "2027-02-20")).not.toContain("data-pjf");
   });
 });
 

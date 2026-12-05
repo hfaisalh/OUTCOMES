@@ -24,6 +24,7 @@ export function applyLiveReply(r: Awaited<ReturnType<typeof changeOutcomes>>, bo
       if (r.templates) { if (String(body["action"] ?? "").startsWith("tpl-")) applyTemplateReply(r.templates, body, r.templateNote ?? { id: "", message: "", warnings: [] }); else state.templates = r.templates; } // the report templates (DECISIONS 350)
       if (r.docStore) state.docStore = r.docStore; // the document store (DECISIONS 520)
       if (r.docStoreNote) noteStoreTest(r.docStoreNote);
+      if (r.projectFile) state.projectFile = r.projectFile; // evidence just filed (DECISIONS 533)
       if (r.completions) state.completions = r.completions; // the actual costs for completion reports (DECISIONS 532)
       if (r.distributions) state.distributions = r.distributions; // the distribution record (DECISIONS 532)
       if (r.sourceOrders) state.sourceOrders = r.sourceOrders; // Sources and Source orders (DECISIONS 531)

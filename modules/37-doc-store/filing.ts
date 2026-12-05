@@ -9,6 +9,7 @@
  *   Partners / <organisation> / Due diligence received | MoU | Funding agreements | Identity (restricted) | Superseded
  *   Funders  / <organisation> / the same
  *   Other organisations / <organisation> / the same
+ *   Projects / <project> / Evidence            (DECISIONS 533: what is attached to an update or a distribution)
  *
  * Rules:
  * - Rule: a file is named by what it is, its version and its date, never by what the person's computer called it: "Registration certificate v2 2026-03-01.pdf".
@@ -22,7 +23,8 @@ export type Section = "Documents" | "Policies" | "Due diligence received" | "MoU
 export const SUPERSEDED = "Superseded";
 export const OWN_FOLDER = "Our organisation";
 const OWNER_FOLDER: Record<Exclude<Owner, "own">, string> = { partner: "Partners", funder: "Funders", other: "Other organisations" };
-export const TOP_FOLDERS = [OWN_FOLDER, ...Object.values(OWNER_FOLDER)];
+export const PROJECTS_FOLDER = "Projects";
+export const TOP_FOLDERS = [OWN_FOLDER, ...Object.values(OWNER_FOLDER), PROJECTS_FOLDER];
 
 // A name that any file system takes: no slashes or reserved characters, no leading or trailing dots or spaces.
 export function safeName(raw: string, max = 120): string {
@@ -56,4 +58,16 @@ export function uploadRefusal(uploaded: string, bytes: number, most = MAX_BYTES)
   if (!(bytes > 0)) return "The file is empty.";
   if (bytes > most) return `The file is larger than ${Math.round(most / 1024 / 1024)} MB. Send a smaller scan.`;
   return "";
+}
+
+// --- A project's evidence (DECISIONS 533) ---
+/** The folder a project's evidence sits in, from the master folder down. */
+export const projectPath = (projectName: string): string[] => [PROJECTS_FOLDER, safeName(projectName, 80), "Evidence"];
+/**
+ * The name a piece of evidence is given: its day, what it belongs to ("Update", "Distribution Sample Town") and the time it was filed, so two files of one day never share a name.
+ * `at` is the moment it was filed, as an ISO time.
+ */
+export function evidenceName(label: string, date: string, at: string, uploaded: string): string {
+  const day = /^\d{4}-\d{2}-\d{2}/.test(date) ? date.slice(0, 10) : at.slice(0, 10), time = at.slice(11, 19).replace(/:/g, "");
+  return `${safeName(`${day} ${label} ${time}`)}${extensionOf(uploaded)}`;
 }

@@ -29,6 +29,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | outbox.ts | the server side of the communications outbox (obx-*): build the instructions that are due, download them as a file, mark some sent or failed, apply a... |
 | profile.ts | Saving the organisation's own profile (DECISIONS 452) |
 | progress.ts | Progress after allocation (prg-*) |
+| project-file.ts | files one piece of evidence (a photo, a bill, a scan) in a project's own folder of the document store, and gives back its link to put on an update or a... |
 | projects.ts | Projects (DECISIONS 65): the structure each project defines, and the beneficiaries in it |
 | proposals.ts | MWF's side of Proposals (prp-*, DECISIONS 414): funders and catalogues, proposals, amendments, payment terms, payments, price requests and close-out |
 | records.ts | Outcomes and the commitments allocated to them (the older outcomes list): add, active, remove, auto, move, allocate-in-*, legacy, approve-release and release |

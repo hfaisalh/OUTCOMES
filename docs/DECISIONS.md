@@ -2643,3 +2643,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Fixed in passing: the Diary tab (decision 530) was missing on a fresh load until something was changed, because the diary was not read with the first load. The diary, Source orders, distributions and actual costs are now read with it.
 - Not built yet: the reports for a funder or a single place across projects, and a report across all projects for a month. Distributions, Reports and the Diary are for a signed-in organisation, not the demo.
 - Code: `modules/02-project-rules/stage-sets.ts`, `modules/40-distributions/`, `modules/41-project-reports/`, `modules/00-platform/outcomes/distributions.ts` and `completions.ts`, `app/projects/distributions-tab.ts`, `reports-tab.ts`, `report-input.ts`, `app/windows/project-distribution-events.ts`, `project-report-events.ts`.
+
+533. (05/12/26) A project has its own Evidence folder in the document store (the last of the picks of decision 529, and the "photo on an update").
+- With the document store on, the Diary and Distributions tabs of a project have an **Attach a file** button. The file (a photo, a bill, a scan; the same kinds and the same 3 MB limit as decision 521) is filed at `Projects / <project> / Evidence` under the master folder, named by its day, what it belongs to and the time it was filed. Its link is put in the Link box, and is saved when the update or the distribution is added.
+- AMAL Platform keeps no copy. Who can open the link is decided by the store's own sharing. A file attached and then not used stays in the store.
+- The completion report lists these links as the project's evidence.
+- Privacy: a photo can show a person. The tab reminds the uploader to attach a photo of a person only where they agreed. Nothing can check this by machine. These links are for the organisation's own people: a partner is still given a document itself, never a link (decision 520).
+- Each file is written to the change log with the project and who, never the file or its link.
+- Not proven on a real drive yet (a pretend drive only): try one attachment on the real connection. Not built: partner and funder folders, the MoU and identity documents (DOC3 proper), and files over 3 MB (DOC2b).
+- Code: `modules/37-doc-store/filing.ts` (`projectPath`, `evidenceName`), `modules/00-platform/outcomes/project-file.ts`, `app/windows/project-file-events.ts`.

@@ -27,7 +27,7 @@ function rowHtml(e: DistributionEvent): string {
     <td><button type="button" class="dy-x" data-dst="remove" data-id="${esc(e.id)}" aria-label="Remove the distribution of ${esc(shortDate(e.date))} at ${esc(e.place)}" title="Remove this distribution">×</button></td></tr>`;
 }
 
-export function distributionsTabHtml(id: string, saved: Distributions, today: string, error = ""): string {
+export function distributionsTabHtml(id: string, saved: Distributions, today: string, error = "", attach = false): string {
   const list = eventsOf(saved, id), t = totalsOf(list);
   const tile = (value: string, label: string): string => `<div class="dst-tile"><b>${value}</b><span>${esc(label)}</span></div>`;
   const totals = list.length === 0 ? "" : `<div class="dst-tiles" aria-label="Totals so far">${tile(n(t.events), t.events === 1 ? "distribution" : "distributions")}${tile(n(t.places), t.places === 1 ? "place" : "places")}${t.people ? tile(n(t.people), "people reached") : ""}${t.households ? tile(n(t.households), "households reached") : ""}${t.byItem.slice(0, 6).map((c) => tile(n(c.number), c.what)).join("")}</div>`;
@@ -43,8 +43,8 @@ export function distributionsTabHtml(id: string, saved: Distributions, today: st
       <fieldset class="dst-counts"><legend>What was given</legend>${counts}</fieldset>
       <div class="dst-grid two"><label class="pf-field"><span>Link to the evidence (optional)</span><input id="dst-link" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false"></label>
       <label class="pf-field"><span>Note (optional)</span><input id="dst-note" autocomplete="off" maxlength="500" dir="auto"></label></div>
-      <div class="dy-actions"><span id="dst-error" class="pf-error" role="alert">${esc(error)}</span><button type="button" class="primary" data-dst="add">Record distribution</button></div>
-      <p class="muted">Counts only. Do not name anyone here: a person belongs in the Beneficiary register. ${list.length ? `So far: ${esc(reachedWords(t) || "nobody counted yet")}.` : ""}</p></section>
+      <div class="dy-actions">${attach ? `<span class="pjf"><button type="button" data-pjf="attach" data-into="dst-link" data-said="dst-filed" data-date="dst-date" data-place="dst-place" data-label="Distribution">Attach a file</button><span id="dst-filed" class="muted" role="status"></span></span>` : ""}<span id="dst-error" class="pf-error" role="alert">${esc(error)}</span><button type="button" class="primary" data-dst="add">Record distribution</button></div>
+      <p class="muted">Counts only. Do not name anyone here: a person belongs in the Beneficiary register. ${attach ? "A file you attach is filed in this project's Evidence folder, and its link is put in the Link box. " : ""}${list.length ? `So far: ${esc(reachedWords(t) || "nobody counted yet")}.` : ""}</p></section>
     ${list.length ? `<div class="twrap"><table class="ptable tight dst-table"><thead><tr><th>Date</th><th>Place</th><th>Lead</th><th class="num">Reached</th><th>Given</th><th>Evidence</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${list.map(rowHtml).join("")}</tbody></table></div>` : '<div class="empty">No distributions yet. Record the first one above: where, when, and what was given.</div>'}
   </div>`;
 }

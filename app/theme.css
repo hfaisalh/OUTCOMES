@@ -1710,3 +1710,6 @@ details.qa-group>summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap
 @media (max-width:760px){.rp-cost{grid-template-columns:1fr 1fr}.rp-cost .rp-wide{grid-column:1/-1}.rp-doc{padding:14px}.rp-acts{margin-left:0}}
 @media (pointer:coarse){.rp-bar button,.rp-bar input,.rp-cost input,.rp-cost button{min-height:44px}}
 @media print{html.rp-printing #shell,html.rp-printing .pf-box>header,html.rp-printing .pf-box>footer,html.rp-printing .pf-box>nav,html.rp-printing .rp-noprint,html.rp-printing .toast{display:none!important}html.rp-printing body{overflow:visible!important;background:#fff}html.rp-printing .pf-overlay{position:static;display:block;background:none;padding:0;overflow:visible}html.rp-printing .pf-box{display:block;max-width:none;max-height:none;box-shadow:none;min-height:0}html.rp-printing .pf-body{overflow:visible;padding:0}html.rp-printing .rp-doc{border:0;padding:0}html.rp-printing .rp-doc section{break-inside:avoid}}
+
+/* --- Attach a file to an update or a distribution (DECISIONS 533) --- */
+.pjf{margin-right:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;min-width:0}.pjf .muted{overflow-wrap:anywhere}

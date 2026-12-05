@@ -1,7 +1,7 @@
 /** doc-store.test.ts: the document store's settings, filing rules and the Google test (decision 520), with an invented key and a pretend Google. Doubles as an example. */
 import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { ALLOWED_ENDINGS, fileName, folderPath, safeName, TOP_FOLDERS, uploadRefusal } from "./filing";
+import { ALLOWED_ENDINGS, evidenceName, fileName, folderPath, projectPath, safeName, TOP_FOLDERS, uploadRefusal } from "./filing";
 import { accountOf, readKey, testGoogleDrive } from "./google-drive";
 import { fileInGoogleDrive } from "./google-drive-files";
 import { cleanDocStore, emptyDocStore, idFrom } from "./settings";
@@ -23,7 +23,7 @@ describe("the settings", () => {
 
 describe("filing", () => {
   it("puts each document in one known place under the master folder", () => {
-    expect(TOP_FOLDERS).toEqual(["Our organisation", "Partners", "Funders", "Other organisations"]);
+    expect(TOP_FOLDERS).toEqual(["Our organisation", "Partners", "Funders", "Other organisations", "Projects"]);
     expect(folderPath("own", "", "Policies")).toEqual(["Our organisation", "Policies"]);
     expect(folderPath("partner", "Sample Field Partner", "Due diligence received")).toEqual(["Partners", "Sample Field Partner", "Due diligence received"]);
     expect(folderPath("funder", "Sample / Funder: Ltd", "MoU", true)).toEqual(["Funders", "Sample Funder Ltd", "MoU", "Superseded"]);
@@ -126,5 +126,26 @@ describe("filing a document in the store (decision 521)", () => {
   });
   it("says in words when the key is missing, and never shows it", async () => {
     expect(await fileInGoogleDrive(S, undefined, pretendDrive().fetch, 1, doc)).toEqual({ error: "The document store's key is not on the host. Set it up under Data, Document store." });
+  });
+});
+
+describe("a project's evidence (DECISIONS 533)", () => {
+  it("is filed in the project's own Evidence folder, whatever the project is called", () => {
+    expect(projectPath("Winter appeal 2027")).toEqual(["Projects", "Winter appeal 2027", "Evidence"]);
+    expect(projectPath("Wells: north/east")).toEqual(["Projects", "Wells north east", "Evidence"]);
+  });
+  it("is named by its day, what it belongs to and the time it was filed, never by what the phone called it", () => {
+    expect(evidenceName("Distribution Sample Town", "2027-01-20", "2027-01-22T10:15:30.000Z", "IMG_0042.JPG")).toBe("2027-01-20 Distribution Sample Town 101530.jpg");
+    expect(evidenceName("Update", "", "2027-01-22T10:15:31.000Z", "scan.pdf")).toBe("2027-01-22 Update 101531.pdf");
+  });
+  it("goes into the drive under Projects, the project, Evidence, with the folders made once", async () => {
+    const drive = pretendDrive();
+    const photo = { path: projectPath("Winter appeal"), name: evidenceName("Update", "2027-01-20", "2027-01-22T10:15:30.000Z", "IMG_1.jpg"), mime: "image/jpeg", base64: "SGVsbG8=" };
+    const filed = await fileInGoogleDrive(S, KEY, drive.fetch, 1, photo);
+    expect(filed).toMatchObject({ value: { name: "2027-01-20 Update 101530.jpg" } });
+    expect([...drive.folders.keys()]).toEqual([`${S.driveId}/Projects`, "folder1/Winter appeal", "folder2/Evidence"]);
+    await fileInGoogleDrive(S, KEY, drive.fetch, 2, { ...photo, name: evidenceName("Update", "2027-01-20", "2027-01-22T10:15:40.000Z", "IMG_2.jpg") });
+    expect(drive.folders.size).toBe(3);
+    expect(drive.files).toHaveLength(2);
   });
 });

@@ -17,6 +17,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | partner-window-view.ts | the partner window (DECISIONS 69, 70): drawn from the current state outside the page that is redrawn, so nothing typed in the profile is lost when the page... |
 | project-diary-events.ts | the buttons of the Diary tab of the project window (DECISIONS 530): add an update, end a wait, remove an update |
 | project-distribution-events.ts | the buttons of the Distributions tab of the project window (DECISIONS 532): record an event, remove one |
+| project-file-events.ts | the Attach a file button of the Diary and Distributions tabs of the project window (DECISIONS 533): choose a file, file it in the project's own folder of... |
 | project-form-events.ts | the small behaviours of the project window's Benefits and Partners sections (DECISIONS 487): find a benefit by typing, count the ticked ones, and drag a... |
 | project-report-events.ts | the controls of the Reports tab of the project window (DECISIONS 532): choose the report and the month, copy it as text, print it, and save the actual cost... |
 | project-window.ts | the project form (DECISIONS 76): a pop-up like the partner window, outside the page that is redrawn |

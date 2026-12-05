@@ -19,6 +19,12 @@ The tiles at the top add up the project so far. "Food packs" and "food packs" co
 
 To correct an event, remove it (this needs the Delete level) and record it again.
 
+## Attaching a file
+
+Where the document store is switched on, the Diary and Distributions tabs have **Attach a file**. Choose a photo, a bill or a scan (up to 3 MB). It is filed in the project's own folder of your store, `Projects / <project> / Evidence`, under a name AMAL Platform gives it, and its link is put in the Link box. Then add the update or record the distribution as usual.
+
+Attach a photo of a person only where they agreed to it. Who can open the link is decided by the sharing of your store.
+
 ## The period report (PPR)
 
 **Projects**, open the project, **Reports** tab, **Period report**, and choose the month.
