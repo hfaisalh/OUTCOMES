@@ -12,10 +12,12 @@ Where things are in this folder. Each file's own header says what it does, who c
 | assignment.ts | Assignment (asg-*): the same pure rule the demo uses, stamped with the agreement in force |
 | automation.ts | The automatic work and feature switches: feature-set, auto-rule, auto-note, auto-sweep and auto-run |
 | beneficiaries.ts | The Beneficiary register and enrolments: ben-*, enr-*, erasing one beneficiary and giving a typed area a checked place |
+| completions.ts | keeps the actual cost of a project for its completion report (pcr-save, DECISIONS 532) |
 | confirmation.ts | Confirmation (cnf-*): a person answers for the partner |
 | context.ts | everything an outcomes action is given: the request, who is signed in, the saved configuration, the shared state (S) and the helpers every action uses... |
 | continuation.ts | a person's answer to "is this the same sponsorship?" (DECISIONS 383, 398): plan-continuation, and plan-continuation-many for Yes to a listed group |
 | diary.ts | the updates diary of a project (dry-*, DECISIONS 530): add a dated update, end a wait, remove an update |
+| distributions.ts | the distribution record of a project (dst-*, DECISIONS 532): record an event, remove one |
 | doc-store.ts | the server side of the document store's settings (DECISIONS 520) |
 | doc-upload.ts | takes one uploaded document or policy of the organisation's own profile and files it in the document store (DECISIONS 521) |
 | donor-match.ts | saves the possible same donors found on the upload screen, and a person's answers: donor-matches-save and donor-answer (DECISIONS 403) |

@@ -6,7 +6,7 @@
  * Data flow: the action name from the request in, the function that handles it out.
  *
  * Rules:
- * - Rule: an exact name is looked up first, then a prefix (asg-, agr-, prp-, alc-, prg-, cnf-, ben-, enr-, kf-, ot-, obx-, tpl-, gov-, dry-, so-). So ben-erase and ben-area win over ben-, and ot-starters over ot-.
+ * - Rule: an exact name is looked up first, then a prefix (asg-, agr-, prp-, alc-, prg-, cnf-, ben-, enr-, kf-, ot-, obx-, tpl-, gov-, dry-, so-, dst-). So ben-erase and ben-area win over ben-, and ot-starters over ot-.
  * - Rule: an action no one claims goes to the projects handler, which answers "not understood" if it does not know it.
  */
 
@@ -17,6 +17,8 @@ import { docStoreAction } from "./doc-store.js";
 import { docUpload } from "./doc-upload.js";
 import { diaryAction } from "./diary.js";
 import { sourceOrderAction } from "./source-orders.js";
+import { distributionAction } from "./distributions.js";
+import { completionAction } from "./completions.js";
 import { governanceAction } from "./governance.js";
 import { testingAction } from "./testing.js";
 import { allocationAction, allocationSteps, giftPriority } from "./allocation.js";
@@ -49,7 +51,7 @@ const EXACT = new Map<string, Action>([
   ["sample-scenario-remove", sampleScenarioRemove], ["sample-scenario-load", sampleScenarioLoad], ["sample-load", sampleSetup], ["sample-remove", sampleSetup],
   ["ben-erase", beneficiaryErase], ["ben-area", benArea], ["plan-continuation", continuationAction], ["plan-continuation-many", continuationManyAction], ["gift-benefit", giftBenefitAction], ["sf-remove", salesforceRemoveAction], ["donor-matches-save", donorMatchesSave], ["donor-answer", donorAnswerAction], ["alloc-steps", allocationSteps], ["gift-priority", giftPriority],
   ["feature-set", featureSet], ["auto-rule", autoRule], ["auto-note", autoNote], ["auto-sweep", autoSweep], ["auto-run", autoRun],
-  ["ot-starters", outcomeTypeStarters], ["profile-set", profileSet], ["gov-doc-upload", docUpload], ["store-save", docStoreAction], ["store-test", docStoreAction], ["qa-mark", testingAction], ["qa-unmark", testingAction],
+  ["ot-starters", outcomeTypeStarters], ["profile-set", profileSet], ["gov-doc-upload", docUpload], ["pcr-save", completionAction], ["store-save", docStoreAction], ["store-test", docStoreAction], ["qa-mark", testingAction], ["qa-unmark", testingAction],
   ["sup-accept", superAnswer], ["sup-refuse", superAnswer], // a super partner answers what was handed to it (DECISIONS 436)
   ["obx-email-save", emailSave], ["obx-email-test", emailTest], ["obx-send", outboxSend],
   ["add", addOutcome], ["active", activeAction], ["remove-many", removeMany], ["remove", removeOne], ["auto", autoAllocateAction], ["move", moveOne],
@@ -60,7 +62,7 @@ const EXACT = new Map<string, Action>([
 // --- Prefixes, in the order they are tried ---
 const PREFIXED: [string, Action][] = [
   ["asg-", assignmentAction], ["agr-", agreementAction], ["prp-", proposalAction], ["alc-", allocationAction], ["prg-", progressAction], ["cnf-", confirmationAction],
-  ["ben-", beneficiaryAction], ["enr-", enrolmentAction], ["kf-", kindFeatures], ["ot-", outcomeTypeAction], ["obx-", outboxAction], ["gov-", governanceAction], ["dry-", diaryAction], ["so-", sourceOrderAction], ["tpl-", templateAction],
+  ["ben-", beneficiaryAction], ["enr-", enrolmentAction], ["kf-", kindFeatures], ["ot-", outcomeTypeAction], ["obx-", outboxAction], ["gov-", governanceAction], ["dry-", diaryAction], ["so-", sourceOrderAction], ["dst-", distributionAction], ["tpl-", templateAction],
 ];
 
 // --- The lookup ---

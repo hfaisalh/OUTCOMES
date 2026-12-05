@@ -6,6 +6,9 @@
  * Who calls it: app/main.ts. Depends on: Module 6 (GiftProject) and esc from pages.ts.
  */
 
+import { reportsTabHtml, type ReportsTabData } from "./reports-tab";
+import { emptyDistributions, eventsOf, type Distributions } from "../../modules/40-distributions/distributions";
+import { distributionsTabHtml } from "./distributions-tab";
 import { switchHtml } from "../shared/switch";
 import type { GiftProject, Project } from "../../modules/06-projects/projects";
 import { clustersTabHtml } from "./clusters-tab";
@@ -27,6 +30,8 @@ export interface ProjectFormContext {
   items?: { id: string; name: string }[]; // the benefits (gift items) a project can offer
   diary?: Diary | null; // the updates diary, for the Diary tab (DECISIONS 530)
   today?: string;
+  distributions?: Distributions | null; // the distribution record, for the Distributions tab (DECISIONS 532)
+  reports?: ReportsTabData; // what the Reports tab draws from (DECISIONS 532). Absent: no Reports tab (the demo)
   paidBy?: string; // what pays for it: "Gifts", "Funder", "Source" or a mix, "" when it has no work yet (DECISIONS 531)
   people?: { beneficiaries: Beneficiary[]; enrolments: Enrolment[]; allocations?: Allocation[]; stock?: StockItem[]; stockItemIds?: string[]; receivers?: Record<string, string>; institute?: InstituteData }; // the register and the enrolments, for the Beneficiaries tab of a cluster (DECISIONS 167)
 }
@@ -34,8 +39,8 @@ export interface ProjectFormContext {
 // The sections of the Details tab (DECISIONS 369): the benefits and the partners are long lists, so each has its own section.
 const PROJECT_TABS = { basics: "Name and notes", benefits: "Benefits", partners: "Partners", rules: "Enrolment and outcomes" };
 
-export function projectFormHtml(g: Partial<GiftProject>, id: string, ctx: ProjectFormContext, error = "", tab: "details" | "clusters" | "diary" = "details"): string {
-  const diary = ctx.diary ?? emptyDiary(), today = ctx.today ?? new Date().toISOString().slice(0, 10), updates = id ? entriesOf(diary, id).length : 0;
+export function projectFormHtml(g: Partial<GiftProject>, id: string, ctx: ProjectFormContext, error = "", tab: "details" | "clusters" | "diary" | "distributions" | "reports" = "details"): string {
+  const diary = ctx.diary ?? emptyDiary(), today = ctx.today ?? new Date().toISOString().slice(0, 10), updates = id ? entriesOf(diary, id).length : 0, given = id && ctx.distributions ? eventsOf(ctx.distributions, id).length : 0;
   // Rule (DECISIONS 159): the CRM name is shown fixed once the project has one. An older project has its own name as its CRM name.
   const crmLocked = id ? (g.crmName === undefined ? (g.name ?? "") : g.crmName) : "";
   const partners = new Set(g.partnerIds ?? []);
@@ -44,9 +49,11 @@ export function projectFormHtml(g: Partial<GiftProject>, id: string, ctx: Projec
   const ordered = [...(g.partnerIds ?? []).map((id) => ctx.partners.find((p) => p.id === id)).filter((p): p is Project => p !== undefined), ...ctx.partners.filter((p) => !partners.has(p.id))];
   return `<div class="pf-overlay" role="dialog" aria-modal="true" aria-label="Project"><div class="pf-box">
     <header role="none" class="gw-head"><div><h2>${id ? esc(g.name ?? "Project") : "New project"}</h2>${id && (crmLocked || ctx.paidBy) ? `<div class="gw-sub muted">${[crmLocked ? `CRM project ${esc(crmLocked)}` : "", ctx.paidBy ? `Paid by: ${esc(ctx.paidBy)}` : ""].filter((x) => x !== "").join(" · ")}</div>` : ""}</div><button data-pj="cancel" aria-label="Close">Close</button></header>
-    ${id ? `<nav class="pf-tabs" role="tablist"><button type="button" role="tab" class="${tab === "details" ? "on" : ""}" data-pj="tab" data-tab="details">Details</button><button type="button" role="tab" class="${tab === "clusters" ? "on" : ""}" data-pj="tab" data-tab="clusters">Clusters${(g.clusters ?? []).length ? ` <span class="muted">(${(g.clusters ?? []).length})</span>` : ""}</button>${ctx.diary ? `<button type="button" role="tab" class="${tab === "diary" ? "on" : ""}" data-pj="tab" data-tab="diary">Diary${updates ? ` <span class="muted">(${updates})</span>` : ""}</button>` : ""}</nav>` : ""}
+    ${id ? `<nav class="pf-tabs" role="tablist"><button type="button" role="tab" class="${tab === "details" ? "on" : ""}" data-pj="tab" data-tab="details">Details</button><button type="button" role="tab" class="${tab === "clusters" ? "on" : ""}" data-pj="tab" data-tab="clusters">Clusters${(g.clusters ?? []).length ? ` <span class="muted">(${(g.clusters ?? []).length})</span>` : ""}</button>${ctx.diary ? `<button type="button" role="tab" class="${tab === "diary" ? "on" : ""}" data-pj="tab" data-tab="diary">Diary${updates ? ` <span class="muted">(${updates})</span>` : ""}</button>` : ""}${ctx.distributions ? `<button type="button" role="tab" class="${tab === "distributions" ? "on" : ""}" data-pj="tab" data-tab="distributions">Distributions${given ? ` <span class="muted">(${given})</span>` : ""}</button>` : ""}${ctx.reports ? `<button type="button" role="tab" class="${tab === "reports" ? "on" : ""}" data-pj="tab" data-tab="reports">Reports</button>` : ""}</nav>` : ""}
+    ${id && tab === "reports" && ctx.reports ? reportsTabHtml({ ...ctx.reports, error }) : ""}
+    ${id && tab === "distributions" ? distributionsTabHtml(id, ctx.distributions ?? emptyDistributions(), today, error) : ""}
     ${id && tab === "diary" ? diaryTabHtml(g, id, diary, today, error) : ""}
-    ${id && tab === "diary" ? "" : id && tab === "clusters" ? clustersTabHtml(clusterStateOf(g.levels, g.clusters), error, ctx.people ? { projectId: id, items: (g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? [], beneficiaries: ctx.people.beneficiaries, enrolments: ctx.people.enrolments, ...(ctx.people.allocations ? { allocations: ctx.people.allocations } : {}), itemNames: Object.fromEntries((ctx.items ?? []).map((i) => [i.id, i.name])), ...(ctx.people.receivers ? { receivers: ctx.people.receivers } : {}), ...(ctx.people.institute ? { institute: ctx.people.institute } : {}), enrolItemIds: (ctx.items ?? []).filter((i) => !(ctx.people?.stockItemIds ?? []).includes(i.id)).map((i) => i.id), stock: (ctx.people.stock ?? []).filter((s) => s.giftProjectId === id), stockItems: ((g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? []).filter((i) => (ctx.people?.stockItemIds ?? []).includes(i.id)), partners: (g.partnerIds ?? []).map((pid) => ({ id: pid, name: ctx.partners.find((p) => p.id === pid)?.name ?? pid })) } : undefined) : `<div class="pf-body">${subTabs("pjsub", id || "new", `
+    ${id && (tab === "diary" || tab === "distributions" || tab === "reports") ? "" : id && tab === "clusters" ? clustersTabHtml(clusterStateOf(g.levels, g.clusters), error, ctx.people ? { projectId: id, items: (g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? [], beneficiaries: ctx.people.beneficiaries, enrolments: ctx.people.enrolments, ...(ctx.people.allocations ? { allocations: ctx.people.allocations } : {}), itemNames: Object.fromEntries((ctx.items ?? []).map((i) => [i.id, i.name])), ...(ctx.people.receivers ? { receivers: ctx.people.receivers } : {}), ...(ctx.people.institute ? { institute: ctx.people.institute } : {}), enrolItemIds: (ctx.items ?? []).filter((i) => !(ctx.people?.stockItemIds ?? []).includes(i.id)).map((i) => i.id), stock: (ctx.people.stock ?? []).filter((s) => s.giftProjectId === id), stockItems: ((g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? []).filter((i) => (ctx.people?.stockItemIds ?? []).includes(i.id)), partners: (g.partnerIds ?? []).map((pid) => ({ id: pid, name: ctx.partners.find((p) => p.id === pid)?.name ?? pid })) } : undefined) : `<div class="pf-body">${subTabs("pjsub", id || "new", `
       <!--sub:basics-->
       <section><div class="pf-grid"><label class="pf-field"><span>Display Name</span><input id="pr-name" value="${esc(g.name ?? "")}" placeholder="For example Aghosh" required /></label>
         ${crmLocked ? `<label class="pf-field"><span>Original Name (fixed)</span><input id="pr-crm-locked" value="${esc(crmLocked)}" readonly aria-readonly="true" title="The CRM's own project name. It cannot be changed, so this project stays tied to it." /></label>`

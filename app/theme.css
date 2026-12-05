@@ -1690,3 +1690,23 @@ details.qa-group>summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap
 .so-box tfoot th{text-align:left;border-top:1px solid var(--line)}.so-box tfoot th.num{text-align:right}
 @media (pointer:coarse){.so-inline input,.so-inline button,.so-acts button,.so-foot button{min-height:44px}}
 .so-box td.num,.so-box th.num{text-align:right}.so-box section > .prp-row{margin-top:12px}
+
+/* --- Distributions tab of a project (DECISIONS 532) --- */
+.dst-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.dst-tile{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:grid;gap:2px;min-width:0}.dst-tile b{font-size:18px}.dst-tile span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dst-grid{display:grid;grid-template-columns:150px minmax(0,2fr) minmax(0,1.4fr) 110px 130px;gap:10px;align-items:end}.dst-grid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:10px}
+.dst-counts{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.dst-counts legend{font-size:12px;color:var(--muted);padding:0 4px}
+.dst-count{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:6px}.dst-count input{min-width:0;width:100%}
+.dst-table .dst-place{max-width:180px}.dst-table .dst-lead{max-width:140px}.dst-table .dst-given{max-width:300px}
+@media (max-width:760px){.dst-grid{grid-template-columns:1fr 1fr}.dst-grid.two{grid-template-columns:1fr}}
+@media (pointer:coarse){.dst input,.dst select,.dst button.primary{min-height:44px}}
+
+/* --- Reports tab of a project (DECISIONS 532): the period report and the completion report --- */
+.rp-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.rp-month{display:flex;align-items:center;gap:8px;font-size:13px}.rp-acts{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rp-cost{display:grid;grid-template-columns:200px 110px minmax(0,1fr) auto;gap:10px;align-items:end}
+.rp-doc{border:1px solid var(--line);border-radius:12px;padding:22px 26px;background:var(--card,#fff);display:grid;gap:16px;min-width:0}.rp-doc h2{margin:0;font-size:19px}.rp-doc>p{margin:-10px 0 0}.rp-doc h3{margin:0 0 8px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.rp-doc section{min-width:0}.rp-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 18px;margin:0 0 8px}.rp-facts dt{font-size:12px;color:var(--muted)}.rp-facts dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+.rp-table{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:13.5px}.rp-table th,.rp-table td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}.rp-table th{font-size:12px;color:var(--muted);font-weight:600}.rp-table .num{text-align:right}
+.rp-lines{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}.rp-lines li{overflow-wrap:anywhere}
+@media (max-width:760px){.rp-cost{grid-template-columns:1fr 1fr}.rp-cost .rp-wide{grid-column:1/-1}.rp-doc{padding:14px}.rp-acts{margin-left:0}}
+@media (pointer:coarse){.rp-bar button,.rp-bar input,.rp-cost input,.rp-cost button{min-height:44px}}
+@media print{html.rp-printing #shell,html.rp-printing .pf-box>header,html.rp-printing .pf-box>footer,html.rp-printing .pf-box>nav,html.rp-printing .rp-noprint,html.rp-printing .toast{display:none!important}html.rp-printing body{overflow:visible!important;background:#fff}html.rp-printing .pf-overlay{position:static;display:block;background:none;padding:0;overflow:visible}html.rp-printing .pf-box{display:block;max-width:none;max-height:none;box-shadow:none;min-height:0}html.rp-printing .pf-body{overflow:visible;padding:0}html.rp-printing .rp-doc{border:0;padding:0}html.rp-printing .rp-doc section{break-inside:avoid}}

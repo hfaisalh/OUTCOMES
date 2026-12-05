@@ -130,7 +130,7 @@ export const state = {
   registerFilter: { ...NO_REGISTER_FILTER } as BeneficiaryFilter, // the filters on the Beneficiaries page
   benWin: { open: false, id: "", kind: "person" as BeneficiaryKind }, // the beneficiary window
   cnfWin: { id: "" }, // the batch open in the Confirmation window (DECISIONS 243)
-  projectWin: { open: false, id: "" } as { open: boolean; id: string; tab?: "details" | "clusters" | "diary" }, // the project form and the tab it shows
+  projectWin: { open: false, id: "" } as { open: boolean; id: string; tab?: "details" | "clusters" | "diary" | "distributions" | "reports" }, // the project form and the tab it shows
   giftWin: { key: "", log: false }, // the gift details window (DECISIONS 78): the key of the gift it shows, "" when closed
   partnerWin: { open: false, id: "", tab: "profile" as PartnerTab, draft: null as Record<string, unknown> | null }, // the partner window (DECISIONS 70)
   workflowSel: { id: "", stage: 1, parts: 1, allocated: false, pick: "", hide: [] as string[] } as NonNullable<View["workflowSel"]>, // the workflow and stage the Workflows page shows, and its sample gift (DECISIONS 130)
@@ -145,6 +145,8 @@ export const state = {
   home: { door: "", step: "" } as { door: string; step: string }, // the door and the setup step open on the Home page (DECISIONS 328)
   qaMarks: {} as import("../modules/35-testing/checks").Marks,
   docStore: null as { settings: import("../modules/37-doc-store/settings").DocStoreSettings; host: import("../modules/37-doc-store/settings").DocStoreHost } | null, // the document store (DECISIONS 520)
+  completions: {} as import("../modules/41-project-reports/completion-report").Completions, // the actual cost of each project, for its completion report (DECISIONS 532)
+  distributions: null as import("../modules/40-distributions/distributions").Distributions | null, // the distribution record of the projects (DECISIONS 532); null in the demo
   sourceOrders: null as import("../modules/39-source-orders/types").SourceOrders | null, // Sources and Source orders (DECISIONS 531); null in the demo
   diary: null as import("../modules/38-diary/diary").Diary | null, // the updates diary of the projects (DECISIONS 530)
   governance: null as import("../modules/36-governance/types").Governance | null, // Governance (DECISIONS 515): null until the server sends it

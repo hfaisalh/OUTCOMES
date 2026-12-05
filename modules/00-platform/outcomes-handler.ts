@@ -8,6 +8,8 @@
 
 import { diaryView } from "./outcomes/diary.js";
 import { sourceOrdersView } from "./outcomes/source-orders.js";
+import { distributionsView } from "./outcomes/distributions.js";
+import { completionsView } from "./outcomes/completions.js";
 import { docStoreView } from "./outcomes/doc-store.js";
 import { emailHostOf } from "./mailer.js";
 import { featureOn } from "../20-platform/features.js";
@@ -70,7 +72,7 @@ export async function handleOutcomes(req: HttpRequest, d: Deps): Promise<HttpRes
   const S = newState(config, migrated, new Date(d.nowMs()).toISOString());
   const whole = replier(S, config, behind, todayStr, featureOn(config.features, "outbox") && canArea(a.claims.perms, "communications", "view"), emailHostOf(d, config)); // Rule (DECISIONS 453): the outbox is sent only to a person who may view Donor communications. It holds report links (DECISIONS 352)
   // Rule (DECISIONS 433): a person with no view of Beneficiaries or of Proposals is not sent those records, in the answer to a read or to a change. Its Dashboard then counts none of them.
-  const reply: typeof whole = (over) => { const r = whole({ docStore: docStoreView(d, config), diary: diaryView(config), sourceOrders: sourceOrdersView(config), ...over }); /* the document store's settings and whether its key is on the host (DECISIONS 520) */ return dashboardOnly ? r : { ...r, body: withoutCosts(withoutHiddenAreas(r.body as Record<string, unknown>, a.claims.perms), a.claims.perms) }; }; // Rule (DECISIONS 457): partner costs and rates are not sent to a person who may not see them // a dashboard-only account is sent its own trimmed records below
+  const reply: typeof whole = (over) => { const r = whole({ docStore: docStoreView(d, config), diary: diaryView(config), sourceOrders: sourceOrdersView(config), distributions: distributionsView(config), completions: completionsView(config, a.claims.perms), ...over }); /* the document store's settings and whether its key is on the host (DECISIONS 520) */ return dashboardOnly ? r : { ...r, body: withoutCosts(withoutHiddenAreas(r.body as Record<string, unknown>, a.claims.perms), a.claims.perms) }; }; // Rule (DECISIONS 457): partner costs and rates are not sent to a person who may not see them // a dashboard-only account is sent its own trimmed records below
 
   if (write) {
     const c = writeContext({ req, d, org, a, config, S, behind, todayStr, reply });

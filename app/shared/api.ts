@@ -222,6 +222,10 @@ export interface OutcomesReply {
   diaryNote?: { message: string };
   sourceOrders?: import("../../modules/39-source-orders/types").SourceOrders; // Sources and Source orders (DECISIONS 531)
   sourceOrderId?: string;
+  distributions?: import("../../modules/40-distributions/distributions").Distributions; // the distribution record of the projects (DECISIONS 532)
+  distributionNote?: { message: string };
+  completions?: import("../../modules/41-project-reports/completion-report").Completions; // the actual cost of each project, for its completion report (DECISIONS 532)
+  completionNote?: { message: string };
   reps?: import("../../modules/34-reps/reps").Rep[]; // the rep register (DECISIONS 504)
   orgProfile?: import("../../modules/32-org-profile/profile").OrgProfile; // the organisation's own details (DECISIONS 452)
   orgName?: string; // its name, after a change on the Profile card

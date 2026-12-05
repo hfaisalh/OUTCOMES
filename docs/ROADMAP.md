@@ -138,10 +138,10 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | PK3 | Project header: start, planned end, place, lead; the result in their words, with Running late while open | Small | Built 05/12/26 (DECISIONS 530) |
 | PK4 | "Waiting for" list: every open blocker, by who is waited for and for how long | Small | Built 05/12/26 (DECISIONS 530), as a card on the Projects page |
 | PK5 | Codes given by AMAL to a house or a pump | None | Already built (DECISIONS 105): every outcome gets an ID from its kind's prefix and a number that is never used twice. Needs only the prefixes set for the Pakistan organisation (Rules, Benefits, ID prefix), for example a pump prefix and a house prefix |
-| PK6 | Ready workflows in their stages (house, pump, livelihood, one-day distribution) | Small each | Agreed, not built |
-| PK7 | Distribution record: one event, a place, a date, a lead, and how many people or packs (un-parked) | Medium | Agreed, not built |
-| PK8 | Period report (PPR) for a programme, a funder or a place | Medium to large | Agreed, not built |
-| PK9 | Completion report (PCR) with approved against the partner's own cost figure | Medium | Agreed, not built. After PK8 |
+| PK6 | Ready workflows in their stages (house, pump, livelihood, one-day distribution) | Small each | Built 05/12/26 (DECISIONS 532): four ready-made sets on the Workflows page. The team confirms the stages |
+| PK7 | Distribution record: one event, a place, a date, a lead, and how many people or packs (un-parked) | Medium | Built 05/12/26 (DECISIONS 532): the Distributions tab of a project |
+| PK8 | Period report (PPR) for a programme, a funder or a place | Medium to large | Built 05/12/26 for a project and a month (DECISIONS 532): the Reports tab. Later: across projects, for one funder or one place |
+| PK9 | Completion report (PCR) with approved against the partner's own cost figure | Medium | Built 05/12/26 (DECISIONS 532): the Reports tab, with the actual cost given by a person |
 | PK10 | Source order: work paid from the organisation's own money (a Source), with items from its own list, one approver, one a month for a standing programme, seen only by the organisation that raised it | Medium | Built 05/12/26 (DECISIONS 531): Sources and Source orders are two tabs of Proposals; approval makes the work orders; Projects shows Paid by. Not in the demo (a signed-in organisation only). Later: an item added on screen (today the items list comes from the Catalogue items file) |
 | PK11 | Later picks from the sheets behind: an evidence checklist on a project or event; GPS and survey answers on a pump or a house; the diary on a batch and an outcome | Small each | Not agreed yet |
 | UI10 | Lists lead to the work: a gift's Stage, and a line of a list opened from the Dashboard, go to its batch, Allocate or its Progress window | Medium | Built 04/12/26 (DECISIONS 512). Later: Allocate opened on the one gift |
