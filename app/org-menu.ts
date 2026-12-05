@@ -12,14 +12,19 @@ import { MENU_ICONS } from "./shared/menu-icons";
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// `platform`: the person is a platform administrator, so the way to the console is offered. `labels`: each organisation's name, for a person who
-// belongs to several (DECISIONS 473); a platform administrator sees the short codes, since two organisations can carry one name.
-export function orgMenu(orgs: string[] | undefined, current: string, platform = true, labels: Record<string, string> = {}, marks: Record<string, string> = {}): string {
+// `platform`: the person is a platform administrator, so the way to the console is offered. `labels`: each organisation's name. `marks`: its round picture. `kinds`: its kind ("test" is a sandbox).
+// Rule (DECISIONS 537): an organisation is listed by the name people know it by. A platform administrator also sees its short code, small, because two organisations can carry one name.
+// An organisation with no name yet is listed by its code.
+export function orgMenu(orgs: string[] | undefined, current: string, platform = true, labels: Record<string, string> = {}, marks: Record<string, string> = {}, kinds: Record<string, string> = {}): string {
   if (!orgs || orgs.length === 0) return "";
   const here = current === "_platform";
   // Layout: Platform settings first (the way to the console), then one clearly headed list of organisations with a tick on the one you are in.
   const console_ = `<button class="item pm-console${here ? " on" : ""}" data-action="switch-org" data-org="_platform"${here ? ' aria-current="true"' : ""}>${MENU_ICONS.platform}Platform settings${here ? " (you are here)" : ""}</button>`;
-  const list = orgs.map((o) => `<button class="item pm-org${o === current ? " on" : ""}" data-action="switch-org" data-org="${esc(o)}"${o === current ? ' aria-current="true"' : ""}>${avatar(labels[o] ?? o, marks[o])}<span class="pm-name">${esc(labels[o] ?? o)}${o === current ? '<span class="sr-only"> (you are here)</span>' : ""}</span>${/sandbox|test/i.test(o) ? '<span class="pm-tag">sandbox</span>' : ""}<span class="pm-tick" aria-hidden="true">${o === current ? "\u2713" : ""}</span></button>`).join("");
+  const sandbox = (o: string): boolean => (kinds[o] !== undefined ? kinds[o] === "test" : /sandbox|test/i.test(o));
+  const list = orgs.map((o) => {
+    const name = labels[o] ?? o, code = platform && name !== o ? `<span class="pm-code">${esc(o)}</span>` : "";
+    return `<button class="item pm-org${o === current ? " on" : ""}" data-action="switch-org" data-org="${esc(o)}"${o === current ? ' aria-current="true"' : ""} title="${esc(name === o ? o : `${name} (${o})`)}">${avatar(name, marks[o])}<span class="pm-name">${esc(name)}${code}${o === current ? '<span class="sr-only"> (you are here)</span>' : ""}</span>${sandbox(o) ? '<span class="pm-tag">sandbox</span>' : ""}<span class="pm-tick" aria-hidden="true">${o === current ? "\u2713" : ""}</span></button>`;
+  }).join("");
   return `${platform ? console_ : ""}<div class="popsec" role="presentation">${platform ? "Organisations" : "Your organisations"}</div>${list}`;
 }
 

@@ -41,3 +41,21 @@ describe("a person who belongs to several organisations (decision 473)", () => {
     expect(signInLabel({ email: "a@b.org", org: "alpha", orgs: ["alpha", "beta"], orgLabels: { alpha: "Alpha Trust" } })).toBe("Alpha Trust · 1 of your 2 organisations, switch in your account menu");
   });
 });
+
+describe("the organisations are listed by name (decision 537)", () => {
+  it("shows the name people know, with the short code small beside it for a platform administrator", () => {
+    const html = orgMenu(["mwf", "mwf2"], "mwf", true, { mwf: "Minhaj Welfare Foundation", mwf2: "Minhaj Welfare Foundation" }, {}, { mwf2: "test" });
+    expect(html).toContain('Minhaj Welfare Foundation<span class="pm-code">mwf</span>');
+    expect(html).toContain('<span class="pm-code">mwf2</span>'); // two with one name are told apart by the code
+    expect(html).toMatch(/av-t\d" aria-hidden="true">MF</); // the initials come from the name
+    expect(html.match(/pm-tag/g)?.length).toBe(1); // a sandbox is known by its kind, not by its code
+  });
+  it("lists an organisation with no name yet by its code, once", () => {
+    const html = orgMenu(["newone"], "newone", true, {});
+    expect(html).toContain(">newone<");
+    expect(html).not.toContain("pm-code");
+  });
+  it("shows no code to a person who is not a platform administrator", () => {
+    expect(orgMenu(["alpha", "beta"], "alpha", false, { alpha: "Alpha Trust", beta: "Beta Trust" })).not.toContain("pm-code");
+  });
+});

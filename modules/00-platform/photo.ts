@@ -52,3 +52,10 @@ export async function marksOf(d: Deps, orgs: string[]): Promise<Record<string, s
   for (const org of orgs) { const mark = (await d.store.getConfig(org))?.orgProfile?.mark; if (mark) out[org] = mark; }
   return out;
 }
+
+// The name and kind of each organisation, by its code, so the account menu can say a name people know and mark a sandbox (DECISIONS 537).
+export async function namesOf(d: Deps, orgs: string[]): Promise<{ orgLabels: Record<string, string>; orgKinds: Record<string, string> }> {
+  const orgLabels: Record<string, string> = {}, orgKinds: Record<string, string> = {};
+  for (const org of orgs) { const c = await d.store.getConfig(org); if (c?.orgName) orgLabels[org] = c.orgName; if (c?.orgKind) orgKinds[org] = c.orgKind; }
+  return { orgLabels, orgKinds };
+}

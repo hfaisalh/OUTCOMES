@@ -46,6 +46,7 @@ export interface Me {
   platform?: boolean; // true for a platform administrator (DECISIONS 333)
   orgs?: string[]; // the organisations a platform administrator may switch to, or the ones a person belongs to (DECISIONS 473)
   orgLabels?: Record<string, string>; // the names of a person's own organisations
+  orgKinds?: Record<string, string>; // the kind of each organisation in the account menu ("test" is a sandbox), DECISIONS 537
   orgMarks?: Record<string, string>; // the mark of each organisation in the account menu that has one (DECISIONS 535)
   photo?: string; // the person's own profile photo
   orgKind?: "production" | "stage" | "test"; // Live, Stage or Sandbox (DECISIONS 469). Earlier note: a test organisation is marked (DECISIONS 336)

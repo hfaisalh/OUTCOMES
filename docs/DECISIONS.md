@@ -2674,3 +2674,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - It was in both the gear menu and the account menu. The gear menu is this organisation's own settings (workflows, rules, users, its profile). Platform settings is not a setting of the organisation: it is another place, above all organisations, and going there changes where you are. So it sits with the list of organisations in the account menu, as the first line, and is taken out of the gear menu. This is how account menus of other platforms place their admin console.
 - Fixed with it: the two top-bar menus were slightly see-through (the page behind showed through their words), because a rule that softens labels in the top bar also caught the menus. A menu is now solid.
 - Code: `app/draw/shell-html.ts`, `app/org-menu.ts`, `app/theme.css`.
+
+537. (05/12/26) The account menu lists organisations by name, not by short code.
+- A platform administrator saw only the short codes (mwf2, scp), which mean nothing to most people. Each organisation is now listed by the name people know it by. Under it, small, a platform administrator also sees the short code, because two organisations can carry one name (decision 401) and the code is what tells them apart. Other people see names only.
+- The round picture's initials come from the name. An organisation with no name yet is listed by its code.
+- The sandbox tag follows the organisation's kind, not a word in its code.
+- Code: `app/org-menu.ts`, `modules/00-platform/photo.ts` (`namesOf`), `modules/00-platform/handlers.ts`.
+- The platform console's own account menu follows the same rules: names, round pictures, the person's photo, Profile photo and an icon on Sign out.

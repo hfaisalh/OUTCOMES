@@ -18,7 +18,7 @@
  * - Rule: a platform administrator is apart from this: their account is in the platform's own place and is never copied into an organisation.
  */
 
-import { marksOf } from "./photo.js";
+import { marksOf, namesOf } from "./photo.js";
 import { sessionCookie, signToken, type Claims } from "./launch-token.js";
 import { checkPassword, isActive, normEmail, PLATFORM_ORG, sessionPartsFor, type Login } from "./logins.js";
 import { json, nowSeconds, sessionOf, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
@@ -80,5 +80,5 @@ export const withMyOrgs = (me: (req: HttpRequest, d: Deps) => Promise<HttpRespon
   if (res.status !== 200 || !c || c.platform === true || !c.orgs || c.orgs.length < 2 || typeof res.body !== "object" || res.body === null) return res;
   const orgLabels: Record<string, string> = {};
   for (const org of c.orgs) orgLabels[org] = (await d.store.getConfig(org))?.orgName ?? org;
-  return { ...res, body: { ...res.body, orgs: c.orgs, orgLabels, orgMarks: await marksOf(d, c.orgs) } }; // each organisation's mark, for the account menu (DECISIONS 535)
+  return { ...res, body: { ...res.body, orgs: c.orgs, orgLabels, orgMarks: await marksOf(d, c.orgs), orgKinds: (await namesOf(d, c.orgs)).orgKinds } }; // each organisation's mark, for the account menu (DECISIONS 535)
 };
