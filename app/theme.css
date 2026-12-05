@@ -1734,3 +1734,19 @@ details.qa-group>summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap
 .ph-body{display:grid;gap:14px}.ph-now{display:flex;align-items:center;gap:14px}.ph-acts{display:flex;flex-wrap:wrap;gap:8px}.ph-error{margin:0}
 @media (pointer:coarse){.ph-acts .btn-like,.ph-acts button{min-height:44px}}
 .pop .pm-org .pm-name{display:flex;flex-direction:column;line-height:1.25}.pop .pm-code{font-size:11.5px;font-weight:400;color:var(--muted)}.pop{max-width:min(360px,92vw)}
+/* --- Quick find (DECISIONS 539): one box that goes to any page. Opens near the top so the list can grow down without the box moving. --- */
+dialog.qf{border:0;padding:0;border-radius:14px;width:min(560px,calc(100vw - 24px));margin:12vh auto auto;max-height:76vh;background:var(--card,#fff);color:inherit;box-shadow:0 24px 60px rgba(16,24,40,.28);overflow:hidden}
+dialog.qf[open]{display:flex;flex-direction:column}dialog.qf::backdrop{background:rgba(16,24,40,.45)}
+.qf-top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.qf-glass{display:inline-flex;color:var(--muted)}
+.qf-top input{flex:1 1 auto;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:inherit;height:32px;padding:0}
+.qf-close{font:inherit;font-size:11.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:transparent;border-radius:6px;padding:3px 7px;cursor:pointer;min-height:24px}.qf-close:hover{background:rgba(var(--primary-rgb),.08)}
+.qf-list{overflow:auto;padding:6px;display:grid;gap:2px}
+.qf-line{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.qf-line .ico{display:inline-flex;width:18px;height:18px;color:var(--muted);flex:none}.qf-line .ico svg{width:18px;height:18px}
+.qf-line .qf-name{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qf-line .qf-where{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.qf-line:hover{background:rgba(var(--primary-rgb),.06)}button.qf-line.on{background:rgba(var(--primary-rgb),.12);color:var(--text);border:0} /* the highlighted line keeps dark words: button.on elsewhere means a filled blue button */.qf-line.on .ico{color:var(--accent)}
+.qf-none{margin:0;padding:18px 14px;color:var(--muted);font-size:14px}
+.qf-foot{display:flex;gap:16px;margin:0;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.qf-foot kbd{font:inherit;font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-right:3px}
+@media (pointer:coarse){.qf-foot{display:none}.qf-line{min-height:44px}}
+@media (max-width:600px){dialog.qf{margin-top:8px;max-height:calc(100dvh - 16px)}}
+@media (prefers-reduced-motion:no-preference){dialog.qf[open]{animation:sup-pop-in .16s var(--ease-out)}}

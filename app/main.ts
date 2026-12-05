@@ -45,6 +45,7 @@ import { installDistributionEvents } from "./windows/project-distribution-events
 import { installReportEvents } from "./windows/project-report-events";
 import { installProjectFileEvents } from "./windows/project-file-events";
 import { installPhotoEvents } from "./account/photo-events";
+import { installQuickFind } from "./quick-find/quick-find-events";
 import { installHistoryWindow } from "./windows/history-window";
 import { installPageClicks } from "./events/page-clicks";
 import { installFilterEvents } from "./events/filter-events";
@@ -120,6 +121,7 @@ installDistributionEvents();
 installReportEvents();
 installProjectFileEvents();
 installPhotoEvents();
+installQuickFind();
 installAssignEvents();
 installHistoryWindow();
 installAllocateEvents();

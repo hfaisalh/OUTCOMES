@@ -2690,3 +2690,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - On a Governance form, needed means needed before it can be sent or issued: a draft still saves with gaps, and the Ready to send check still lists what is missing.
 - A test reads every screen file and fails if a required control has no star, or if a screen draws a mark of its own.
 - Code: `app/shared/required-mark.ts` (`REQ`, `reqMark`), `.req` in `app/theme.css`, `modules/21-standards/required-mark.test.ts`.
+
+539. (06/12/26) Quick find: one box that goes to any page (built overnight on Faisal's word to bring the product up to what people expect of mainstream software).
+- Ctrl and K (Command and K on a Mac), or the magnifier in the top bar, opens a small window. It lists every page the person may open. Typing narrows the list, the arrows move the highlight, Enter or a press opens the page, Esc closes it and puts the person back where they were.
+- It finds a page by its name, by the menu entry it sits under (typing "settings" lists the Settings pages), and by other words people use ("orphans" finds Beneficiaries, "donations" finds Gifts). Every typed word must fit.
+- It lists places only, never records. So it can show nothing that a person's role does not already show in the menu: the list is built from the same menu rule (decision 32).
+- It opens only inside the product, never on the sign-in page or a partner's or funder's own screens, and never over another open window.
+- Not built: finding a record (a project, a partner, a beneficiary) from the same box. That needs a rule for what each role may see in a search, and child data must not appear in a list a person can reach by typing a name.
+- Code: `app/quick-find/` (`find.ts` is the rule, with tests), the button in `app/draw/shell-html.ts`, `.qf` in `app/theme.css`.

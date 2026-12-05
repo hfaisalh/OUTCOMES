@@ -16,6 +16,7 @@ import { orgMenu, signInLabel } from "../org-menu";
 import { DEMO_ROLES } from "../demo-data";
 import { menuEntries } from "../menu";
 import { esc } from "../shared/pages";
+import { ICON_FIND } from "../quick-find/quick-find-window";
 import { state } from "../state";
 import { featureOn, permissions } from "../session/live";
 import { view } from "../session/view";
@@ -47,6 +48,6 @@ export function appShellHtml(body: string): string {
     <aside class="side"><div class="brand"><img class="brand-mark" src="/brand/mark-light.svg" alt="" width="30" height="30"><span>AMAL Platform<small>${esc(state.me?.orgName || (state.live() ? "Your organisation" : "Demo organisation"))}</small></span></div><nav class="nav">${sections}</nav><button type="button" class="menu-toggle" data-action="toggle-menu" aria-expanded="${!state.menuCollapsed}" aria-label="${state.menuCollapsed ? "Expand the menu" : "Collapse the menu"}" title="${state.menuCollapsed ? "Expand the menu" : "Collapse the menu"}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${state.menuCollapsed ? '<path d="M9 6l6 6-6 6"/>' : '<path d="M15 6l-6 6 6 6"/>'}</svg><span class="lbl">Collapse</span></button><div class="foot">${!state.me ? "Demo with invented data. Nothing is saved." : state.me.orgKind === "test" ? "Sandbox: invented data only." : "Live data from your CRM."}</div></aside>
     <header class="top">${state.me ? `<span class="badge-demo${state.me.orgKind === "test" || state.me.org === "mwf-test" ? " badge-test" : state.me.orgKind === "stage" ? " badge-stage" : ""}">${state.me.orgKind === "test" || state.me.org === "mwf-test" ? "SANDBOX · invented data only" : state.me.orgKind === "stage" ? `STAGE · nothing is sent out · ${signInLabel(state.me)}` : signInLabel(state.me)}${state.me.storage === "memory" ? " · TEMPORARY STORAGE, nothing is kept" : ""}</span>` : `<span class="badge-demo">Demo with invented data</span>`}
       <span class="ver" title="The version of this page. If it is not the latest, refresh the page.">${esc(buildLabel())}</span>
-      <div class="who">${gear}${person}</div></header>
+      <div class="who"><button type="button" class="iconbtn" data-quick-find title="Find a page (Ctrl K)" aria-label="Find a page" aria-keyshortcuts="Control+K Meta+K">${ICON_FIND}</button>${gear}${person}</div></header>
     <main class="content" id="main" tabindex="-1">${moduleTabs}${frameLists(body)}</main></div>`;
 }
