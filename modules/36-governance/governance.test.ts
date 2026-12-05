@@ -5,6 +5,7 @@ import { ALL_QUESTIONS, assess, PILLARS, setAnswer, tierOf } from "./assessment"
 import { callProblems } from "./calls";
 import { cleared, fileStanding } from "./files";
 import { cleanForm, cleanValue, emptyForm, filledShare, missingOf } from "./forms";
+import { ladderOf } from "./ladder";
 import { contextRisk, mandateProblems } from "./mandates";
 import { CLAUSES } from "./mou-template";
 import { mouProblems, mouStanding } from "./mous";
@@ -242,6 +243,23 @@ describe("a memorandum of understanding (decisions 516, 517)", () => {
     expect(ok(act(x, { action: "gov-file-decide", id: open.id, result: "declined" })).files[1]?.decision?.result).toBe("declined");
     const signed = ok(act(x, { action: "gov-mou-countersign", id: g.mous[1]!.id, names: "Sample Funder Director", on: TODAY }));
     expect(ok(act(signed, { action: "gov-file-decide", id: open.id, result: "approved" })).files[1]?.decision?.result).toBe("approved");
+  });
+});
+
+describe("the ladder of one relationship (decisions 516, 519)", () => {
+  it("names the next step when nothing is under way, and never warns then", () => {
+    const g = sampleGovernance(AT);
+    expect(ladderOf(undefined, undefined, 0, TODAY)).toMatchObject({ rung: 0, next: "Start an MoU", warnings: [] });
+    expect(ladderOf(g.mous[1], undefined, 0, TODAY)).toMatchObject({ rung: 0, next: "Finish and sign the MoU" });
+    expect(ladderOf(g.mous[0], undefined, 0, TODAY)).toMatchObject({ rung: 1, next: "Open a due diligence file" });
+    expect(ladderOf(g.mous[0], g.files[0], 0, TODAY)).toMatchObject({ rung: 2, next: "", warnings: [] });
+  });
+  it("warns, without blocking, when work is under way without the steps before it, or something has run out", () => {
+    const g = sampleGovernance(AT);
+    expect(ladderOf(undefined, undefined, 4, TODAY).warnings).toEqual(["Work is under way with no MoU in force.", "Work is under way with no current due diligence."]);
+    expect(ladderOf(g.mous[0], g.files[0], 4, TODAY)).toMatchObject({ rung: 3, warnings: [] });
+    expect(ladderOf(g.mous[0], g.files[0], 4, "2029-12-10").warnings).toEqual(["Work is under way and the MoU has expired.", "Work is under way and the due diligence has lapsed."]);
+    expect(ladderOf(g.mous[0], g.files[0], 0, "2029-11-01").warnings).toContain("The MoU is due for renewal.");
   });
 });
 

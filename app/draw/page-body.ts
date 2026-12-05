@@ -10,6 +10,7 @@ import { testingPage, testingUi } from "../testing/testing-page";
 import { govUi } from "../governance/governance-state";
 import { callsPage, filesPage, mandatesPage } from "../governance/lists-page";
 import { mousPage } from "../governance/mous-page";
+import { relationsPage } from "../governance/relations-page";
 import { profilePage, protocolPage } from "../governance/profile-page";
 import { crmConnectionCard } from "../setup/crm-connection-card";
 import { crmConnectionUi } from "../session/crm-connection";
@@ -73,7 +74,7 @@ function pageOf(v: View, menuCount: number): string {
     ? `<h1>No access</h1><p class="sub">Your CRM role has no OUTCOMES permission. In the live product you would not have been shown the OUTCOMES button.</p>`
     : state.page === "home" ? homePage(v, state.home)
     : state.page === "testing" ? testingPage(v, testingUi)
-    : state.page === "gov-profile" ? profilePage(v, govUi, state.me?.orgKind === "test") : state.page === "gov-mous" ? mousPage(v, govUi) : state.page === "gov-protocol" ? protocolPage(v, govUi) : state.page === "gov-files" ? filesPage(v, govUi) : state.page === "gov-mandates" ? mandatesPage(v, govUi) : state.page === "gov-calls" ? callsPage(v, govUi)
+    : state.page === "gov-profile" ? profilePage(v, govUi, state.me?.orgKind === "test") : state.page === "gov-relations" ? relationsPage(v, govUi) : state.page === "gov-mous" ? mousPage(v, govUi) : state.page === "gov-protocol" ? protocolPage(v, govUi) : state.page === "gov-files" ? filesPage(v, govUi) : state.page === "gov-mandates" ? mandatesPage(v, govUi) : state.page === "gov-calls" ? callsPage(v, govUi)
     : state.page === "users" ? usersPage(v, usersUi, state.me?.email ?? "")
     : state.page === "templates" ? templatesPage(v, state.tplUi)
     : state.page === "communications" ? communicationsPage(v, state.obxUi)

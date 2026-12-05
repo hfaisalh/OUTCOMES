@@ -4,7 +4,7 @@
 
 ## Where it is
 
-Governance, in the side menu. Six tabs. An administrator can switch it off on the Organisation page, and gives each role a level for it on Users, Roles.
+Governance, in the side menu. Seven tabs. An administrator can switch it off on the Organisation page, and gives each role a level for it on Users, Roles.
 
 ## The order to do it in
 
@@ -24,6 +24,7 @@ Governance, in the side menu. Six tabs. An administrator can switch it off on th
 - **Why can I not sign a mandate?** Only a signatory named on the Protocol tab can sign, and the name there must be the same as on your OUTCOMES account.
 - **Why was my mandate not sent?** The Ready to send? tab lists what is missing. Every alignment check must be Yes.
 - **Why can a call not be issued?** Its Preview tab lists why: something needed is empty, the dates are out of order, the instalments or scoring weights do not add up to 100, or it asks for more than its mandate allows.
+- **What does "Out of order" mean on Relationships?** Work is under way with that organisation (gifts assigned, or an approved proposal) but there is no MoU in force, or no current due diligence. It is a warning, not a block: start or renew what is missing.
 - **What is an MoU here?** The general terms two organisations work within. It commits no money: each project has its own funding agreement. It is a form, and its document is drawn from the form.
 - **Why can I not change an MoU?** Once sent for signature its wording is frozen. Take it back to draft (signatures are cleared), or start a new version if it is in force.
 - **Why can I not approve a due diligence file?** An approval is recorded only while an MoU is in force with that organisation. Declining needs none.

@@ -36,6 +36,7 @@
 | calls.ts | a call for proposal (DECISIONS 515): drafted from an approved board mandate, with what the standing profile and the mandate already hold called into it,... |
 | files.ts | the due diligence library (DECISIONS 515): one file for each organisation this one deals with (a partner, a funder, or another) |
 | forms.ts | the one shape every Governance form has (DECISIONS 515): sections of named fields, and lists of rows |
+| ladder.ts | where one relationship stands on the ladder agreed in DECISIONS 516: MoU, due diligence, then work under a funding agreement |
 | mandates.ts | a board mandate (DECISIONS 515): the board's decision to spend an amount on named benefits in a country, written once, checked, and signed by as many... |
 | mou-template.ts | the template of a memorandum of understanding (DECISIONS 516, 517): who it is between, whose terms it is on, how long it stands, and its clauses, each with... |
 | mous.ts | a memorandum of understanding between this organisation and another (DECISIONS 516, 517): written as a form, signed on our side as the protocol asks,... |

@@ -20,4 +20,5 @@ Each file's own header says what it does, who calls it and what it depends on.
 | mou-window.ts | the window of one memorandum of understanding (DECISIONS 516, 517): its parties and term, its clauses, its signatures, and the MoU drawn as a document from... |
 | mous-page.ts | the MoUs page of Governance (DECISIONS 516, 517): every partner and funder with where its memorandum of understanding stands (none, in progress, in force,... |
 | profile-page.ts | the Profile and Protocol pages of Governance (DECISIONS 515) |
+| relations-page.ts | the Relationships page of Governance (DECISIONS 516, 519): every partner and funder on one line, with where it stands on the ladder (MoU, due diligence,... |
 <!-- files:end -->

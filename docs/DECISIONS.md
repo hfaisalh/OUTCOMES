@@ -2516,3 +2516,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Suggested setup of the store (not enforced by OUTCOMES): a shared drive owned by the organisation, link sharing restricted to named people, one folder per organisation.
 - Later, to decide before building: an AI check that reads a linked document and compares it with what the entry says. It needs a connection to the store set up by its administrator, and a decision on which documents may be sent to an AI provider (never identity documents).
 - Code: `modules/36-governance/forms.ts` (the link kind), `templates.ts`, `profile.ts`; `app/governance/form-html.ts`.
+
+519. (05/12/26) Relationships: every partner and funder on the ladder, in one view (step 3 of decision 516).
+- Where: Governance, Relationships (the second tab).
+- One line for each partner and funder: 1. MoU, 2. Due diligence, 3. Work under way, and what to do. Each rung is a button that opens the record behind it, or starts one.
+- Work under way is counted from what OUTCOMES already holds: for a partner, the gifts assigned to it; for a funder, its proposals that are approved and not closed.
+- Rule: the order is MoU, then due diligence, then work. Work under way with no MoU in force, or with no current due diligence, is a warning in words ("Out of order"), and those lines come first. With no work under way, a missing rung is simply the next step.
+- Rule: a warning never blocks. Work may have started before these records existed; a person decides what to put right. Whether OUTCOMES should ever stop an assignment or a payment for this is still to decide (ROADMAP GOV4).
+- Not shown yet: the proposal and the funding agreement as rungs of their own. Today "work under way" stands for both; they become their own rungs when the funding agreement is a form (GOV7c).
+- Code: `modules/36-governance/ladder.ts`, `app/governance/relations-page.ts`.

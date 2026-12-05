@@ -128,7 +128,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | UP11 | One "are you sure" for every removal: a shared question, applied to the 16 buttons that removed on one click and the 4 that used the browser's own box, with a standing test | Small | Done 04/12/26 (DECISIONS 507) |
 | BEN10 | A beneficiary is removed by whoever entered them, with a reason; a removed record is kept, opened only with a logged reason, and erased for good only when the law requires it | Medium | Built 04/12/26 (DECISIONS 508). Later: the admission disclaimer as a signed document; a removed record's History beside it |
 | PR7b | Keep every CRM catalogue at each pull, with versions and a log of price changes, to refer to for closed proposals; funder payments of one order shown together; a currency converter from the CRM | Medium | Catalogues wait for the CRM's catalogue call. The others later |
-| QA1 | A testing checklist inside every sandbox (Settings, Testing checklist): 102 checks grouped by the menu in dependency order, marked Works or Problem, and asked again when a check changes | Medium | Built 04/12/26 (DECISIONS 510). Kept current with each piece of work |
+| QA1 | A testing checklist inside every sandbox (Settings, Testing checklist): 103 checks grouped by the menu in dependency order, marked Works or Problem, and asked again when a check changes | Medium | Built 04/12/26 (DECISIONS 510). Kept current with each piece of work |
 | UI9 | Platform console: the organisations list fits its width, one line each, and an organisation opens in a window with tabs (Details, People, Features, Delete) | Small | Built 04/12/26 (DECISIONS 511) |
 | UI10 | Lists lead to the work: a gift's Stage, and a line of a list opened from the Dashboard, go to its batch, Allocate or its Progress window | Medium | Built 04/12/26 (DECISIONS 512). Later: Allocate opened on the one gift |
 | UI11 | Funder payments waiting as a list, each counted in its own window | Small | Built 04/12/26 (DECISIONS 513) |
@@ -145,7 +145,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | GOV9 | An AI check that reads a linked document and says whether it holds what the entry claims, and what is missing | Medium | Later: needs a connection to the document store and Faisal's decision on which documents may be read |
 | GOV7c | The funding agreement as a form, fed by the approved proposal and drawn as a document | Medium | Later |
 | GOV7d | Send an MoU to the other organisation inside OUTCOMES, or by a read-only link, and let them sign there | Medium | Later |
-| GOV8 | The relationship ladder, step 3: each relationship's rung shown in the library (proposal, MoU, due diligence, funding agreement), with a warning when a step is out of order or something has run out | Medium | After GOV7 |
+| GOV8 | Relationships: every partner and funder on the ladder (MoU, due diligence, work under way), the next step, and a warning in words where work is under way without the steps before it | Medium | Built 05/12/26 (DECISIONS 519). Warns, never blocks |
 | GOV2 | Send a standing profile to another organisation on OUTCOMES, and accept theirs into a due diligence file | Medium | Next for Governance |
 | GOV3 | Send a call to the invited organisations and receive proposals against it (journey steps 5 to 8) | Large | Later |
 | GOV4 | Stop or warn when work starts with a partner or funder whose due diligence file is not current | Small | Later, needs Faisal's rule |

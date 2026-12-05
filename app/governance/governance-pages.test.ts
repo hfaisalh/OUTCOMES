@@ -11,6 +11,7 @@ import { governanceWindowHtml } from "./governance-windows";
 import { callsPage, filesPage, libraryLines, mandatesPage } from "./lists-page";
 import { mouDocument } from "./mou-window";
 import { mousPage } from "./mous-page";
+import { relationLines, relationsPage } from "./relations-page";
 import { profilePage, protocolPage } from "./profile-page";
 
 const g = sampleGovernance("2026-12-05T09:00:00.000Z");
@@ -120,5 +121,18 @@ describe("memoranda of understanding (decisions 516, 517)", () => {
     expect(inForce).toContain('data-gov="mou-renew"');
     expect(inForce).toContain("a solicitor to confirm");
     expect(inForce).toContain('data-gov="print"');
+  });
+});
+
+describe("the Relationships page (decision 519)", () => {
+  it("puts an organisation with work under way and no MoU first, with the warning and the next step in words", () => {
+    const v = view({ assignments: { records: [{ key: "k1", partnerId: "p1" }, { key: "k2", partnerId: "p1" }] } as never });
+    const lines = relationLines(v);
+    expect(lines[0]).toMatchObject({ name: "Sample Partner One", workWords: "2 gifts assigned" });
+    const html = relationsPage(v, ui());
+    expect(html).toContain("Work is under way with no MoU in force.");
+    expect(html).toContain("Next: Start an MoU.");
+    expect(html).toContain('data-gov="mou-new" data-kind="partner" data-ref="p1"');
+    expect(html).toMatch(/<b>1<\/b><span>Out of order<\/span>/);
   });
 });
