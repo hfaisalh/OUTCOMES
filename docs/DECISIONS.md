@@ -2707,3 +2707,9 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - This sits beside the Evidence folder AMAL makes for a project when the document store is on (decision 533): that one is for files attached through AMAL, this one is for files that already exist elsewhere.
 - Not built: a folder link on a single outcome (one house, one pump), and a check that the link still opens.
 - Code: `modules/06-projects/gift-projects.ts` (`folderLink`, `isFolderLink`), `app/projects/project-form.ts`, `app/projects/evidence-strip.ts`.
+
+541. (06/12/26) Home on a phone shows the work waiting on the first screen.
+- On a phone the three doors (Set up, Work today, See how it is going) were three tall cards, about 700 pixels in all, so "Needs you now" started well below the first screen. Each door is now one short row: its icon, its name, where it stands and what to press. The longer sentence under each name is kept for a wide screen, where there is room for it.
+- Measured on a 390 by 844 phone with the sample data: "Needs you now" starts at 528 pixels instead of about 960, and four of its seven tiles are on the first screen where none were.
+- Nothing changes on a desktop.
+- Code: `app/theme.css` (the Home rules at 600 pixels and below).

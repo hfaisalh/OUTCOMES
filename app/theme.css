@@ -1753,3 +1753,11 @@ dialog.qf[open]{display:flex;flex-direction:column}dialog.qf::backdrop{backgroun
 /* A project's files folder (DECISIONS 540): the link that opens it sits under its box. */
 .pr-folder-open{margin:6px 0 0;font-size:13px}.pr-folder-open a{font-weight:600}
 .evd-folder{margin-left:auto;font-weight:600;white-space:nowrap}
+/* Home on a phone (DECISIONS 541): each door is one short row (icon, name, where it stands, what to press), so the work waiting for a person is on the first screen. The longer promise is for a wide screen. */
+@media (max-width:600px){
+  .doors{gap:8px;margin-bottom:14px}
+  .dr{grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:1px;padding:10px 12px;align-items:center}
+  .dr-ico{grid-row:1 / span 3;width:40px;height:40px;border-radius:10px}.dr-ico svg{width:22px;height:22px}
+  .dr-t{grid-column:2;font-size:15px}.dr-p{display:none}.dr-prog{grid-column:2;font-weight:500;color:var(--muted)}.dr-a{grid-column:2;margin-top:0}
+  .hn-row{gap:8px}.hn-t{padding:9px 12px}.hn-n{min-width:40px;height:40px}
+}
