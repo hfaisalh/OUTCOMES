@@ -54,6 +54,14 @@ describe("the Reports tab of a project", () => {
     expect(html).toContain('id="rp-actual" type="number" inputmode="decimal" min="0" step="0.01" value="500"');
     expect(reportsTabHtml(data({ kind: "completion", canSeeCosts: false }))).not.toContain('id="rp-actual"');
   });
+  it("has the evidence checklist above the report: a word for each state, and a press moves it on", () => {
+    const html = reportsTabHtml(data({ projectId: "winter", evidence: { winter: { photos: { state: "in", by: "Sample Officer", at: "2027-02-01T09:00:00.000Z" } } } }));
+    expect(html).toContain("1 of 7 in, 6 owed");
+    expect(html).toContain('data-evd="photos" data-next="na"');
+    expect(html).toContain('data-evd="bills" data-next="in"');
+    expect(html).toContain('<span class="pill review">Owed</span>');
+    expect(reportsTabHtml(data())).not.toContain("data-evd");
+  });
   it("falls back to this month when the month is not one", () => {
     expect(reportsTabHtml(data({ month: "soon" }))).toContain("February 2027");
   });

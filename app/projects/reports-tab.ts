@@ -14,9 +14,11 @@
 import { completionReport, type Completion } from "../../modules/41-project-reports/completion-report";
 import { periodReport } from "../../modules/41-project-reports/period-report";
 import { isMonth, type Report, type ReportInput, type ReportSection, type ReportTable } from "../../modules/41-project-reports/report";
+import type { Evidence } from "../../modules/42-evidence/evidence";
 import { esc } from "../shared/pages";
+import { evidenceStrip } from "./evidence-strip";
 
-export interface ReportsTabData { input: ReportInput; kind: "period" | "completion"; month: string; completion?: Completion; canSeeCosts: boolean; currency: string; error: string; note: string }
+export interface ReportsTabData { input: ReportInput; kind: "period" | "completion"; month: string; completion?: Completion; canSeeCosts: boolean; currency: string; error: string; note: string; evidence?: Evidence; projectId?: string }
 
 // The report the tab shows, also used by the Copy button.
 export const reportOf = (d: Pick<ReportsTabData, "input" | "kind" | "month" | "completion">): Report => (d.kind === "completion" ? completionReport(d.input, d.completion) : periodReport(d.input, isMonth(d.month) ? d.month : d.input.today.slice(0, 7)));
@@ -45,6 +47,7 @@ export function reportsTabHtml(d: ReportsTabData): string {
     <div class="rp-bar rp-noprint"><nav class="tabs us-tabs" role="tablist" aria-label="Which report">${pick("period", "Period report")}${pick("completion", "Completion report")}</nav>
       ${d.kind === "period" ? `<label class="rp-month"><span>Month</span><input type="month" id="rp-month" value="${esc(month)}" max="${esc(d.input.today.slice(0, 7))}"></label>` : ""}
       <span class="rp-acts"><span id="rp-note-said" class="muted" role="status">${esc(d.note)}</span><span id="rp-error" class="pf-error" role="alert">${esc(d.error)}</span><button type="button" data-rp="copy">Copy as text</button><button type="button" class="primary" data-rp="print">Print or save as PDF</button></span></div>
+    ${d.evidence && d.projectId ? evidenceStrip(d.evidence, d.projectId) : ""}
     ${cost}
     ${reportHtml(reportOf({ ...d, month }))}
   </div>`;

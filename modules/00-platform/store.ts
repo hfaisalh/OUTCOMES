@@ -85,6 +85,7 @@ export interface OrgConfig {
   requireRef?: boolean; // place gifts only on beneficiaries that have an ID (DECISIONS 75)
   agreements?: { records: unknown[]; counter: number }; // the agreements library of the partners (DECISIONS 343). Typed in modules/19-agreements
   proposals?: { funders: unknown[]; records: unknown[]; counter: number; funderCounter: number }; // funders, their catalogues and the proposals (DECISIONS 414). Typed in modules/29-proposals
+  evidence?: Record<string, Record<string, { state: "in" | "na"; by: string; at: string }>>; // the evidence checklist of each project (DECISIONS 534). Typed in modules/42-evidence
   completions?: Record<string, { actual: number; currency: string; note: string; by: string; at: string }>; // the actual cost of a project, for its completion report, by project id (DECISIONS 532). Typed in modules/41-project-reports
   distributions?: { events: unknown[]; counter: number }; // the distribution record of the projects: events with counts by item and place (DECISIONS 532). Typed in modules/40-distributions
   sourceOrders?: { sources: unknown[]; orders: unknown[]; counter: number; sourceCounter: number; prices: Record<string, number> }; // the organisation's Sources and its Source orders: work paid from its own money (DECISIONS 531). Typed in modules/39-source-orders

@@ -29,8 +29,11 @@ export function installReportEvents(): void {
     renderProjectWindow();
   });
   document.addEventListener("click", (e) => {
+    // Rule (DECISIONS 534): a press on a line of the evidence checklist moves it on, and the report below follows.
+    const chip = (e.target as HTMLElement).closest?.("[data-evd]") as HTMLElement | null;
+    if (chip && chip.dataset?.["evd"] && state.projectWin.open) return void outcomeChange({ action: "evd-set", projectId: state.projectWin.id, kind: chip.dataset["evd"], state: chip.dataset["next"] }, true).then(() => { renderProjectWindow(lastError()); });
     const el = (e.target as HTMLElement).closest?.("[data-rp]") as HTMLElement | null;
-    if (!el || !state.projectWin.open) return;
+    if (!el || !el.dataset?.["rp"] || !state.projectWin.open) return;
     const what = el.dataset["rp"], id = state.projectWin.id;
     reportUi.note = "";
     if (what === "kind") { reportUi.kind = el.dataset["kind"] === "completion" ? "completion" : "period"; return renderProjectWindow(); }

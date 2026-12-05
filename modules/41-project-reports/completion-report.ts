@@ -63,11 +63,12 @@ export function completionReport(input: ReportInput, completion?: Completion): R
 
   // --- Evidence ---
   const links = [...input.events.filter((e) => e.link).map((e) => ({ date: e.date, what: `Distribution at ${e.place}`, link: e.link as string })), ...input.entries.filter((e) => e.link).map((e) => ({ date: e.date, what: "Update", link: e.link as string }))].sort((a, b) => a.date.localeCompare(b.date));
-  const evidence: ReportSection = links.length ? { heading: "Evidence", lines: links.map((l) => `${day(l.date)}, ${l.what}: ${l.link}`) } : { heading: "Evidence", none: "No link to evidence is recorded. Add one on an update or a distribution." };
+  const list = input.evidence, checklist: [string, string][] = list ? [["Checklist", list.words], ...(list.in.length ? [["In", list.in.join(", ")] as [string, string]] : []), ...(list.owed.length ? [["Owed", list.owed.join(", ")] as [string, string]] : []), ...(list.na.length ? [["Not needed", list.na.join(", ")] as [string, string]] : [])] : [];
+  const evidence: ReportSection = { heading: "Evidence", ...(checklist.length ? { facts: checklist } : {}), ...(links.length ? { lines: links.map((l) => `${day(l.date)}, ${l.what}: ${l.link}`) } : { none: "No link to evidence is recorded. Add one on an update or a distribution." }) };
 
   // --- Still open ---
   const waits = input.entries.filter((e) => e.waitingFor && !e.clearedAt);
-  const openLines = [...(work.length - complete > 0 ? [`${num(work.length - complete)} work order${work.length - complete === 1 ? "" : "s"} not yet completed and reported`] : []), ...waits.map((e) => `Waiting for ${e.waitingFor}, since ${day(e.date)}`), ...(finished ? [] : ["The project has no finished date yet"])];
+  const openLines = [...(work.length - complete > 0 ? [`${num(work.length - complete)} work order${work.length - complete === 1 ? "" : "s"} not yet completed and reported`] : []), ...(list?.owed.length ? [`Evidence owed: ${list.owed.join(", ")}`] : []), ...waits.map((e) => `Waiting for ${e.waitingFor}, since ${day(e.date)}`), ...(finished ? [] : ["The project has no finished date yet"])];
   const open: ReportSection = openLines.length ? { heading: "Still open", lines: openLines } : { heading: "Still open", none: "Nothing is open." };
 
   return { kind: "completion", title: `${p.name}: completion report`, subtitle: `${input.orgName ? `${input.orgName}. ` : ""}Made on ${day(input.today)}.`, sections: [summary, deliveredSection, moneySection, evidence, open] };

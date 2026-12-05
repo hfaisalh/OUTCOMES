@@ -16,6 +16,7 @@ import { emptyDiary } from "../../modules/38-diary/diary";
 import { originLabel, originsOf } from "../../modules/39-source-orders/origin";
 import { orderValue } from "../../modules/39-source-orders/orders";
 import { sourceName } from "../../modules/39-source-orders/sources";
+import { evidenceOf } from "../../modules/42-evidence/evidence";
 import { emptyDistributions } from "../../modules/40-distributions/distributions";
 import type { ReportInput } from "../../modules/41-project-reports/report";
 import { standingsOf } from "../allocation/progress-page";
@@ -34,6 +35,7 @@ export function reportInputOf(projectId: string): ReportInput {
     work: mine.map((w) => ({ key: w.key, itemName: w.itemName, quantity: w.quantity, paidDate: w.paidDate, excluded: w.status === "excluded", ...flags(w), lineTotal: w.lineTotal ?? w.amount * w.quantity, currency: w.currency ?? "" })),
     events: (state.distributions ?? emptyDistributions()).events.filter((e) => e.projectId === projectId),
     entries: (state.diary ?? emptyDiary()).entries.filter((e) => e.projectId === projectId),
+    evidence: evidenceOf(state.evidence, projectId),
     orders: so ? so.orders.filter((o) => o.projectId === projectId && o.status === "approved").map((o) => ({ id: o.id, name: o.name, sourceName: sourceName(so, o.sourceId), day: (o.approvedAt ?? o.date).slice(0, 10), value: orderValue(o), currency: o.currency })) : [],
   };
 }

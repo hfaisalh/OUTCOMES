@@ -23,7 +23,7 @@ export const KEEP_KEYS = [
 ];
 export const CLEAR_KEYS = ["donorMatches", 
   "outcomes", "outcomeAllocations", "giftProjects", "projects", "nodes", "allocations", "assignments", "progress", "confirmations", "enrolments", "beneficiaries", "idCounters", "partnerCosts",
-  "partnerMessages", "priorityGifts", "releaseLog", "releaseHolds", "autoLast", "donorEmails", "locations", "agreements", "proposals", "diary", "sourceOrders", "distributions", "completions",
+  "partnerMessages", "priorityGifts", "releaseLog", "releaseHolds", "autoLast", "donorEmails", "locations", "agreements", "proposals", "diary", "sourceOrders", "distributions", "completions", "evidence",
 ];
 
 const count = (v) => (Array.isArray(v) ? v.length : v && typeof v === "object" ? (Array.isArray(v.records) ? v.records.length : Object.keys(v).length) : 1);

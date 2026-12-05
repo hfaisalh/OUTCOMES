@@ -92,6 +92,11 @@ describe("the completion report (PCR)", () => {
     expect(section(r, "Evidence").lines).toEqual(["02/02/27, Update: https://drive.example.org/f/1", "04/02/27, Distribution at Sample Village: https://drive.example.org/f/2"]);
     expect(section(r, "Still open").lines).toEqual(["1 work order not yet completed and reported", "Waiting for Transport, since 28/01/27"]);
   });
+  it("shows the evidence checklist when one is kept, and what is owed stays open", () => {
+    const r = completionReport({ ...done, evidence: { in: ["Photos", "Bills"], owed: ["Report"], na: ["Videos"], words: "2 of 3 in, 1 owed" } });
+    expect(section(r, "Evidence").facts).toEqual([["Checklist", "2 of 3 in, 1 owed"], ["In", "Photos, Bills"], ["Owed", "Report"], ["Not needed", "Videos"]]);
+    expect(section(r, "Still open").lines).toContain("Evidence owed: Report");
+  });
   it("copies as plain text, a heading for each section", () => {
     const text = reportText(completionReport(done));
     expect(text.startsWith("Winter appeal: completion report\nSample Relief. Made on 01/03/27.")).toBe(true);

@@ -2652,3 +2652,11 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Each file is written to the change log with the project and who, never the file or its link.
 - Not proven on a real drive yet (a pretend drive only): try one attachment on the real connection. Not built: partner and funder folders, the MoU and identity documents (DOC3 proper), and files over 3 MB (DOC2b).
 - Code: `modules/37-doc-store/filing.ts` (`projectPath`, `evidenceName`), `modules/00-platform/outcomes/project-file.ts`, `app/windows/project-file-events.ts`.
+
+534. (05/12/26) A project has an evidence checklist (a pick from the sheets behind the MWF Pakistan master sheet, decision 529 section 12).
+- The set is the same for every project, as in the team's own sheets: Photos, Videos, Bills, Proposal, Budget, Report, Handover letter. Each is In, Owed or Not needed. Everything starts Owed. A mark records who made it and when.
+- It sits above the reports on a project's Reports tab: a press on a line moves it on (owed, in, not needed). The completion report shows the checklist and lists what is owed under Still open.
+- It says a thing is in, not where: the link on an update or a distribution, or the project's Evidence folder (decision 533), holds the thing itself.
+- Not built: the organisation's own list in place of the fixed set, and a list across projects of what each place still owes.
+- Left for discussion, not built: a home-visit log with a risk flag and a vulnerability score for orphans at home. It holds sensitive facts about children, so who may see and write it must be agreed first.
+- Code: `modules/42-evidence/`, `modules/00-platform/outcomes/evidence.ts`, `app/projects/evidence-strip.ts`.

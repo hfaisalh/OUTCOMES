@@ -25,6 +25,7 @@ export function applyLiveReply(r: Awaited<ReturnType<typeof changeOutcomes>>, bo
       if (r.docStore) state.docStore = r.docStore; // the document store (DECISIONS 520)
       if (r.docStoreNote) noteStoreTest(r.docStoreNote);
       if (r.projectFile) state.projectFile = r.projectFile; // evidence just filed (DECISIONS 533)
+      if (r.evidence) state.evidence = r.evidence; // the evidence checklists (DECISIONS 534)
       if (r.completions) state.completions = r.completions; // the actual costs for completion reports (DECISIONS 532)
       if (r.distributions) state.distributions = r.distributions; // the distribution record (DECISIONS 532)
       if (r.sourceOrders) state.sourceOrders = r.sourceOrders; // Sources and Source orders (DECISIONS 531)

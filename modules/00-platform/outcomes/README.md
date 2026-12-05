@@ -21,6 +21,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | doc-store.ts | the server side of the document store's settings (DECISIONS 520) |
 | doc-upload.ts | takes one uploaded document or policy of the organisation's own profile and files it in the document store (DECISIONS 521) |
 | donor-match.ts | saves the possible same donors found on the upload screen, and a person's answers: donor-matches-save and donor-answer (DECISIONS 403) |
+| evidence.ts | marks one thing of a project's evidence checklist as in, owed or not needed (evd-set, DECISIONS 534) |
 | gift-benefit.ts | gives one gift a benefit by hand, or takes it back (DECISIONS 384): gift-benefit |
 | governance.ts | the server side of Governance (gov-*, DECISIONS 515): the standing profile and its assessment, the protocol, the due diligence library, board mandates and... |
 | history.ts | the server's read of the change log for the timeline (DECISIONS 353): GET /api/outcomes?history=["key", ...] |

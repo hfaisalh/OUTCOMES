@@ -20,6 +20,7 @@ import { sourceOrderAction } from "./source-orders.js";
 import { distributionAction } from "./distributions.js";
 import { completionAction } from "./completions.js";
 import { projectFileUpload } from "./project-file.js";
+import { evidenceAction } from "./evidence.js";
 import { governanceAction } from "./governance.js";
 import { testingAction } from "./testing.js";
 import { allocationAction, allocationSteps, giftPriority } from "./allocation.js";
@@ -52,7 +53,7 @@ const EXACT = new Map<string, Action>([
   ["sample-scenario-remove", sampleScenarioRemove], ["sample-scenario-load", sampleScenarioLoad], ["sample-load", sampleSetup], ["sample-remove", sampleSetup],
   ["ben-erase", beneficiaryErase], ["ben-area", benArea], ["plan-continuation", continuationAction], ["plan-continuation-many", continuationManyAction], ["gift-benefit", giftBenefitAction], ["sf-remove", salesforceRemoveAction], ["donor-matches-save", donorMatchesSave], ["donor-answer", donorAnswerAction], ["alloc-steps", allocationSteps], ["gift-priority", giftPriority],
   ["feature-set", featureSet], ["auto-rule", autoRule], ["auto-note", autoNote], ["auto-sweep", autoSweep], ["auto-run", autoRun],
-  ["ot-starters", outcomeTypeStarters], ["profile-set", profileSet], ["gov-doc-upload", docUpload], ["pcr-save", completionAction], ["pjf-upload", projectFileUpload], ["store-save", docStoreAction], ["store-test", docStoreAction], ["qa-mark", testingAction], ["qa-unmark", testingAction],
+  ["ot-starters", outcomeTypeStarters], ["profile-set", profileSet], ["gov-doc-upload", docUpload], ["pcr-save", completionAction], ["pjf-upload", projectFileUpload], ["evd-set", evidenceAction], ["store-save", docStoreAction], ["store-test", docStoreAction], ["qa-mark", testingAction], ["qa-unmark", testingAction],
   ["sup-accept", superAnswer], ["sup-refuse", superAnswer], // a super partner answers what was handed to it (DECISIONS 436)
   ["obx-email-save", emailSave], ["obx-email-test", emailTest], ["obx-send", outboxSend],
   ["add", addOutcome], ["active", activeAction], ["remove-many", removeMany], ["remove", removeOne], ["auto", autoAllocateAction], ["move", moveOne],

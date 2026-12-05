@@ -25,6 +25,10 @@ Where the document store is switched on, the Diary and Distributions tabs have *
 
 Attach a photo of a person only where they agreed to it. Who can open the link is decided by the sharing of your store.
 
+## The evidence checklist
+
+Above the reports on the **Reports** tab is the evidence checklist: Photos, Videos, Bills, Proposal, Budget, Report, Handover letter. Every project has the same list. Everything starts as **Owed**. Press a line when the thing is **In**; press again for **Not needed**. The completion report shows the checklist and lists what is still owed.
+
 ## The period report (PPR)
 
 **Projects**, open the project, **Reports** tab, **Period report**, and choose the month.

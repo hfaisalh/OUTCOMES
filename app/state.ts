@@ -146,6 +146,7 @@ export const state = {
   qaMarks: {} as import("../modules/35-testing/checks").Marks,
   docStore: null as { settings: import("../modules/37-doc-store/settings").DocStoreSettings; host: import("../modules/37-doc-store/settings").DocStoreHost } | null, // the document store (DECISIONS 520)
   projectFile: null as { link: string; name: string } | null, // the evidence just filed, read once by the Attach a file button (DECISIONS 533)
+  evidence: {} as import("../modules/42-evidence/evidence").Evidence, // the evidence checklist of each project (DECISIONS 534)
   completions: {} as import("../modules/41-project-reports/completion-report").Completions, // the actual cost of each project, for its completion report (DECISIONS 532)
   distributions: null as import("../modules/40-distributions/distributions").Distributions | null, // the distribution record of the projects (DECISIONS 532); null in the demo
   sourceOrders: null as import("../modules/39-source-orders/types").SourceOrders | null, // Sources and Source orders (DECISIONS 531); null in the demo

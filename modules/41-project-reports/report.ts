@@ -30,6 +30,7 @@ export interface ReportInput {
   events: DistributionEvent[];
   entries: DiaryEntry[];
   orders: ReportOrder[];
+  evidence?: { in: string[]; owed: string[]; na: string[]; words: string }; // the evidence checklist, when the organisation keeps one (DECISIONS 534)
 }
 
 // --- Helpers ---
