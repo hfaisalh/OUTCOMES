@@ -64,6 +64,6 @@ The name must start with `DOC_STORE`. A second organisation with its own drive u
 - The service account reaches only the one shared drive it was added to.
 - To cut the connection at once, remove the service account from the drive, or delete its key in the Cloud console.
 
-**How sure.** Confirmed on 05/12/26 against a real Google Workspace: the key was found on the host, the settings saved and the test answered Connected, naming the shared drive. Filing an uploaded document into the real drive has been tested with a pretend Google only, until the first real upload is tried.
+**How sure.** Confirmed on 05/12/26 against a real Google Workspace: the key was found on the host, the settings saved and the test answered Connected, naming the shared drive. A first real upload was filed the same day and shows as Version 1.
 
 **Sources.** DECISIONS 520; `modules/37-doc-store/`.

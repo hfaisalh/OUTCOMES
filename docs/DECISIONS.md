@@ -2591,3 +2591,9 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Save reads "Saving" while it works, and the card then says Saved with the time, so a second press is seen to have worked.
 - First connection to a real Google Workspace made this day: the key was found on the host, the settings saved, and the test answered Connected, naming the shared drive.
 - Code: `app/setup/doc-store-card.ts`, `app/setup/doc-store-events.ts`.
+
+528. (05/12/26) With the document store on, the Documents held section speaks of uploading, not links (Faisal's first real upload showed the old words).
+- The section's words say to upload each document with its button. The box "Your document store (every link must start with this address)" is no longer shown: it belonged to typed links (decision 518).
+- With the store off, the section is as before: typed links, and that box.
+- First real upload made this day: a document was filed in the organisation's shared drive and shows as Version 1.
+- Code: `app/governance/profile-page.ts`.

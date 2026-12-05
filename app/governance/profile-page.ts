@@ -48,6 +48,8 @@ export function profilePage(v: View, ui: GovUi, sandbox = false): string {
   // Rule (DECISIONS 521): a document is uploaded here and filed by OUTCOMES in the document store. Until the store is set up the button is off, and says where to set it up.
   const ds = v.docStore, storeOn = ds?.settings.enabled === true && ds.host.secretFound;
   const store = v.live ? { ready: storeOn, why: storeOn ? "" : "The document store is not set up yet. An administrator sets it up under Data, Document store." } : null;
+  // Rule (DECISIONS 528): once the document store is on, files are uploaded, so the Documents section says so and no longer asks for the address that typed links had to start with.
+  const sections = !storeOn ? PROFILE : PROFILE.map((x) => x.id !== "documents" ? x : { ...x, about: "Say what is held and give its date. A document that runs out says until when. Upload each document with its button: AMAL Platform files it in your document store and keeps its versions. A file is never in the public pack.", fields: x.fields.filter((f) => f.id !== "docStore") });
   const tabs = [...PROFILE.map((x) => ({ id: x.id, label: x.title })), { id: "assessment", label: "Assessment" }, { id: "packs", label: "Packs to send" }];
   // Rule (DECISIONS 516): the two packs are drawn from what is saved, read only: the public one for a proposal, the full one for after an MoU.
   const pack = (tier: Tier): string => { const w = PACK_WORDS[tier], n = packFill(g.profile, tier); return `<details class="gv-pack"${tier === 1 ? " open" : ""}><summary><b>${w.name}</b> <span class="pill ${tier === 1 ? "ready" : "unrouted"}">${tier === 1 ? "Tier 1: public" : "Tier 2: after an MoU"}</span> <span class="muted">${n.filled} of ${n.of} fields filled</span></summary>
@@ -61,7 +63,7 @@ export function profilePage(v: View, ui: GovUi, sandbox = false): string {
     <div class="card gv-card" data-gov-form="profile">
       <div class="gv-actions"><button type="button" class="primary" data-gov="profile-save">Save</button>${confirm}${isDraft("profile") ? '<span class="pill unrouted">Not saved yet</span>' : ""}</div>
       ${windowTabs("govp", "profile", tabs, tab, "Sections of the profile", "pf-tabs win-tabs dash-tabstrip")}
-      ${withUploads(store, () => withTiers(true, () => PROFILE.map((x) => `<div class="gv-panel" ${winPanel("govp", x.id, tab)}>${sectionHtml(x, form, "profile")}</div>`).join("")))}
+      ${withUploads(store, () => withTiers(true, () => sections.map((x) => `<div class="gv-panel" ${winPanel("govp", x.id, tab)}>${sectionHtml(x, form, "profile")}</div>`).join("")))}
       <input type="file" id="gv-upload" class="sr-only" tabindex="-1" aria-label="Choose the file to upload" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.csv,.txt,.odt,.ods">
       <div class="gv-panel" ${winPanel("govp", "assessment", tab)}><p class="muted gv-about">Answer about your own organisation, honestly: the plan it gives is for you. Each answer is saved as you press it.</p>${assessmentHtml(g.profile.answers, "")}</div>
       <div class="gv-panel" ${winPanel("govp", "packs", tab)}><p class="muted gv-about">What leaves your organisation, and when. Both are drawn from what is saved above. No identity document is in either: one is given only when asked for, with a reason, after an MoU.</p>${pack(1)}${pack(2)}</div>
