@@ -142,6 +142,10 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | GOV6 | The relationship ladder, step 1: the new standing profile fields, each marked public or after MoU, and the two packs to send (public and full) | Small | Built 05/12/26 (DECISIONS 516) |
 | GOV7 | The MoU as a form: mutual wording of 14 clauses, drawn as a document, frozen and versioned when sent for signature, signed on our side as the protocol asks and their signature recorded, in force for three years; a due diligence approval needs one in force | Medium | Built 05/12/26 (DECISIONS 517). Wording to be confirmed by a solicitor |
 | GOV7b | Papers issued by others: issuer, number and a link to the original, held in the organisation's own document store; links refused outside the store and never in the public pack; expiry on Home | Small | Built 05/12/26 (DECISIONS 518) |
+| DOC1 | Document store, step A: the connection in the organisation's settings (Google Drive first), the master folder and a Test button | Medium | Agreed 05/12/26 (DECISIONS 520). Waiting for the Workspace administrator and Faisal's go |
+| DOC2 | Step B: upload on the Documents and Policies lines, filed and named by OUTCOMES, link filled in by itself | Medium | After DOC1 |
+| DOC3 | Step C: a folder for each partner and funder; what they send filed in their due diligence file; the signed MoU filed; identity documents in a restricted folder | Medium | After DOC2 |
+| DOC4 | Step D: versions and the Superseded folder; a check that filed documents still exist; giving a document to a partner through OUTCOMES | Medium | After DOC3 |
 | GOV9 | An AI check that reads a linked document and says whether it holds what the entry claims, and what is missing | Medium | Later: needs a connection to the document store and Faisal's decision on which documents may be read |
 | GOV7c | The funding agreement as a form, fed by the approved proposal and drawn as a document | Medium | Later |
 | GOV7d | Send an MoU to the other organisation inside OUTCOMES, or by a read-only link, and let them sign there | Medium | Later |
