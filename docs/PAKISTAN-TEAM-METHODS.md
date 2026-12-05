@@ -268,3 +268,19 @@ Not built yet. First check: can an organisation with no CRM add an item on scree
 2. Set its ID prefixes for pumps and houses.
 3. Bring in its project list once: name, start, planned end, place, lead. There is no file import for projects yet; 44 projects can be typed, or an import can be built (small).
 4. Give two or three of the team a sign-in, and ask them to keep the diary of the pump programme in AMAL for a month beside their sheet.
+
+## 15. Built on 05/12/26, after "build everything" (DECISIONS 531 to 534)
+
+| Pick | Where it is | Decision |
+|---|---|---|
+| Work from the organisation's own money | Proposals: the Source orders and Sources tabs | 531 |
+| Ready workflows in their stages | Workflows: ready-made sets for a house, a pump, a livelihood handover, a one-day distribution | 532 |
+| Distribution record | A project's Distributions tab | 532 |
+| Period report (PPR) | A project's Reports tab, by month | 532 |
+| Completion report (PCR) | A project's Reports tab, with the actual cost | 532 |
+| Project folders and a photo on an update | Attach a file on the Diary and Distributions tabs (needs the document store on) | 533 |
+| Evidence checklist | Above the reports on a project's Reports tab | 534 |
+
+**Not built:** the diary on a batch and an outcome; one report across projects, for a funder or for a place; an item added on screen (items come from the Catalogue items file); the home-visit log with a risk flag for orphans at home (sensitive, to discuss first).
+
+**Still true:** all of this comes from a reading of the team's sheets and Faisal's decisions. The team has not seen it. The stages of the four ready workflows in particular are a first reading for them to correct.
