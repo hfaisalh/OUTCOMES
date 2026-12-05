@@ -23,6 +23,7 @@ import { subTabs } from "../shared/sub-tabs";
 import { info } from "../shared/info";
 import { diaryTabHtml } from "./diary-tab";
 import { emptyDiary, entriesOf, type Diary } from "../../modules/38-diary/diary";
+import { REQ } from "../shared/required-mark";
 
 export interface ProjectFormContext {
   crmNames: { name: string; gifts: number }[]; // the names the CRM uses on gifts
@@ -56,7 +57,7 @@ export function projectFormHtml(g: Partial<GiftProject>, id: string, ctx: Projec
     ${id && tab === "diary" ? diaryTabHtml(g, id, diary, today, error, ctx.canAttach === true) : ""}
     ${id && (tab === "diary" || tab === "distributions" || tab === "reports") ? "" : id && tab === "clusters" ? clustersTabHtml(clusterStateOf(g.levels, g.clusters), error, ctx.people ? { projectId: id, items: (g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? [], beneficiaries: ctx.people.beneficiaries, enrolments: ctx.people.enrolments, ...(ctx.people.allocations ? { allocations: ctx.people.allocations } : {}), itemNames: Object.fromEntries((ctx.items ?? []).map((i) => [i.id, i.name])), ...(ctx.people.receivers ? { receivers: ctx.people.receivers } : {}), ...(ctx.people.institute ? { institute: ctx.people.institute } : {}), enrolItemIds: (ctx.items ?? []).filter((i) => !(ctx.people?.stockItemIds ?? []).includes(i.id)).map((i) => i.id), stock: (ctx.people.stock ?? []).filter((s) => s.giftProjectId === id), stockItems: ((g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? []).filter((i) => (ctx.people?.stockItemIds ?? []).includes(i.id)), partners: (g.partnerIds ?? []).map((pid) => ({ id: pid, name: ctx.partners.find((p) => p.id === pid)?.name ?? pid })) } : undefined) : `<div class="pf-body">${subTabs("pjsub", id || "new", `
       <!--sub:basics-->
-      <section><div class="pf-grid"><label class="pf-field"><span>Display Name</span><input id="pr-name" value="${esc(g.name ?? "")}" placeholder="For example Aghosh" required /></label>
+      <section><div class="pf-grid"><label class="pf-field"><span>Display Name ${REQ}</span><input id="pr-name" value="${esc(g.name ?? "")}" placeholder="For example Aghosh" required /></label>
         ${crmLocked ? `<label class="pf-field"><span>Original Name (fixed)</span><input id="pr-crm-locked" value="${esc(crmLocked)}" readonly aria-readonly="true" title="The CRM's own project name. It cannot be changed, so this project stays tied to it." /></label>`
           : `<label class="pf-field"><span>Original Name</span><select id="pr-crm" aria-label="Original Name"><option value="">Not linked to a CRM project</option>${ctx.crmNames.map((n) => `<option value="${esc(n.name)}">${esc(n.name)} (${n.gifts})</option>`).join("")}</select></label>`}</div>
         <p class="muted">${crmLocked ? "The Original Name is the CRM's own project name. It is the project's hard link to the CRM and cannot be changed. Give the project any Display Name you like to see in AMAL Platform." : "Choose the CRM project name it answers to: its Original Name. Once saved, it is fixed. Leave it unlinked for a project made only in AMAL Platform."}</p></section>

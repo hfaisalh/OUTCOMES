@@ -14,6 +14,7 @@ import { money } from "../gifts/gift-money";
 import { shortDate, shortDateTime } from "../shared/dates";
 import { esc } from "../shared/pages";
 import { monthWords, statusPill } from "./source-orders-tab";
+import { REQ } from "../shared/required-mark";
 
 export interface SourceWindowData { orders: SourceOrders; id: string; projects: { id: string; name: string }[]; items: { id: string; name: string }[]; canApprove: boolean; today: string; error: string }
 
@@ -21,12 +22,12 @@ export interface SourceWindowData { orders: SourceOrders; id: string; projects: 
 function detailFields(d: SourceWindowData, o: Partial<SourceOrder>): string {
   const sources = openSources(d.orders), kept = o.sourceId && !sources.some((s) => s.id === o.sourceId) ? [{ id: o.sourceId, name: `${sourceName(d.orders, o.sourceId)} (retired)` }] : [];
   const option = (x: { id: string; name: string }, chosen: string | undefined) => `<option value="${esc(x.id)}"${x.id === chosen ? " selected" : ""}>${esc(x.name)}</option>`;
-  return `<div class="prp-row"><label>Source<select name="sourceId" required><option value="">Choose a Source</option>${[...kept, ...sources].map((s) => option(s, o.sourceId)).join("")}</select></label>
-      <label>Project<select name="projectId" required><option value="">Choose a project</option>${d.projects.map((p) => option(p, o.projectId)).join("")}</select></label></div>
-    <label>Name of the order<input name="name" value="${esc(o.name ?? "")}" required maxlength="100" autocomplete="off" placeholder="For example Free meals kitchen"></label>
-    <div class="prp-row"><label>Report goes to<input name="reportTo" value="${esc(o.reportTo ?? "")}" required maxlength="100" autocomplete="off" placeholder="For example Management committee"></label>
+  return `<div class="prp-row"><label>Source ${REQ}<select name="sourceId" required><option value="">Choose a Source</option>${[...kept, ...sources].map((s) => option(s, o.sourceId)).join("")}</select></label>
+      <label>Project ${REQ}<select name="projectId" required><option value="">Choose a project</option>${d.projects.map((p) => option(p, o.projectId)).join("")}</select></label></div>
+    <label>Name of the order ${REQ}<input name="name" value="${esc(o.name ?? "")}" required maxlength="100" autocomplete="off" placeholder="For example Free meals kitchen"></label>
+    <div class="prp-row"><label>Report goes to ${REQ}<input name="reportTo" value="${esc(o.reportTo ?? "")}" required maxlength="100" autocomplete="off" placeholder="For example Management committee"></label>
       <label>Finance reference <span class="muted">(optional)</span><input name="ref" value="${esc(o.ref ?? "")}" maxlength="60" autocomplete="off" placeholder="A ledger code or a minute number"></label></div>
-    <div class="prp-row"><label>Date of the order<input name="date" type="date" value="${esc(o.date ?? d.today)}" required></label>
+    <div class="prp-row"><label>Date of the order ${REQ}<input name="date" type="date" value="${esc(o.date ?? d.today)}" required></label>
       <label>Month it is for <span class="muted">(optional, for a standing programme)</span><input name="period" type="month" value="${esc(o.period ?? "")}"></label></div>`;
 }
 
@@ -61,10 +62,10 @@ export function sourceOrderWindowHtml(d: SourceWindowData): string {
       <tfoot><tr><th colspan="3">Total</th><th class="num">${money(orderValue(o), o.currency)}</th>${draft ? "<th></th>" : ""}</tr></tfoot></table></div>` : `<p class="empty">No items yet. Add the first one below.</p>`;
   const taken = new Set(o.lines.map((l) => l.itemId));
   const addForm = !draft ? "" : d.items.length === 0 ? `<p class="note" role="status">There are no items yet. Load your Catalogue items file on Data files, then add items here.</p>` : `<form class="prp-form prp-row" data-so-form="line-add" data-id="${esc(o.id)}">
-      <label>Item<select name="itemId" required data-so-item><option value="">Choose an item</option>${d.items.filter((i) => !taken.has(i.id)).map((i) => `<option value="${esc(i.id)}" data-name="${esc(i.name)}" data-price="${d.orders.prices[i.id] ?? ""}">${esc(i.name)}</option>`).join("")}</select></label>
+      <label>Item ${REQ}<select name="itemId" required data-so-item><option value="">Choose an item</option>${d.items.filter((i) => !taken.has(i.id)).map((i) => `<option value="${esc(i.id)}" data-name="${esc(i.name)}" data-price="${d.orders.prices[i.id] ?? ""}">${esc(i.name)}</option>`).join("")}</select></label>
       <label>Kind<select name="kind"><option value="once">Delivered once</option><option value="living">Monthly support</option></select></label>
-      <label>How many<input name="qty" type="number" inputmode="numeric" min="1" step="1" required></label>
-      <label>Price${o.currency ? ` (${esc(o.currency)})` : ""}<input name="price" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+      <label>How many ${REQ}<input name="qty" type="number" inputmode="numeric" min="1" step="1" required></label>
+      <label>Price${o.currency ? ` (${esc(o.currency)})` : ""} ${REQ}<input name="price" type="number" inputmode="decimal" min="0" step="0.01" required></label>
       <button type="submit">Add item</button></form>
     <p class="muted">Items come from your own items list, the same one a gift uses, so each goes to its own workflow. The price you type is remembered as your own price for the item.</p>`;
   const actions = draft

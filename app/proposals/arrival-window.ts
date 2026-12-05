@@ -11,6 +11,7 @@ import { nextForPayment } from "../../modules/29-proposals/terms";
 import { money } from "../gifts/gift-money";
 import { shortDate } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
+import { REQ } from "../shared/required-mark";
 
 export function arrivalWindowHtml(v: View, id: string): string {
   const ps = v.proposals;
@@ -30,7 +31,7 @@ export function arrivalWindowHtml(v: View, id: string): string {
   const breakdown = b && b.lines.some((l) => l.qty > 0)
     ? `<section class="gw-card"><h3>What it could pay for on ${esc(m.proposalId ?? "")}</h3><div class="tablewrap"><table class="gridlines"><thead><tr><th>Line</th><th class="num">Price</th><th class="num">Quantity</th><th class="num">Cost</th></tr></thead><tbody>${b.lines.filter((l) => l.qty > 0).map((l) => `<tr><td>${esc(l.itemName)}</td><td class="num">${money(l.price, a.currency)}</td><td class="num">${l.qty}${l.kind === "living" ? " months" : ""}</td><td class="num">${money(l.cost, a.currency)}</td></tr>`).join("")}</tbody></table></div>${b.over > 0 ? `<p class="muted">${money(b.over, a.currency)} is left over: a part payment never buys part of an item.</p>` : ""}<p class="muted">A suggestion only, to help write the payment term. Nothing is released until the proposal has one.</p></section>` : "";
   return frame(funder, a.id, `${facts}<section class="gw-card"><h3>Count it on a proposal</h3><p class="arv-why">${esc(m.why)}</p>
-    <form class="arv-form" data-prp-form="arrival" data-arrival="${esc(a.id)}"><label>Proposal<select name="proposalId" required>${m.proposalId ? "" : `<option value="">Choose a proposal</option>`}${options}</select></label><button type="submit" class="primary">Count as its payment</button></form></section>${breakdown}`);
+    <form class="arv-form" data-prp-form="arrival" data-arrival="${esc(a.id)}"><label><span>Proposal ${REQ}</span><select name="proposalId" required>${m.proposalId ? "" : `<option value="">Choose a proposal</option>`}${options}</select></label><button type="submit" class="primary">Count as its payment</button></form></section>${breakdown}`);
 }
 
 // The window's frame, shared by both cases.

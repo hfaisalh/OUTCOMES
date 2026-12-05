@@ -8,6 +8,7 @@
 
 import { ROLES } from "../modules/00-platform/roles";
 import type { View } from "./shared/pages";
+import { REQ } from "./shared/required-mark";
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -23,11 +24,11 @@ export function accountsCard(v: View): string {
     ${rows.length === 0 ? `<div class="empty">No accounts yet.</div>` : `<table><thead><tr><th>Email</th><th>Name</th><th>Signs in as</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows.join("")}</tbody></table>`}
     <form method="post" action="/api/owner-login" class="account-form">
       <input type="hidden" name="action" value="login-add">
-      <label class="signin-field"><span>Email</span><input type="email" name="email" required autocomplete="off"></label>
-      <label class="signin-field"><span>Name</span><input type="text" name="name" required autocomplete="off"></label>
+      <label class="signin-field"><span>Email ${REQ}</span><input type="email" name="email" required autocomplete="off"></label>
+      <label class="signin-field"><span>Name ${REQ}</span><input type="text" name="name" required autocomplete="off"></label>
       <label class="signin-field"><span>Signs in as</span><select name="role">${ROLES.map((r) => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("")}<option value="partner">Partner (choose below)</option></select></label>
       <label class="signin-field"><span>Partner, when signing in as a partner</span><select name="partnerId"><option value="">None</option>${partners.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></label>
-      <label class="signin-field"><span>Password (at least 10 characters)</span><input type="password" name="password" required minlength="10" autocomplete="new-password"></label>
+      <label class="signin-field"><span>Password (at least 10 characters) ${REQ}</span><input type="password" name="password" required minlength="10" autocomplete="new-password"></label>
       <div class="actions"><button class="primary" type="submit">Add account</button></div>
     </form></div>`;
 }

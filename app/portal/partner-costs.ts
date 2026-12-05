@@ -10,6 +10,7 @@
 import { COST_CATEGORIES, costRows, totalText } from "../../modules/15-partner-costs/costs";
 import type { PartnerSlice } from "../../modules/13-partner-portal/scope";
 import { esc, type PartnerUi } from "./partner-outcomes";
+import { REQ } from "../shared/required-mark";
 
 export interface CostForm { id: string; values: Record<string, string>; error: string; fresh?: boolean }
 export const CURRENCIES = ["GBP", "USD", "NOK", "PKR", "EUR"]; // suggestions only: any 3 letters are accepted
@@ -22,10 +23,10 @@ export function costFormHtml(f: CostForm, projects: { id: string; name: string }
   return `<div class="pf-overlay${f.fresh ? " pe-in" : ""}" role="dialog" aria-modal="true" aria-labelledby="pk-title"><div class="pf-box">
     <header role="none" class="gw-head"><div><h2 id="pk-title">${f.id ? "Change this cost" : "Record a cost"}</h2><div class="gw-sub muted">What you spent on running your work, beyond the work orders. It is kept for reporting only.</div></div><button type="button" data-action="pt-cost-cancel" aria-label="Close">Close</button></header>
     <form class="pf-body gw pe" id="pk-form" novalidate><div class="pe-grid">
-      <label class="pe-f"><span class="pe-l">Date <abbr title="required" aria-hidden="true">*</abbr></span><input id="pk-date" type="date" value="${v("date", today)}" required></label>
-      <label class="pe-f"><span class="pe-l">Category <abbr title="required" aria-hidden="true">*</abbr></span><select id="pk-category" required><option value="">Choose a category</option>${COST_CATEGORIES.map((c) => opt(c, c, val(f, "category"))).join("")}</select></label>
-      <label class="pe-f"><span class="pe-l">Amount <abbr title="required" aria-hidden="true">*</abbr></span><input id="pk-amount" inputmode="decimal" autocomplete="off" value="${v("amount")}" required><span class="muted pe-hint">For example 1250.50</span></label>
-      <label class="pe-f"><span class="pe-l">Currency <abbr title="required" aria-hidden="true">*</abbr></span><input id="pk-currency" data-currency list="pk-currencies" maxlength="3" autocomplete="off" value="${v("currency", "GBP")}" required><datalist id="pk-currencies">${CURRENCIES.map((c) => `<option value="${c}">`).join("")}</datalist><span class="muted pe-hint">3 letters, for example GBP or PKR</span></label>
+      <label class="pe-f"><span class="pe-l">Date ${REQ}</span><input id="pk-date" type="date" value="${v("date", today)}" required></label>
+      <label class="pe-f"><span class="pe-l">Category ${REQ}</span><select id="pk-category" required><option value="">Choose a category</option>${COST_CATEGORIES.map((c) => opt(c, c, val(f, "category"))).join("")}</select></label>
+      <label class="pe-f"><span class="pe-l">Amount ${REQ}</span><input id="pk-amount" inputmode="decimal" autocomplete="off" value="${v("amount")}" required><span class="muted pe-hint">For example 1250.50</span></label>
+      <label class="pe-f"><span class="pe-l">Currency ${REQ}</span><input id="pk-currency" data-currency list="pk-currencies" maxlength="3" autocomplete="off" value="${v("currency", "GBP")}" required><datalist id="pk-currencies">${CURRENCIES.map((c) => `<option value="${c}">`).join("")}</datalist><span class="muted pe-hint">3 letters, for example GBP or PKR</span></label>
       <label class="pe-f"><span class="pe-l">For project</span><select id="pk-projectId">${opt("", "Our work in general", val(f, "projectId"))}${projects.map((p) => opt(p.id, p.name, val(f, "projectId"))).join("")}</select></label>
       <label class="pe-f"><span class="pe-l">For benefit</span><select id="pk-itemId">${opt("", "Not for one benefit", val(f, "itemId"))}${benefits.map((b) => opt(b.id, b.name, val(f, "itemId"))).join("")}</select><span class="muted pe-hint">A benefit you have on your profile. Use it for extra delivery costs on top of the agreed rate.</span></label>
       <label class="pe-f"><span class="pe-l">Note</span><input id="pk-note" maxlength="200" autocomplete="off" value="${v("note")}"><span class="muted pe-hint">A few words, for example what it was for.</span></label>

@@ -10,6 +10,7 @@
 import type { PartnerSlice } from "../../modules/13-partner-portal/scope";
 import { shortDate } from "../shared/dates";
 import { esc } from "./partner-outcomes";
+import { REQ } from "../shared/required-mark";
 
 export function priceRequestsCardHtml(slice: PartnerSlice, error: string): string {
   const reqs = slice.priceRequests ?? [];
@@ -21,7 +22,7 @@ export function priceRequestsCardHtml(slice: PartnerSlice, error: string): strin
       : r.status === "quoted" ? `<span class="pill ready">You priced it: ${esc(String(r.price))} ${esc(r.currency ?? "")}</span>`
       : r.status === "declined" ? '<span class="pill done">You declined</span>' : '<span class="pill unrouted">Waiting for your price</span>';
     const form = r.chosen ? "" : `<form class="prp-form prp-row" data-prq data-id="${esc(r.proposalId)}" data-line="${esc(r.lineId)}">
-      <label>Your price${r.kind === "living" ? " a month, per beneficiary" : " per unit"}<input name="price" type="number" inputmode="decimal" min="0.01" step="0.01" value="${r.price ?? ""}" required></label>
+      <label>Your price${r.kind === "living" ? " a month, per beneficiary" : " per unit"} ${REQ}<input name="price" type="number" inputmode="decimal" min="0.01" step="0.01" value="${r.price ?? ""}" required></label>
       <label>Note <span class="muted">(optional)</span><input name="note" autocomplete="off" value="${esc(r.note ?? "")}"></label>
       <button type="button" data-action="pt-prq-send" data-id="${esc(r.proposalId)}" data-line="${esc(r.lineId)}">${r.status === "quoted" ? "Change my price" : "Send my price"}</button><button type="button" data-action="pt-prq-decline" data-id="${esc(r.proposalId)}" data-line="${esc(r.lineId)}">Decline</button></form>`;
     return `<li class="prq-item"><div><b>${esc(r.itemName)}</b>: ${esc(size)} <span class="muted">(${esc(r.proposalName)}, ${esc(when)})</span></div>${state}${form}</li>`;

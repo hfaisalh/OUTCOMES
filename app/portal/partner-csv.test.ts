@@ -55,10 +55,10 @@ describe("the CSV window", () => {
   it("needs a project only for rows that have none, and says so", () => {
     const noProject = csvWindowHtml(state({ read: read("Name", "Amina Khan") }), projects);
     expect(noProject).toMatch(/data-action="pt-csv-send" disabled>Add 1 beneficiary<\/button>/);
-    expect(noProject).toContain('<abbr title="required"');
+    expect(noProject).toContain('<abbr class="req"');
     const own = csvWindowHtml(state({ read: read("Name,Project", "Amina Khan,Girls School") }), projects);
     expect(own).toContain('data-action="pt-csv-send">Add 1 beneficiary</button>');
-    expect(own).not.toContain('<abbr title="required"');
+    expect(own).not.toContain('<abbr class="req"');
     expect(csvWindowHtml(state({ read: read("Name", "Amina Khan") }), [projects[0]!])).toContain('<option value="g1" selected>'); // one project: chosen for them
   });
 

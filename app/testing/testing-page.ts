@@ -11,6 +11,7 @@ import { GROUPS } from "../../modules/35-testing/all-checks";
 import { progressOf, stateOf, STATE_WORDS, type Check, type CheckState, type Group, type Marks } from "../../modules/35-testing/checks";
 import { shortDate } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
+import { REQ } from "../shared/required-mark";
 
 // The page's own state: which checks are shown, which check a problem is being written for, and what the server refused.
 export type Show = "all" | "left" | "new" | "problem";
@@ -26,7 +27,7 @@ function checkHtml(c: Check, marks: Marks, ui: TestingUi, titles: Map<string, st
   const meta = [c.since ? `<span class="qa-new">New or changed ${esc(c.since)}</span>` : "", c.needs ? `<span class="muted">Do first: ${esc(titles.get(c.needs) ?? c.needs)}</span>` : "", c.where === "stage" ? `<span class="pill unrouted">Stage only</span>` : ""].filter((x) => x).join(" ");
   const last = m ? `<p class="muted qa-last">${st === "again" ? "This check changed since it was marked. " : ""}${m.result === "works" ? "Marked as working" : "Marked as a problem"} by ${esc(m.by)}, ${esc(shortDate(m.at))}.${m.note ? ` "${esc(m.note)}"` : ""}</p>` : "";
   const acts = ui.noting === c.id
-    ? `<form class="qa-note" data-qa-form="problem" data-id="${esc(c.id)}"><label>What went wrong?<textarea name="note" rows="2" required maxlength="500" placeholder="What you did, and what you saw instead"></textarea></label><span class="actions"><button type="submit" class="danger">Save the problem</button><button type="button" data-qa="cancel">Cancel</button></span></form>`
+    ? `<form class="qa-note" data-qa-form="problem" data-id="${esc(c.id)}"><label><span>What went wrong? ${REQ}</span><textarea name="note" rows="2" required maxlength="500" placeholder="What you did, and what you saw instead"></textarea></label><span class="actions"><button type="submit" class="danger">Save the problem</button><button type="button" data-qa="cancel">Cancel</button></span></form>`
     : `<span class="actions qa-acts"><button type="button" data-qa="works" data-id="${esc(c.id)}"${st === "works" ? ' aria-pressed="true" class="on"' : ""}>Works</button><button type="button" data-qa="note" data-id="${esc(c.id)}"${st === "problem" ? ' aria-pressed="true" class="on"' : ""}>Problem</button>${m ? `<button type="button" class="linkbtn" data-qa="unmark" data-id="${esc(c.id)}">Clear</button>` : ""}</span>`;
   return `<li class="qa-check qa-${st}" id="qa-${esc(c.id)}"><div class="qa-head"><span class="qa-state" title="${STATE_WORDS[st]}"><span aria-hidden="true">${SYMBOL[st]}</span><span class="sr-only">${STATE_WORDS[st]}:</span></span><h3>${esc(c.title)}</h3><span class="qa-word">${STATE_WORDS[st]}</span></div>
     ${meta ? `<p class="qa-meta">${meta}</p>` : ""}

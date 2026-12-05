@@ -10,6 +10,7 @@
 import { switchHtml } from "../shared/switch";
 import { DUE_DILIGENCE, FUNDING_METHODS, PARTNER_STATUSES, type Project } from "../../modules/06-projects/projects";
 import { esc } from "../shared/pages";
+import { REQ, reqMark } from "../shared/required-mark";
 import { subTabs } from "../shared/sub-tabs";
 
 export interface FormContext {
@@ -31,7 +32,7 @@ export const benefitRow = (id: string, name: string, t: { capacity?: number; cos
   <td><input class="pf-note" data-item="${esc(id)}" maxlength="200" placeholder="Note, optional" aria-label="Note on the agreement for ${esc(name)}" value="${esc(t.note ?? "")}" /></td>
   <td class="actcol"><button type="button" class="iconact" data-pf="rm-item" title="Take this benefit off" aria-label="Take ${esc(name)} off">&times;</button></td></tr>`;
 
-const input = (id: string, label: string, value = "", type = "text", extra = "") => `<label class="pf-field"><span>${esc(label)}</span><input id="${id}" type="${type}" value="${esc(value)}" ${extra} /></label>`;
+const input = (id: string, label: string, value = "", type = "text", extra = "") => `<label class="pf-field"><span>${esc(label)}${reqMark(/\brequired\b/.test(extra))}</span><input id="${id}" type="${type}" value="${esc(value)}" ${extra} /></label>`;
 const area = (id: string, label: string, value = "") => `<label class="pf-field wide"><span>${esc(label)}</span><textarea id="${id}" rows="2">${esc(value)}</textarea></label>`;
 const select = (id: string, label: string, options: { id: string; label: string }[], value: string) => `<label class="pf-field"><span>${esc(label)}</span><select id="${id}">${options.map((o) => `<option value="${esc(o.id)}"${o.id === value ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>`;
 
@@ -54,7 +55,7 @@ function profileHtml(p: Partial<Project>, id: string, ctx: FormContext, error = 
       <!--sub:identity-->
       <section class="pf-wide"><h3>Who they are</h3><div class="pf-grid">
         ${input("pf-name", "Name (working name)", p.name ?? "", "text", "required")}${input("pf-officialName", "Official name", p.officialName ?? "")}
-        <label class="pf-field"><span>Type</span><select id="pf-type"><option value="">Choose a type...</option>${types.map((t) => `<option value="${esc(t)}"${t === p.type ? " selected" : ""}>${esc(t)}</option>`).join("")}<option value="__new__">New type...</option></select></label>
+        <label class="pf-field"><span>Type ${REQ}</span><select id="pf-type" aria-required="true"><option value="">Choose a type...</option>${types.map((t) => `<option value="${esc(t)}"${t === p.type ? " selected" : ""}>${esc(t)}</option>`).join("")}<option value="__new__">New type...</option></select></label>
         <label class="pf-field" id="pf-newtype-wrap" hidden><span>Name of the new type</span><input id="pf-newtype" placeholder="For example Mosque, Hospital, Supplier" /></label>
         ${select("pf-status", "Status", PARTNER_STATUSES, p.status ?? "pending")}${input("pf-reference", "Partner reference", p.reference ?? "")}
         ${input("pf-parent", "Part of a larger organisation", p.parent ?? "")}${input("pf-established", "Date established", p.established ?? "", "date")}${input("pf-partnershipStart", "Partnership started", p.partnershipStart ?? "", "date")}

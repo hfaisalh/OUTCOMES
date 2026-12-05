@@ -13,6 +13,7 @@ import { nextStep } from "../../modules/29-proposals/status";
 import type { Proposal } from "../../modules/29-proposals/types";
 import { shortDate } from "../shared/dates";
 import { esc } from "../shared/pages";
+import { REQ } from "../shared/required-mark";
 
 const VERSION_WORDS = { draft: "Draft", sent: "With the funder", approved: "Approved", declined: "Declined" } as const;
 
@@ -32,7 +33,7 @@ export function overviewTab(p: Proposal, funderName: string, canApprove: boolean
   return `<p class="prp-next"><b>Next:</b> ${esc(nextStep(p)) || "Nothing: the proposal is closed."}</p>
     ${funderStep}
     <form class="prp-form" data-prp-form="edit" data-id="${esc(p.id)}"><h3>Details</h3>
-      <div class="prp-row"><label>Name<input name="name" value="${esc(p.name)}" required autocomplete="off"></label><label>Starts<input name="start" type="date" value="${esc(p.start)}"></label><label>Ends<input name="end" type="date" value="${esc(p.end)}"></label></div>
+      <div class="prp-row"><label>Name ${REQ}<input name="name" value="${esc(p.name)}" required autocomplete="off"></label><label>Starts<input name="start" type="date" value="${esc(p.start)}"></label><label>Ends<input name="end" type="date" value="${esc(p.end)}"></label></div>
       <p class="muted">Funder: ${esc(funderName)}. Currency: ${esc(p.currency)}.</p><button type="submit">Save details</button></form>
     <section><h3>Versions</h3><div class="twrap"><table><thead><tr><th>Version</th><th>Where</th><th>What it changes</th><th>When</th></tr></thead><tbody>${versions}</tbody></table></div>
       <p class="muted">After the funder approves, any change opens an amendment. Lines are only ever added or closed, so work already made is never made again.</p></section>`;

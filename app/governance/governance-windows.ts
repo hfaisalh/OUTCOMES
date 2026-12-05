@@ -22,6 +22,7 @@ import { DUE_FILE, MANDATE } from "../../modules/36-governance/templates";
 import { emptyGovernance, withMous, type Governance } from "../../modules/36-governance/types";
 import { shortDate, shortDateTime } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
+import { REQ } from "../shared/required-mark";
 import { windowTabs, winPanel, winTabOf, type WinTab } from "../shared/window-tabs";
 import { assessmentHtml } from "./assessment-html";
 import { sectionHtml } from "./form-html";
@@ -70,7 +71,7 @@ function mandateWindow(v: View, g: Governance, id: string, ui: GovUi, me: string
         <ul>${m.signatures.map((s) => `<li><span class="pill ready">Signed</span> <b>${esc(s.name)}</b> <span class="muted">${esc(shortDateTime(s.at))}</span></li>`).join("")}${signatoriesOf(g.protocol).filter((p) => !m.signatures.some((s) => s.name.trim().toLowerCase() === p.name.trim().toLowerCase())).map((p) => `<li><span class="pill">${m.status === "signing" ? "Waiting" : "Did not sign"}</span> ${esc(p.name)} <span class="muted">${esc(p.title)}</span></li>`).join("")}</ul>
         ${m.declined ? `<div class="note warnnote"><b>Declined</b> by ${esc(m.declined.by)} on ${esc(shortDate(m.declined.at))}: ${esc(m.declined.why)}</div>` : ""}
         ${m.status === "signing" && !mine ? `<p class="muted">Only a signatory named in the protocol can sign. You are signed in as ${esc(me)}.</p>` : ""}
-        ${m.status === "signing" && ui.askDecline ? `<form class="gv-decline" data-gov-form="decline" data-id="${esc(m.id)}"><label for="gv-why">Why it is declined</label><textarea id="gv-why" name="why" rows="2" required></textarea><span class="actions"><button type="submit" class="danger">Decline the mandate</button><button type="button" data-gov="decline-cancel">Cancel</button></span></form>` : ""}</div>`;
+        ${m.status === "signing" && ui.askDecline ? `<form class="gv-decline" data-gov-form="decline" data-id="${esc(m.id)}"><label for="gv-why">Why it is declined ${REQ}</label><textarea id="gv-why" name="why" rows="2" required></textarea><span class="actions"><button type="submit" class="danger">Decline the mandate</button><button type="button" data-gov="decline-cancel">Cancel</button></span></form>` : ""}</div>`;
   const footer = draft ? `${btn("mandate-remove", "Remove", m.id, "danger")}${btn("mandate-save", "Save", m.id)}${btn("mandate-send", "Send for signature", m.id, "primary")}`
     : m.status === "signing" ? `${btn("mandate-reopen", "Take back to draft", m.id)}${mine && !signed ? `${btn("decline-ask", "Decline", m.id)}${btn("mandate-sign", "Sign", m.id, "primary")}` : ""}`
     : `${hasCall ? "" : btn("mandate-reopen", "Take back to draft", m.id)}${m.status === "approved" ? btn("call-new", hasCall ? "Draft another call" : "Draft a call for proposal", m.id, "primary") : ""}`;

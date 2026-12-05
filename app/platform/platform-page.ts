@@ -20,6 +20,7 @@ import { linksHtml } from "./links-page";
 import { linksUi } from "./links-ui";
 import { privilegesHtml } from "./privileges-page";
 import { privilegesUi } from "./privileges-ui";
+import { REQ } from "../shared/required-mark";
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export type { Detail };
@@ -37,12 +38,12 @@ const row = (o: PlatformOrg, open: boolean): string => `<tr${open ? ' class="on"
 const form = (): string => `<form class="card pf-form" data-plat="create-form" aria-labelledby="pf-ch"><h2 id="pf-ch">Make an organisation</h2>
   <p class="muted">It starts empty, with its first administrator. Give the administrator a temporary password (12 or more characters) and tell them to keep it private.</p>
   <div class="pf-grid">
-    <label class="wf-field"><span>Name</span><input id="plat-name" autocomplete="off" placeholder="Alpha Welfare Trust" required></label>
+    <label class="wf-field"><span>Name ${REQ}</span><input id="plat-name" autocomplete="off" placeholder="Alpha Welfare Trust" required></label>
     <label class="wf-field"><span>Kind</span><select id="plat-kind">${ORG_KINDS.map((k) => `<option value="${k.id}"${k.id === "stage" ? " selected" : ""}>${k.label}: ${k.what}</option>`).join("")}</select></label>
     <label class="wf-field"><span>Internal or external</span><select id="plat-rel">${relationChoices("external")}</select></label>
-    <label class="wf-field"><span>First administrator's name</span><input id="plat-aname" autocomplete="off" required></label>
-    <label class="wf-field"><span>Their email</span><input id="plat-aemail" type="email" autocomplete="off" required></label>
-    <label class="wf-field"><span>Temporary password</span><input id="plat-apass" type="password" autocomplete="new-password" required></label>
+    <label class="wf-field"><span>First administrator's name ${REQ}</span><input id="plat-aname" autocomplete="off" required></label>
+    <label class="wf-field"><span>Their email ${REQ}</span><input id="plat-aemail" type="email" autocomplete="off" required></label>
+    <label class="wf-field"><span>Temporary password ${REQ}</span><input id="plat-apass" type="password" autocomplete="new-password" required></label>
   </div>
   <div class="actions"><button class="primary" type="button" data-plat="create">Make the organisation</button><button type="button" data-plat="cancel">Cancel</button></div></form>`;
 

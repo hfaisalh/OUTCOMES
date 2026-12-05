@@ -147,6 +147,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | UI9 | Round pictures in the account menu: an organisation's mark from its logo, a person's profile photo, icons on the other items | Small | Built 05/12/26 (DECISIONS 535). Later: the same on the platform console, the partner's and funder's screens, and in lists of partners and funders |
 | UI10 | Lists lead to the work: a gift's Stage, and a line of a list opened from the Dashboard, go to its batch, Allocate or its Progress window | Medium | Built 04/12/26 (DECISIONS 512). Later: Allocate opened on the one gift |
 | UI11 | Funder payments waiting as a list, each counted in its own window | Small | Built 04/12/26 (DECISIONS 513) |
+| UI12 | A field that must be filled has one mark on every screen: a red star after its label | Small | Built 05/12/26 (DECISIONS 538). A test fails if a required field has no star |
 | QA2 | The sandbox sample carries the newest work (reps, funder payments waiting, a removed record), and a test world is a chain of three sandboxes | Medium | Built 04/12/26 (DECISIONS 509) |
 | REP1 | The rep register: contact ID, name and standing, filled from the gifts, with every rep Trusted and Caution shown but switched off | Small | Built 04/12/26 (DECISIONS 504). Empty until the CRM sends `rep_id` and `rep_name` |
 | REP2 | The rules of Caution: what a cautioned rep's gifts wait for (the deposit confirmed), and no message or reminder until then | Medium | Waiting on the CRM's rep fields and Faisal's rules. Needed before donor emails are sent |

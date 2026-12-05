@@ -14,6 +14,7 @@ import { money } from "../gifts/gift-money";
 import { shortDate } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
 import { sourceUi } from "./source-ui";
+import { REQ } from "../shared/required-mark";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // "2027-01" as "Jan 2027"; "" stays "".
@@ -48,7 +49,7 @@ export function sourcesTab(v: View): string {
   }).join("");
   const table = so.sources.length ? `<div class="twrap"><table class="ptable"><thead><tr><th>Source</th><th class="num">Orders</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="empty">No Sources yet. Add the first one below.</p>`;
   return `<div class="card">${table}
-    <form class="prp-form prp-row so-add" data-so-form="source-add"><label>New Source<input name="name" required maxlength="80" autocomplete="off" placeholder="For example General funds, Rental income, Zakat pool"></label><button type="submit" class="primary">Add Source</button></form>
+    <form class="prp-form prp-row so-add" data-so-form="source-add"><label>New Source ${REQ}<input name="name" required maxlength="80" autocomplete="off" placeholder="For example General funds, Rental income, Zakat pool"></label><button type="submit" class="primary">Add Source</button></form>
     ${sourceUi.open === "" && sourceUi.error ? `<p class="prp-error so-flat" role="alert">${esc(sourceUi.error)}</p>` : ""}
     <p class="muted">A Source is a name only: where the organisation's own money comes from. No balance is kept. A Source is never removed, because its orders point at it; retire it and it is no longer offered for a new order.</p></div>`;
 }

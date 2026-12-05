@@ -8,6 +8,7 @@
 
 import type { CsvRead, CsvRow } from "../../modules/13-partner-portal/import";
 import { esc, plural } from "./partner-outcomes";
+import { REQ } from "../shared/required-mark";
 
 export interface CsvState {
   fileName: string;
@@ -37,7 +38,7 @@ export function csvWindowHtml(s: CsvState, projects: { id: string; name: string 
   const steps = `<ol class="pc-steps"><li><b>Download the template</b> and fill it in, one beneficiary on each row. Only Name is needed; the rest can be added later.</li><li><b>Save it as CSV</b> (comma delimited), then choose the file below.</li><li><b>Check the rows</b>. You can correct any cell here. Then add. Complete records join the waiting list by themselves.</li></ol>`;
   const pick = `<div class="pc-pick"><button type="button" data-action="pt-csv-template">Download the template</button>
     <label class="pe-f pc-file"><span class="pe-l">CSV file</span><input type="file" id="pc-file" accept=".csv,text/csv"></label>
-    <label class="pe-f"><span class="pe-l">Meant for project${needProject ? ` <abbr title="required" aria-hidden="true">*</abbr>` : ""}</span><select id="pc-project"><option value="">Choose a project</option>${projects.map((p) => `<option value="${esc(p.id)}"${p.id === chosen ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select><span class="muted pe-hint">For every row that has no project of its own.</span></label></div>`;
+    <label class="pe-f"><span class="pe-l">Meant for project${needProject ? ` ${REQ}` : ""}</span><select id="pc-project"><option value="">Choose a project</option>${projects.map((p) => `<option value="${esc(p.id)}"${p.id === chosen ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select><span class="muted pe-hint">For every row that has no project of its own.</span></label></div>`;
 
   // One editable cell. The label says the column and the row, for a screen reader.
   // Rule (DECISIONS 410): a date is shown day first, 31/05/2015, as everywhere else. The import reads either way back.

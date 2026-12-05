@@ -14,6 +14,7 @@ import type { Proposal, Tranche } from "../../modules/29-proposals/types";
 import { money } from "../gifts/gift-money";
 import { shortDate } from "../shared/dates";
 import { esc } from "../shared/pages";
+import { REQ } from "../shared/required-mark";
 
 const TRIGGER = { payment: "When paid", approval: "On approval", manual: "Released by a manager" } as const;
 
@@ -53,7 +54,7 @@ export function paymentsTab(p: Proposal, canApprove: boolean, today: string): st
     <button type="submit">Add payment term</button></form></details>`;
   const next = nextForPayment(p);
   const pay = p.closeOut ? "" : `<form class="prp-form" data-prp-form="pay" data-id="${esc(p.id)}"><h3>Record a payment</h3>
-    <div class="prp-row"><label>Date received<input name="date" type="date" value="${esc(today)}" required></label><label>Amount (${esc(p.currency)})<input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" value="${next ? esc(String(next.amount)) : ""}" required></label><label>Reference <span class="muted">(optional)</span><input name="ref" autocomplete="off"></label></div>
+    <div class="prp-row"><label>Date received ${REQ}<input name="date" type="date" value="${esc(today)}" required></label><label>Amount (${esc(p.currency)}) ${REQ}<input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" value="${next ? esc(String(next.amount)) : ""}" required></label><label>Reference <span class="muted">(optional)</span><input name="ref" autocomplete="off"></label></div>
     <button type="submit" class="primary">Record payment</button><p class="muted">${next ? `It pays ${esc(next.label)}, which then releases its work orders into Gifts.` : "No payment term is waiting for a payment: it will be recorded and release nothing."}</p></form>`;
   const paid = p.payments.length ? `<section><h3>Payments received</h3><div class="twrap"><table><thead><tr><th>Date</th><th class="num">Amount</th><th>Pays</th><th>Reference</th></tr></thead><tbody>${p.payments.map((x) => `<tr><td>${shortDate(x.date)}</td><td class="num">${money(x.amount, x.currency)}</td><td>${esc(p.tranches.find((t) => t.id === x.trancheId)?.label ?? "Waiting for a payment term")}</td><td>${esc(x.ref)}</td></tr>`).join("")}</tbody></table></div></section>` : "";
   return `${summary}${waitNote}<section><h3>Payment terms</h3>${p.tranches.length ? `<div class="twrap"><table><thead><tr><th>Term</th><th class="num">Expected</th><th>Releases</th><th>Milestone</th><th>Where</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${terms}</tbody></table></div>` : '<p class="muted">No payment terms yet. Each term says what one payment releases, so part payments never have to buy half an item.</p>'}${addTerm}</section>

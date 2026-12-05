@@ -10,6 +10,7 @@ import { ageOf, KIND_LABEL, type Register } from "../../modules/07-beneficiaries
 import { keptSummaries, reasonLabel, type KeptRecord, type KeptSummary } from "../../modules/07-beneficiaries/kept";
 import { shortDate } from "../shared/dates";
 import { esc } from "../shared/pages";
+import { REQ } from "../shared/required-mark";
 
 // The card's own state: which record a reason is being asked for, the record the server gave when it was opened, and what went wrong.
 export interface RemovedUi { asking: string; opened: KeptRecord | null; error: string }
@@ -36,7 +37,7 @@ export function removedCard(reg: Register | undefined, ui: RemovedUi, today: str
   if (list.length === 0) return "";
   const row = (k: KeptSummary): string => `<tr><td><b>${esc(k.id)}</b></td><td>${KIND_LABEL[k.kind]}</td><td>${esc(reasonLabel(k.reason))}</td><td>${esc(shortDate(k.at))}</td><td>${k.side === "partner" ? "The partner" : "Staff"}</td><td class="n">${k.opened}</td>
       <td class="rmv-acts">${ui.asking === k.id
-        ? `<form data-rmv-form="open" data-id="${esc(k.id)}" class="rmv-ask"><label>Why do you need to open it?<input name="reason" required minlength="5" maxlength="300" autocomplete="off" placeholder="For example an inquiry from the partner"></label><button type="submit" class="primary">Open the record</button><button type="button" data-rmv="cancel">Cancel</button></form>`
+        ? `<form data-rmv-form="open" data-id="${esc(k.id)}" class="rmv-ask"><label><span>Why do you need to open it? ${REQ}</span><input name="reason" required minlength="5" maxlength="300" autocomplete="off" placeholder="For example an inquiry from the partner"></label><button type="submit" class="primary">Open the record</button><button type="button" data-rmv="cancel">Cancel</button></form>`
         : `<button type="button" data-rmv="ask" data-id="${esc(k.id)}">Open</button>`}</td></tr>`;
   return `<details class="card rmv" id="removed-records"${ui.asking || ui.opened || ui.error ? " open" : ""}><summary><h2>Removed records</h2><span class="pill">${list.length}</span></summary>
     <p class="muted">Taken out of the lists and kept. Nothing here says who a person is until a record is opened. Opening needs a reason, which is written on the record with your name. A record is erased for good only when the law requires it.</p>

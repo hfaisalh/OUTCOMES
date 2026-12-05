@@ -11,6 +11,7 @@ import { suggestedPartner } from "../../modules/29-proposals/quotes";
 import type { Proposal } from "../../modules/29-proposals/types";
 import { money } from "../gifts/gift-money";
 import { esc } from "../shared/pages";
+import { REQ } from "../shared/required-mark";
 
 export function partnersTab(p: Proposal, partners: { id: string; name: string }[]): string {
   const name = (id: string) => partners.find((x) => x.id === id)?.name ?? id;
@@ -28,7 +29,7 @@ export function partnersTab(p: Proposal, partners: { id: string; name: string }[
     const chosenOther = l.partnerId && !qs.some((q) => q.partnerId === l.partnerId) ? `<p>Chosen: <b>${esc(name(l.partnerId))}</b> <span class="muted">(without a price request)</span></p>` : "";
     return `<section class="prp-line"><h3>${esc(l.itemName)} <span class="muted">${esc(l.id)}, ${l.kind === "living" ? `${l.qty} for ${l.months} months` : `${l.qty}`}, funder's price ${money(l.price, p.currency)}${l.kind === "living" ? " a month" : ""}</span></h3>
       ${qs.length ? `<div class="twrap"><table><thead><tr><th>Partner</th><th class="num">Their price</th><th><span class="sr-only">Choose</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="muted">No partner asked yet.</p>'}${chosenOther}
-      ${p.closeOut ? "" : `<form class="prp-form prp-row" data-prp-form="choose" data-id="${esc(p.id)}" data-line="${esc(l.id)}"><label>Or choose any partner<select name="partnerId" required><option value="">Choose a partner</option>${partners.map((x) => `<option value="${esc(x.id)}"${x.id === l.partnerId ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label><button type="submit">Choose</button></form>`}</section>`;
+      ${p.closeOut ? "" : `<form class="prp-form prp-row" data-prp-form="choose" data-id="${esc(p.id)}" data-line="${esc(l.id)}"><label>Or choose any partner ${REQ}<select name="partnerId" required><option value="">Choose a partner</option>${partners.map((x) => `<option value="${esc(x.id)}"${x.id === l.partnerId ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label><button type="submit">Choose</button></form>`}</section>`;
   }).join("");
   const ask = p.closeOut || partners.length === 0 ? (partners.length ? "" : `<p class="muted">No partners yet. Add them on the Partners page.</p>`) : `<form class="prp-form" data-prp-form="quote-ask" data-id="${esc(p.id)}"><h3>Ask for prices</h3>
     <fieldset><legend>Lines to price</legend>${open.map((l) => `<label class="tick"><input type="checkbox" name="lineIds" value="${esc(l.id)}" checked> ${esc(l.itemName)}</label>`).join(" ")}</fieldset>

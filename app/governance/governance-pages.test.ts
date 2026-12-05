@@ -22,7 +22,7 @@ describe("a form drawn from its template", () => {
   it("gives every field a label tied to it, says in words when it is needed, and draws a frozen form as text", () => {
     const f = PROFILE[0]!.fields[0]!;
     const html = fieldHtml(f, "Sample Org", "profile", false);
-    expect(html).toContain('<label class="gv-label" for="gf-profile-legalName">Registered name <span class="gv-req">needed</span></label>');
+    expect(html).toContain('<label class="gv-label" for="gf-profile-legalName">Registered name <abbr class="req" title="Needed" aria-hidden="true">*</abbr></label>');
     expect(html).toContain('data-gf="legalName"');
     expect(fieldHtml(f, "Sample Org", "profile", true)).not.toContain("<input");
     expect(fieldHtml({ id: "x", label: "Optional", kind: "text" }, "", "k", true)).toBe(""); // an empty optional field is not shown read only

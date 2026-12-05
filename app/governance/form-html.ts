@@ -6,7 +6,7 @@
  * Data flow: Template + FormData -> HTML with data-gf on each field, data-gl on each list and data-gc on each cell -> readForm(root) -> { values, rows } as the server expects.
  *
  * Rules:
- * - Rule: every field has a visible label tied to it. A required field says so in words, not only with a star.
+ * - Rule: every field has a visible label tied to it. A required field carries the shared red star (DECISIONS 538), and its control says it is required to a screen reader.
  * - Rule: a form that is frozen (a sent mandate, an issued call) is drawn read only, as text, so nobody types into something that will not save.
  * - Rule: a list always ends with one empty line, so adding needs no extra press; an empty line is not saved.
  */
@@ -14,6 +14,7 @@
 import type { Field, FormData, ListDef, Row, Section } from "../../modules/36-governance/forms";
 import { shortDate } from "../shared/dates";
 import { esc } from "../shared/pages";
+import { reqMark } from "../shared/required-mark";
 
 const YESNO: Record<string, string> = { yes: "Yes", no: "No" };
 const shownValue = (f: Field, v: string): string => (v === "" ? "" : f.kind === "date" ? shortDate(v) : f.kind === "yesno" ? YESNO[v] ?? v : f.kind === "percent" ? `${v}%` : f.kind === "number" ? Number(v).toLocaleString("en-GB") : v);
@@ -48,11 +49,11 @@ function fileCell(h: Field, d: FormData): string {
 // --- One field with its label ---
 export function fieldHtml(f: Field, v: string, key: string, frozen: boolean): string {
   const id = `gf-${key}-${f.id.replace(/[^a-z0-9]/gi, "_")}`;
-  const need = `${f.required ? ' <span class="gv-req">needed</span>' : ""}${tierTag(f)}`;
+  const need = `${reqMark(f.required)}${tierTag(f)}`;
   const wide = f.kind === "long" || f.label.length > 46 ? " wide" : "";
   if (frozen && v === "" && !f.required) return ""; // read only: an optional field left empty is not shown, so the page is not a wall of "not given"
   if (frozen) return `<div class="gv-field${wide}"><span class="gv-label">${esc(f.label)}</span><div class="gv-read">${v === "" ? '<span class="muted">not given</span>' : readValue(f, v)}</div></div>`;
-  return `<div class="gv-field${wide}"><label class="gv-label" for="${id}">${esc(f.label)}${need}</label>${control(f, v, `data-gf="${esc(f.id)}"`, id)}${f.hint ? `<span class="muted gv-hint">${esc(f.hint)}</span>` : ""}</div>`;
+  return `<div class="gv-field${wide}"><label class="gv-label" for="${id}">${esc(f.label)}${need}</label>${control(f, v, `data-gf="${esc(f.id)}"${f.required ? ' aria-required="true"' : ""}`, id)}${f.hint ? `<span class="muted gv-hint">${esc(f.hint)}</span>` : ""}</div>`;
 }
 
 // --- A list: a small table, with one empty line to add into ---
@@ -63,7 +64,7 @@ export function listHtml(l: ListDef, rows: Row[], key: string, frozen: boolean):
   const head = `<div class="gv-list-title">${esc(l.title)}</div>${l.about ? `<p class="muted">${esc(l.about)}</p>` : ""}`;
   if (frozen) return `<div class="gv-list">${head}${rows.length === 0 ? '<p class="muted">None.</p>' : `<div class="tablewrap"><table class="gridlines" data-form><thead><tr>${l.columns.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${l.columns.map((c) => `<td>${esc(shownValue(c, r[c.id] ?? ""))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}</div>`;
   const all = rows.length < l.max ? [...rows, {}] : rows;
-  return `<div class="gv-list">${head}<div class="tablewrap"><table class="gv-rows" data-form data-gl="${esc(l.id)}" data-max="${l.max}"><thead><tr>${l.columns.map((c) => `<th>${esc(c.label)}${c.required ? ' <span class="gv-req">needed</span>' : ""}${tierTag(c)}</th>`).join("")}<th><span class="sr-only">Remove</span></th></tr></thead><tbody>${all.map((r, n) => rowHtml(l, r, key, n)).join("")}</tbody></table></div>
+  return `<div class="gv-list">${head}<div class="tablewrap"><table class="gv-rows" data-form data-gl="${esc(l.id)}" data-max="${l.max}"><thead><tr>${l.columns.map((c) => `<th>${esc(c.label)}${reqMark(c.required)}${tierTag(c)}</th>`).join("")}<th><span class="sr-only">Remove</span></th></tr></thead><tbody>${all.map((r, n) => rowHtml(l, r, key, n)).join("")}</tbody></table></div>
     <button type="button" data-gov="row-add">${esc(l.addLabel)}</button></div>`;
 }
 
@@ -81,7 +82,7 @@ function heldHtml(s: Section, d: FormData, key: string, frozen: boolean): string
     const up = uploads !== null && !frozen;
     // With the store ready, the link is filled by the upload, so it is not typed.
     const cols = COLS.filter(([suffix]) => mine.some((h) => by.has(`${h.id}${suffix}`)) && !(suffix === ".link" && up && uploads?.ready));
-    return `<div class="tablewrap"><table class="gv-held gridlines" data-form><thead><tr><th>${title}</th><th>Held</th>${cols.map(([, word]) => `<th>${word(dateWord)}</th>`).join("")}${up ? "<th>File</th>" : ""}</tr></thead><tbody>${mine.map((h) => { const n = held.indexOf(h); return `<tr><th scope="row">${esc(h.label)}${h.required && !frozen ? ' <span class="gv-req">needed</span>' : ""}</th>${cell(h, n)}${cols.map(([suffix]) => cell(by.get(`${h.id}${suffix}`), n)).join("")}${up ? fileCell(h, d) : ""}</tr>`; }).join("")}</tbody></table></div>`;
+    return `<div class="tablewrap"><table class="gv-held gridlines" data-form><thead><tr><th>${title}</th><th>Held</th>${cols.map(([, word]) => `<th>${word(dateWord)}</th>`).join("")}${up ? "<th>File</th>" : ""}</tr></thead><tbody>${mine.map((h) => { const n = held.indexOf(h); return `<tr><th scope="row">${esc(h.label)}${reqMark(h.required && !frozen)}</th>${cell(h, n)}${cols.map(([suffix]) => cell(by.get(`${h.id}${suffix}`), n)).join("")}${up ? fileCell(h, d) : ""}</tr>`; }).join("")}</tbody></table></div>`;
   };
   return `${group("doc.", "Document", "Dated")}${group("pol.", "Policy", "Last reviewed")}`;
 }

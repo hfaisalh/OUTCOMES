@@ -32,6 +32,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | picture-file.ts | makes a chosen picture small and square in the browser (DECISIONS 535), so a profile photo or an organisation's mark is a few kilobytes whatever the camera made |
 | place-picker.ts | the Area field with place suggestions (DECISIONS 274) |
 | popover.ts | the one drop-down panel the lists use for "filter this column by its values" and "choose the columns" (DECISIONS 229) |
+| required-mark.ts | the one mark for a field that must be filled: a red star after its label (DECISIONS 538) |
 | save-as-new.ts | shows what a save answered in a window's message box |
 | site-chip.ts | the small country code chip (GB, US, NO) that shows where a gift came from (DECISIONS 261), so the flow of a gift can be followed by country |
 | square-button.ts | the small square icon buttons of a row (DECISIONS 421): pause, resume, reset password and delete |

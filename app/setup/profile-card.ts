@@ -9,6 +9,7 @@
 
 import { profileGaps } from "../../modules/32-org-profile/profile";
 import { esc, type View } from "../shared/pages";
+import { reqMark } from "../shared/required-mark";
 
 // The sites seen on this organisation's CRM gifts so far, most common first, so the codes need not be guessed (DECISIONS 500).
 function sitesSeen(v: View): string {
@@ -22,9 +23,8 @@ function sitesSeen(v: View): string {
 export const CURRENCY_HINTS = ["GBP", "USD", "EUR", "CAD", "AUD", "NOK", "SEK", "DKK", "PKR", "INR", "BDT", "ZAR", "KES", "TRY", "MYR"];
 export const COUNTRY_HINTS = ["United Kingdom", "United States", "Canada", "Australia", "France", "Netherlands", "Norway", "Sweden", "Denmark", "Germany", "Spain", "Italy", "Ireland", "Pakistan", "India", "Bangladesh", "South Africa", "Kenya", "Turkey", "Malaysia"];
 
-const star = '<abbr title="needed" aria-hidden="true">*</abbr>';
 const field = (id: string, label: string, value: string, o: { needed?: boolean; type?: string; list?: string; max: number; hint?: string; place?: string }): string =>
-  `<label class="wf-field"><span>${esc(label)}${o.needed ? ` ${star}` : ""}</span><input id="op-${id}" type="${o.type ?? "text"}" value="${esc(value)}" maxlength="${o.max}"${o.list ? ` list="${o.list}"` : ""}${id === "currency" ? " data-currency" : ""}${o.place ? ` placeholder="${esc(o.place)}"` : ""}${o.needed ? ' required aria-required="true"' : ""} autocomplete="off">${o.hint ? `<small class="muted">${esc(o.hint)}</small>` : ""}</label>`;
+  `<label class="wf-field"><span>${esc(label)}${reqMark(o.needed)}</span><input id="op-${id}" type="${o.type ?? "text"}" value="${esc(value)}" maxlength="${o.max}"${o.list ? ` list="${o.list}"` : ""}${id === "currency" ? " data-currency" : ""}${o.place ? ` placeholder="${esc(o.place)}"` : ""}${o.needed ? ' required aria-required="true"' : ""} autocomplete="off">${o.hint ? `<small class="muted">${esc(o.hint)}</small>` : ""}</label>`;
 
 export function profileCard(v: View): string {
   // The profile is saved, so the card is only for an organisation that is signed in.

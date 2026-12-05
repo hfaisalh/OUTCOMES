@@ -18,6 +18,7 @@ import { overviewTab } from "./proposal-overview";
 import { partnersTab } from "./proposal-partners";
 import { paymentsTab } from "./proposal-payments";
 import { progressRows, progressTab, type StageOf } from "./proposal-progress";
+import { REQ } from "../shared/required-mark";
 
 export interface ProposalWindowData {
   proposals: Proposals;
@@ -62,8 +63,8 @@ export function newProposalHtml(ps: Proposals, error: string): string {
   return `<div class="pf-overlay" role="dialog" aria-modal="true" aria-labelledby="prp-new-title"><div class="pf-box small">
     <header role="none" class="gw-head"><div><h2 id="prp-new-title">New proposal</h2><div class="gw-sub muted">Its lines come from the funder's price list.</div></div><button type="button" data-prp="close" aria-label="Close">Close</button></header>
     <form class="prp-form pf-body" data-prp-form="create">
-      <label>Funder<select name="funderId" required>${ps.funders.map((f) => `<option value="${esc(f.id)}">${esc(f.name)} (${esc(f.currency)})</option>`).join("")}</select></label>
-      <label>Name<input name="name" required autocomplete="off" placeholder="For example Water and care, Sindh"></label>
+      <label>Funder ${REQ}<select name="funderId" required>${ps.funders.map((f) => `<option value="${esc(f.id)}">${esc(f.name)} (${esc(f.currency)})</option>`).join("")}</select></label>
+      <label>Name ${REQ}<input name="name" required autocomplete="off" placeholder="For example Water and care, Sindh"></label>
       <div class="prp-row"><label>Starts<input name="start" type="date"></label><label>Ends<input name="end" type="date"></label></div>
       <label>Proposal id from the CRM <span class="muted">(optional; left empty, AMAL Platform numbers it)</span><input name="proposalId" autocomplete="off"></label>
       ${error ? `<p class="prp-error" role="alert">${esc(error)}</p>` : ""}

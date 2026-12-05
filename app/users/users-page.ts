@@ -20,6 +20,7 @@ import { inviteCardHtml, type Invite } from "./invite";
 import { shortDateTime } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
 import { personButtons } from "../shared/square-button";
+import { REQ } from "../shared/required-mark";
 
 // --- Types and screen state ---
 export type AccountType = "organisation" | "partner" | "funder";
@@ -78,10 +79,10 @@ export function usersPage(v: View, ui: UsersUi, me: string): string {
     <div class="pf-grid">
       <label class="wf-field"><span>Type</span><select id="us-type" data-user-type>${(["organisation", "partner", "funder"] as AccountType[]).map((t) => `<option value="${t}"${t === at ? " selected" : ""}>${TYPE_WORDS[t].one}</option>`).join("")}</select></label>
       ${orgField}
-      <label class="wf-field"><span>Name</span><input id="us-name" autocomplete="off" required></label>
-      <label class="wf-field"><span>Email</span><input id="us-email" type="email" autocomplete="off" required></label>
+      <label class="wf-field"><span>Name ${REQ}</span><input id="us-name" autocomplete="off" required></label>
+      <label class="wf-field"><span>Email ${REQ}</span><input id="us-email" type="email" autocomplete="off" required></label>
       <label class="wf-field"><span>Role</span><select id="us-role">${roleOptions(at, at === "organisation" ? "agent" : "admin", v.privileges)}</select></label>
-      <label class="wf-field"><span>Temporary password (12 or more characters)</span><input id="us-pass" type="password" autocomplete="new-password" required></label>
+      <label class="wf-field"><span>Temporary password (12 or more characters) ${REQ}</span><input id="us-pass" type="password" autocomplete="new-password" required></label>
     </div><div class="actions"><button class="primary" type="button" data-user="add">Add the person</button><button type="button" data-user="add-cancel">Cancel</button></div></form>` : "";
   const intro = introHtml(`The people who can sign in, by type: this organisation's own people, partners' people and funders' people, each with the roles of its type. For a partner or a funder you add its administrator, who then adds its own people. A person from the CRM is also kept inside the limits of their CRM role. Everyone chooses their own password at their first sign-in.`);
   if (ui.tab === "roles") return `<h1>Users</h1>${intro}<div class="card pv-tabs"><nav class="tabs us-tabs" role="tablist" aria-label="Types of people">${tabs}</nav></div>${privilegesHtml(privilegesUi)}`;

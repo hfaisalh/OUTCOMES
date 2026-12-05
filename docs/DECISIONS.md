@@ -2681,3 +2681,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - The sandbox tag follows the organisation's kind, not a word in its code.
 - Code: `app/org-menu.ts`, `modules/00-platform/photo.ts` (`namesOf`), `modules/00-platform/handlers.ts`.
 - The platform console's own account menu follows the same rules: names, round pictures, the person's photo, Profile photo and an icon on Sign out.
+
+538. (05/12/26) A field that must be filled is marked with a red star, on every screen (asked for by Faisal, as on the forms people already know).
+- Before, the mark differed by screen: a "needed" pill on the Governance forms, a star on the organisation profile and the partner's forms, and nothing at all on most others (proposals, funders, Source orders, users, new organisation). Now there is one mark, a small red star after the label, wherever the field must be filled before the form will save or send.
+- The star is for the eye. The control itself is marked as required, which is what a screen reader reads out, so the meaning never rests on colour alone. Resting on the star shows the word Needed.
+- A field that may be left empty has no mark. Where it helps, its label still says "(optional)".
+- The sign-in page has no stars: both of its fields are always needed, as on the sign-in pages people know.
+- On a Governance form, needed means needed before it can be sent or issued: a draft still saves with gaps, and the Ready to send check still lists what is missing.
+- A test reads every screen file and fails if a required control has no star, or if a screen draws a mark of its own.
+- Code: `app/shared/required-mark.ts` (`REQ`, `reqMark`), `.req` in `app/theme.css`, `modules/21-standards/required-mark.test.ts`.

@@ -11,12 +11,13 @@
 import { removeBlockHtml } from "../beneficiaries/remove-block";
 import { esc } from "./partner-outcomes";
 import { placeFieldHtml } from "../shared/place-picker";
+import { REQ } from "../shared/required-mark";
 
 export interface EntryForm { id: string; values: Record<string, string>; error: string; similar: boolean; fresh?: boolean; removeRefused?: string } // removeRefused: why this partner cannot remove the record ("" or absent when it can) // id is "" when adding. fresh: just opened, so the window eases in (and not again on a redraw)
 
 const val = (f: EntryForm, k: string): string => f.values[k] ?? "";
 const field = (f: EntryForm, k: string, label: string, extra = "", hint = "", required = false): string =>
-  `<label class="pe-f"><span class="pe-l">${esc(label)}${required ? ` <abbr title="required" aria-hidden="true">*</abbr>` : ""}</span><input id="pe-${k}" value="${esc(val(f, k))}" autocomplete="off"${required ? " required" : ""}${extra}>${hint ? `<span class="muted pe-hint">${esc(hint)}</span>` : ""}</label>`;
+  `<label class="pe-f"><span class="pe-l">${esc(label)}${required ? ` ${REQ}` : ""}</span><input id="pe-${k}" value="${esc(val(f, k))}" autocomplete="off"${required ? " required" : ""}${extra}>${hint ? `<span class="muted pe-hint">${esc(hint)}</span>` : ""}</label>`;
 const pick = (f: EntryForm, k: string, label: string, options: [string, string][]): string =>
   `<label class="pe-f"><span class="pe-l">${esc(label)}</span><select id="pe-${k}">${options.map(([v, t]) => `<option value="${v}"${val(f, k) === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
 
@@ -24,7 +25,7 @@ export function entryFormHtml(f: EntryForm, projects: { id: string; name: string
   const parent: [string, string][] = [["", "Not known"], ["living", "Living"], ["deceased", "Deceased"]];
   const onlyOne = projects.length === 1 ? projects[0]?.id ?? "" : "";
   const withProject: EntryForm = val(f, "targetProjectId") === "" && onlyOne !== "" ? { ...f, values: { ...f.values, targetProjectId: onlyOne } } : f;
-  const project = `<label class="pe-f"><span class="pe-l">Meant for project <abbr title="required" aria-hidden="true">*</abbr></span><select id="pe-targetProjectId" required><option value="">Choose a project</option>${projects.map((p) => `<option value="${esc(p.id)}"${val(withProject, "targetProjectId") === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select><span class="muted pe-hint">A project you deliver. They wait for a vacancy in it.</span></label>`;
+  const project = `<label class="pe-f"><span class="pe-l">Meant for project ${REQ}</span><select id="pe-targetProjectId" required><option value="">Choose a project</option>${projects.map((p) => `<option value="${esc(p.id)}"${val(withProject, "targetProjectId") === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select><span class="muted pe-hint">A project you deliver. They wait for a vacancy in it.</span></label>`;
   const title = f.id ? "Complete this beneficiary" : "Add a beneficiary";
   return `<div class="pf-overlay${f.fresh ? " pe-in" : ""}" role="dialog" aria-modal="true" aria-labelledby="pe-title"><div class="pf-box">
     <header role="none" class="gw-head"><div><h2 id="pe-title">${title}</h2><div class="gw-sub muted">${f.id ? `${esc(f.id)}. ` : ""}A record with a date of birth, a guardian and an ID number is complete, and joins the waiting list for the project.</div></div><button type="button" data-action="pt-form-cancel" aria-label="Close">Close</button></header>
