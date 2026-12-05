@@ -2589,5 +2589,5 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 527. (05/12/26) The Document store card: level boxes, and Save answers (Faisal, on first real use).
 - Every label is one line ("Shared drive", "Master folder (optional)", "Host setting for the key"), with the longer help inside the box, so the four boxes sit level.
 - Save reads "Saving" while it works, and the card then says Saved with the time, so a second press is seen to have worked.
-- First connection to a real Google Workspace made this day: the key was found on the host and the settings saved.
+- First connection to a real Google Workspace made this day: the key was found on the host, the settings saved, and the test answered Connected, naming the shared drive.
 - Code: `app/setup/doc-store-card.ts`, `app/setup/doc-store-events.ts`.
