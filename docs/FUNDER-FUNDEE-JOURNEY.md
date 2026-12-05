@@ -64,6 +64,22 @@ A sprint map (05/12/26), for discussion. Nothing here is decided or built. It si
 | 23 | Final settlement | Pays the last instalment, or asks for unspent money back | Returns or reassigns unspent funds in writing; reports any exchange gain; accounts for assets | Final payment; refund; settlement note | D | Part: close-out records spend, admin charge and what happens to money left over |
 | 24 | Closure and learning | Closes the file; rates the fundee; records lessons; reports to its own board and donors; keeps records for the agreed years | Does the same about its partners; gets its rating | Closure checklist; partner rating; report to the board (back to step 1) | M | Part: a proposal is closed; no rating, no lessons, no report to the board |
 
+## The relationship ladder (agreed 05/12/26, DECISIONS 516)
+
+The steps of phases B to D now run in this order, with what may be shared at each:
+
+| Step | What happens | What is shared | Protected by |
+|---|---|---|---|
+| 1 | Call for proposal | Nothing private | Public |
+| 2 | Proposal, with tier 1 due diligence | Public facts only | The call's confidentiality line |
+| 3 | Proposal accepted in principle | The decision and its conditions | |
+| 4 | MoU signed (three years, mutual by default, on the terms of whoever starts it) | The general terms | The MoU |
+| 5 | Tier 2 due diligence, both ways in proportion; tier 3 only on request with a reason | The standing profile, trustee details for screening, the bank check | The MoU |
+| 6 | Final approval | Rating, conditions, end date (12 months) | |
+| 7 | Funding agreement, for this project only | Budget, payments, reports | Contract |
+
+A partner with a current MoU and a current file skips steps 4 and 5.
+
 ## What the map shows
 
 1. **OUTCOMES starts at the signature.** From an agreed proposal to delivery and proof it is strong (steps 12 to 23, mostly Yes or Part). Everything before the signature (steps 1 to 11) is missing or thin.
