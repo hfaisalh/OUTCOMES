@@ -13,7 +13,7 @@
  * - Rule: a file is never removed once it has carried a decision. It is the record of why a relationship was entered.
  */
 
-import { assess, type Assessed } from "./assessment.js";
+import { assess } from "./assessment.js";
 import { addDaysTo, addMonthsTo, cleanForm, emptyForm, num } from "./forms.js";
 import { DUE_FILE } from "./templates.js";
 import type { Decision, DueFile, Stamp, SubjectKind } from "./types.js";
@@ -68,4 +68,3 @@ export function fileStanding(x: DueFile, today: string): FileStanding {
 // May work go ahead with this organisation today: a decision to approve that has not run out.
 export const cleared = (x: DueFile | undefined, today: string): boolean => x !== undefined && ["current", "due"].includes(fileStanding(x, today));
 export const fileFor = (files: DueFile[], kind: SubjectKind, refId: string): DueFile | undefined => files.find((x) => x.kind === kind && x.refId === refId);
-export const assessedOf = (x: DueFile): Assessed => assess(x.answers);

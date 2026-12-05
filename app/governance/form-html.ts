@@ -43,7 +43,7 @@ function rowHtml(l: ListDef, r: Row, key: string, n: number): string {
   return `<tr data-gr>${l.columns.map((c) => `<td data-l="${esc(c.label)}">${control(c, r[c.id] ?? "", `data-gc="${esc(c.id)}" aria-label="${esc(`${c.label}, line ${n + 1}`)}"`, `gl-${key}-${l.id}-${n}-${c.id}`)}</td>`).join("")}<td class="acts"><button type="button" class="linkish" data-gov="row-del" aria-label="Remove line ${n + 1}">Remove</button></td></tr>`;
 }
 export function listHtml(l: ListDef, rows: Row[], key: string, frozen: boolean): string {
-  const head = `<h4>${esc(l.title)}</h4>${l.about ? `<p class="muted">${esc(l.about)}</p>` : ""}`;
+  const head = `<div class="gv-list-title">${esc(l.title)}</div>${l.about ? `<p class="muted">${esc(l.about)}</p>` : ""}`;
   if (frozen) return `<div class="gv-list">${head}${rows.length === 0 ? '<p class="muted">None.</p>' : `<div class="tablewrap"><table class="gridlines"><thead><tr>${l.columns.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${l.columns.map((c) => `<td>${esc(shownValue(c, r[c.id] ?? ""))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}</div>`;
   const all = rows.length < l.max ? [...rows, {}] : rows;
   return `<div class="gv-list">${head}<div class="tablewrap"><table class="gv-rows" data-gl="${esc(l.id)}" data-max="${l.max}"><thead><tr>${l.columns.map((c) => `<th>${esc(c.label)}${c.required ? ' <span class="gv-req">needed</span>' : ""}</th>`).join("")}<th><span class="sr-only">Remove</span></th></tr></thead><tbody>${all.map((r, n) => rowHtml(l, r, key, n)).join("")}</tbody></table></div>
