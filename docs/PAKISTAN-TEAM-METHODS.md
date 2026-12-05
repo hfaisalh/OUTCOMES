@@ -287,7 +287,7 @@ Not built yet. First check: can an organisation with no CRM add an item on scree
 
 ## 16. What would move into the MWF Pakistan organisation: a first sizing (05/12/26, night)
 
-**How this was read.** Through the Google Drive connection, which returns each tab's name, its size and its first few lines. Counts and column headings only are recorded here. No names, numbers or accounts are repeated. The Google Sites could not be read in this session (the browser tool was not connected), and the Drive folders of photos and bills returned nothing through this connection, so both are still to do.
+**How this was read.** Through the Google Drive connection, which returns each tab's name, its size and its first few lines. Counts and column headings only are recorded here. No names, numbers or accounts are repeated. The Google Sites and the Drive folders were read afterwards through the browser (see below).
 
 **The master sheet today:** 44 projects tracked. 23 completed on time, 12 in progress, 3 completed late, 6 with missing information.
 
@@ -344,9 +344,51 @@ About 144,000 lines are about one named person or family. About 132,000 of those
 
 With option A the move is about 11,300 records with a life (children, pumps, houses, livelihoods, couples) and about 300 monthly distribution records, plus history as counts.
 
+### The Google Sites and the Drive folders (read 05/12/26, late night, through the browser)
+
+Read by a script that returned counts and page shapes only. Nothing was opened one file at a time, and no photo, bill or name is recorded here.
+
+**The Sites**
+
+| Site | Pages | What it is |
+|---|---|---|
+| The document management site (their "IDMS") | 34 | The front door to the files. A page for each programme (orphan care, meals, Ramadan, Qurbani, widows' houses, livelihood, water, health, marriages, winter, emergency relief by year, rebuilt homes, office documents, annual reports, a library of 59 files). Each page is a set of links and embedded folders, sheets and maps. It holds no data of its own |
+| Widows' houses | 21 | A home page and one page for each of 20 houses, named by the house code and the beneficiary. Each page embeds that house's photos and progress, and three sheets |
+| Bread oven (tandoor) project | 11 | A home page and one page for each of 10 beneficiaries, each with about five files and ten embedded items |
+| A funded livelihood project | 4 | A home page and three pages, linking 27 folders, with 71 pictures |
+
+Across the four sites: 70 pages, 149 Drive folders, 23 spreadsheets and about 130 single files linked.
+
+**What a Site is, in AMAL's terms.** It is a read-only page for one project or one unit that gathers its evidence. AMAL's project window (Details, Diary, Distributions, Reports, the Evidence folder) and an outcome's own record do the same job. So the Sites are not migrated: they are replaced, and their files are what moves.
+
+**The Drive folders behind them**
+
+| Measure | Count |
+|---|---|
+| Folders linked from the Sites | 149 |
+| Of those, not open to Faisal's account | 37 |
+| Folders read, with their sub folders (up to four levels down) | about 1,350 |
+| Files found | about 19,850 |
+| Photos | about 17,500 (88%) |
+| Videos | about 1,360 |
+| PDFs (bills, letters, reports) | about 490 |
+| Documents, spreadsheets and other | about 500 |
+| Largest single folder | 650 files |
+| Empty folders | 41 |
+
+Most files sit two and three levels down: programme, then place or year, then the activity or the unit.
+
+**What this means for the move**
+
+1. **The files are the big part, not the records.** About 19,850 files that Faisal can reach, and more behind the 37 closed folders. By the usual size of phone photos and video this is likely tens of gigabytes. The size was not measured.
+2. **Do not copy the files into AMAL.** AMAL already keeps documents in the organisation's own drive and holds only a link (the document store). The Pakistan team's files are already in Google Drive. The move is to point each AMAL project, and each house or pump, at the folder it already has, not to upload 19,850 files again.
+3. **A folder link on a project and on an outcome is the missing piece.** Today a project has an Evidence folder that AMAL makes. It cannot yet adopt a folder that already exists, and an outcome has no folder of its own.
+4. **Videos are 1,360 files.** AMAL should link to them and never store them.
+5. **37 folders are closed to Faisal.** Someone on the Pakistan team has to open them or run the count from their own account before any plan is final.
+
 ### Still to read
 
-1. The Google Sites (the document management site and one for each housing and livelihood project). Needs the browser tool.
-2. The Drive folders of photos, videos, bills and reports: how many files, how they are named, how they tie to a unit.
-3. The newer kitchens dashboard, the kitchens feedback form, the orphans at home sheet, the health care sheet, and the houses and pumps tracking sheets, at this depth.
+1. The 37 closed folders, and the true size in gigabytes.
+2. How files are named, and whether a file can be tied to its house or pump from its folder alone. Only counts were taken.
+3. The newer kitchens dashboard, the kitchens feedback form, the orphans at home sheet, the health care sheet, and the houses and pumps tracking sheets, at the depth of the table above.
 4. Whether pump codes and child IDs are unique, which decides whether they can be the key for the import.
