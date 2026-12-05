@@ -145,6 +145,7 @@ export const state = {
   home: { door: "", step: "" } as { door: string; step: string }, // the door and the setup step open on the Home page (DECISIONS 328)
   qaMarks: {} as import("../modules/35-testing/checks").Marks,
   docStore: null as { settings: import("../modules/37-doc-store/settings").DocStoreSettings; host: import("../modules/37-doc-store/settings").DocStoreHost } | null, // the document store (DECISIONS 520)
+  sourceOrders: null as import("../modules/39-source-orders/types").SourceOrders | null, // Sources and Source orders (DECISIONS 531); null in the demo
   diary: null as import("../modules/38-diary/diary").Diary | null, // the updates diary of the projects (DECISIONS 530)
   governance: null as import("../modules/36-governance/types").Governance | null, // Governance (DECISIONS 515): null until the server sends it
  // the sandbox's marks on the testing checklist (DECISIONS 510), from the server

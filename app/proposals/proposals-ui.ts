@@ -8,7 +8,7 @@
 
 export type ProposalTab = "overview" | "items" | "partners" | "payments" | "progress" | "log";
 export interface ProposalsUi {
-  page: "proposals" | "funders"; // the tab of the page (DECISIONS 421)
+  page: "proposals" | "funders" | "source-orders" | "sources"; // the tab of the page (DECISIONS 421; the two Source tabs, DECISIONS 531)
   open: "" | "proposal" | "funder" | "new"; // the window open, "" for none; a funder's profile with funderId "" is a new funder
   id: string; // the proposal open
   tab: ProposalTab;

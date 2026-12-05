@@ -14,6 +14,7 @@ import { money } from "../gifts/gift-money";
 import { introHtml } from "../shared/intro";
 import { esc, type View } from "../shared/pages";
 import { proposalsUi } from "./proposals-ui";
+import { sourceOrdersTab, sourcesTab } from "../source-orders/source-orders-tab";
 
 // The colour of a status pill, always beside its word.
 const TONE: Record<ProposalStatus, string> = { draft: "unrouted", "with-funder": "blue", declined: "review", "choosing-partners": "unrouted", "waiting-payment": "blue", "in-delivery": "ready", closed: "done" };
@@ -21,12 +22,19 @@ const TONE: Record<ProposalStatus, string> = { draft: "unrouted", "with-funder":
 export function proposalsPage(v: View): string {
   const ps = v.proposals ?? { funders: [], records: [], counter: 0, funderCounter: 0 };
   const funder = (id: string) => ps.funders.find((f) => f.id === id)?.name ?? id;
+  // Rule (DECISIONS 531): the two Source tabs are shown to a signed-in organisation. A tab chosen before they went falls back to Proposals.
+  const so = v.sourceOrders ?? null;
+  const page = !so && (proposalsUi.page === "source-orders" || proposalsUi.page === "sources") ? "proposals" : proposalsUi.page;
+  const tab = (id: string, label: string, count: number): string => `<button type="button" role="tab" aria-selected="${page === id}" class="${page === id ? "on" : ""}" data-prp="page" data-page-tab="${id}">${label} <span class="muted">(${count})</span></button>`;
+  const source = page === "source-orders" || page === "sources";
   const head = `<h1>Proposals</h1>
-    ${introHtml("A proposal is what a funder (a B2B organisation or a sister entity) agrees to pay for: items from the funder's own price list, how many, and the payment terms. Partners price the lines and you choose who delivers each. When the funder pays, the work orders that payment covers go into Gifts and their workflows, like any gift.")}
+    ${introHtml(source ? "A Source order starts work paid from the organisation's own money (a Source: income, surplus, rent, pooled donations), tied to no gift. Choose the Source and the project, add items from your own items list, and a manager approves it. Approval makes the work orders, which go into Gifts and their workflows like any gift. A standing programme has one order a month." : "A proposal is what a funder (a B2B organisation or a sister entity) agrees to pay for: items from the funder's own price list, how many, and the payment terms. Partners price the lines and you choose who delivers each. When the funder pays, the work orders that payment covers go into Gifts and their workflows, like any gift.")}
     ${v.message ? `<div class="note" role="status">${esc(v.message)}</div>` : ""}
     ${arrivalsCard(v)}
-    <div class="pf-head"><nav class="tabs us-tabs" role="tablist" aria-label="Proposals and funders"><button type="button" role="tab" aria-selected="${proposalsUi.page === "proposals"}" class="${proposalsUi.page === "proposals" ? "on" : ""}" data-prp="page" data-page-tab="proposals">Proposals <span class="muted">(${ps.records.length})</span></button><button type="button" role="tab" aria-selected="${proposalsUi.page === "funders"}" class="${proposalsUi.page === "funders" ? "on" : ""}" data-prp="page" data-page-tab="funders">Funders <span class="muted">(${ps.funders.length})</span></button></nav>
-      ${proposalsUi.page === "funders" ? `<button class="primary" data-prp="new-funder">New funder</button>` : `<button class="primary" data-prp="new"${ps.funders.length ? "" : " disabled title=\"Add a funder first\""}>New proposal</button>`}</div>`;
+    <div class="pf-head"><nav class="tabs us-tabs" role="tablist" aria-label="Proposals, funders and Source orders">${tab("proposals", "Proposals", ps.records.length)}${tab("funders", "Funders", ps.funders.length)}${so ? tab("source-orders", "Source orders", so.orders.length) + tab("sources", "Sources", so.sources.length) : ""}</nav>
+      ${page === "funders" ? `<button class="primary" data-prp="new-funder">New funder</button>` : page === "source-orders" ? `<button class="primary" data-so="new">New Source order</button>` : page === "sources" ? "" : `<button class="primary" data-prp="new"${ps.funders.length ? "" : " disabled title=\"Add a funder first\""}>New proposal</button>`}</div>`;
+  if (page === "source-orders") return head + sourceOrdersTab(v);
+  if (page === "sources") return head + sourcesTab(v);
   if (proposalsUi.page === "funders") return head + fundersList(v);
   if (ps.records.length === 0) {
     return `${head}<div class="card empty">${ps.funders.length ? "No proposals yet. Click New proposal, choose the funder and give it a name." : "No funders yet. Open the Funders tab to add the first funder and what you offer it, then make a proposal."}</div>`;

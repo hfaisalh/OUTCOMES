@@ -110,6 +110,7 @@ export interface View {
   features?: Record<string, boolean>; // which features are on (DECISIONS 332)
   qaMarks?: import("../../modules/35-testing/checks").Marks;
   docStore?: { settings: import("../../modules/37-doc-store/settings").DocStoreSettings; host: import("../../modules/37-doc-store/settings").DocStoreHost } | null; // the document store (DECISIONS 520)
+  sourceOrders?: import("../../modules/39-source-orders/types").SourceOrders | null; // Sources and Source orders (DECISIONS 531)
   diary?: import("../../modules/38-diary/diary").Diary | null; // the updates diary of the projects (DECISIONS 530)
   governance?: import("../../modules/36-governance/types").Governance | null; // Governance (DECISIONS 515) // the testing checklist's marks, for the Testing checklist page of a sandbox (DECISIONS 510)
   reps?: import("../../modules/34-reps/reps").Rep[]; // the rep register, for the Reps card on the Organisation page (DECISIONS 504)

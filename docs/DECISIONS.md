@@ -2626,5 +2626,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - **One origin per project.** A project is paid by gifts, by a funder or from a Source, never a mix. Every project and report shows which.
 - **Sight.** A Source order is seen only inside the organisation that raised it. MWF Pakistan's are not shown to the UK.
 - **Internal tasks** (a dashboard, a report for an authority) stay out: they are not delivery to a beneficiary.
-- To check before building: whether an organisation with no CRM can add an item on screen (today the items list is filled by the CRM catalogue upload). If not, that is built first.
+- Checked: an organisation with no CRM already keeps its own items list by loading its Catalogue items file (decision 450), so nothing had to be built first. Adding one item on screen is a later convenience.
+- **Built (05/12/26).** Two tabs of the Proposals page, Source orders and Sources, for a signed-in organisation. An order is a draft until one manager approves it; approval makes one work order a line by the import's own routing, tagged with the order and its Source. Who the report goes to stands where a donor would. A line may be "Monthly support": each month's order is then the next payment of the same plan. Copy for next month makes the next draft, once from each order. The price typed is remembered as the organisation's own price for the item.
+- A project made here with no CRM name takes its own name as that name when its first order is approved, so its work orders are found under it.
+- Projects shows a Paid by column once some project is not paid by gifts alone, and a project's window says Paid by. Two origins on one project read "Mixed" for a person to put right: a gift cannot be refused, it arrives from outside.
+- Source orders sit in the Proposals area of privileges: a person with no view of Proposals is not sent them. Removing a draft needs the Delete level.
+- Code: `modules/39-source-orders/`, `modules/00-platform/outcomes/source-orders.ts`, `app/source-orders/`.
 - Why: one rule stays true for all three ways in. Nothing is delivered without a record of who asked, who approved and what pays for it.

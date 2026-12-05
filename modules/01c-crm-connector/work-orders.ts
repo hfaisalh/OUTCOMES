@@ -63,6 +63,7 @@ export interface WorkOrder {
   subscriptionId: string;
   crmItem?: { id: string; name: string }; // the CRM item a gift was given under, when a person chose its benefit by hand (DECISIONS 384)
   proposal?: { id: string; line: string; release: string; partnerId?: string }; // made by a proposal's release (DECISIONS 414): the proposal, its line, the tranche that released it and the partner chosen for the line
+  sourceOrder?: { id: string; sourceId: string }; // made by a Source order (DECISIONS 531): the order and the Source that pays for it. Tied to no gift
   upstream?: { link: string; org: string; gift: string; key: string; sample?: true }; // sample: it came from a sandbox, so it is invented data too (DECISIONS 438) // handed over by an organisation that funds this one as its super partner (DECISIONS 436): the link, that organisation, the gift there and the payment it mirrors
   sfDonor?: string; // the Salesforce donor number, when a person said it is a CRM donor and the gift moved to them (DECISIONS 403)
   crmSubscriptionId?: string; // the CRM's own plan ID, when a person joined this plan to an earlier one (DECISIONS 383)

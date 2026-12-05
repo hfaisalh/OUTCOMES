@@ -137,7 +137,7 @@ export function installProposalsEvents(): void {
     proposalsUi.error = "";
     if (what === "new") { proposalsUi.open = "new"; return renderProposals(); }
     // Rule (DECISIONS 421): the page has two tabs, Proposals and Funders; a funder opens as a profile in tabs.
-    if (what === "page") { proposalsUi.page = el.dataset.pageTab === "funders" ? "funders" : "proposals"; return shell.draw(); }
+    if (what === "page") { const t = el.dataset.pageTab; proposalsUi.page = t === "funders" || t === "source-orders" || t === "sources" ? t : "proposals"; return shell.draw(); }
     if (what === "open-funder") { proposalsUi.open = "funder"; proposalsUi.funderId = id; return renderProposals(); }
     if (what === "new-funder") { proposalsUi.open = "funder"; proposalsUi.funderId = ""; return renderProposals(); }
     if (what === "open") { proposalsUi.open = "proposal"; proposalsUi.id = id; return renderProposals(); }

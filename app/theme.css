@@ -1679,3 +1679,14 @@ details.qa-group>summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap
 .wt .clip{max-width:420px}.pr-header{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 @media (max-width:760px){.dy-grid{grid-template-columns:1fr 1fr}.dy-grid .dy-wide{grid-column:1/-1}.dy-entry{grid-template-columns:1fr auto}.dy-when{grid-column:1/-1;display:flex;gap:8px}}
 .ptable.tight td,.ptable.tight th{padding-left:5px;padding-right:5px}.ptable.tight td.clip{max-width:160px}
+
+/* --- Source orders (DECISIONS 531): the two tabs of the Proposals page and the order window --- */
+.so-box{max-width:860px}.so-body{display:grid;gap:18px}.so-body h3{margin:0 0 8px;font-size:14px}.so-body section{min-width:0}
+.so-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;margin:0}.so-facts dt{font-size:12px;color:var(--muted)}.so-facts dd{margin:2px 0 0;font-size:14px}
+.so-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.so-inline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0}.so-inline input{flex:1 1 180px;min-width:0}
+.so-acts{white-space:nowrap;text-align:right}.so-add{margin-top:14px}.so-add label{max-width:520px}.prp-error.so-flat{margin:0 0 10px}
+.so-name{max-width:260px;display:inline-block;vertical-align:bottom}.so-proj{max-width:200px}
+.so-box tfoot th{text-align:left;border-top:1px solid var(--line)}.so-box tfoot th.num{text-align:right}
+@media (pointer:coarse){.so-inline input,.so-inline button,.so-acts button,.so-foot button{min-height:44px}}
+.so-box td.num,.so-box th.num{text-align:right}.so-box section > .prp-row{margin-top:12px}

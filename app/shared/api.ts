@@ -220,6 +220,8 @@ export interface OutcomesReply {
   docStoreNote?: import("../../modules/37-doc-store/settings").StoreTest; // the testing checklist's marks (DECISIONS 510)
   diary?: import("../../modules/38-diary/diary").Diary; // the updates diary of the projects (DECISIONS 530)
   diaryNote?: { message: string };
+  sourceOrders?: import("../../modules/39-source-orders/types").SourceOrders; // Sources and Source orders (DECISIONS 531)
+  sourceOrderId?: string;
   reps?: import("../../modules/34-reps/reps").Rep[]; // the rep register (DECISIONS 504)
   orgProfile?: import("../../modules/32-org-profile/profile").OrgProfile; // the organisation's own details (DECISIONS 452)
   orgName?: string; // its name, after a change on the Profile card

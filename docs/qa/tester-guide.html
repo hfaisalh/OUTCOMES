@@ -127,6 +127,8 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
   <tr><td>Project</td><td>A body of work, such as an orphan home or a water programme.</td></tr>
   <tr><td>Cluster</td><td>A part of a project: a home, a school, a classroom, an area.</td></tr>
   <tr><td>Partner</td><td>The organisation that delivers on the ground.</td></tr>
+  <tr><td>Source</td><td>Where the organisation's own money comes from (general funds, rent, a Zakat pool). A name only: no balance is kept.</td></tr>
+  <tr><td>Source order</td><td>The record that starts work paid from a Source, tied to no gift. A manager approves it and its work orders are made.</td></tr>
   <tr><td>Funder</td><td>An organisation that pays MWF for a proposal: a B2B funder, or one of MWF's sister entities abroad. Never the same as a partner.</td></tr>
   <tr><td>Proposal</td><td>What a funder agrees to pay for: items from its own price list, how many, and the payment terms.</td></tr>
   <tr><td>Payment term</td><td>One expected payment of a proposal, and exactly what it releases when it arrives.</td></tr>
@@ -333,6 +335,9 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
   <tr data-for="admin funder"><td>PR16</td><td>As the funder, open <b>Waiting for your approval</b>: SAMPLE-P1's amendment and SAMPLE-P2. Press <b>Approve</b> on one, and <b>Decline</b> with a reason on the other.</td><td>Both leave the list. On the staff side one shows as approved by the funder and the other as declined with the reason. After the sample scenario the funder also sees a completed pump with its reference, a sponsored child supported now, and the camp pilot complete.</td></tr>
   <tr data-for="admin funder"><td>PR17</td><td>As the funder's Administrator: <b>Your people</b>, <b>Add a person</b> as a <b>Compliance manager</b>. Sign in as them.</td><td>They see everything but have no Approve button and no Your people card. The administrator cannot be paused or given a lesser role while they are the only administrator.</td></tr>
   <tr data-for="admin manager"><td>PR18</td><td>Open <b>Home</b>, <b>Work today</b>.</td><td><b>Proposals waiting for you</b>: those the funder declined, those whose lines still need a partner, and amendments not sent yet. Proposals waiting for the funder are not counted.</td></tr>
+  <tr data-for="admin manager"><td>PR19</td><td><b>Proposals</b>, the <b>Sources</b> tab. Add <b>General funds</b>. Add it again. Retire it and bring it back.</td><td>A Source is a name with an ID and no balance. The same name twice is refused. A retired Source stays listed and is not offered for a new order.</td></tr>
+  <tr data-for="admin manager"><td>PR20</td><td>Make a new project on <b>Projects</b>. Then <b>Proposals</b>, <b>Source orders</b>, <b>New Source order</b>: the Source, that project, a name, who the report goes to and a month. Add an item, then <b>Approve and release</b>.</td><td>The order reads <b>Approved</b> and is fixed. Its work orders are in Gifts under the project. Projects shows <b>Paid by: Source</b>. Choosing a project that already has gifts is refused.</td></tr>
+  <tr data-for="admin manager"><td>PR21</td><td>On the approved order press <b>Copy for next month</b>.</td><td>A draft for the next month with the same Source, project and items. It can be made once from each order.</td></tr>
 </tbody></table></div>
 <p>Tell us especially: a real proposal, payment or change that does not fit, and anything a partner or a funder sees that it should not.</p>
 </section>

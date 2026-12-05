@@ -85,6 +85,7 @@ export interface OrgConfig {
   requireRef?: boolean; // place gifts only on beneficiaries that have an ID (DECISIONS 75)
   agreements?: { records: unknown[]; counter: number }; // the agreements library of the partners (DECISIONS 343). Typed in modules/19-agreements
   proposals?: { funders: unknown[]; records: unknown[]; counter: number; funderCounter: number }; // funders, their catalogues and the proposals (DECISIONS 414). Typed in modules/29-proposals
+  sourceOrders?: { sources: unknown[]; orders: unknown[]; counter: number; sourceCounter: number; prices: Record<string, number> }; // the organisation's Sources and its Source orders: work paid from its own money (DECISIONS 531). Typed in modules/39-source-orders
   outbox?: { records: unknown[]; settings: { baseUrl: string; givingUrl: string; organisation: string; protection?: string; keepDonorEmail?: boolean } }; // the communications outbox: instructions for a mailing system to send to donors (DECISIONS 352). Typed in modules/23-outbox
   email?: { enabled: boolean; provider?: "graph" | "smtp"; host: string; port: number; secure: boolean; username: string; secretName: string; tenantId?: string; clientId?: string }; // the organisation's mail server for sending from OUTCOMES (DECISIONS 357). Never the password: only the name of the host setting that holds it. Typed in modules/27-email
   donorEmails?: Record<string, string>; // the donors' email addresses by CRM donor ID, kept only while the organisation has "Keep donor email" on (DECISIONS 355). Never returned to a page, never in the change log

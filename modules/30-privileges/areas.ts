@@ -82,7 +82,7 @@ const EXACT: Record<string, AreaId> = {
   "qa-mark": "gifts", "qa-unmark": "gifts", // the testing checklist of a sandbox (DECISIONS 510): anyone who may change gifts may mark a check
   "store-save": "setup", "store-test": "setup", "profile-set": "setup", "set-require-ref": "setup", "set-renewal": "setup", "set-grace": "setup", "set-pay-rule": "setup", "sample-load": "setup", "sample-remove": "setup", "sample-scenario-load": "setup", "sample-scenario-remove": "setup",
 };
-const PREFIXED: [string, AreaId][] = [["asg-", "assignment"], ["cnf-", "assignment"], ["alc-", "assignment"], ["prg-", "progress"], ["ben-", "beneficiaries"], ["enr-", "beneficiaries"], ["agr-", "partners"], ["prp-", "proposals"], ["kf-", "setup"], ["ot-", "setup"], ["obx-", "communications"], ["tpl-", "communications"], ["sup-", "assignment"], ["gov-", "governance"], ["dry-", "partners"]];
+const PREFIXED: [string, AreaId][] = [["asg-", "assignment"], ["cnf-", "assignment"], ["alc-", "assignment"], ["prg-", "progress"], ["ben-", "beneficiaries"], ["enr-", "beneficiaries"], ["agr-", "partners"], ["prp-", "proposals"], ["kf-", "setup"], ["ot-", "setup"], ["obx-", "communications"], ["tpl-", "communications"], ["sup-", "assignment"], ["gov-", "governance"], ["dry-", "partners"], ["so-", "proposals"]];
 export function areaOfAction(action: unknown): AreaId {
   if (typeof action !== "string") return "partners";
   return EXACT[action] ?? PREFIXED.find(([p]) => action.startsWith(p))?.[1] ?? "partners";
@@ -98,6 +98,6 @@ export function withoutHiddenAreas<T extends Record<string, unknown>>(body: T, p
   const emptied = (v: unknown, keys: string[]): unknown => (v && typeof v === "object" ? { ...(v as object), ...Object.fromEntries(keys.map((k) => [k, []])) } : v);
   if (!canArea(perms, "beneficiaries", "view")) { out["beneficiaries"] = emptied(out["beneficiaries"], ["records"]); out["enrolments"] = emptied(out["enrolments"], ["records"]); }
   if (!canArea(perms, "governance", "view")) delete out["governance"]; // Rule (DECISIONS 515): the profile and the due diligence files hold trustees' names and screening results
-  if (!canArea(perms, "proposals", "view")) out["proposals"] = emptied(out["proposals"], ["funders", "records"]);
+  if (!canArea(perms, "proposals", "view")) { out["proposals"] = emptied(out["proposals"], ["funders", "records"]); out["sourceOrders"] = emptied(out["sourceOrders"], ["sources", "orders"]); } // Source orders are kept with Proposals (DECISIONS 531)
   return out as T;
 }

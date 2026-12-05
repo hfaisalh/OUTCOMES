@@ -6,6 +6,8 @@
  * Depends on: app/state.ts, app/session/view.ts, app/projects/ and app/outcomes/outcome-change.ts.
  */
 
+import { projectOfOrder } from "../../modules/08-assignment/assignment";
+import { originLabel, originsOf } from "../../modules/39-source-orders/origin";
 import { removeThen } from "../shared/ask";
 import { crmNamesOf, type GiftProject } from "../../modules/06-projects/projects";
 import { itemRulesOf } from "../../modules/07-beneficiaries/enrolments";
@@ -44,7 +46,7 @@ export function renderProjectWindow(error = "", draft?: Record<string, unknown>)
   }
   const existing = state.giftProjects.find((g) => g.id === w.id);
   const names = crmNamesOf(state.workOrders, state.giftProjects).filter((n) => n.giftProjectId === "").map((n) => ({ name: n.name, gifts: n.gifts })); // the CRM names no project has yet, to link a new project to
-  putWindow(root, projectFormHtml((draft ?? existing ?? {}) as Partial<GiftProject>, w.id, { crmNames: names, partners: state.projects, diary: state.diary, today: view().today ?? new Date().toISOString().slice(0, 10), items: view().flaggedItems.map((i) => ({ id: i.id, name: i.name })), people: { institute: { giftProjects: state.giftProjects, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, allocations: state.allocations, assignments: state.assignments.records, payments: state.workOrders, itemNames: Object.fromEntries(state.workOrders.map((w) => [w.itemId, w.itemName])), partnerNames: Object.fromEntries(state.projects.map((p) => [p.id, p.name])) }, beneficiaries: state.beneficiaries.records, enrolments: state.enrolments.records, allocations: state.allocations.records, stock: state.allocations.stock ?? [], stockItemIds: view().flaggedItems.filter((i) => { const r = itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, i.id, i.name); return !!r && (r.first === "gift" || r.receiver === "none"); }).map((i) => i.id), receivers: Object.fromEntries(view().flaggedItems.map((i) => [i.id, itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, i.id, i.name)?.receiver ?? ""])) } }, error, w.tab ?? "details"));
+  putWindow(root, projectFormHtml((draft ?? existing ?? {}) as Partial<GiftProject>, w.id, { crmNames: names, partners: state.projects, diary: state.diary, paidBy: originLabel(originsOf(state.workOrders.filter((x) => projectOfOrder(x, state.giftProjects)?.id === w.id))), today: view().today ?? new Date().toISOString().slice(0, 10), items: view().flaggedItems.map((i) => ({ id: i.id, name: i.name })), people: { institute: { giftProjects: state.giftProjects, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, allocations: state.allocations, assignments: state.assignments.records, payments: state.workOrders, itemNames: Object.fromEntries(state.workOrders.map((w) => [w.itemId, w.itemName])), partnerNames: Object.fromEntries(state.projects.map((p) => [p.id, p.name])) }, beneficiaries: state.beneficiaries.records, enrolments: state.enrolments.records, allocations: state.allocations.records, stock: state.allocations.stock ?? [], stockItemIds: view().flaggedItems.filter((i) => { const r = itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, i.id, i.name); return !!r && (r.first === "gift" || r.receiver === "none"); }).map((i) => i.id), receivers: Object.fromEntries(view().flaggedItems.map((i) => [i.id, itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, i.id, i.name)?.receiver ?? ""])) } }, error, w.tab ?? "details"));
   filterEnrolList();
 }
 function closeProjectWindow(): void {
