@@ -8,6 +8,8 @@
  * Rules:
  * - Rule: the key is never typed, shown or sent here. The card says only whether it is on the host, and shows the service account's address so an administrator knows which address to add to the drive.
  * - Rule: the result of a test is said in words on the card, where the person pressed.
+ * - Rule: every label is short enough for one line, so the four boxes sit level; the longer help is inside the box.
+ * - Rule: a press on Save is answered at once: the button reads Saving, then the card says Saved with the time.
  */
 
 import { emptyDocStore, STORE_KINDS, type StoreTest } from "../../modules/37-doc-store/settings";
@@ -15,7 +17,7 @@ import { esc, type View } from "../shared/pages";
 import { switchHtml } from "../shared/switch";
 
 // The last result of a save or a test.
-export const storeUi: { note: StoreTest | null; busy: boolean } = { note: null, busy: false };
+export const storeUi: { note: StoreTest | null; busy: boolean; saving: boolean } = { note: null, busy: false, saving: false };
 export const noteStoreTest = (r: StoreTest): void => { storeUi.note = r; };
 
 export function docStoreCard(v: View): string {
@@ -27,18 +29,18 @@ export function docStoreCard(v: View): string {
     ? `<span class="pill ready">Key found on the host</span>${host.account ? ` <span class="muted">Service account: <b>${esc(host.account)}</b>. Add this address to the shared drive as a Content manager.</span>` : ' <span class="pill review">It is not a service account key</span>'}`
     : `<span class="pill unrouted">Key not on the host yet</span> <span class="muted">Whoever looks after the hosting adds it under the name below. It is never typed here.</span>`;
   return `<div class="card ds" id="org-docstore"><div class="op-head"><h2>Document store</h2><span class="pill ${s.enabled ? "ready" : ""}">${s.enabled ? "On" : "Off"}</span></div>
-    <p class="muted">Where documents are kept. A document is uploaded in AMAL Platform and filed by AMAL Platform in your own store, under one folder structure. AMAL Platform keeps the facts and a pointer, never the file. Uploading comes in the next step: this card sets up and tests the connection.</p>
+    <p class="muted">Where documents are kept. A document is uploaded in AMAL Platform and filed by AMAL Platform in your own store, under one folder structure. AMAL Platform keeps the facts and a pointer, never the file.</p>
     ${note}
     <div class="ds-grid">
       <label class="wf-field"><span>Kind of store</span><select id="ds-kind">${STORE_KINDS.map((k) => `<option value="${k.id}"${k.id === s.kind ? " selected" : ""}>${esc(k.label)}</option>`).join("")}</select></label>
-      <label class="wf-field"><span>Shared drive (its ID, or its address pasted from the browser)</span><input id="ds-drive" value="${esc(s.driveId)}" autocomplete="off" spellcheck="false"></label>
-      <label class="wf-field"><span>Master folder inside it (optional)</span><input id="ds-folder" value="${esc(s.folderId)}" autocomplete="off" spellcheck="false"></label>
-      <label class="wf-field"><span>Name of the host setting that holds the key</span><input id="ds-secret" value="${esc(s.secretName)}" autocomplete="off" spellcheck="false"></label>
+      <label class="wf-field"><span>Shared drive</span><input id="ds-drive" value="${esc(s.driveId)}" placeholder="Its ID, or its address from the browser" autocomplete="off" spellcheck="false"></label>
+      <label class="wf-field"><span>Master folder (optional)</span><input id="ds-folder" value="${esc(s.folderId)}" placeholder="A folder inside the drive" autocomplete="off" spellcheck="false"></label>
+      <label class="wf-field"><span>Host setting for the key</span><input id="ds-secret" value="${esc(s.secretName)}" autocomplete="off" spellcheck="false"></label>
     </div>
     <p class="muted">${esc(kind.what)}</p>
     <p class="ds-key">${key}</p>
     <div class="ds-actions">${switchHtml({ label: "Document store on", on: s.enabled, attrs: 'id="ds-enabled"', hint: "Off: nothing is filed. Switching it on needs a shared drive." })}
-      <span class="actions"><button type="button" class="primary" data-ds="save">Save</button><button type="button" data-ds="test"${storeUi.busy ? " disabled" : ""}>${storeUi.busy ? "Testing…" : "Test the connection"}</button></span></div>
+      <span class="actions"><button type="button" class="primary" data-ds="save"${storeUi.saving ? " disabled" : ""}>${storeUi.saving ? "Saving…" : "Save"}</button><button type="button" data-ds="test"${storeUi.busy ? " disabled" : ""}>${storeUi.busy ? "Testing…" : "Test the connection"}</button></span></div>
     <p class="muted">The test only reads: it changes nothing in the drive. Setting it up is in docs/knowledge/document-store-google-setup.md.</p></div>`;
 }
 

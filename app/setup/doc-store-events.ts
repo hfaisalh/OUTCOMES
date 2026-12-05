@@ -28,7 +28,8 @@ page?.addEventListener("click", (e) => {
     } else { state.message = ""; shell.draw(); }
   };
   storeUi.note = null;
-  if (b.dataset["ds"] === "save") void outcomeChange({ action: "store-save", ...typed }).then(after);
+  // Rule: Save answers at once (the button reads Saving), and a save that worked says so with the time, so a second press is seen to have worked too.
+  if (b.dataset["ds"] === "save") { storeUi.saving = true; shell.draw(); void outcomeChange({ action: "store-save", ...typed }).then(() => { storeUi.saving = false; if (lastError() === "" && storeUi.note?.ok) storeUi.note = { ok: true, message: `${storeUi.note.message} (${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })})` }; after(); }); }
   // Rule: a test is of what is on the card, so it is saved first; a refused save is shown and nothing is tested.
   else void outcomeChange({ action: "store-save", ...typed }).then(async () => { if (lastError() !== "") return after(); storeUi.note = null; storeUi.busy = true; shell.draw(); await outcomeChange({ action: "store-test" }); storeUi.busy = false; after(); });
 });

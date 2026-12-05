@@ -2585,3 +2585,9 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Colours as drawn: dark blue `#01295E`, bright blue `#0150AC`, centre `#D28081`. On the app's blue: white, `#9DB7FF` and the same centre.
 - It replaces the tick mark in the browser tab, the phone icon, the sign-in page, the side menu, the partner's and funder's screens and the platform console.
 - Files: `docs/brand/` (the set to hand to anyone, with a README) and `public/brand/` (the app's copies).
+
+527. (05/12/26) The Document store card: level boxes, and Save answers (Faisal, on first real use).
+- Every label is one line ("Shared drive", "Master folder (optional)", "Host setting for the key"), with the longer help inside the box, so the four boxes sit level.
+- Save reads "Saving" while it works, and the card then says Saved with the time, so a second press is seen to have worked.
+- First connection to a real Google Workspace made this day: the key was found on the host and the settings saved.
+- Code: `app/setup/doc-store-card.ts`, `app/setup/doc-store-events.ts`.
