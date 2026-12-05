@@ -4,6 +4,8 @@
  * What it does: tests the pure rules of the hosted report page (DECISIONS 355): the password words, the log and the lock, the emailed code, the donor email, and what staff can do to a link. Invented data only.
  * Who calls it: vitest. Depends on: the files of this module and the outbox fixture.
  */
+import { setApproval } from "../23-outbox/approval";
+import type { Outbox } from "../23-outbox/types";
 import { describe, expect, it } from "vitest";
 import { NOW, world } from "../23-outbox/fixture";
 import { buildInstructions } from "../23-outbox/build";
@@ -95,9 +97,11 @@ describe("the donor email", () => {
 });
 
 describe("a link in the outbox", () => {
+  // A person approves what was built before it is downloaded (decision 514).
+  const approveAll = (b: Outbox): Outbox => setApproval(b, b.records.map((i) => i.id), true, "Sam", NOW).value;
   const w = (over: Partial<World> = {}): World => ({ box: emptyOutbox(), gather: world(), library: FULL_LIBRARY.records, graceDays: 15, renewalDays: 60, orgName: "Sample Foundation", extras: [], newToken: (() => { let n = 0; return () => `tok${++n}tok${n}tok${n}`; })(), org: "demo", newPassword: () => "maple-river-stone-4827", hash: (p) => `h${p.length}:${[...p].reverse().join("")}`, ...over });
   const ok = (o: Outcome | null) => o as Exclude<Outcome, { error: string }>;
-  const built = () => { const settings = ok(applyOutboxRequest(w(), { action: "obx-settings", baseUrl: "https://reports.example.org", givingUrl: "", organisation: "", protection: "password" }, "Sam", NOW)); return ok(applyOutboxRequest(w({ box: settings.box }), { action: "obx-build" }, "Sam", NOW)).box; };
+  const built = () => { const settings = ok(applyOutboxRequest(w(), { action: "obx-settings", baseUrl: "https://reports.example.org", givingUrl: "", organisation: "", protection: "password" }, "Sam", NOW)); return approveAll(ok(applyOutboxRequest(w({ box: settings.box }), { action: "obx-build" }, "Sam", NOW)).box); };
 
   it("carries the organisation in its link, a hash and a plain password, and says so in the message when the level is password", () => {
     const i = built().records[0]!;
@@ -107,7 +111,7 @@ describe("a link in the outbox", () => {
     expect(i.mergeValues["report_password"]).toBe("maple-river-stone-4827");
   });
   it("has no password in the message at the code level, though one is kept as a fallback", () => {
-    const box = ok(applyOutboxRequest(w(), { action: "obx-build" }, "Sam", NOW)).box;
+    const box = approveAll(ok(applyOutboxRequest(w(), { action: "obx-build" }, "Sam", NOW)).box);
     expect(box.records[0]!.flags["with_password"]).toBe(false);
     expect(box.records[0]!.access?.passwordHash).not.toBe("");
   });

@@ -32,7 +32,8 @@ async function ready(over: { confirmed?: boolean } = {}): Promise<void> {
   await body({ ...senders, senders: [{ ...senders.senders[0], confirmed: over.confirmed !== false }] });
   await body({ action: "obx-settings", baseUrl: "https://reports.example.org", givingUrl: "", organisation: "Sample Foundation", protection: "password", keepDonorEmail: true });
   await body({ action: "obx-email-save", provider: "smtp", enabled: true, host: "smtp.example.org", port: 587, username: "mailer", secretName: "EMAIL_PASSWORD" });
-  await body({ action: "obx-build" });
+  const built = await body({ action: "obx-build" });
+  await body({ action: "obx-approve", ids: (built.outbox?.records ?? []).map((i) => i.id) }); // a person approves before anything is sent (decision 514)
 }
 
 beforeEach(async () => {
@@ -71,6 +72,15 @@ describe("the mail server settings", () => {
 });
 
 describe("sending", () => {
+  it("sends nothing that a person has not approved (decision 514)", async () => {
+    await ready();
+    const ids = (await read()).outbox!.records.map((i) => i.id);
+    await body({ action: "obx-approve", ids, off: true });
+    const r = await post({ action: "obx-send", confirm: true });
+    expect(r.status).toBe(400);
+    expect(JSON.stringify(r.body)).toContain("for approval. Approve");
+    expect(mails).toHaveLength(0);
+  });
   it("refuses without the second press, then sends, marks sent, records the Report step and forgets the password", async () => {
     await ready();
     const q = await read();

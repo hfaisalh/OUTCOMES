@@ -1007,6 +1007,7 @@ ul.ag-diff li.chg{border-left-color:var(--brand,#2f4393)}ul.ag-diff li.add{borde
 /* --- Communications page (DECISIONS 352): the messages OUTCOMES asks a mailing system to send. One card of buttons in three groups, the list, the open message and the page addresses. --- */
 .obx-bar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end}
 .obx-group{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.obx-wait{font-size:12.5px;align-self:center}
 .obx-group label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
 .obx-help{flex:1 1 100%;margin:0;font-size:12.5px}
 .obx-err{background:var(--bad-bg);color:var(--bad)}

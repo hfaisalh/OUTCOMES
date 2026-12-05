@@ -10,6 +10,7 @@
  * - Rule (DECISIONS 332): while the feature "Communications outbox" is off the server refuses every request here.
  * - Rule (DECISIONS 355): the donor's email is read only to fill the email column of a download, and only when the organisation keeps donor email; switching that off forgets every kept address. A password is hashed here with the scheme the accounts use; the hash and the plain password never go back to the page.
  * - Rule: revoking or reissuing a link is logged in the change log with a count and never a secret.
+ * - Rule (DECISIONS 514): approving messages, or withdrawing an approval, is logged with who and how many.
  * - Rule: a download writes one line in the change log (how many, which mode and format, who) and never the report links.
  */
 
@@ -59,7 +60,7 @@ export async function outboxAction(c: OutCtx): Promise<HttpResponse> {
   const forgetEmails = keptBefore && S.outbox.settings.keepDonorEmail !== true; // Rule: switching "Keep donor email" off forgets every kept address
   if (r.progress) S.progress = { records: r.progress };
   if (r.file) { try { await d.store.addChanges(org, [{ at, by: a.claims.name, action: "obx-export", section: "outbox", key: "", change: "added", record: { downloaded: r.exported, mode: b["mode"] === "ready" ? "ready" : "fields", format: b["format"] === "json" ? "json" : "csv" } }]); } catch (e) { console.error("change log not written", e); } }
-  if (r.logged) { try { await d.store.addChanges(org, [{ at, by: a.claims.name, action: r.logged.action, section: "outbox", key: r.logged.key, change: "added", record: { links: r.logged.count } }]); } catch (e) { console.error("change log not written", e); } }
+  if (r.logged) { try { await d.store.addChanges(org, [{ at, by: a.claims.name, action: r.logged.action, section: "outbox", key: r.logged.key, change: "added", record: r.logged.action.startsWith("obx-approve") ? { messages: r.logged.count } : { links: r.logged.count } }]); } catch (e) { console.error("change log not written", e); } }
   const { donorEmails: _kept, ...rest } = config;
   await save({ ...(forgetEmails ? rest : config), outbox: S.outbox, progress: S.progress });
   return reply({ outboxNote: r.note, ...(r.file ? { outboxFile: r.file } : {}) });

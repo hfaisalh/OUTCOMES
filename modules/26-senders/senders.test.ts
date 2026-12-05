@@ -6,6 +6,7 @@
  * Data flow: a list typed on the page in; a clean list or a sentence out; a download with From, Reply-to and the email column filled.
  */
 
+import { setApproval } from "../23-outbox/approval";
 import { describe, expect, it } from "vitest";
 import { cleanSenders } from "./check";
 import { resolveSend, sendProblems } from "./resolve";
@@ -59,7 +60,7 @@ describe("in a download", () => {
     const saved = ok(applyOutboxRequest(w(), { action: "obx-senders", ...rules }, "Sam", NOW));
     expect(saved.note.message).toBe("Saved: 2 senders and 1 rule.");
     const built = ok(applyOutboxRequest(w({ box: saved.box }), { action: "obx-build" }, "Sam", NOW));
-    const file = ok(applyOutboxRequest(w({ box: built.box }), { action: "obx-export", format: "csv", mode: "fields" }, "Sam", NOW));
+    const file = ok(applyOutboxRequest(w({ box: setApproval(built.box, built.box.records.map((i) => i.id), true, "Sam", NOW).value }), { action: "obx-export", format: "csv", mode: "fields" }, "Sam", NOW));
     expect(file.file!.content).toContain("Sample Foundation <reports@example.org>");
     expect(file.file!.content).toContain("office@example.org");
     expect(file.note.problems!.join(" ")).toContain("Not yet confirmed");

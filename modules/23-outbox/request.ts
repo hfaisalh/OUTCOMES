@@ -6,7 +6,7 @@
  * Data flow: the outbox, the records of the organisation, the library, the settings and the request in; the new outbox, the new Progress records if a step was recorded, a note for the screen and a file for a download out.
  *
  * Rules:
- * - Rule: a download with no IDs takes everything queued; with IDs it takes those. It marks queued rows exported and says how many were in the file.
+ * - Rule: a download with no IDs takes everything queued and approved; with IDs it takes those, leaving out any that still wait for approval (DECISIONS 514). It marks queued rows exported and says how many were in the file.
  * - Rule: when a progress report becomes sent, the Report step is recorded once through Progress (record-reports.ts), and the note says so.
  * - Rule (DECISIONS 355): a download puts the donor's email in the file only when the organisation keeps donor email, takes the plain password out of the messages it carried, and says so when a message has no password left to give.
  * - Rule: revoking or reissuing a link changes the message and nothing else; the server writes one line in the change log with the count and never a secret.
@@ -16,6 +16,7 @@
 import type { ReportField } from "../22-templates/fields.js";
 import type { Template } from "../22-templates/templates.js";
 import type { ProgressEntry } from "../12-progress/progress.js";
+import { applyApproval, needsApproval } from "./approval.js";
 import { buildInstructions, type Skipped } from "./build.js";
 import type { GatherInput } from "./facts.js";
 import { exportFile, type Exported, type Format, type Mode } from "./file.js";
@@ -60,8 +61,11 @@ export function applyOutboxRequest(w: World, body: Record<string, unknown>, by: 
   if (action === "obx-export") {
     const format: Format = body["format"] === "json" ? "json" : "csv", mode: Mode = body["mode"] === "ready" ? "ready" : "fields";
     const want = Array.isArray(body["ids"]) ? new Set((body["ids"] as unknown[]).filter((x): x is string => typeof x === "string")) : null;
-    const rows = box.records.filter((i) => (want ? want.has(i.id) : i.status === "queued"));
-    if (rows.length === 0) return { error: want ? "Choose at least one message." : "There is nothing waiting to download." };
+    // Rule (DECISIONS 514): a message that still waits goes into a file only once a person has approved it. One already exported, sent or failed can be downloaded again.
+    const asked = box.records.filter((i) => (want ? want.has(i.id) : i.status === "queued"));
+    const rows = asked.filter((i) => !needsApproval(i));
+    const held = asked.length - rows.length;
+    if (rows.length === 0) return { error: held > 0 ? `${held} message${held === 1 ? " waits" : "s wait"} for approval. Approve ${held === 1 ? "it" : "them"} first, then download.` : want ? "Choose at least one message." : "There is nothing waiting to download." };
     const keep = box.settings.keepDonorEmail === true;
     // Rule (DECISIONS 356): the sending rules fill From, Reply-to and the email column of the file at download, so a change to a rule applies to messages already queued.
     const withDonor = rows.map((i) => ({ ...i, email: keep ? w.emails?.[i.donorId] ?? "" : "" }));
@@ -70,7 +74,7 @@ export function applyOutboxRequest(w: World, body: Record<string, unknown>, by: 
     const noPassword = rows.filter((i) => i.flags["with_password"] === true && (i.access?.passwordPlain ?? "") === "").length;
     const problems = [...file.problems, ...sendProblems(box, withDonor, (k) => kindLabel(k as Kind)), ...(noPassword > 0 ? [`${noPassword} message${noPassword === 1 ? " no longer holds its password" : "s no longer hold their password"}, because ${noPassword === 1 ? "it was" : "they were"} in an earlier download. Reissue ${noPassword === 1 ? "it" : "them"} to make a new link and password.`] : [])];
     const ids = rows.map((i) => i.id);
-    return { box: forgetPasswords(markExported(box, ids, at), ids), file, exported: rows.length, note: { message: `${rows.length} message${rows.length === 1 ? "" : "s"} in the file.`, problems } };
+    return { box: forgetPasswords(markExported(box, ids, at), ids), file, exported: rows.length, note: { message: `${rows.length} message${rows.length === 1 ? "" : "s"} in the file.${held > 0 ? ` ${held} left out: not approved yet.` : ""}`, problems } };
   }
 
   if (action === "obx-results" || action === "obx-mark") {
@@ -91,6 +95,12 @@ export function applyOutboxRequest(w: World, body: Record<string, unknown>, by: 
     const rec = nowSent.some((i) => i.kind === "report") ? recordReportSteps(w.gather, nowSent, by, at) : { progress: w.gather.progress, taken: 0 };
     const said = rec.taken > 0 ? `${message} The Report step was recorded for ${rec.taken} gift${rec.taken === 1 ? "" : "s"}.` : message;
     return { box: next, ...(rec.taken > 0 ? { progress: rec.progress } : {}), note: { message: said, unknown } };
+  }
+
+  if (action === "obx-approve") {
+    const r = applyApproval(box, body, by, at);
+    if ("error" in r) return { error: r.error };
+    return { box: r.value, note: { message: r.message }, logged: { action: body["off"] === true ? "obx-approve-off" : "obx-approve", key: "", count: r.changed } };
   }
 
   if (action === "obx-senders") {

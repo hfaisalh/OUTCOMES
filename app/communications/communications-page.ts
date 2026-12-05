@@ -17,7 +17,8 @@ import type { SavedFeatures } from "../../modules/02-project-rules/kind-features
 import { kindLabel, STATUSES, type Instruction, type Status } from "../../modules/23-outbox/types";
 import { shortDate } from "../shared/dates";
 import { esc, type View } from "../shared/pages";
-import { detailHtml, STATUS_PILL, STATUS_WORD } from "./communications-detail";
+import { needsApproval } from "../../modules/23-outbox/approval";
+import { detailHtml, statusPill } from "./communications-detail";
 import { toolbarHtml } from "./communications-toolbar";
 import { emailCard } from "./communications-email";
 import { sendersCard } from "./communications-senders";
@@ -57,21 +58,25 @@ export function communicationsPage(v: View, ui: ObxUi): string {
   const box = v.outbox ?? { records: [], settings: { baseUrl: "", givingUrl: "", organisation: "" } } as NonNullable<View["outbox"]>;
   const all = [...box.records].sort((a, b) => b.sendDate.localeCompare(a.sendDate) || a.id.localeCompare(b.id));
   const count = (s: Status): number => box.records.filter((i) => i.status === s).length;
-  const shown = all.filter((i) => ui.filter === "all" || i.status === ui.filter);
+  const shown = all.filter((i) => ui.filter === "all" || (ui.filter === "approval" ? needsApproval(i) : i.status === ui.filter));
+  // Rule (DECISIONS 514): the messages that wait for a person's approval have their own tile, first, so the day's approving starts there.
+  const waiting = box.records.filter(needsApproval).length;
+  const approvalTile = `<button type="button" class="metric tile${waiting > 0 ? " warn" : ""}" data-obx="tile" data-s="approval" aria-pressed="${ui.filter === "approval" ? "true" : "false"}"><b>${waiting}</b><span>To approve</span></button>`;
+  const allPicked = shown.length > 0 && shown.every((i) => ui.picked.includes(i.id));
   const tile = (s: Status, label: string): string => `<button type="button" class="metric tile${s === "failed" && count(s) > 0 ? " warn" : ""}" data-obx="tile" data-s="${s}" aria-pressed="${ui.filter === s ? "true" : "false"}"><b>${count(s)}</b><span>${label}</span></button>`;
   const open = all.find((i) => i.id === ui.open);
   const extras = reportFieldsOf(v.outcomeTypes ?? [], (v.kindFeatures ?? {}) as SavedFeatures);
-  const line = (i: Instruction): string => `<tr class="rowlink${i.id === ui.open ? " sel" : ""}" data-obx="open" data-id="${esc(i.id)}" tabindex="0" aria-label="Open ${esc(kindLabel(i.kind))} for ${esc(i.donorName)}"><td><input type="checkbox" data-obx-pick="${esc(i.id)}"${ui.picked.includes(i.id) ? " checked" : ""} aria-label="Choose ${esc(kindLabel(i.kind))} for ${esc(i.donorName)}"></td><td class="num">${esc(shortDate(i.sendDate))}</td><td>${esc(kindLabel(i.kind))}</td><td class="clip">${esc(i.donorName)}</td><td class="clip">${esc(i.benefit)}</td><td class="clip">${esc(i.templateName)}</td><td><span class="pill ${STATUS_PILL[i.status]}">${STATUS_WORD[i.status]}</span></td></tr>`;
+  const line = (i: Instruction): string => `<tr class="rowlink${i.id === ui.open ? " sel" : ""}" data-obx="open" data-id="${esc(i.id)}" tabindex="0" aria-label="Open ${esc(kindLabel(i.kind))} for ${esc(i.donorName)}"><td><input type="checkbox" data-obx-pick="${esc(i.id)}"${ui.picked.includes(i.id) ? " checked" : ""} aria-label="Choose ${esc(kindLabel(i.kind))} for ${esc(i.donorName)}"></td><td class="num">${esc(shortDate(i.sendDate))}</td><td>${esc(kindLabel(i.kind))}</td><td class="clip">${esc(i.donorName)}</td><td class="clip">${esc(i.benefit)}</td><td class="clip">${esc(i.templateName)}</td><td>${statusPill(i)}</td></tr>`;
   const list = shown.length > 0
-    ? `<div class="tablewrap"><table><thead><tr><th><span class="sr-only">Choose</span></th><th class="num">Due</th><th>Kind</th><th>Donor</th><th>Benefit</th><th>Template</th><th>Status</th></tr></thead><tbody>${shown.map(line).join("")}</tbody></table></div>`
-    : `<div class="empty">${box.records.length === 0 ? "No messages yet. Press Build today's instructions to make the ones that are due. If the Templates page has no templates, load the full set there first." : `No ${ui.filter} messages.`}</div>`;
+    ? `<div class="tablewrap"><table><thead><tr><th><input type="checkbox" data-obx-pickall="1"${allPicked ? " checked" : ""} title="Tick every message shown" aria-label="Tick every message shown (${shown.length})"></th><th class="num">Due</th><th>Kind</th><th>Donor</th><th>Benefit</th><th>Template</th><th>Status</th></tr></thead><tbody>${shown.map(line).join("")}</tbody></table></div>`
+    : `<div class="empty">${box.records.length === 0 ? "No messages yet. Press Build today's instructions to make the ones that are due. If the Templates page has no templates, load the full set there first." : ui.filter === "approval" ? "Nothing waits for approval." : `No ${ui.filter} messages.`}</div>`;
   return `<h1>Communications</h1>
     ${introHtml(`The messages to send to donors: a progress report, a payment reminder, a notice when a place is released, an invitation to renew, a request for feedback. OUTCOMES makes the instructions and keeps track. Another system sends them.`)}
     ${notes(ui)}
     ${commsTabs(v, [
-      { id: "messages", label: "Messages", count: box.records.length, html: `<div class="metrics">${STATUSES.map((s) => tile(s.id, s.label)).join("")}</div>
-    ${toolbarHtml(ui, count("queued"), box.host?.ready === true)}
-    <div class="card"><h2>Messages <span class="muted">(${shown.length}${ui.filter === "all" ? "" : ` ${ui.filter}`})</span>${ui.filter === "all" ? "" : ` <button type="button" data-obx="tile" data-s="all">Show all</button>`}</h2>${list}</div>
+      { id: "messages", label: "Messages", count: box.records.length, html: `<div class="metrics">${approvalTile}${STATUSES.map((s) => tile(s.id, s.label)).join("")}</div>
+    ${toolbarHtml(ui, box.records, box.host?.ready === true)}
+    <div class="card"><h2>Messages <span class="muted">(${shown.length}${ui.filter === "all" ? "" : ui.filter === "approval" ? " to approve" : ` ${ui.filter}`})</span>${ui.filter === "all" ? "" : ` <button type="button" data-obx="tile" data-s="all">Show all</button>`}</h2>${list}</div>
     ${open ? detailHtml(open, v.templates?.records ?? [], extras, ui) : ""}` },
       { id: "senders", label: "Senders", html: sendersCard(box, ui.senders) },
       { id: "email", label: "Email sending", html: emailCard(box.host, ui.emailDraft) },

@@ -2450,3 +2450,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - One line a payment: funder, paid, order, amount, and the suggestion in a few words (Suggested: the proposal, Choose a proposal, or No proposal yet).
 - A line opens a window with the payment, why that proposal is suggested and the button to count it. Where the proposal has no payment term waiting, it also suggests what the money could pay for on the proposal's lines (decision 505). With no proposal there is no button, only a way to Proposals. Once counted the window closes by itself.
 - Code: `app/proposals/arrivals-card.ts`, `arrival-window.ts`, `arrival-window-session.ts`.
+
+514. (05/12/26) A person approves every message before it leaves OUTCOMES, and several can be approved together (Faisal's rule).
+- Why (Faisal): start with a person approving everything that goes to a donor, but one by one would be monotonous, so tick several and approve them in one go.
+- Rule: a message that still waits (Created) is sent by email, or put in a download, only once a person has approved it. Who approved it and when is kept on the message and written in the change log with the count.
+- Rule: approving acts on the exact messages ticked when the question was asked, never on a filter or a rule that could catch a message made later. One confirmation says how many. A ticked message that needs no approval is left as it is, and the question says so.
+- An approval can be withdrawn while the message still waits. A message already exported, sent or failed is a record: it is not asked for an approval, and can be downloaded again as before.
+- The page: a To approve tile (first) that filters the list; a box in the heading that ticks every message shown; Approve chosen and Withdraw approval on the toolbar, each with its count; the status of a waiting message reads To approve or Approved; one message can be approved from its own panel. Download and Send count only approved messages.
+- No trust warning: Trusted and Caution belong to the rep who holds a gift (decision 504), not to messages. A gift held back makes no message at all.
+- A message made before this rule and still waiting now waits for approval. When the CRM takes messages from OUTCOMES, the same rule applies: only approved ones.
+- The sandbox sample: loading the sample scenario now also loads the starter templates where there are none, and leaves one gift reviewed with its donor report due, so Build today's instructions makes messages to approve (a progress report and a feedback request).
+- Code: `modules/23-outbox/approval.ts`, `request.ts`; `modules/07-beneficiaries/sample-scenario.ts`; `modules/00-platform/outcomes/outbox-send.ts`; `app/communications/communications-toolbar.ts`, `communications-page.ts`, `communications-events.ts`, `communications-detail.ts`.

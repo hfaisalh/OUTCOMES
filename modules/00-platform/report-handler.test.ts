@@ -37,6 +37,7 @@ async function ready(level: "password" | "code", keepEmail = false): Promise<{ t
   await post(staff, { action: "obx-settings", baseUrl: "https://reports.example.org", givingUrl: "", organisation: "", protection: level, keepDonorEmail: keepEmail });
   await post(staff, { action: "obx-build" });
   const r = (await read()).outbox!.records[0]!;
+  await post(staff, { action: "obx-approve", ids: [r.id] }); // approved by a person before it is downloaded (decision 514)
   const file = ((await post(staff, { action: "obx-export", format: "csv", mode: "fields" })).body as Reply).outboxFile!.content;
   return { token: r.reportToken, password: /[a-z]+-[a-z]+-[a-z]+-[2-9]{4}/.exec(file)?.[0] ?? "", id: r.id };
 }

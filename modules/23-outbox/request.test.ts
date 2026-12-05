@@ -17,7 +17,12 @@ describe("one request after another", () => {
     const built = ok(applyOutboxRequest(w(), { action: "obx-build" }, "Sam", NOW));
     expect(built.note.message).toBe("1 message made. The report page address is not set yet, so the links are not complete: set it under Where the links point before you download.");
     expect(built.box.settings.organisation).toBe("");
-    const file = ok(applyOutboxRequest(w({ box: built.box }), { action: "obx-export", format: "csv", mode: "fields" }, "Sam", NOW));
+    // Rule (decision 514): nothing is downloaded until a person has approved it.
+    expect(applyOutboxRequest(w({ box: built.box }), { action: "obx-export", format: "csv", mode: "fields" }, "Sam", NOW)).toEqual({ error: "1 message waits for approval. Approve it first, then download." });
+    const approved = ok(applyOutboxRequest(w({ box: built.box }), { action: "obx-approve", ids: [built.box.records[0]!.id] }, "Sam", NOW));
+    expect(approved.note.message).toBe("1 message approved. It can now be sent or downloaded.");
+    expect(approved.box.records[0]!.approved).toEqual({ by: "Sam", at: NOW });
+    const file = ok(applyOutboxRequest(w({ box: approved.box }), { action: "obx-export", format: "csv", mode: "fields" }, "Sam", NOW));
     expect(file.exported).toBe(1);
     expect(file.box.records[0]!.status).toBe("exported");
     expect(file.file!.content).toContain("Sample Foundation");

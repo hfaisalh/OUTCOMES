@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { buildInstructions } from "../../modules/23-outbox/build";
+import { setApproval } from "../../modules/23-outbox/approval";
 import { FULL_LIBRARY, world } from "../../modules/23-outbox/fixture";
 import { addInstructions } from "../../modules/23-outbox/outbox";
 import { emptyOutbox, type Instruction, type Outbox } from "../../modules/23-outbox/types";
@@ -14,6 +15,7 @@ import { newObxUi, tidyUi, type ObxUi } from "./communications-ui";
 
 const made = buildInstructions(world({ behind: { "sub:601": 3 } }), []).fresh;
 const box = (records: Instruction[] = made): Outbox => addInstructions(emptyOutbox(), records, "2026-11-29T09:00:00.000Z").value;
+const approvedBox = (): Outbox => setApproval(box(), made.map((i) => i.id), true, "Sam", "2026-11-29T09:05:00.000Z").value;
 const page = (b: Outbox, ui: ObxUi = newObxUi(), library = FULL_LIBRARY) => communicationsPage({ outbox: b, templates: library } as never, ui);
 
 describe("an empty outbox", () => {
@@ -35,7 +37,7 @@ describe("with messages", () => {
     expect(h.match(/data-obx="open"/g)).toHaveLength(made.length);
     expect(h).toContain("Progress report");
     expect(h).toContain("Payment reminder");
-    expect(h).toContain(">Created</span></td>");
+    expect(h).toContain(">To approve</span></td>"); // a message that waits says whether it is approved (decision 514)
   });
 
   it("escapes a donor's name", () => {
@@ -54,8 +56,9 @@ describe("with messages", () => {
   });
 
   it("offers Download chosen and the mark buttons only once some are chosen", () => {
-    expect(page(box())).toContain(`Download all queued (${made.length})`);
-    const h = page(box(), { ...newObxUi(), picked: [made[0]!.id] });
+    expect(page(box())).toContain("Download all approved (0)"); // nothing leaves until a person approves it (decision 514)
+    expect(page(approvedBox())).toContain(`Download all approved (${made.length})`);
+    const h = page(approvedBox(), { ...newObxUi(), picked: [made[0]!.id] });
     expect(h).toContain("Download chosen (1)");
     expect(h).toMatch(/data-obx="mark-chosen" data-status="sent">/);
     expect(h).toContain(" checked ");
@@ -156,5 +159,29 @@ describe("sending by email (DECISIONS 357)", () => {
     expect(off).toContain("EMAIL_PASSWORD");
     const on = page({ ...box(), host: { codesByEmail: true, ready: true, secretFound: true } } as never);
     expect(on).toContain("Ready: messages can be sent by email.");
+  });
+});
+
+describe("approving before anything leaves (decision 514)", () => {
+  it("counts what waits in its own tile, and filters the list to it", () => {
+    expect(page(box())).toMatch(new RegExp(`data-s="approval" aria-pressed="false"><b>${made.length}</b><span>To approve</span>`));
+    expect(page(approvedBox(), { ...newObxUi(), filter: "approval" })).toContain("Nothing waits for approval.");
+  });
+  it("offers Approve chosen with the number that can be approved, and nothing to send or download until then", () => {
+    const none = page(box());
+    expect(none).toMatch(/data-obx="approve-chosen" disabled>Approve chosen \(0\)/);
+    expect(none).toContain(`${made.length} wait for approval.`);
+    const picked = page(box(), { ...newObxUi(), picked: made.map((i) => i.id) });
+    expect(picked).toContain(`data-obx="approve-chosen">Approve chosen (${made.length})`);
+    expect(picked).toMatch(/data-obx="download" disabled>Download chosen \(0\)/);
+    expect(picked).toMatch(/data-obx-pickall="1" checked/); // the box in the heading is ticked when every message shown is
+  });
+  it("shows an approved message as Approved, with who approved it, and offers to withdraw", () => {
+    const h = page(approvedBox(), { ...newObxUi(), picked: [made[0]!.id], open: made[0]!.id });
+    expect(h).toContain(">Approved</span></td>");
+    expect(h).toContain('title="Approved by Sam.');
+    expect(h).toContain('data-obx="withdraw-chosen">Withdraw approval (1)');
+    expect(h).toContain('data-obx="approve-one" data-off="1"');
+    expect(h).toContain("<dt>Approved</dt><dd>Sam, 29/11/26 09:05</dd>");
   });
 });

@@ -53,6 +53,7 @@ export interface Instruction {
   flags: Record<string, boolean>; // the conditions that were true when it was built, so a receiving tool can show or hide sections
   mergeValues: Record<string, string>; // the value of every field of the catalogue for this gift, as it was when built
   builtAt: string; // ISO time
+  approved?: { by: string; at: string }; // who approved it to leave OUTCOMES, and when (DECISIONS 514). Absent: not approved
   access?: ReportAccess; // how the report page of this message is protected and who opened it (DECISIONS 355). Absent on a message made before the page existed
 }
 

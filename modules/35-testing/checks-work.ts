@@ -27,6 +27,8 @@ export const WORK_GROUPS: Group[] = [
   ] },
   { id: "comms", name: "10. Templates and Communications", about: "What donors are told. Nothing is sent from a sandbox.", checks: [
     { id: "com-1", title: "The outbox", steps: "Settings, Communications.", see: "Messages made for donors, none sent. Each can be previewed." },
+    { id: "com-4", title: "Approve several messages together", steps: "Load the sample scenario again if this sandbox was made before 05/12/26. On Communications press Build today's instructions: the sample makes two messages. Press the To approve tile, tick the box in the heading (it ticks every message shown), then Approve chosen and confirm.", see: "Before approving, Download and Send count 0. The question says how many will be approved. After Yes they read Approved, the To approve tile is 0, and Download all approved counts them.", needs: "com-1", since: "05/12/26" },
+    { id: "com-5", title: "Withdraw an approval", steps: "Tick one approved message and press Withdraw approval, then confirm. Open another message and use Approve or Withdraw approval in its own panel.", see: "It reads To approve again and is no longer counted for Download or Send. Its panel says who approved it and when.", needs: "com-4", since: "05/12/26" },
     { id: "com-2", title: "Removing a message asks first", steps: "Remove one message. Cancel, then confirm.", see: "It asks Remove this message? and says it is not sent.", since: D },
     { id: "com-3", title: "A template", steps: "Settings, Templates. Open one and change a line, then save.", see: "The preview follows what you typed. Removing a template asks first." },
   ] },

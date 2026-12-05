@@ -25,7 +25,8 @@ const post = (cookie: string, body: unknown) => handleOutcomes(as(cookie, { meth
 const read = async (cookie = staff) => (await handleOutcomes(as(cookie), d)).body as Reply;
 const login = async (name: string, perms: string[]) => cookieOf(await handleLaunch(req({ query: { token: signToken(SECRETS.launch, { typ: "launch", jti: `L${++n}`, sub: `u${n}`, name, org: "demo", perms, iat: now, exp: now + 60 }) } }), d));
 const on = () => post(staff, { action: "feature-set", id: "outbox", on: true });
-const build = async () => (await post(staff, { action: "obx-build" })).body as Reply;
+// Builds, then approves what was built, as a person does before anything leaves (decision 514).
+const build = async () => { const r = (await post(staff, { action: "obx-build" })).body as Reply; await post(staff, { action: "obx-approve", ids: (r.outbox?.records ?? []).map((i) => i.id) }); return r; };
 
 beforeEach(async () => {
   const w = world();
@@ -91,7 +92,9 @@ describe("the download", () => {
     expect(r.outboxFile?.filename).toBe("outcomes-communications-2026-11-29-fields.csv");
     expect(r.outboxFile?.content.charCodeAt(0)).toBe(0xfeff);
     expect(r.outbox?.records[0]?.status).toBe("exported");
-    const log = (await d.store.listChanges("demo", 20)).filter((e) => e.section === "outbox");
+    const all = (await d.store.listChanges("demo", 20)).filter((e) => e.section === "outbox");
+    expect(all.find((e) => e.action === "obx-approve")).toMatchObject({ by: "Sam Manager", record: { messages: 1 } }); // who approved, and how many (decision 514)
+    const log = all.filter((e) => e.action === "obx-export");
     expect(log).toHaveLength(1);
     expect(log[0]).toMatchObject({ action: "obx-export", by: "Sam Manager", record: { downloaded: 1, mode: "fields", format: "csv" } });
     expect(JSON.stringify(await d.store.listChanges("demo", 50))).not.toContain(r.outbox!.records[0]!.reportToken);

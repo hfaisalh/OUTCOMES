@@ -18,6 +18,7 @@ import { markStatus } from "../../23-outbox/outbox.js";
 import { applyOutboxRequest } from "../../23-outbox/request.js";
 import { cleanEmailSettings } from "../../27-email/check.js";
 import { codeFrom } from "../../27-email/code-mail.js";
+import { mayLeave } from "../../23-outbox/approval.js";
 import { planSends, sendPlanned } from "../../27-email/plan.js";
 import { emptyEmailSettings, SEND_BATCH } from "../../27-email/types.js";
 import { featureOn } from "../../20-platform/features.js";
@@ -68,8 +69,10 @@ export async function outboxSend(c: OutCtx): Promise<HttpResponse> {
   const mailer = d.mailer?.(config);
   if (!mailer) return fail("Sending is not ready: switch it on, fill in the server and user name, and put the password on the host under the setting name shown.");
   const want = Array.isArray(b["ids"]) ? new Set((b["ids"] as unknown[]).filter((x): x is string => typeof x === "string")) : null;
-  const rows = S.outbox.records.filter((i) => i.status === "queued" && (want === null || want.has(i.id)));
-  if (rows.length === 0) return fail(want ? "Choose at least one message that is waiting." : "There is nothing waiting to send.");
+  // Rule (DECISIONS 514): only a message a person has approved is sent.
+  const waiting = S.outbox.records.filter((i) => i.status === "queued" && (want === null || want.has(i.id)));
+  const rows = waiting.filter(mayLeave);
+  if (rows.length === 0) return fail(waiting.length > 0 ? `${waiting.length} message${waiting.length === 1 ? " waits" : "s wait"} for approval. Approve ${waiting.length === 1 ? "it" : "them"} first, then send.` : want ? "Choose at least one message that is waiting." : "There is nothing waiting to send.");
   const planned = planSends({ box: S.outbox, rows, library: S.templates.records, extras: (await worldOf(c)).extras, emails: config.donorEmails });
   const { sent, left } = await sendPlanned(mailer, planned);
   const okIds = sent.filter((x) => x.ok).map((x) => x.id);

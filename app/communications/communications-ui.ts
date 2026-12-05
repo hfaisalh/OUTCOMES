@@ -16,7 +16,7 @@ import type { EmailSettings } from "../../modules/27-email/types";
 import type { Senders } from "../../modules/26-senders/types";
 
 export interface ObxUi {
-  filter: "all" | Status; // the status being looked at
+  filter: "all" | Status | "approval"; // the status being looked at; "approval" is the messages that wait for a person's approval (DECISIONS 514)
   open: string; // the ID of the message open below the list, "" for none
   picked: string[]; // the IDs chosen for a download or a mark
   format: Format; mode: Mode;

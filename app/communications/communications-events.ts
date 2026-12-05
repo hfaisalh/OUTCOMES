@@ -12,7 +12,8 @@
  * - Rule (DECISIONS 355): switching a link off, making a new one and switching off all the links of a donor ask for a second press, and anything else the person does cancels the question.
  */
 
-import { removeThen } from "../shared/ask";
+import { askSure, removeThen } from "../shared/ask";
+import { chosenOf } from "./communications-toolbar";
 import { parseResults } from "../../modules/23-outbox/results";
 import { emptyEmailSettings, type EmailSettings } from "../../modules/27-email/types";
 import { shell } from "../shell";
@@ -38,9 +39,20 @@ const emailForm = (): Record<string, unknown> => ({
 const checked = (name: string): boolean => document.querySelector<HTMLInputElement>(`[data-obx-set="${name}"]`)?.checked === true;
 const input = (name: string): string => (document.querySelector<HTMLInputElement>(`[data-obx-set="${name}"]`)?.value ?? "").trim();
 
+// Rule (DECISIONS 514): approving acts on the exact messages ticked when the question was asked, after one confirmation that says how many. A ticked message that needs no approval is left as it is, and the question says so.
+function approveChosen(off: boolean): void {
+  const c = chosenOf(ui(), state.outbox.records);
+  const ids = off ? c.approved : c.toApprove;
+  if (ids.length === 0) return;
+  const n = `${ids.length} message${ids.length === 1 ? "" : "s"}`, rest = c.chosen - ids.length;
+  const others = rest > 0 ? ` The other ${rest} ticked ${rest === 1 ? "is" : "are"} left as ${rest === 1 ? "it is" : "they are"}.` : "";
+  const question = off ? `Withdraw the approval of ${n}? ${ids.length === 1 ? "It" : "They"} will wait again and will not be sent or downloaded.${others}` : `Approve ${n}? Once approved ${ids.length === 1 ? "it" : "they"} can be sent to donors or downloaded.${others}`;
+  void askSure(question, off ? "Withdraw approval" : `Approve ${ids.length}`, off).then((ok) => { if (ok) void run({ action: "obx-approve", ids, ...(off ? { off: true } : {}) }); });
+}
+
 document.addEventListener("click", (e) => {
   const t = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-obx]");
-  if (!t || (e.target as HTMLElement).closest("[data-obx-pick]")) return;
+  if (!t || (e.target as HTMLElement).closest("[data-obx-pick],[data-obx-pickall]")) return;
   const d = t.dataset;
   const what = d["obx"];
   if (what !== "ask" && ui().confirm !== "") ui().confirm = ""; // any other click cancels the question
@@ -50,6 +62,8 @@ document.addEventListener("click", (e) => {
   else if (what === "width") { ui().width = d["w"] === "mobile" ? "mobile" : "desktop"; shell.draw(); }
   else if (what === "build") void run({ action: "obx-build" });
   else if (what === "download") void run({ action: "obx-export", format: ui().format, mode: ui().mode, ...(ui().picked.length > 0 ? { ids: ui().picked } : {}) });
+  else if (what === "approve-chosen" || what === "withdraw-chosen") approveChosen(what === "withdraw-chosen");
+  else if (what === "approve-one") void run({ action: "obx-approve", ids: [d["id"]], ...(d["off"] ? { off: true } : {}) });
   else if (what === "mark-chosen") void run({ action: "obx-mark", status: d["status"], ids: ui().picked });
   else if (what === "mark-one") void run({ action: "obx-mark", status: d["status"], ids: [d["id"]] });
   else if (what === "ask") { ui().confirm = d["key"] ?? ""; shell.draw(); document.querySelector<HTMLElement>(".obx-sure button")?.focus(); }
@@ -84,6 +98,14 @@ document.addEventListener("change", (e) => {
     const was = state.outbox.host?.email ?? emptyEmailSettings();
     ui().emailDraft = { ...was, ...ui().emailDraft, ...(emailForm() as object), provider: t.value === "smtp" ? "smtp" : "graph" } as EmailSettings;
     shell.draw(); return;
+  }
+  // Rule: the box in the heading ticks, or unticks, exactly the messages shown now.
+  if (t.dataset?.["obxPickall"] !== undefined) {
+    const shown = [...document.querySelectorAll<HTMLInputElement>("[data-obx-pick]")].map((x) => x.dataset["obxPick"] ?? "");
+    ui().picked = (t as HTMLInputElement).checked ? [...new Set([...ui().picked, ...shown])] : ui().picked.filter((x) => !shown.includes(x));
+    shell.draw();
+    document.querySelector<HTMLElement>("[data-obx-pickall]")?.focus();
+    return;
   }
   const pick = t.dataset?.["obxPick"];
   if (pick !== undefined) {

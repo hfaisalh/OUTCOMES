@@ -9,6 +9,7 @@
 import { withSampleKept, withoutSampleKept } from "../../07-beneficiaries/sample-kept.js";
 import { type SavedFeatures } from "../../02-project-rules/kind-features.js";
 import { itemRulesOf } from "../../07-beneficiaries/enrolments.js";
+import { applyTemplateAction } from "../../22-templates/templates.js";
 import { buildScenario } from "../../07-beneficiaries/sample-scenario.js";
 import { hasSample, loadSampleSetup, realProjectsFor, removeSampleSetup, removedSummaryText, sampleSummaryText, type SampleState, wholeByItem } from "../../07-beneficiaries/sample-setup.js";
 import { assignables, contextFrom, demandByItem, emptyAssignments, runAssignment, suggestAssignments } from "../../08-assignment/assignment.js";
@@ -89,7 +90,9 @@ export async function sampleScenarioLoad(c: OutCtx): Promise<HttpResponse> {
   S.allocations = { ...S.allocations, records: [...S.allocations.records.filter((x) => !mine.has(x.key)), ...made.allocations.records], counter: Math.max(S.allocations.counter, made.allocations.counter) };
   S.progress = { records: [...S.progress.records.filter((x) => !mine.has(x.key)), ...made.progress.records] };
   const messages = addMessages((config.partnerMessages ?? []).filter((m) => !samplePartnerIds.has(m.partnerId)), made.partnerMessages.map(({ read: _r, ...m }) => m)).value;
-  await save({ ...config, assignments: S.assignments, confirmations: S.confirmations, allocations: S.allocations, progress: S.progress, partnerMessages: messages, priorityGifts: [...new Set([...(config.priorityGifts ?? []), ...made.priorityGifts])] });
+  // Rule (DECISIONS 514): a sandbox with no templates gets the starter set with the scenario, so Communications can build the messages that are due and they can be approved. Templates already there are never touched.
+  if (S.templates.records.length === 0) { const t = applyTemplateAction(S.templates, { action: "tpl-starters" }, "Sample", at); if (t && !("error" in t)) S.templates = t.value; }
+  await save({ ...config, templates: S.templates, assignments: S.assignments, confirmations: S.confirmations, allocations: S.allocations, progress: S.progress, partnerMessages: messages, priorityGifts: [...new Set([...(config.priorityGifts ?? []), ...made.priorityGifts])] });
   return reply({ warning: `Sample scenario loaded for ${units.length} sample gifts: ${made.assignments.records.length} assigned, ${made.confirmations.records.length} answers, ${made.allocations.records.length} allocations, ${made.progress.records.length} steps, ${made.partnerMessages.length} messages. Your real gifts, workflows and settings were not touched.` });
 }
 

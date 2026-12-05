@@ -66,11 +66,12 @@ export function buildScenario(i: ScenarioInput): ScenarioRecords {
     const phases = s.phases;
     const watched = [...(i.shown?.keys() ?? [])].filter((k) => live.some((x) => x.key === k) && i.shown?.get(k) === "any").sort().indexOf(p.key);
     // Rule (DECISIONS 420): a watched gift of a finished proposal is complete; the others alternate between complete and part-way through, so a funder sees both. Every other gift keeps the mix below.
-    const pattern = i.shown?.get(p.key) === "complete" ? 0 : watched >= 0 ? ([0, 3][watched % 2] as number) : ([0, 2, 1, 3, 4][j % 5] as number); // 0 complete, 1 waiting for review, 2 sent back, 3 late on a phase, 4 not started
+    const pattern = i.shown?.get(p.key) === "complete" ? 0 : watched >= 0 ? ([0, 3][watched % 2] as number) : ([0, 2, 1, 3, 4, 5][j % 6] as number); // 0 complete, 1 waiting for review, 2 sent back, 3 late on a phase, 4 not started, 5 reviewed with its donor report due (so Communications has a message to approve, DECISIONS 514)
+    const well = pattern <= 2 || pattern === 5; // the work went well: every phase done, early
     // Rule: work that goes well is done early; work that is late is not.
     const donePhases = pattern === 4 ? 0 : pattern === 3 ? Math.min(1, phases.length) : phases.length;
-    phases.slice(0, donePhases).forEach((ph) => { when = addDays(when, Math.max(1, Math.round(ph.days * (pattern <= 2 ? 0.25 : 0.7))));  add("phase", ph.id, when); });
-    if (pattern <= 2 && s.review && donePhases === phases.length) {
+    phases.slice(0, donePhases).forEach((ph) => { when = addDays(when, Math.max(1, Math.round(ph.days * (well ? 0.25 : 0.7))));  add("phase", ph.id, when); });
+    if (well && s.review && donePhases === phases.length) {
       if (pattern === 1) return;
       if (pattern === 2) { add("reject", "review", addDays(when, 1), "The photo is blurred, please send a clear one."); return; }
       when = addDays(when, 1); add("stage", "review", when);

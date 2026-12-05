@@ -16,6 +16,7 @@ import type { ReportField } from "../../modules/22-templates/fields";
 import { escapeHtml, renderTemplate } from "../../modules/22-templates/render";
 import type { Template } from "../../modules/22-templates/templates";
 import { knownOf } from "../../modules/22-templates/validate";
+import { isApproved } from "../../modules/23-outbox/approval";
 import { kindLabel, type Instruction } from "../../modules/23-outbox/types";
 import { shortDate, shortDateTime } from "../shared/dates";
 import { frameHeight } from "../templates/templates-frame";
@@ -23,6 +24,8 @@ import type { ObxUi } from "./communications-ui";
 
 export const STATUS_PILL: Record<string, string> = { queued: "blue", exported: "unrouted", sent: "ready", failed: "review" };
 export const STATUS_WORD: Record<string, string> = { queued: "Created", exported: "Exported", sent: "Sent", failed: "Failed" };
+// Rule (DECISIONS 514): a message that still waits says whether a person has approved it, in words. Once it has left, its status says what happened to it.
+export const statusPill = (i: Instruction): string => (i.status !== "queued" ? `<span class="pill ${STATUS_PILL[i.status]}">${STATUS_WORD[i.status]}</span>` : isApproved(i) ? `<span class="pill ready" title="Approved by ${escapeHtml(i.approved?.by ?? "")}. It can be sent or downloaded.">Approved</span>` : `<span class="pill unrouted" title="A person approves it before it is sent or downloaded">To approve</span>`);
 
 function frame(i: Instruction, library: Template[], extras: ReportField[], width: ObxUi["width"]): string {
   const t = library.find((x) => x.id === i.templateId);
@@ -50,10 +53,11 @@ export function detailHtml(i: Instruction, library: Template[], extras: ReportFi
   const pressed = (on: boolean): string => ` aria-pressed="${on ? "true" : "false"}"${on ? ' class="on"' : ""}`;
   const row = (k: string, v: string): string => `<div><dt>${k}</dt><dd>${v === "" ? '<span class="muted">none</span>' : escapeHtml(v)}</dd></div>`;
   return `<div class="card obx-detail" id="obx-detail" aria-live="polite">
-    <div class="pf-head"><h2>${escapeHtml(kindLabel(i.kind))} for ${escapeHtml(i.donorName)}</h2><span class="pill ${STATUS_PILL[i.status]}">${STATUS_WORD[i.status]}</span></div>
-    <dl class="obx-facts">${pageRows(i)}${row("Due", shortDate(i.sendDate))}${row("Donor ID", i.donorId)}${row("Gift", `${i.giftKey} (${i.benefit})`)}${row("Template", `${i.templateName}, version ${i.templateVersion}`)}${row("Subject", i.subject)}${row("Last change", shortDateTime(i.statusAt))}${row("Said about it", i.statusNote)}</dl>
+    <div class="pf-head"><h2>${escapeHtml(kindLabel(i.kind))} for ${escapeHtml(i.donorName)}</h2>${statusPill(i)}</div>
+    <dl class="obx-facts">${pageRows(i)}${i.approved ? row("Approved", `${i.approved.by}, ${shortDateTime(i.approved.at)}`) : i.status === "queued" ? row("Approved", "Not yet") : ""}${row("Due", shortDate(i.sendDate))}${row("Donor ID", i.donorId)}${row("Gift", `${i.giftKey} (${i.benefit})`)}${row("Template", `${i.templateName}, version ${i.templateVersion}`)}${row("Subject", i.subject)}${row("Last change", shortDateTime(i.statusAt))}${row("Said about it", i.statusNote)}</dl>
     <div class="tp-bar" role="group" aria-label="Preview and this message">
       <span class="tp-seg" role="group" aria-label="Width"><button type="button" data-obx="width" data-w="desktop"${pressed(ui.width === "desktop")}>Desktop</button><button type="button" data-obx="width" data-w="mobile"${pressed(ui.width === "mobile")}>Mobile</button></span>
+      ${i.status !== "queued" ? "" : isApproved(i) ? `<button type="button" data-obx="approve-one" data-off="1" data-id="${escapeHtml(i.id)}">Withdraw approval</button>` : `<button type="button" class="primary" data-obx="approve-one" data-id="${escapeHtml(i.id)}">Approve</button>`}
       <button type="button" data-obx="mark-one" data-status="sent" data-id="${escapeHtml(i.id)}"${i.status === "sent" ? " disabled" : ""}>Mark as sent</button>
       <button type="button" data-obx="mark-one" data-status="failed" data-id="${escapeHtml(i.id)}"${i.status === "sent" || i.status === "failed" ? " disabled" : ""}>Mark as failed</button>
       ${i.status === "queued" ? `<button type="button" data-obx="remove-one" data-id="${escapeHtml(i.id)}">Remove</button>` : ""}
