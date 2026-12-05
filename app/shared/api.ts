@@ -46,6 +46,8 @@ export interface Me {
   platform?: boolean; // true for a platform administrator (DECISIONS 333)
   orgs?: string[]; // the organisations a platform administrator may switch to, or the ones a person belongs to (DECISIONS 473)
   orgLabels?: Record<string, string>; // the names of a person's own organisations
+  orgMarks?: Record<string, string>; // the mark of each organisation in the account menu that has one (DECISIONS 535)
+  photo?: string; // the person's own profile photo
   orgKind?: "production" | "stage" | "test"; // Live, Stage or Sandbox (DECISIONS 469). Earlier note: a test organisation is marked (DECISIONS 336)
   orgName?: string;
   otherSide?: string; // the other view this person can switch to, in words: a super partner's people have the partner's view and their own organisation (DECISIONS 437)
@@ -53,7 +55,7 @@ export interface Me {
   email?: string; // set for a person who signs in with an email and password here (not from the CRM)
   mustChange?: boolean; // the password was set by someone else: it must be changed first (DECISIONS 338)
   privileges?: { platform: SavedPrivileges; org: SavedPrivileges }; // the saved roles, the platform's and this organisation's own, for a person who may change settings (DECISIONS 430)
-  logins?: { email: string; name: string; role: string; partnerId?: string; funderId?: string; access?: string; grant?: string[]; deny?: string[]; exAreas?: number;  active?: boolean; lastSignIn?: string; mustChange?: boolean }[]; // the test accounts, for a person who may change settings (DECISIONS 250)
+  logins?: { email: string; name: string; role: string; partnerId?: string; funderId?: string; access?: string; grant?: string[]; deny?: string[]; exAreas?: number;  active?: boolean; lastSignIn?: string; photo?: string; mustChange?: boolean }[]; // the test accounts, for a person who may change settings (DECISIONS 250)
 }
 export interface ServerConfig {
   categories: Category[];
@@ -136,6 +138,7 @@ export const platformLinkChange = (body: Record<string, unknown>) => platformCal
 export const platformDeleteOrg = (org: string, confirm: string, linked: boolean) => platformCall<{ orgs: PlatformOrg[]; deleted: string[] }>({ action: "platform-delete-org", org, confirm, linked });
 export const platformFeature = (org: string, id: string, on: boolean) => platformCall<{ orgs: PlatformOrg[] }>({ action: "platform-feature", org, id, on });
 export const userAction = (body: Record<string, unknown>) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body });
+export const setPhoto = (photo: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "photo-set", photo } }); // "" removes it (DECISIONS 535)
 export const changePassword = (current: string, next: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "password-change", current, next } });
 export const switchOrg = (org: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "switch-org", org } });
 export const viewAs = (partner: string) => call<{ ok: boolean }>("/api/owner-login", { method: "POST", body: { action: "view-as", partner } });

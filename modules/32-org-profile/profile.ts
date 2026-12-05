@@ -15,6 +15,7 @@
  */
 
 import { cleanSites } from "../01c-crm-connector/site-lock.js";
+import { cleanPicture } from "../43-pictures/picture.js";
 
 // --- The shape ---
 export interface OrgProfile {
@@ -27,6 +28,7 @@ export interface OrgProfile {
   website?: string;
   sites?: string; // the CRM sites it takes, as codes joined by ", " (GB, US). Absent means every site (DECISIONS 500)
   logo?: string; // a small picture as a data URL
+  mark?: string; // the logo made small and square, for the round picture beside the organisation's name (DECISIONS 535). Made in the browser when the logo is chosen
 }
 export const MAX_LOGO_CHARS = 280_000; // about 200 KB once written as text
 const LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -55,7 +57,11 @@ export function cleanProfile(input: unknown, saved: OrgProfile = {}): { name: st
     if (b["logo"].length > MAX_LOGO_CHARS) return { error: "The logo is too big. Use a picture under 200 KB." };
     logo = b["logo"];
   }
-  const all: Record<string, string> = { legalName: text(b["legalName"], 120), regNumber: text(b["regNumber"], 40), country, currency, careEmail, carePhone: text(b["carePhone"], 40), website, sites: cleanSites(b["sites"]).join(", "), logo };
+  // Rule (DECISIONS 535): the mark follows the logo. It is changed only when sent, and goes when the logo goes.
+  let mark = saved.mark ?? "";
+  if (typeof b["mark"] === "string") { const m = cleanPicture(b["mark"], "logo"); if ("error" in m) return m; mark = m.value; }
+  if (logo === "") mark = "";
+  const all: Record<string, string> = { legalName: text(b["legalName"], 120), regNumber: text(b["regNumber"], 40), country, currency, careEmail, carePhone: text(b["carePhone"], 40), website, sites: cleanSites(b["sites"]).join(", "), logo, mark };
   // Empty fields are not kept, so the saved profile holds only what was given.
   return { name, profile: Object.fromEntries(Object.entries(all).filter(([, v]) => v !== "")) as OrgProfile };
 }

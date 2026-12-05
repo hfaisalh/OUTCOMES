@@ -50,7 +50,7 @@ export function profileCard(v: View): string {
         ${field("careEmail", "Donor care email", p.careEmail ?? "", { max: 120, type: "email", hint: "A shared address, not a person's own." })}
         ${field("carePhone", "Donor care phone", p.carePhone ?? "", { max: 40, type: "tel" })}
         <div class="op-logo"><span class="op-logo-l">Logo</span>
-          <div class="op-logo-row"><span class="op-logo-box" id="op-logo-box">${p.logo ? `<img src="${esc(p.logo)}" alt="Logo of ${esc(v.orgName ?? "the organisation")}">` : `<span class="muted">No logo</span>`}</span>
+          <div class="op-logo-row"><span class="op-logo-box" id="op-logo-box" data-mark="${p.mark ? "1" : ""}">${p.logo ? `<img src="${esc(p.logo)}" alt="Logo of ${esc(v.orgName ?? "the organisation")}">` : `<span class="muted">No logo</span>`}</span>
             <span class="op-logo-acts"><label class="btn-like"><input type="file" id="op-logo-file" accept="image/png,image/jpeg,image/webp" class="sr-only">Choose a picture</label><button type="button" data-profile="logo-remove"${p.logo ? "" : " hidden"} id="op-logo-remove">Remove</button></span></div>
           <small class="muted">PNG, JPEG or WebP, under 200 KB.</small></div>
       </fieldset>

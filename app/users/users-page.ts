@@ -9,6 +9,7 @@
  * UX: every control has a visible label or, for the square buttons, a hover label and a screen-reader name; an account switched off is said in words; your own row has no buttons, since you cannot switch yourself off.
  */
 
+import { avatar } from "../shared/avatar";
 import { exceptionCount } from "../../modules/30-privileges/exceptions";
 import { roleChoices, roleIdOf } from "../../modules/30-privileges/role-sets";
 import { accessPanelHtml } from "./access-panel";
@@ -60,7 +61,7 @@ export function usersPage(v: View, ui: UsersUi, me: string): string {
     const raw = t === "organisation" ? l.role : l.access, exc = exceptionCount(t, raw, l, ...layersOf(v.privileges));
     const access = `<button type="button" class="us-acc" data-user="access" data-email="${esc(l.email)}" aria-expanded="${ui.accessFor === l.email}">Access${exc ? ` <span class="pill unrouted">${exc} for this person</span>` : ""}</button>`;
     const buttons = you ? '<span class="muted">You</span>' : personButtons("data-user", "", l.email, on);
-    return `<tr${on ? "" : ' class="off"'}><th scope="row"><b>${esc(l.name)}</b></th><td>${esc(l.email)}</td><td>${role} ${access}</td><td>${esc(orgOf(l))}</td>
+    return `<tr${on ? "" : ' class="off"'}><th scope="row"><span class="us-who">${avatar(l.name, l.photo)}<b>${esc(l.name)}</b></span></th><td>${esc(l.email)}</td><td>${role} ${access}</td><td>${esc(orgOf(l))}</td>
       <td>${on ? '<span class="pill ready">Active</span>' : '<span class="pill review">Paused</span>'}${l.mustChange ? '<div class="muted">No password chosen yet</div>' : ""}</td>
       <td>${l.lastSignIn ? esc(shortDateTime(l.lastSignIn)) : '<span class="muted">Never</span>'}</td><td class="us-act">${buttons}</td></tr>
       ${ui.accessFor === l.email ? `<tr class="us-reset"><td colspan="7">${accessPanelHtml(l, t, raw, you, [...layersOf(v.privileges)])}</td></tr>` : ""}

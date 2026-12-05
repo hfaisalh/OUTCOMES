@@ -71,6 +71,7 @@ The server side of OUTCOMES: signing people in from the CRM (DECISIONS 32), stor
 | partner-handler.ts | the partner's own slice, its answers to gifts (accept or refuse) (DECISIONS 254), and its own beneficiaries (add and complete, DECISIONS 260) (DECISIONS... |
 | partner-users.ts | a partner managing its own people (DECISIONS 421), with the partner's roles (administrator, field officer, viewer) |
 | pg-store.ts | the Store (store.ts) on a Postgres database |
+| photo.ts | a person's own profile photo, and the small round pictures who-am-I sends for the account menu (DECISIONS 535) |
 | pickup-one.ts | runs the pick-up for one organisation: finds its connection to the CRM, reads it and makes the work orders |
 | pickup.ts | one pick-up for one organisation |
 | places-handler.ts | answers GET /api/outcomes?places=<letters> with place suggestions for the Area pickers (DECISIONS 274) |

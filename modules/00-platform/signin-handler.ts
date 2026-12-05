@@ -29,6 +29,7 @@ import { worldApi } from "./world-handler.js";
 import { addedIdsOf, adminOnly } from "../30-privileges/role-sets.js";
 import { json, need, nowSeconds, sessionOf, text, withConflictRetry, type Deps, type HttpRequest, type HttpResponse } from "./http.js";
 import { orgCode } from "../20-platform/org-code.js";
+import { photoSet } from "./photo.js";
 
 const isForm = (req: HttpRequest): boolean => (req.headers["content-type"] ?? "").includes("application/x-www-form-urlencoded");
 const back = (to: string): HttpResponse => ({ status: 302, headers: { location: to, "cache-control": "no-store" } });
@@ -283,6 +284,7 @@ export async function handleSignIn(req: HttpRequest, d: Deps): Promise<HttpRespo
   if (b["action"] === "view-as") return viewAs(req, d);
   if (b["action"] === "switch-org") return switchOrg(req, d);
   if (b["action"] === "password-change") return passwordChange(req, d);
+  if (b["action"] === "photo-set") return photoSet(req, d); // a person's own profile photo (DECISIONS 535)
   if (typeof b["action"] === "string" && b["action"].startsWith("platform-")) return platformApi(req, d);
   if (b["action"] === "org-privilege-change") return withConflictRetry(orgPrivilegesApi, req, d);
   if (b["action"] === "switch-side") return switchSide(req, d);

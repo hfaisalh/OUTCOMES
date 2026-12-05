@@ -31,6 +31,7 @@ export interface Login {
   hash: string; // "scrypt$<salt>$<hash>", hex
   active?: boolean; // false: the account is switched off and cannot sign in. Absent: active (DECISIONS 338)
   lastSignIn?: string; // ISO time of the last sign-in
+  photo?: string; // the person's own profile photo, a small square picture as a data URL (DECISIONS 535)
   mustChange?: boolean; // the password was set by someone else, so the person must choose their own before anything else
 }
 export type PublicLogin = Omit<Login, "hash">;
@@ -59,7 +60,7 @@ export const validEmail = (s: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$
 export const isActive = (l: Login): boolean => l.active !== false;
 // Rule (DECISIONS 430): an added role is shown as it is kept; an older or unknown value is read as its type reads it.
 const accessShown = (l: Login, read: (x: unknown) => string): string => (isAddedId(l.access) ? l.access : read(l.access));
-export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}), ...(l.funderId ? { funderId: l.funderId, access: accessShown(l, funderAccessOf) } : {}), ...(l.role === PARTNER_ROLE ? { access: accessShown(l, partnerAccessOf) } : {}), ...(l.grant?.length ? { grant: l.grant } : {}), ...(l.deny?.length ? { deny: l.deny } : {}), ...(l.exAreas ? { exAreas: l.exAreas } : {}), active: isActive(l), ...(l.lastSignIn ? { lastSignIn: l.lastSignIn } : {}), ...(l.mustChange ? { mustChange: true } : {}) });
+export const publicOf = (l: Login): PublicLogin => ({ email: l.email, name: l.name, role: l.role, ...(l.partnerId ? { partnerId: l.partnerId } : {}), ...(l.funderId ? { funderId: l.funderId, access: accessShown(l, funderAccessOf) } : {}), ...(l.role === PARTNER_ROLE ? { access: accessShown(l, partnerAccessOf) } : {}), ...(l.grant?.length ? { grant: l.grant } : {}), ...(l.deny?.length ? { deny: l.deny } : {}), ...(l.exAreas ? { exAreas: l.exAreas } : {}), active: isActive(l), ...(l.lastSignIn ? { lastSignIn: l.lastSignIn } : {}), ...(l.mustChange ? { mustChange: true } : {}), ...(l.photo ? { photo: l.photo } : {}) });
 
 type Result = { value: Login[] } | { error: string };
 

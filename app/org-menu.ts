@@ -2,20 +2,24 @@
  * org-menu.ts
  *
  * What it does: the "Organisation" part of the user menu for a platform administrator (DECISIONS 333): one button for each organisation, the one you are in marked, so you switch between them in one press without signing out and in again, as in the account menus of Microsoft and Google.
+ * Each organisation has a small round picture beside its name: its mark (its logo made small) or its initials (DECISIONS 535).
  * Who calls it: app/main.ts, inside the user menu, only for a person the server says is a platform administrator (it sends `platform` and `orgs`). Depends on: nothing. Pure: it takes the list and returns HTML.
  * Data flow: a button carries the organisation in data-org. main.ts calls switchOrg (app/shared/api.ts), the server answers with a session for that organisation, and the page reloads into it. A test organisation shows its red badge once you are in it.
  */
+
+import { avatar } from "./shared/avatar";
+import { MENU_ICONS } from "./shared/menu-icons";
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // `platform`: the person is a platform administrator, so the way to the console is offered. `labels`: each organisation's name, for a person who
 // belongs to several (DECISIONS 473); a platform administrator sees the short codes, since two organisations can carry one name.
-export function orgMenu(orgs: string[] | undefined, current: string, platform = true, labels: Record<string, string> = {}): string {
+export function orgMenu(orgs: string[] | undefined, current: string, platform = true, labels: Record<string, string> = {}, marks: Record<string, string> = {}): string {
   if (!orgs || orgs.length === 0) return "";
   const here = current === "_platform";
   // Layout: Platform settings first (the way to the console), then one clearly headed list of organisations with a tick on the one you are in.
-  const console_ = `<button class="item pm-console${here ? " on" : ""}" data-action="switch-org" data-org="_platform"${here ? ' aria-current="true"' : ""}>Platform settings${here ? " (you are here)" : ""}</button>`;
-  const list = orgs.map((o) => `<button class="item pm-org${o === current ? " on" : ""}" data-action="switch-org" data-org="${esc(o)}"${o === current ? ' aria-current="true"' : ""}><span class="pm-tick" aria-hidden="true">${o === current ? "\u2713" : ""}</span><span>${esc(labels[o] ?? o)}${o === current ? '<span class="sr-only"> (you are here)</span>' : ""}</span>${/sandbox|test/i.test(o) ? '<span class="pm-tag">sandbox</span>' : ""}</button>`).join("");
+  const console_ = `<button class="item pm-console${here ? " on" : ""}" data-action="switch-org" data-org="_platform"${here ? ' aria-current="true"' : ""}>${MENU_ICONS.platform}Platform settings${here ? " (you are here)" : ""}</button>`;
+  const list = orgs.map((o) => `<button class="item pm-org${o === current ? " on" : ""}" data-action="switch-org" data-org="${esc(o)}"${o === current ? ' aria-current="true"' : ""}>${avatar(labels[o] ?? o, marks[o])}<span class="pm-name">${esc(labels[o] ?? o)}${o === current ? '<span class="sr-only"> (you are here)</span>' : ""}</span>${/sandbox|test/i.test(o) ? '<span class="pm-tag">sandbox</span>' : ""}<span class="pm-tick" aria-hidden="true">${o === current ? "\u2713" : ""}</span></button>`).join("");
   return `${platform ? console_ : ""}<div class="popsec" role="presentation">${platform ? "Organisations" : "Your organisations"}</div>${list}`;
 }
 
