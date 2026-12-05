@@ -1,6 +1,6 @@
 # Knowledge base
 
-Short articles on how OUTCOMES, the MWF CRM and Salesforce work and how they connect. Written for two readers: a person on the team, and the help agent that will be built into OUTCOMES later (it will answer from these).
+Short articles on how Amal Platform, the MWF CRM and Salesforce work and how they connect. Written for two readers: a person on the team, and the help agent that will be built into Amal Platform later (it will answer from these).
 
 ## Rules for an article
 
@@ -17,15 +17,15 @@ Short articles on how OUTCOMES, the MWF CRM and Salesforce work and how they con
 | Article | Question it answers |
 |---|---|
 | [three-systems.md](three-systems.md) | What are the three systems and what is each one for? |
-| [words-across-systems.md](words-across-systems.md) | What is this thing called in the CRM, in Salesforce and in OUTCOMES? |
+| [words-across-systems.md](words-across-systems.md) | What is this thing called in the CRM, in Salesforce and in Amal Platform? |
 | [recurring-gift-total.md](recurring-gift-total.md) | Why does a recurring gift show one total, and where do its payments come from? |
 | [missing-instalments.md](missing-instalments.md) | What does "Missing instalments" mean, and when is it a false alarm? |
 | [salesforce-cause-and-project.md](salesforce-cause-and-project.md) | Why did a Salesforce gift show the cause and the project as one name? |
 | [gift-held-by-rep.md](gift-held-by-rep.md) | What does "Held by a rep" mean and does it stop the work? |
-| [crm-outcomes-api.md](crm-outcomes-api.md) | How does the CRM give gifts to OUTCOMES, and what does it hold back? |
+| [crm-outcomes-api.md](crm-outcomes-api.md) | How does the CRM give gifts to Amal Platform, and what does it hold back? |
 | [beneficiary-remove-and-keep.md](beneficiary-remove-and-keep.md) | What happens when a beneficiary is removed, and can their record be deleted? |
-| [governance.md](governance.md) | What is Governance in OUTCOMES, and what do I fill in first? |
-| [document-store-google-setup.md](document-store-google-setup.md) | How do we connect OUTCOMES to our Google Drive, so it can file documents? |
+| [governance.md](governance.md) | What is Governance in Amal Platform, and what do I fill in first? |
+| [document-store-google-setup.md](document-store-google-setup.md) | How do we connect Amal Platform to our Google Drive, so it can file documents? |
 | [funder-payment-from-crm.md](funder-payment-from-crm.md) | How does a funder's lump sum become work? |
 | [salesforce-code-map.md](salesforce-code-map.md) | What does Salesforce's own code do? |
 | [salesforce-donation-intake.md](salesforce-donation-intake.md) | How does a CRM donation get into Salesforce? |
@@ -33,4 +33,4 @@ Short articles on how OUTCOMES, the MWF CRM and Salesforce work and how they con
 | [salesforce-what-it-refuses.md](salesforce-what-it-refuses.md) | What will Salesforce refuse to save? |
 | [salesforce-reading-notes.md](salesforce-reading-notes.md) | The raw notes: field names, picklist values and rules as read |
 
-To add: one article for each misalignment in [SALESFORCE-MISALIGNMENT-BRIEF.md](../SALESFORCE-MISALIGNMENT-BRIEF.md) as it is confirmed, and one for each screen of OUTCOMES.
+To add: one article for each misalignment in [SALESFORCE-MISALIGNMENT-BRIEF.md](../SALESFORCE-MISALIGNMENT-BRIEF.md) as it is confirmed, and one for each screen of Amal Platform.

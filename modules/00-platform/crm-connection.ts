@@ -50,7 +50,7 @@ export function cleanConnection(body: unknown, had: CrmSetting, secret: string):
   // Rule (DECISIONS 482): the report-back key can be taken away on its own, so a key of another CRM (a sandbox's) is never left beside a live address. Reading carries on.
   const dropReport = b["clearReport"] === true && reportToken === "";
   const reportTokenSealed = dropReport ? "" : reportToken !== "" ? seal(reportToken, secret) : before?.reportTokenSealed ?? "";
-  if (tokenSealed === "" && !(before?.tokenEnv)) return { error: "Type the read key. Without it OUTCOMES cannot read the CRM." };
+  if (tokenSealed === "" && !(before?.tokenEnv)) return { error: "Type the read key. Without it Amal Platform cannot read the CRM." };
   return { setting: { kind: "api", baseUrl, tokenEnv: before?.tokenEnv ?? "", ...(before?.reportTokenEnv && !dropReport ? { reportTokenEnv: before.reportTokenEnv } : {}), ...(tokenSealed ? { tokenSealed } : {}), ...(reportTokenSealed ? { reportTokenSealed } : {}) } };
 }
 
@@ -75,7 +75,7 @@ export async function crmConnectionRequest(action: string, body: unknown, who: {
   const config = await d.getConfig(who.org);
   if (!config) return { status: 404, body: { error: "This organisation has no setup yet." } };
   if (action === "crm-connect") {
-    if (!who.platform) return { status: 403, body: { error: "Only an OUTCOMES platform administrator can set a CRM connection." } };
+    if (!who.platform) return { status: 403, body: { error: "Only an Amal Platform platform administrator can set a CRM connection." } };
     // Rule (DECISIONS 502): set to read the shared connection. Refused unless the organisation is internal and a shared connection is saved. The site lock is asked for at the pick-up.
     if ((body as { shared?: unknown } | null)?.shared === true) {
       if (relationOf(config.orgRelation) !== "internal") return { status: 400, body: { error: "Only an internal organisation can use the shared CRM connection. Set it to Internal in Platform settings first." } };
@@ -94,7 +94,7 @@ export async function crmConnectionRequest(action: string, body: unknown, who: {
   }
   // Rule (DECISIONS 502): this organisation's own connection becomes the shared one, kept in the platform's place. Its locked keys are copied as they are.
   if (action === "crm-share") {
-    if (!who.platform) return { status: 403, body: { error: "Only an OUTCOMES platform administrator can share a CRM connection." } };
+    if (!who.platform) return { status: 403, body: { error: "Only an Amal Platform platform administrator can share a CRM connection." } };
     if (config.crm.kind !== "api") return { status: 409, body: { error: "This organisation has no connection of its own to share." } };
     if (relationOf(config.orgRelation) !== "internal") return { status: 400, body: { error: "Only an internal organisation's connection can be shared. Set it to Internal in Platform settings first." } };
     const platform = await d.getConfig(PLATFORM_ORG);

@@ -39,7 +39,7 @@ describe("a person's exceptions to their role", () => {
     expect(set("funder", "manager", { deny: [FUNDER_APPROVE] }, FUNDER_APPROVE, "role")).toEqual({});
     expect(set("funder", "manager", { deny: [FUNDER_APPROVE] }, FUNDER_APPROVE, "on")).toEqual({ grant: [FUNDER_APPROVE], exAreas: 8 });
   });
-  it("lets a person with a role that holds nothing open OUTCOMES once given one privilege", () => {
+  it("lets a person with a role that holds nothing open Amal Platform once given one privilege", () => {
     expect(permsForPerson("organisation", "none", { grant: [P.dashboards] })).toEqual([P.access, P.dashboards]);
   });
   it("follows a role changed by the organisation, and keeps the exception on top", () => {

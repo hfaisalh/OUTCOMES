@@ -113,7 +113,7 @@ describe("papers issued by others: facts and a link, never a file (decision 518)
   });
 });
 
-describe("a document filed by OUTCOMES (decision 521)", () => {
+describe("a document filed by Amal Platform (decision 521)", () => {
   it("knows each line, its section, and that identity documents go to their own folder", () => {
     expect(heldLine("doc.registration")).toEqual({ field: "doc.registration", label: "Registration certificate", section: "Documents" });
     expect(heldLine("pol.finance")?.section).toBe("Policies");

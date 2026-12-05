@@ -26,7 +26,7 @@ export const ROLES: RoleInfo[] = [
   { id: "gifts", name: "Gifts officer", blurb: "Looks after gifts and sorts items into categories. No settings.", permissions: [P.seeCosts, P.access, P.viewWorkOrders, P.mapFrameworks] },
   { id: "agent", name: "Fulfilment agent", blurb: "Sees gifts and dashboards. Cannot change setup.", permissions: [P.seeCosts, P.access, P.viewWorkOrders, P.dashboards] },
   { id: "viewer", name: "Dashboard viewer", blurb: "Dashboards only.", permissions: [P.access, P.dashboards] },
-  { id: "none", name: "No OUTCOMES permission", blurb: "Sees nothing. In the CRM this person would not be shown the OUTCOMES button.", permissions: [] },
+  { id: "none", name: "No Amal Platform permission", blurb: "Sees nothing. In the CRM this person would not be shown the Amal Platform button.", permissions: [] },
 ];
 
 // Rule: an unknown role id gives the safest answer, no permissions, never the administrator.

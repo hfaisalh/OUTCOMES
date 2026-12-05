@@ -74,7 +74,7 @@ function profileHtml(p: Partial<Project>, id: string, ctx: FormContext, error = 
       <section><h3>Legal and funding</h3><div class="pf-grid">
         ${input("pf-registrationNumber", "Registration number", p.registrationNumber ?? "")}${input("pf-legalStatus", "Legal status", p.legalStatus ?? "", "text", 'placeholder="For example Registered charity, NGO, Company"')}${input("pf-sectors", "What they work in", p.sectors ?? "", "text", 'placeholder="For example Education, Health, WASH"')}
         ${select("pf-fundingMethod", "How money is sent to them", FUNDING_METHODS, p.fundingMethod ?? "")}${input("pf-fundingNote", "Funding note", p.fundingNote ?? "")}</div>
-        <p class="muted">Only for information: OUTCOMES does not manage money. Bank details stay in your finance system, with a link under Documents if needed.</p></section>
+        <p class="muted">Only for information: Amal Platform does not manage money. Bank details stay in your finance system, with a link under Documents if needed.</p></section>
       <section><h3>Safeguarding</h3><div class="pf-grid">${input("pf-safeguardingLead", "Safeguarding lead", p.safeguardingLead ?? "")}${input("pf-safeguardingContact", "How to reach them", p.safeguardingContact ?? "")}</div></section>
       <section><h3>Due diligence</h3><p class="muted">Done in your separate tool. Only the result is kept here. A partner can be active only while it is approved and in date.</p>
         <div class="pf-grid">${input("pf-ddReference", "Reference in that tool", p.ddReference ?? "")}${select("pf-ddStatus", "Result", DUE_DILIGENCE, p.ddStatus ?? "none")}${input("pf-ddReview", "Review due", p.ddReview ?? "", "date")}</div></section>

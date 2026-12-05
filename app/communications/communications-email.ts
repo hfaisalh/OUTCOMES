@@ -20,7 +20,7 @@ export function emailCard(host: Outbox["host"], draft?: EmailSettings): string {
   const status = host?.ready ? `<p class="note" role="status">Ready: messages can be sent by email.</p>`
     : `<p class="note obx-err" role="status">Not ready. ${[!e.enabled ? "Sending is switched off." : "", graph ? (e.tenantId === "" || e.clientId === "" ? "The tenant ID or client ID is empty." : "") : (e.host === "" || e.username === "" ? "The server or user name is empty." : ""), e.enabled && host?.secretFound !== true ? `The host has no ${esc(e.secretName)} setting yet.` : ""].filter(Boolean).join(" ")}</p>`;
   return `<div class="card obx-set" id="obx-email"><h2>Email sending</h2>
-    <p class="muted">Messages are sent from OUTCOMES through your own mail. No password is ever typed here: whoever runs the OUTCOMES server adds the secret to the host as a setting named below, and OUTCOMES reads it from there.</p>
+    <p class="muted">Messages are sent from Amal Platform through your own mail. No password is ever typed here: whoever runs the Amal Platform server adds the secret to the host as a setting named below, and Amal Platform reads it from there.</p>
     <div class="obx-fields">
       <label>How to send<select data-obx-eml="provider"><option value="graph"${graph ? " selected" : ""}>Microsoft 365 (Outlook), through Microsoft Graph</option><option value="smtp"${graph ? "" : " selected"}>A mail server (SMTP)</option></select></label>
       ${graph

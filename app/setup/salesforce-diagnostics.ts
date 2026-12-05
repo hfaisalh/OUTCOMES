@@ -21,7 +21,7 @@ const SHORT: Partial<Record<LeftOut, string>> = {
 };
 // What a person can do about each reason, in one sentence.
 const TO_DO: Partial<Record<LeftOut, string>> = {
-  unknownBenefit: "In the table above, choose the CRM item each new benefit becomes, or Not for OUTCOMES. The answer is remembered.",
+  unknownBenefit: "In the table above, choose the CRM item each new benefit becomes, or Not for Amal Platform. The answer is remembered.",
   mayBelongToPlan: "The donor already has a plan for this benefit. Tick \"Also load the unsure sponsorship payments\" above only if these are separate one-off gifts.",
   severalMonths: "One payment worth three months or more. Decide how many months it covers before loading it.",
   looksFromCrm: "Same item, price and date as a gift the CRM files brought. Tick the box above only if they are different gifts.",

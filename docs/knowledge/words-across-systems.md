@@ -1,8 +1,8 @@
-# What is this thing called in the CRM, in Salesforce and in OUTCOMES?
+# What is this thing called in the CRM, in Salesforce and in Amal Platform?
 
-**Short answer.** The same thing has three names. Use this table to translate. OUTCOMES' own words are the generic ones; the CRM's and Salesforce's words live only in their presets.
+**Short answer.** The same thing has three names. Use this table to translate. Amal Platform' own words are the generic ones; the CRM's and Salesforce's words live only in their presets.
 
-| Meaning | CRM | Salesforce | OUTCOMES |
+| Meaning | CRM | Salesforce | Amal Platform |
 |---|---|---|---|
 | A person or body that gives | Donor | Account | Supporter (shown as Donor) |
 | One donation | Order (transaction) | Gift Transaction | Transaction |
@@ -22,7 +22,7 @@
 
 **Words that mislead.**
 
-- **Outcome** in Salesforce is the CRM's *cause*. In OUTCOMES an **outcome** is the delivered thing (a pump, a camp), with its own reference such as OUT-0001.
+- **Outcome** in Salesforce is the CRM's *cause*. In Amal Platform an **outcome** is the delivered thing (a pump, a camp), with its own reference such as OUT-0001.
 - **Program Cohort** in Salesforce sounds like a group of people. Here it holds a price segment.
 - **Program** in Salesforce holds both the CRM's project and the CRM's post (an appeal page).
 

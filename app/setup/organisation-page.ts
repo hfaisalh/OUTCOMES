@@ -49,7 +49,7 @@ function featuresCard(v: View): string {
   if (!v.live) return "";
   const rows = FEATURES.map((f) => `<div class="ft-tile${featureOn(v.features, f.id) ? " on" : ""}">${switchHtml({ label: f.label, on: featureOn(v.features, f.id), attrs: `data-feature="${esc(f.id)}"` })}<p class="muted">${esc(f.what)}</p></div>`).join("");
   return `<div class="card"><h2>Features</h2>
-    <p class="muted">Switch on the parts of OUTCOMES this organisation uses. Switching a feature off hides it and changes none of your data. Every organisation runs the same version, so a new feature arrives switched off and is tried in a sandbox first.</p><div class="ft-grid">${rows}</div></div>`;
+    <p class="muted">Switch on the parts of Amal Platform this organisation uses. Switching a feature off hides it and changes none of your data. Every organisation runs the same version, so a new feature arrives switched off and is tried in a sandbox first.</p><div class="ft-grid">${rows}</div></div>`;
 }
 
 // The sample scenario card (DECISIONS 329): the records of a working organisation, dated back from today, on top of the sample world and the sample setup. Only on a live organisation, since it works on the saved gifts.

@@ -104,7 +104,7 @@ export function confirmOnBehalf(existing: Confirmations, assignments: StockAssig
   for (const a of assignments) {
     if (answerFor(a, records)) continue;
     if (!freeStock(stock, taken, a.partnerId, a.itemId, a.giftProjectId)) continue;
-    records = [...records, { key: a.key, partnerId: a.partnerId, answer: "confirmed", at, by: "OUTCOMES, for the partner", reason: "", onBehalf: true }];
+    records = [...records, { key: a.key, partnerId: a.partnerId, answer: "confirmed", at, by: "Amal Platform, for the partner", reason: "", onBehalf: true }];
     added++;
   }
   return { value: { records }, added };

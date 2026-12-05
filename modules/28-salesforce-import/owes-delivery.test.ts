@@ -49,7 +49,7 @@ describe("a benefit nobody has answered for", () => {
   it("loads once a person says what it becomes", () => {
     expect(run(lines, [], { "Brand New Benefit": "new" }).rows).toHaveLength(2);
   });
-  it("is left out, counted, once a person says it is not for OUTCOMES", () => {
+  it("is left out, counted, once a person says it is not for Amal Platform", () => {
     const r = run(lines, [], { "Brand New Benefit": SKIP });
     expect([r.rows.length, r.leftOut.notImplementable, r.unchosen]).toEqual([0, 2, 0]);
   });

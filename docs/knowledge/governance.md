@@ -1,4 +1,4 @@
-# What is Governance in OUTCOMES, and what do I fill in first?
+# What is Governance in Amal Platform, and what do I fill in first?
 
 **Short answer.** Governance holds what an organisation settles before it funds anything or is funded: who it is, who signs, who it has checked, what its board has decided, and the calls it sends out. It is filled once and kept current, so the same facts are not typed again in every form.
 
@@ -21,7 +21,7 @@ Governance, in the side menu. Seven tabs. An administrator can switch it off on 
 
 - **Why does my profile say Not confirmed?** Any change takes the confirmation away. Press Confirm as current again. It then stands for 12 months.
 - **Why can I not press Confirm?** A needed field is empty (hover on the button to see which), or there is typing you have not saved.
-- **Why can I not sign a mandate?** Only a signatory named on the Protocol tab can sign, and the name there must be the same as on your OUTCOMES account.
+- **Why can I not sign a mandate?** Only a signatory named on the Protocol tab can sign, and the name there must be the same as on your Amal Platform account.
 - **Why was my mandate not sent?** The Ready to send? tab lists what is missing. Every alignment check must be Yes.
 - **Why can a call not be issued?** Its Preview tab lists why: something needed is empty, the dates are out of order, the instalments or scoring weights do not add up to 100, or it asks for more than its mandate allows.
 - **What does "Out of order" mean on Relationships?** Work is under way with that organisation (gifts assigned, or an approved proposal) but there is no MoU in force, or no current due diligence. It is a warning, not a block: start or renew what is missing.
@@ -31,16 +31,16 @@ Governance, in the side menu. Seven tabs. An administrator can switch it off on 
 - **Is the MoU wording final?** No. It is a first draft from sector practice. A solicitor should confirm it before you send one.
 - **Why did the decision on a file disappear?** Any change to a file takes its decision away, so it is reviewed as it now reads.
 - **What is the difference between the two packs?** The Public pack holds only what anyone could look up, and goes with a proposal. The Full pack adds trustees' details for screening, funders and the banking route, and goes only after an MoU is signed. A field marked "after MoU" is never in the Public pack.
-- **Where do I upload a certificate or a policy?** On its line, under Documents held or Policies held: press Upload. OUTCOMES files it in your document store, names it, and keeps the version. If the button is switched off, the document store is not set up yet (Data, Document store); until then you can type a link to where the file is kept.
+- **Where do I upload a certificate or a policy?** On its line, under Documents held or Policies held: press Upload. Amal Platform files it in your document store, names it, and keeps the version. If the button is switched off, the document store is not set up yet (Data, Document store); until then you can type a link to where the file is kept.
 - **Why was my upload refused?** It is a kind of file not taken (use a PDF, an image, Word or Excel), or larger than 3 MB for now.
-- **Where do I put a passport or ID number?** Nowhere in OUTCOMES. An identity document is given only when asked for, with a reason, after an MoU.
-- **Where is the bank account?** It is not kept. OUTCOMES records that a bank letter is held, and that an account was verified, by whom and how.
+- **Where do I put a passport or ID number?** Nowhere in Amal Platform. An identity document is given only when asked for, with a reason, after an MoU.
+- **Where is the bank account?** It is not kept. Amal Platform records that a bank letter is held, and that an account was verified, by whom and how.
 - **Does a higher score mean better?** Yes. Yes earns the points, Unable to say earns half.
 
 ## What it does not do yet
 
 It does not send your profile to another organisation, send a call to partners, receive proposals, or hold the documents themselves.
 
-**How sure.** Confirmed: built and tested in OUTCOMES on 05/12/26 (`modules/36-governance`). The lists of documents, policies and default terms are a first version, waiting for MWF to confirm.
+**How sure.** Confirmed: built and tested in Amal Platform on 05/12/26 (`modules/36-governance`). The lists of documents, policies and default terms are a first version, waiting for MWF to confirm.
 
 **Sources.** DECISIONS 515; [FUNDER-FUNDEE-JOURNEY.md](../FUNDER-FUNDEE-JOURNEY.md); [PROTOCOLS-OF-ENGAGEMENT.md](../PROTOCOLS-OF-ENGAGEMENT.md).

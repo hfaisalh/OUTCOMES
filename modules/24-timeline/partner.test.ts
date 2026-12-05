@@ -38,7 +38,7 @@ function build(): { state: PartnerState; mine: string; theirs: string } {
     ] },
     confirmations: { records: [
       { key: "sub:1", partnerId: "p1", answer: "rejected", at: "2026-07-03T09:00:00.000Z", by: PARTNER_USER, reason: "No room this month" },
-      { key: "sub:1", partnerId: "p1", answer: "confirmed", at: "2026-07-05T09:00:00.000Z", by: "OUTCOMES, for the partner", reason: "", onBehalf: true },
+      { key: "sub:1", partnerId: "p1", answer: "confirmed", at: "2026-07-05T09:00:00.000Z", by: "Amal Platform, for the partner", reason: "", onBehalf: true },
       { key: "sub:2", partnerId: "p2", answer: "confirmed", at: "2026-07-05T09:00:00.000Z", by: "Other Person", reason: "" },
     ] },
     progress: { records: [
@@ -87,7 +87,7 @@ describe("a partner's own History", () => {
       expect(t.events.some((e) => e.who === "the organisation")).toBe(true);
     }
     const all = JSON.stringify([partnerHistory(s, "gift", "sub:1"), partnerHistory(s, "beneficiary", mine)]);
-    for (const secret of [STAFF, PARTNER_USER, "Other Person", "OUTCOMES, for the partner"]) expect(all, secret).not.toContain(secret);
+    for (const secret of [STAFF, PARTNER_USER, "Other Person", "Amal Platform, for the partner"]) expect(all, secret).not.toContain(secret);
   });
   it("holds no donor, email, report link, payment, report, feedback, completion or communication, and mentions no other partner", () => {
     const { slice: s, mine } = slice();

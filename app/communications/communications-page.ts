@@ -42,9 +42,9 @@ function settingsCard(s: { baseUrl: string; givingUrl: string; organisation: str
       <label>Giving page address<input data-obx-set="givingUrl" type="url" value="${esc(s.givingUrl)}" placeholder="https://giving.example.org/give" autocomplete="off"></label>
       <label>Name to sign messages with<input data-obx-set="organisation" type="text" value="${esc(s.organisation)}" placeholder="The name of the organisation" autocomplete="off"></label>
       <label>How a donor opens the report<select data-obx-set="protection"><option value="code"${level === "code" ? " selected" : ""}>A code emailed to the donor (needs the donor email kept)</option><option value="password"${level === "password" ? " selected" : ""}>A password in the message</option></select></label>
-      <label class="obx-check"><input data-obx-set="keep" type="checkbox"${s.keepDonorEmail === true ? " checked" : ""}> Keep the donor's email address in OUTCOMES (off by default)</label>
+      <label class="obx-check"><input data-obx-set="keep" type="checkbox"${s.keepDonorEmail === true ? " checked" : ""}> Keep the donor's email address in Amal Platform (off by default)</label>
     </div>${noCodes}
-    <p class="muted">The link never expires. The password is in the download once and then only a hash is kept, so a lost file means a new link. Keeping the email lets OUTCOMES email a code and fill the email column of a download; switching it off forgets every kept address.</p>
+    <p class="muted">The link never expires. The password is in the download once and then only a hash is kept, so a lost file means a new link. Keeping the email lets Amal Platform email a code and fill the email column of a download; switching it off forgets every kept address.</p>
     <button type="button" data-obx="save-settings">Save</button></div>`;
 }
 
@@ -71,7 +71,7 @@ export function communicationsPage(v: View, ui: ObxUi): string {
     ? `<div class="tablewrap"><table><thead><tr><th><input type="checkbox" data-obx-pickall="1"${allPicked ? " checked" : ""} title="Tick every message shown" aria-label="Tick every message shown (${shown.length})"></th><th class="num">Due</th><th>Kind</th><th>Donor</th><th>Benefit</th><th>Template</th><th>Status</th></tr></thead><tbody>${shown.map(line).join("")}</tbody></table></div>`
     : `<div class="empty">${box.records.length === 0 ? "No messages yet. Press Build today's instructions to make the ones that are due. If the Templates page has no templates, load the full set there first." : ui.filter === "approval" ? "Nothing waits for approval." : `No ${ui.filter} messages.`}</div>`;
   return `<h1>Communications</h1>
-    ${introHtml(`The messages to send to donors: a progress report, a payment reminder, a notice when a place is released, an invitation to renew, a request for feedback. OUTCOMES makes the instructions and keeps track. Another system sends them.`)}
+    ${introHtml(`The messages to send to donors: a progress report, a payment reminder, a notice when a place is released, an invitation to renew, a request for feedback. Amal Platform makes the instructions and keeps track. Another system sends them.`)}
     ${notes(ui)}
     ${commsTabs(v, [
       { id: "messages", label: "Messages", count: box.records.length, html: `<div class="metrics">${approvalTile}${STATUSES.map((s) => tile(s.id, s.label)).join("")}</div>

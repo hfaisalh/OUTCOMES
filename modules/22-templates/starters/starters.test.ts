@@ -74,7 +74,7 @@ describe.each(STARTERS)("the starter $key", (s) => {
     }
   });
 
-  it("is built to be read everywhere: a table layout at most 600 wide, alt text on every picture, a phone and a dark mode block, links only to OUTCOMES's own fields", () => {
+  it("is built to be read everywhere: a table layout at most 600 wide, alt text on every picture, a phone and a dark mode block, links only to Amal Platform's own fields", () => {
     expect(s.html).toContain('role="presentation"');
     expect(s.html).toContain('width="600"');
     expect(s.html).toContain("max-width:620px");

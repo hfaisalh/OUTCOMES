@@ -65,7 +65,7 @@ export function newProposalHtml(ps: Proposals, error: string): string {
       <label>Funder<select name="funderId" required>${ps.funders.map((f) => `<option value="${esc(f.id)}">${esc(f.name)} (${esc(f.currency)})</option>`).join("")}</select></label>
       <label>Name<input name="name" required autocomplete="off" placeholder="For example Water and care, Sindh"></label>
       <div class="prp-row"><label>Starts<input name="start" type="date"></label><label>Ends<input name="end" type="date"></label></div>
-      <label>Proposal id from the CRM <span class="muted">(optional; left empty, OUTCOMES numbers it)</span><input name="proposalId" autocomplete="off"></label>
+      <label>Proposal id from the CRM <span class="muted">(optional; left empty, Amal Platform numbers it)</span><input name="proposalId" autocomplete="off"></label>
       ${error ? `<p class="prp-error" role="alert">${esc(error)}</p>` : ""}
       <div class="actions"><button type="submit" class="primary">Make the proposal</button><button type="button" data-prp="close">Cancel</button></div></form></div></div>`;
 }

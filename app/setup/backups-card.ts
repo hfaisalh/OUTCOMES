@@ -32,6 +32,6 @@ export function backupsCard(ui: BackupsUi): string {
     ${ui.note ? `<div class="note" role="status">${esc(ui.note)}</div>` : ""}
     <div class="actions"><button type="button" class="primary" data-backup="now"${ui.busy ? " disabled" : ""}>${ui.busy ? "Backing up" : "Back up now"}</button></div>
     ${rows ? `<div class="tablewrap"><table><thead><tr><th>When</th><th>Kind</th><th>By</th><th class="num">Gifts</th><th class="num">Size</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
-    <p class="muted">To put a backup back, ask your OUTCOMES platform administrator. It replaces what is there now, so it is never done from this screen.</p>
+    <p class="muted">To put a backup back, ask your Amal Platform platform administrator. It replaces what is there now, so it is never done from this screen.</p>
   </div>`;
 }

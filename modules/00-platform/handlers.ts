@@ -44,15 +44,15 @@ export { handlePartner } from "./partner-handler.js";
 // GET /api/launch?token=...  The CRM sends the person here. Starts a session and sends them to the app.
 export async function handleLaunch(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   const token = req.query["token"] ?? "";
-  if (token === "") return text(400, "The sign-in link has no token. Open OUTCOMES from the CRM.");
+  if (token === "") return text(400, "The sign-in link has no token. Open Amal Platform from the CRM.");
   const now = nowSeconds(d);
   const v = verifyToken(d.secrets.launch, token, "launch", now);
   if (!v.ok) return text(401, EXPLAIN[v.reason]);
-  if (!v.claims.perms.includes(P.access)) return text(403, "Your CRM role does not allow OUTCOMES.");
+  if (!v.claims.perms.includes(P.access)) return text(403, "Your CRM role does not allow Amal Platform.");
   // Rule (DECISIONS 249): a partner's sign-in never carries staff permissions, whatever the token lists.
   if (v.claims.partner !== undefined) v.claims.perms = v.claims.perms.filter((p) => partnerPermsFor("admin").includes(p)); // Rule (DECISIONS 249, 421): a partner from the CRM keeps only partner permissions: its own two and those of its role
   // Rule: each launch token works once, so a copied link is useless.
-  if (!(await d.store.useLaunchId(v.claims.jti, v.claims.exp, now))) return text(401, "The sign-in link was already used. Open OUTCOMES from the CRM again.");
+  if (!(await d.store.useLaunchId(v.claims.jti, v.claims.exp, now))) return text(401, "The sign-in link was already used. Open Amal Platform from the CRM again.");
   const session = signToken(d.secrets.session, sessionFrom(v.claims, d.newId(), now));
   // The token is not kept in the address: the person lands on the app with a clean link.
   return { status: 302, headers: { location: "/app/", "set-cookie": sessionCookie(session, SESSION_SECONDS), "cache-control": "no-store" } };

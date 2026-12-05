@@ -12,6 +12,6 @@
 
 **Not built yet.** Caution. Every rep is Trusted; Caution is shown but cannot be chosen until its rules are agreed (a cautioned rep's gifts would wait until banked).
 
-**How sure.** Confirmed in OUTCOMES. The Salesforce part is confirmed in its data (no gift carries the status).
+**How sure.** Confirmed in Amal Platform. The Salesforce part is confirmed in its data (no gift carries the status).
 
 **Sources.** DECISIONS 463, 464, 504; [SALESFORCE-LEARNINGS.md](../SALESFORCE-LEARNINGS.md).

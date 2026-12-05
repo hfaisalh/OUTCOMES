@@ -21,7 +21,7 @@ const NOT_YET = [
   "Telling a partner by email or text when a message arrives: today it waits behind the bell on the partner's screen.",
   "Reminding a manager when a release or an agreement has waited a long time for an answer: it waits in its list.",
   "Telling a sponsor that their beneficiary changed, or reminding them to renew before a plan ends: it needs the donor report and the CRM's outgoing channel. The history is kept for it.",
-  "Checking a partner's extra costs against an agreement, or paying anything: OUTCOMES does not manage money. Finance stays in Salesforce and QuickBooks.",
+  "Checking a partner's extra costs against an agreement, or paying anything: Amal Platform does not manage money. Finance stays in Salesforce and QuickBooks.",
 ];
 
 // --- At a glance ---
@@ -68,7 +68,7 @@ export function rulesPage(v: View): string {
   const navItem = (id: string, num: string, title: string, off = false) => `<li><button type="button" class="${id === chosen ? "on" : ""}" data-ru-section="${id}" aria-current="${id === chosen}"><span class="ru-num sm${off ? " off" : ""}" aria-hidden="true">${num}</span>${esc(title)}</button></li>`;
   const nav = `<nav class="ru-nav" aria-label="Groups of rules"><ol>${sections.map((s, i) => navItem(s.id, String(i + 1), s.title)).join("")}${navItem("notyet", "!", "Not automatic yet", true)}${navItem("all", "=", "Every group at once")}</ol></nav>`;
   return `<h1>Rules</h1>
-    ${introHtml(`The rules OUTCOMES follows, from a gift's payment to its report, in the order a gift travels. Each line says where it comes from. What can be changed has its control beside it; the rest is how the system is built, and changing it is a job for the developers.`)}
+    ${introHtml(`The rules Amal Platform follows, from a gift's payment to its report, in the order a gift travels. Each line says where it comes from. What can be changed has its control beside it; the rest is how the system is built, and changing it is a job for the developers.`)}
     ${v.message ? `<div class="note" role="status">${esc(v.message)}</div>` : ""}
     ${glance(v)}
     <div class="ru-layout">${nav}<div class="ru-stack">${sections.map((s, i) => (all || s.id === chosen ? section(s, i + 1, side[s.id]) : "")).join("")}

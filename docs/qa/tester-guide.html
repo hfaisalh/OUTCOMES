@@ -1,8 +1,8 @@
-<title>OUTCOMES Tester Guide</title>
+<title>Amal Platform Tester Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <style>
-/* OUTCOMES tester guide. One page: choose your role and only your tasks show; tick a task when done (kept in this browser only). Invented data only. */
+/* Amal Platform tester guide. One page: choose your role and only your tasks show; tick a task when done (kept in this browser only). Invented data only. */
 :root{--bg:#f3f5fb;--card:#fff;--fg:#1b2233;--muted:#566074;--line:#dde2ee;--accent:#284aa0;--accent-bg:#e8eefb;--head:#eef1f8;--ok:#1f7a45;--ok-bg:#e3f4ea;--warn:#8a5a00;--warn-bg:#fdf1d8;--p1:#7c6fe0;--p2:#4f8fe0;--p3:#e39a2d;--p4:#3f9c8f;--p5:#2f5aa8}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11141c;--card:#181c27;--fg:#e7eaf3;--muted:#a6adbf;--line:#2c3243;--accent:#9db4ff;--accent-bg:#222c47;--head:#202636;--ok:#74d6a0;--ok-bg:#173426;--warn:#f0c264;--warn-bg:#3a2e12;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#11141c;--card:#181c27;--fg:#e7eaf3;--muted:#a6adbf;--line:#2c3243;--accent:#9db4ff;--accent-bg:#222c47;--head:#202636;--ok:#74d6a0;--ok-bg:#173426;--warn:#f0c264;--warn-bg:#3a2e12;color-scheme:dark}
@@ -45,14 +45,14 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
 
 <div class="page">
 <nav class="rail" aria-label="Contents">
-  <b>Start</b><a href="#about">What OUTCOMES is</a><a href="#start">Before you start</a><a href="#journey">The journey of a gift</a><a href="#words">Words you will see</a>
-  <b>Tasks</b><a href="#admin">Administrator</a><a href="#roles">Roles and access</a><a href="#manager">Fulfilment manager</a><a href="#gifts">Gifts officer</a><a href="#agent">Fulfilment agent</a><a href="#viewer">Dashboard viewer</a><a href="#partner">Partner</a><a href="#proposals">Proposals and funders</a><a href="#super">Super partners</a><a href="#shared">One child, several partners</a><a href="#platform">OUTCOMES administrator</a>
+  <b>Start</b><a href="#about">What Amal Platform is</a><a href="#start">Before you start</a><a href="#journey">The journey of a gift</a><a href="#words">Words you will see</a>
+  <b>Tasks</b><a href="#admin">Administrator</a><a href="#roles">Roles and access</a><a href="#manager">Fulfilment manager</a><a href="#gifts">Gifts officer</a><a href="#agent">Fulfilment agent</a><a href="#viewer">Dashboard viewer</a><a href="#partner">Partner</a><a href="#proposals">Proposals and funders</a><a href="#super">Super partners</a><a href="#shared">One child, several partners</a><a href="#platform">Amal Platform administrator</a>
   <b>Good to know</b><a href="#rules">Rules that may surprise you</a><a href="#known">Known gaps</a><a href="#feedback">How to give feedback</a>
 </nav>
 
 <main>
-<h1>OUTCOMES tester guide</h1>
-<p class="lead">Thank you for testing. You will be playing in your own <b>sandbox</b>: a private copy of OUTCOMES filled with invented data. You cannot break anything that matters, so try things, make mistakes and tell us where you got stuck.</p>
+<h1>Amal Platform tester guide</h1>
+<p class="lead">Thank you for testing. You will be playing in your own <b>sandbox</b>: a private copy of Amal Platform filled with invented data. You cannot break anything that matters, so try things, make mistakes and tell us where you got stuck.</p>
 
 <div class="pick" id="pick">
   <p>Choose who you are testing as. The guide then shows only your tasks.</p>
@@ -65,17 +65,17 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
     <button type="button" data-role="viewer" aria-pressed="false">Dashboard viewer</button>
     <button type="button" data-role="partner" aria-pressed="false">Partner</button>
     <button type="button" data-role="funder" aria-pressed="false">Funder</button>
-    <button type="button" data-role="platform" aria-pressed="false">OUTCOMES administrator</button>
+    <button type="button" data-role="platform" aria-pressed="false">Amal Platform administrator</button>
   </div>
   <div class="count" id="count" aria-live="polite"></div>
 </div>
 
 <section id="about">
-<h2>What OUTCOMES is</h2>
-<p>OUTCOMES takes gifts that promise something back to the donor (an orphan sponsorship, a water pump, a house) and follows each one until it is delivered and reported.</p>
+<h2>What Amal Platform is</h2>
+<p>Amal Platform takes gifts that promise something back to the donor (an orphan sponsorship, a water pump, a house) and follows each one until it is delivered and reported.</p>
 <ul>
   <li>It does <b>not</b> handle money. Finance stays in the CRM and the accounts system. Amounts shown are for reference.</li>
-  <li>Three kinds of people sign in, and each sees a different OUTCOMES:
+  <li>Three kinds of people sign in, and each sees a different Amal Platform:
     <ul><li><b>Organisation</b>: your own staff, on the main screens.</li><li><b>Partner</b>: the organisations that deliver on the ground, on a simpler screen with only their own work.</li><li><b>Funder</b>: organisations that pay for a proposal, on a screen with only their own proposals and reports.</li></ul></li>
   <li>What each person can do comes from their <b>role</b>. An administrator can change what a role allows.</li>
 </ul>
@@ -140,7 +140,7 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
   <tr><td>Batch</td><td>A numbered group of gifts handed to one partner.</td></tr>
   <tr><td>Review</td><td>Your staff checking a partner's work before it is reported.</td></tr>
   <tr><td>Release approval</td><td>A decision to free a sponsored place when payments are late.</td></tr>
-  <tr><td>Super partner</td><td>A partner that runs its own organisation on OUTCOMES. For each batch it delivers the work itself, or delegates it to its own partners there.</td></tr>
+  <tr><td>Super partner</td><td>A partner that runs its own organisation on Amal Platform. For each batch it delivers the work itself, or delegates it to its own partners there.</td></tr>
   <tr><td>Role</td><td>A named set of things a person may do, such as Fulfilment manager or Field officer.</td></tr>
   <tr><td>Area</td><td>One part of the work a role has a level in: Gifts, Assignment, Progress, Beneficiaries, Partners and projects, Proposals, Setup.</td></tr>
   <tr><td>Level</td><td>What a role may do in an area, shown as three icons: an eye (<b>View</b>), a pencil (<b>Edit</b>) and a bin (<b>Delete</b>). Each includes the ones before it. None lit means <b>None</b>.</td></tr>
@@ -171,15 +171,15 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
   <tr><td>A1-12</td><td>Open the <b>Dashboard</b> and look at <b>How gifts flow</b>.</td><td>A gift's band ends at the stage it has reached. Only gifts reported to the donor reach <b>Complete</b>.</td></tr>
   <tr><td>A1-13</td><td>Open <b>Outcomes</b> and press a row. In the window press <b>Open the gift</b>, then Escape twice.</td><td>The outcome opens with how far it is funded, its months, the gifts that fund it and its history. The gift opens on top. The first Escape closes the gift, the second the outcome.</td></tr>
   <tr><td>A1-14</td><td>Open <b>Organisation</b>. In Profile, under Where you work, type <b>uk</b> in <b>CRM sites this organisation takes</b> and press Save profile. Then load gifts that include another country.</td><td>The box shows GB. Only GB gifts are made. The pick-up note says how many lines were left out and from which site. Empty the box and save to take every site again.</td></tr>
-  <tr><td>A1-15</td><td>Open a partner, switch on <b>Super partner</b> and look under "It has no organisation yet".</td><td>Two choices: Internal and External, with External chosen. Internal can only be picked when your own organisation is internal (set by the OUTCOMES administrator in Platform settings, Details). There, an internal organisation shows an Internal pill in the list.</td></tr>
-  <tr><td>A1-16</td><td>As the OUTCOMES administrator, in an internal organisation with a CRM connection, open <b>Data</b> and press <b>Share this connection</b>. Then open another internal organisation and press <b>Use the shared connection</b>.</td><td>The second organisation shows "Shared connection" with no address or key. If its CRM sites are not set it says "Not reading yet" and what to set. After the sites are set, Run pickup brings only that organisation's sites.</td></tr>
+  <tr><td>A1-15</td><td>Open a partner, switch on <b>Super partner</b> and look under "It has no organisation yet".</td><td>Two choices: Internal and External, with External chosen. Internal can only be picked when your own organisation is internal (set by the Amal Platform administrator in Platform settings, Details). There, an internal organisation shows an Internal pill in the list.</td></tr>
+  <tr><td>A1-16</td><td>As the Amal Platform administrator, in an internal organisation with a CRM connection, open <b>Data</b> and press <b>Share this connection</b>. Then open another internal organisation and press <b>Use the shared connection</b>.</td><td>The second organisation shows "Shared connection" with no address or key. If its CRM sites are not set it says "Not reading yet" and what to set. After the sites are set, Run pickup brings only that organisation's sites.</td></tr>
   <tr><td>A1-17</td><td>Open <b>Proposals</b>, open a funder, and on Details open <b>Give this funder its own organisation</b>. Fill it in and press the button.</td><td>The funder now shows "Own organisation" with its name. Signing in as the new administrator shows an organisation with you as its one partner. A gift assigned to you there appears on your side as a batch sent to you.</td></tr>
   <tr><td>A1-18</td><td>Open <b>Organisation</b> and find the <b>Reps</b> card under the Profile.</td><td>It says "No reps yet" (the CRM sends no rep today). When reps are listed, each shows its CRM contact ID, its gifts and its standing: Trusted is chosen and Caution cannot be chosen.</td></tr>
   <tr><td>A1-19</td><td>Open <b>Proposals</b>, the <b>Funders</b> tab, a funder, and on Details type a number in <b>CRM price list ID</b> and save.</td><td>It is saved. Typing the same number on a second funder is refused. Nothing else changes yet: the CRM does not send gifts on a funder's price list today. When it does, they appear at the top of Gifts and Proposals as "Funder payments waiting", a list with one line each and the suggestion in a few words. A line opens a window with the proposal suggested and a <b>Count as its payment</b> button. In a sandbox the sample has four to try.</td></tr>
   <tr><td>A1-20</td><td>Open a beneficiary that staff entered and is not enrolled. Open <b>Remove this record</b>, choose a reason and press Remove, then confirm.</td><td>The beneficiary leaves the list. At the foot of Beneficiaries, <b>Removed records</b> lists it by ID and reason only, with no name. Press Open, give a reason: the record is shown read only, with your name and reason written on it. <b>Put back in the register</b> returns it, inactive.</td></tr>
   <tr><td>A1-21</td><td>Open a beneficiary a partner entered (it has the partner's own ID). Then try any Remove button elsewhere, for example a payment term on a proposal.</td><td>The beneficiary shows a line saying only the partner can remove it, and no Remove button. Every other Remove button asks "are you sure" first, in the page, and removes nothing on Cancel.</td></tr>
   <tr><td>A1-22</td><td>In a sandbox open Settings (the gear), <b>Testing checklist</b>.</td><td>Every check to try, grouped by the menu and numbered in the order to do them. Mark one <b>Works</b> and one <b>Problem</b> (a problem needs a few words). The figures at the top follow. Use it as your list from now on: a check that was changed asks to be checked again.</td></tr>
-  <tr><td>A1a</td><td>On <b>Home</b>, open the <b>Set up</b> door. Read the box at the top, then press a few steps in the list on the left.</td><td>A box that starts <b>New to OUTCOMES?</b> with five boxes showing what happens to a gift. The steps are in parts (What you deliver, Who delivers and who receives, Go live). Each step says why it matters, what to <b>Have ready</b>, what to do, and explains its words. <b>Bring gifts in</b> comes near the end, after the setup steps.</td></tr>
+  <tr><td>A1a</td><td>On <b>Home</b>, open the <b>Set up</b> door. Read the box at the top, then press a few steps in the list on the left.</td><td>A box that starts <b>New to Amal Platform?</b> with five boxes showing what happens to a gift. The steps are in parts (What you deliver, Who delivers and who receives, Go live). Each step says why it matters, what to <b>Have ready</b>, what to do, and explains its words. <b>Bring gifts in</b> comes near the end, after the setup steps.</td></tr>
   <tr><td>A1b</td><td>In an organisation with no gifts, open <b>Upload files</b>, choose only the <b>Catalogue items</b> file and press <b>Load</b>. Then open <b>Workflows</b> and <b>Benefits</b>.</td><td>A note that says how many items were kept and how many need feedback, and that no gifts were loaded. The items that need feedback are listed on Workflows and Benefits, ready to be matched, with no gifts. On Home, the step <b>List what donors can give</b> is ticked.</td></tr>
   <tr><td>A1c</td><td>Open <b>Organisation</b>. On the <b>Profile</b> card at the top, clear the main currency and press <b>Save profile</b>. Then type a country and a three-letter currency, choose a small logo picture, and save again.</td><td>The first save is refused with a message beside the form, and nothing you typed is lost. The second says <b>Saved</b>, the card shows <b>Complete</b> and your logo. If you changed the name, the menu shows the new name. On Home, the first step of <b>Set up</b>, <b>Tell us about your organisation</b>, is ticked.</td></tr>
   <tr><td>A2</td><td>Settings menu, <b>Users</b>. Look at the tabs: Organisation, Partners, Funders, Roles. Press <b>Add a person</b>, choose the type <b>Organisation user</b>, an invented name, an @example.org email, a role and a temporary password.</td><td>A card saying the person was added, <b>No email has been sent</b>, with an invitation you can copy. (If there is no Users page, ask us to switch it on.)</td></tr>
@@ -353,12 +353,12 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
 
 <section id="super" data-for="admin partner">
 <h2>Tasks: super partners</h2>
-<p>A <b>super partner</b> is a partner that runs its own organisation on OUTCOMES. For each batch it chooses to deliver the work itself, or to delegate it to its own partners. Do these in a sandbox. S1 and S2 are for the administrator; S3 to S7 are for the super partner's administrator.</p>
-<p>Quicker: ask the OUTCOMES administrator for a <b>test world</b>. It already has a super partner (Sample Care Partners) with gifts delegated and others still waiting, so you can start at S3. To sign in as the super partner's administrator, give its sample sign-in a temporary password on Users in the funding sandbox, or use <b>Look at the app as a partner</b>.</p>
+<p>A <b>super partner</b> is a partner that runs its own organisation on Amal Platform. For each batch it chooses to deliver the work itself, or to delegate it to its own partners. Do these in a sandbox. S1 and S2 are for the administrator; S3 to S7 are for the super partner's administrator.</p>
+<p>Quicker: ask the Amal Platform administrator for a <b>test world</b>. It already has a super partner (Sample Care Partners) with gifts delegated and others still waiting, so you can start at S3. To sign in as the super partner's administrator, give its sample sign-in a temporary password on Users in the funding sandbox, or use <b>Look at the app as a partner</b>.</p>
 <div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
   <tr data-for="admin"><td>S1</td><td><b>Partners</b>, open a partner. At the top of its window, switch <b>Super partner</b> on. In the popup, under <b>It has no organisation yet</b>, give the organisation a name (or leave it empty to use the partner's). If the partner has no administrator, also give the name, email and a temporary password of the person who will run it. Press <b>Give it its own organisation</b>.</td><td>The switch goes green and says <b>Approved</b> with the organisation's name. The person is on Users as that partner's administrator. A short password or an email already in use is refused inside the popup.</td></tr>
   <tr data-for="admin"><td>S1a</td><td><b>Partners</b>, <b>New partner</b>. Type its name, switch <b>Super partner</b> on, fill in the popup and press <b>Save the partner and give it its own organisation</b>.</td><td>The partner is saved and made a super partner in one go: the switch is green. If the name is missing, nothing is made and the form says so.</td></tr>
-  <tr data-for="admin"><td>S1b</td><td>On another partner, switch <b>Super partner</b> on and, under <b>It already has an organisation</b>, type the organisation code of another sandbox (the OUTCOMES administrator finds it in that organisation's Details on Platform settings) and press <b>Ask it to accept</b>. Try a wrong code first.</td><td>A wrong code is refused inside the popup, which stays open. With a right one the switch goes orange and says <b>Pending approval</b>. It goes green once that organisation's administrator accepts on their Gifts page.</td></tr>
+  <tr data-for="admin"><td>S1b</td><td>On another partner, switch <b>Super partner</b> on and, under <b>It already has an organisation</b>, type the organisation code of another sandbox (the Amal Platform administrator finds it in that organisation's Details on Platform settings) and press <b>Ask it to accept</b>. Try a wrong code first.</td><td>A wrong code is refused inside the popup, which stays open. With a right one the switch goes orange and says <b>Pending approval</b>. It goes green once that organisation's administrator accepts on their Gifts page.</td></tr>
   <tr data-for="admin"><td>S1c</td><td>While the switch is orange, press <b>Withdraw</b> beside it. Press <b>Keep it</b> first, then try again and press <b>Yes, withdraw</b>.</td><td>Keep it changes nothing. Yes, withdraw switches Super partner off and takes the request off the other organisation's screen. A green switch has no Withdraw.</td></tr>
   <tr data-for="admin"><td>S2</td><td>Assign a gift to that partner (task M2).</td><td>It waits for the partner's answer, like any gift.</td></tr>
   <tr data-for="admin partner"><td>S3</td><td>Sign in as the partner's administrator. Open <b>Your batches</b>.</td><td>Three buttons on a waiting batch: <b>Accept</b> (you deliver it yourselves), <b>Refuse</b> and <b>Delegate</b>.</td></tr>
@@ -370,7 +370,7 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
 </section>
 
 <section id="platform" data-for="platform">
-<h2>Tasks: OUTCOMES administrator</h2>
+<h2>Tasks: Amal Platform administrator</h2>
 <p>Only for the person who looks after every organisation. Open <b>Platform settings</b> from your account menu. It shows counts and settings only, never a gift, a beneficiary or a donor.</p>
 <div class="tw"><table><thead><tr><th>No.</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
   <tr><td>PL1</td><td><b>Organisations</b> tab: hover over each tile, then read the table under them.</td><td>Eight short tiles on one row, the detail of each on hover. One table lists every organisation with its figures, marked Sandbox or Production. Sandboxes are left out of the totals.</td></tr>
@@ -406,7 +406,7 @@ tr.done td{color:var(--muted)}tr.done td:first-child{color:var(--ok)}
 <h2>Known gaps</h2>
 <p>These are already known. No need to report them, though tell us if one blocks you.</p>
 <ul>
-  <li>Proposals are not connected to the CRM yet: funders, price lists and payments are entered in OUTCOMES.</li>
+  <li>Proposals are not connected to the CRM yet: funders, price lists and payments are entered in Amal Platform.</li>
   <li>Super partners: a delegated gift is worked in the super partner's organisation, but its progress, beneficiary and report do not come back to the organisation that funds it yet, and later payments of a recurring gift do not follow it.</li>
   <li>No emails are sent. There is no <b>Forgot password</b> link: ask your administrator.</li>
   <li>A person with <b>View only</b> for an area is told so at the top of its pages, but still sees the buttons, and is told why when they press one.</li>

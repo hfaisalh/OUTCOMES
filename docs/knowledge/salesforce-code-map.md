@@ -1,6 +1,6 @@
 # What does Salesforce's own code do?
 
-**Short answer.** MWF's Salesforce has 294 Apex classes: 143 that do work and about 150 tests. They fall into eight groups. The two that matter most to the CRM and OUTCOMES are **Donation Ingestion** (how a CRM donation becomes a gift) and the **Water4All funding engine** (how gifts become implementation work).
+**Short answer.** MWF's Salesforce has 294 Apex classes: 143 that do work and about 150 tests. They fall into eight groups. The two that matter most to the CRM and Amal Platform are **Donation Ingestion** (how a CRM donation becomes a gift) and the **Water4All funding engine** (how gifts become implementation work).
 
 Read on 04/12/2026 from Setup, Apex Classes, signed in as a setup user. Read only. Each class's own description was read for all 143; the classes marked **read in full** were read line by line.
 

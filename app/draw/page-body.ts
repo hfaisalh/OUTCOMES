@@ -72,7 +72,7 @@ export function pageBody(v: View, menuCount: number): string {
 
 function pageOf(v: View, menuCount: number): string {
   return menuCount === 0
-    ? `<h1>No access</h1><p class="sub">Your CRM role has no OUTCOMES permission. In the live product you would not have been shown the OUTCOMES button.</p>`
+    ? `<h1>No access</h1><p class="sub">Your CRM role has no Amal Platform permission. In the live product you would not have been shown the Amal Platform button.</p>`
     : state.page === "home" ? homePage(v, state.home)
     : state.page === "testing" ? testingPage(v, testingUi)
     : state.page === "gov-profile" ? profilePage(v, govUi, state.me?.orgKind === "test") : state.page === "gov-relations" ? relationsPage(v, govUi) : state.page === "gov-mous" ? mousPage(v, govUi) : state.page === "gov-protocol" ? protocolPage(v, govUi) : state.page === "gov-files" ? filesPage(v, govUi) : state.page === "gov-mandates" ? mandatesPage(v, govUi) : state.page === "gov-calls" ? callsPage(v, govUi)

@@ -31,7 +31,7 @@ describe("checking a template", () => {
     expect(errors({ subject: "x".repeat(151) })[0]).toContain("too long");
   });
 
-  it("refuses a field or condition OUTCOMES does not know, in the body or the subject", () => {
+  it("refuses a field or condition Amal Platform does not know, in the body or the subject", () => {
     expect(errors({ html: "<p>{{donor_email}}</p>" })[0]).toContain("{{donor_email}}");
     expect(errors({ subject: "Hi {{donor_phone}}" })[0]).toContain("Subject:");
     expect(errors({ html: "{{#if rich}}x{{/if}}" })[0]).toContain("condition");

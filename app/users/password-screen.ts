@@ -11,7 +11,7 @@ const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;"
 
 export function passwordHtml(name: string, forced: boolean, error: string): string {
   return `<main class="signin"><div class="signin-card" role="form" aria-labelledby="pw-h">
-    <div class="signin-brand"><img class="brand-mark" src="/brand/mark.svg" alt="" width="40" height="40"><span>OUTCOMES<small>Fulfilment and donor feedback</small></span></div>
+    <div class="signin-brand"><img class="brand-mark" src="/brand/mark.svg" alt="" width="40" height="40"><span>Amal Platform<small>Fulfilment and donor feedback</small></span></div>
     <h1 id="pw-h">${forced ? "Choose your own password" : "Change your password"}</h1>
     <p class="muted">${forced ? `Hello ${esc(name)}. The password you signed in with was set for you by someone else. Choose one only you know, of 12 or more characters.` : "Choose a new password of 12 or more characters. It must be different from the current one."}</p>
     ${error ? `<div class="note warnnote" role="alert">${esc(error)}</div>` : ""}

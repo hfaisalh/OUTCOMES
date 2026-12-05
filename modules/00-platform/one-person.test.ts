@@ -34,7 +34,7 @@ describe("signing in", () => {
   });
 });
 
-describe("adding a person who already uses OUTCOMES", () => {
+describe("adding a person who already uses Amal Platform", () => {
   it("asks for no password: the new account takes the one they have", async () => {
     const first = account(PASSWORD);
     const store = await world({ alpha: [first], beta: [] });

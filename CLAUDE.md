@@ -4,6 +4,8 @@ Read this first, every session. Then read `docs/DECISIONS.md`, `docs/DATA-SOURCE
 
 ## What OUTCOMES is
 
+**Name (DECISIONS 525):** the product is called **Amal Platform** in everything a user reads (screens, messages, the tester guide, `docs/knowledge/`). OUTCOMES is the working name of the code: the repository, code comments and developer documents keep it. New screen text says Amal Platform, never OUTCOMES.
+
 A fulfilment and donor-feedback system for **Minhaj Welfare Foundation (MWF)**.
 
 - MWF takes donations through many touchpoints. They all land in **Salesforce** (the CRM, the source of truth).

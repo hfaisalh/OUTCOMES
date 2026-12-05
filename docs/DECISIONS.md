@@ -2569,3 +2569,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - On a phone the left half becomes a short band with the name, headline and sentence, so the form is reached without scrolling.
 - Ideas from the same review (gift intention such as Zakat carried to allocation, a distribution record, a fund position view, a verified mark on the directory, a "follow my gift" page, stock and logistics) are parked in the ROADMAP under Later.
 - Code: `app/signin-page.ts`, `app/theme.css`.
+
+525. (05/12/26) The product is called Amal Platform (Faisal's choice). OUTCOMES stays as the working name of the code.
+- On screen, in messages, in the tester guide and in the knowledge base the name is "Amal Platform": the browser title, the side menu, the sign-in page, the partner's and funder's screens, the platform console ("Amal Platform administrator"), help text and the test email.
+- Not changed, on purpose: the repository and its folder, code comments and developer documents (which keep saying OUTCOMES), the names of settings on the host (`OUTCOMES_NO_OPEN`), the web address, and the CRM's own "Outcomes" connection. "Outcomes" as a word for delivered work (the Outcomes page, an outcome record) is a different thing and stays.
+- Records saved before this day that say "OUTCOMES, for the partner" keep those words; new ones say "Amal Platform, for the partner".
+- To check before the name is used in public: other products in the same sector already use the word Amal (seen in the review of 05/12/26), so a trade mark search in the countries of use is advised before a domain is bought or the name is printed.
+- Code: screen text across `app/` and `modules/`, `app/index.html`, `public/manifest.webmanifest`, `public/brand/`.

@@ -27,7 +27,7 @@ export function docStoreCard(v: View): string {
     ? `<span class="pill ready">Key found on the host</span>${host.account ? ` <span class="muted">Service account: <b>${esc(host.account)}</b>. Add this address to the shared drive as a Content manager.</span>` : ' <span class="pill review">It is not a service account key</span>'}`
     : `<span class="pill unrouted">Key not on the host yet</span> <span class="muted">Whoever looks after the hosting adds it under the name below. It is never typed here.</span>`;
   return `<div class="card ds" id="org-docstore"><div class="op-head"><h2>Document store</h2><span class="pill ${s.enabled ? "ready" : ""}">${s.enabled ? "On" : "Off"}</span></div>
-    <p class="muted">Where documents are kept. A document is uploaded in OUTCOMES and filed by OUTCOMES in your own store, under one folder structure. OUTCOMES keeps the facts and a pointer, never the file. Uploading comes in the next step: this card sets up and tests the connection.</p>
+    <p class="muted">Where documents are kept. A document is uploaded in Amal Platform and filed by Amal Platform in your own store, under one folder structure. Amal Platform keeps the facts and a pointer, never the file. Uploading comes in the next step: this card sets up and tests the connection.</p>
     ${note}
     <div class="ds-grid">
       <label class="wf-field"><span>Kind of store</span><select id="ds-kind">${STORE_KINDS.map((k) => `<option value="${k.id}"${k.id === s.kind ? " selected" : ""}>${esc(k.label)}</option>`).join("")}</select></label>
@@ -43,4 +43,4 @@ export function docStoreCard(v: View): string {
 }
 
 // The page: Data, Document store.
-export const docStorePage = (v: View): string => `<h1>Document store</h1><p class="sub">Where this organisation's documents are kept. OUTCOMES files what is uploaded into your own store and keeps only a pointer.</p>${docStoreCard(v) || '<div class="empty">The document store is set once you are signed in to an organisation.</div>'}`;
+export const docStorePage = (v: View): string => `<h1>Document store</h1><p class="sub">Where this organisation's documents are kept. Amal Platform files what is uploaded into your own store and keeps only a pointer.</p>${docStoreCard(v) || '<div class="empty">The document store is set once you are signed in to an organisation.</div>'}`;

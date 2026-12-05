@@ -385,7 +385,7 @@ describe("one person in several organisations (decision 473)", () => {
     return handleSignIn(by(boss, { action: "user-add", email: "owner@alpha.org", name: "Owner", role: "manager", password: "" }), d);
   };
 
-  it("adds a person who already uses OUTCOMES without a password, and does not make them change it", async () => {
+  it("adds a person who already uses Amal Platform without a password, and does not make them change it", async () => {
     expect((await addToSecond()).status).toBe(200);
     const made = (await d.store.getConfig("second"))!.logins!.find((l) => l.email === "owner@alpha.org")!;
     expect(made.mustChange).toBeUndefined();

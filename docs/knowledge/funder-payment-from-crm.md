@@ -1,19 +1,19 @@
 # How does a funder's lump sum become work?
 
-**Short answer.** A funder's payment reaches OUTCOMES from the CRM like any gift, but it does not become work by itself. It waits as a funder payment, a person counts it on one of the funder's proposals, and the proposal's payment terms decide what work it releases.
+**Short answer.** A funder's payment reaches Amal Platform from the CRM like any gift, but it does not become work by itself. It waits as a funder payment, a person counts it on one of the funder's proposals, and the proposal's payment terms decide what work it releases.
 
-## How OUTCOMES knows a gift is a funder's
+## How Amal Platform knows a gift is a funder's
 
-Each funder has its own price list (catalogue) in the CRM, with the prices agreed with that funder. On the funder's Details tab in OUTCOMES there is a field, **CRM price list ID**. A gift bought on that price list, or moved onto it by hand in the CRM, is that funder's payment.
+Each funder has its own price list (catalogue) in the CRM, with the prices agreed with that funder. On the funder's Details tab in Amal Platform there is a field, **CRM price list ID**. A gift bought on that price list, or moved onto it by hand in the CRM, is that funder's payment.
 
 The item is the same item wherever it is priced. An item is built once in the CRM's items list; a catalogue only gives it a price. So a funder's catalogue never makes a second copy of an item.
 
-As with every gift, only one that asks for feedback reaches OUTCOMES.
+As with every gift, only one that asks for feedback reaches Amal Platform.
 
 ## What happens when it arrives
 
 1. It appears under **Funder payments waiting**, at the top of Gifts and of Proposals. It makes no work order.
-2. OUTCOMES suggests the proposal it pays: the one the gift names, or the funder's proposal whose next payment expects that amount. If it cannot tell, a person chooses.
+2. Amal Platform suggests the proposal it pays: the one the gift names, or the funder's proposal whose next payment expects that amount. If it cannot tell, a person chooses.
 3. A person presses **Count as its payment**. The payment is now on the proposal and names the gift, so it cannot be counted twice.
 4. The payment term it pays releases its work: so many units of a line, or so many months of a sponsorship line. That work goes to each item's usual workflow, with the funder as the supporter.
 
@@ -39,6 +39,6 @@ Every gift keeps the price list it sits on and the one it was moved from. If a g
 
 The CRM does not yet send a gift's new price list after a move, or a proposal ID on a gift, and the funders' price list IDs are empty. Until then funder payments are recorded by hand on the proposal's Payments tab, as before.
 
-**How sure.** Confirmed in OUTCOMES (rules and tests, with invented data). Not yet tried with a real CRM gift, because no funder has a CRM price list ID.
+**How sure.** Confirmed in Amal Platform (rules and tests, with invented data). Not yet tried with a real CRM gift, because no funder has a CRM price list ID.
 
 **Sources.** DECISIONS 414, 505; `modules/29-proposals/arrivals.ts`; [crm-outcomes-api.md](crm-outcomes-api.md).

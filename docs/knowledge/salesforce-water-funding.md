@@ -42,9 +42,9 @@ Registered, Plate Confirmed, Allocated, Ordered, Evidence In, Evidence Verified,
 
 A batch (a Case of another record type) starts at Draft and has its own path: Draft, Order Sent, In Progress, Evidence Complete, Verified, Reported, Final Payment, Closed.
 
-## How this differs from OUTCOMES
+## How this differs from Amal Platform
 
-| | Salesforce | OUTCOMES |
+| | Salesforce | Amal Platform |
 |---|---|---|
 | Counts | Money against a price | Units against units per outcome |
 | Donors | One at a time | Several may share one outcome |

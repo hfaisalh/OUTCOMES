@@ -28,7 +28,7 @@ export function exportBeneficiary(reg: Register, enr: Enrolments, alc: Allocatio
   const ids = new Set(mine.map((e) => e.id));
   return {
     exportedFor: id,
-    note: "Everything OUTCOMES holds about this beneficiary. Contact details are not held here, they stay in the CRM.",
+    note: "Everything Amal Platform holds about this beneficiary. Contact details are not held here, they stay in the CRM.",
     beneficiary: b,
     households: reg.records.filter((r) => r.kind === "household" && r.memberIds.includes(id)).map((h) => ({ id: h.id, name: h.name })),
     enrolments: mine,

@@ -79,7 +79,7 @@ describe("changing a role's privileges", () => {
     expect(value(set(off, "funder", "manager", FUNDER_APPROVE, true))).toEqual({});
     expect(value(applyPrivilegeAction(off, { op: "reset", type: "funder", role: "manager" }))).toEqual({});
   });
-  it("gives an organisation role with every privilege switched off nothing at all, not even opening OUTCOMES", () => {
+  it("gives an organisation role with every privilege switched off nothing at all, not even opening Amal Platform", () => {
     const saved = value(set(undefined, "organisation", "viewer", P.dashboards, false));
     expect(permsFor("organisation", "viewer", saved)).toEqual([]);
   });

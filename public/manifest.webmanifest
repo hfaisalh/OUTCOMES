@@ -1,6 +1,6 @@
 {
-  "name": "OUTCOMES",
-  "short_name": "OUTCOMES",
+  "name": "Amal Platform",
+  "short_name": "Amal",
   "description": "Fulfilment and donor feedback: from a gift to a delivered outcome, reported back to the donor.",
   "start_url": "/app/",
   "scope": "/app/",

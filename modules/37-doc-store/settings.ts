@@ -11,7 +11,7 @@
  */
 
 export type StoreKind = "google-drive";
-export const STORE_KINDS: { id: StoreKind; label: string; what: string }[] = [{ id: "google-drive", label: "Google Drive (a shared drive)", what: "A shared drive of your Google Workspace. OUTCOMES files documents into it through a service account your administrator adds to that drive." }];
+export const STORE_KINDS: { id: StoreKind; label: string; what: string }[] = [{ id: "google-drive", label: "Google Drive (a shared drive)", what: "A shared drive of your Google Workspace. Amal Platform files documents into it through a service account your administrator adds to that drive." }];
 
 export interface DocStoreSettings { enabled: boolean; kind: StoreKind; driveId: string; folderId: string; secretName: string }
 export const emptyDocStore = (): DocStoreSettings => ({ enabled: false, kind: "google-drive", driveId: "", folderId: "", secretName: "DOC_STORE_KEY" });

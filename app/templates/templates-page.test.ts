@@ -148,7 +148,7 @@ describe("the preview", () => {
     ui.html = "<p>{{donor_email}}</p>{{#if behind}}x";
     const html = templatesPage(view(t, ui), ui);
     expect(html).toContain('<span class="pill review">Error</span>');
-    expect(html).toContain("{{donor_email}} is not a field OUTCOMES knows");
+    expect(html).toContain("{{donor_email}} is not a field Amal Platform knows");
     expect(html).toContain("is never closed");
     ui.html = "<p>Hi</p>";
     expect(templatesPage(view(t, ui), ui)).toContain("There is no {{report_link}}");

@@ -66,7 +66,7 @@ export function paidCell(g: GiftRow, infinity: string): string {
 
 export function valueCell(g: GiftRow): string {
   const t = giftTotals(g), cur = currencyOf(g);
-  const note = t.earlier > 0 ? [`<b>${money(t.heldValue, cur)}</b> held here.`, `<b>${money(t.earlierValue, cur)}</b> on the old website.`, ...(t.both > 0 ? [`The payment${s(t.both)} in both ${t.both === 1 ? "is" : "are"} counted once.`] : []), "For reference only. OUTCOMES does not manage money."].map((p) => `<span class="info-l">${p}</span>`).join("") : "";
+  const note = t.earlier > 0 ? [`<b>${money(t.heldValue, cur)}</b> held here.`, `<b>${money(t.earlierValue, cur)}</b> on the old website.`, ...(t.both > 0 ? [`The payment${s(t.both)} in both ${t.both === 1 ? "is" : "are"} counted once.`] : []), "For reference only. Amal Platform does not manage money."].map((p) => `<span class="info-l">${p}</span>`).join("") : "";
   return `<span class="gt-fig">${money(t.value, cur)}${info(note, "this value")}</span>`;
 }
 

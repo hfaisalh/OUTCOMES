@@ -21,7 +21,7 @@ describe("planWorkOrders", () => {
     expect(plan.created.map((w) => w.key)).toEqual(["L001", "L002", "L004", "L008"]);
   });
 
-  it("routes by the framework set in OUTCOMES, and leaves an unmapped item unrouted", () => {
+  it("routes by the framework set in Amal Platform, and leaves an unmapped item unrouted", () => {
     const by = Object.fromEntries(plan.created.map((w) => [w.lineId, [w.categoryId, w.status]]));
     expect(by).toEqual({ L001: ["orphan", "ready"], L002: ["water", "ready"], L004: ["hifz", "ready"], L008: ["", "unrouted"] });
   });

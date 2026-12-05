@@ -15,7 +15,7 @@ import { json, sessionOf, type Deps, type HttpRequest, type HttpResponse } from 
 const searches = makeLimiter(40, 60 * 1000);
 export async function handlePlaces(req: HttpRequest, d: Deps): Promise<HttpResponse> {
   const claims = sessionOf(req, d);
-  if (!claims) return json(401, { error: "Please open OUTCOMES from the CRM to sign in." });
+  if (!claims) return json(401, { error: "Please open Amal Platform from the CRM to sign in." });
   if (!claims.perms.includes(P.access)) return json(403, { error: "Your CRM role does not allow this." });
   const key = `places|${claims.sub}`;
   if (searches.blocked(key, d.nowMs())) return tooMany(searches.retrySeconds(key, d.nowMs()));

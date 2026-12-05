@@ -20,12 +20,12 @@ const JOURNEY: [string, string][] = [
   ["A beneficiary or an outcome", "receives it"],
   ["The donor hears back", "with a report"],
 ];
-export const SETUP_INTRO = `<div class="sg-intro"><p><b>New to OUTCOMES?</b> This is what it does with every gift:</p>
-  <ol class="sg-flow" aria-label="How OUTCOMES works">${JOURNEY.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>
+export const SETUP_INTRO = `<div class="sg-intro"><p><b>New to Amal Platform?</b> This is what it does with every gift:</p>
+  <ol class="sg-flow" aria-label="How Amal Platform works">${JOURNEY.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>
   <p class="muted">The steps below set up each part, in order. Each takes a few minutes. You can stop at any time and come back: a step is ticked when its work is really there. A step you do not need can be left. Some steps appear only when their feature is switched on, on <a data-page="settings">Organisation</a>.</p></div>`;
 
 export const setupGuide = (v: View): Guide => ({
-  id: "setup", title: "Set up OUTCOMES", lead: "", steps: guideSteps(v), doneWord: "Done", openWord: "Not done yet", intro: SETUP_INTRO,
+  id: "setup", title: "Set up Amal Platform", lead: "", steps: guideSteps(v), doneWord: "Done", openWord: "Not done yet", intro: SETUP_INTRO,
   summary: (d, t) => `${d} of ${t} steps done`, finished: "Everything is set up. Your Dashboard shows how it is going.",
 });
 export const setupGuideHtml = (v: View, stepId: string): string => guideHtml(setupGuide(v), stepId);

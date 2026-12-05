@@ -31,7 +31,7 @@ Salesforce has more values for its own staff. The CRM is limited to these.
 
 - The CRM's **line ID**. A Salesforce gift line cannot be tied to a CRM line.
 - The CRM's **donor ID**. Donors are matched by email, phone, address and name.
-- Whether the item **needs feedback**. That switch is what makes a work order in OUTCOMES.
+- Whether the item **needs feedback**. That switch is what makes a work order in Amal Platform.
 - The **rep**, and a "held by a rep" status.
 
 ## Fixing a failed entry

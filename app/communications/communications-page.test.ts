@@ -19,10 +19,10 @@ const approvedBox = (): Outbox => setApproval(box(), made.map((i) => i.id), true
 const page = (b: Outbox, ui: ObxUi = newObxUi(), library = FULL_LIBRARY) => communicationsPage({ outbox: b, templates: library } as never, ui);
 
 describe("an empty outbox", () => {
-  it("says there is nothing yet, what to do, and that OUTCOMES sends nothing itself", () => {
+  it("says there is nothing yet, what to do, and that Amal Platform sends nothing itself", () => {
     const h = page(emptyOutbox());
     expect(h).toContain("No messages yet");
-    expect(h).toContain("Sending from OUTCOMES is off");
+    expect(h).toContain("Sending from Amal Platform is off");
     expect(h).toMatch(/data-key="send" disabled/);
     expect(h).toMatch(/data-obx="download" disabled/);
     expect(h).toContain("Build today&#39;s instructions".replace("&#39;", "'"));
@@ -145,7 +145,7 @@ describe("the report page of a message (DECISIONS 355)", () => {
     const h = page({ ...box(), host: { codesByEmail: false } });
     expect(h).toContain("Sending codes by email is not ready");
     expect(h).toContain("A password in the message");
-    expect(h).toContain("Keep the donor&#39;s email address in OUTCOMES".replace("&#39;", "'"));
+    expect(h).toContain("Keep the donor&#39;s email address in Amal Platform".replace("&#39;", "'"));
     expect(page({ ...box(), host: { codesByEmail: true } })).not.toContain("Sending codes by email is not ready");
   });
 });

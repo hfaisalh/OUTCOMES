@@ -54,9 +54,9 @@ export const EXPLAIN: Record<VerifyFailure, string> = {
   malformed: "The sign-in link is not valid.",
   bad_signature: "The sign-in link is not valid.",
   wrong_type: "The sign-in link is not valid.",
-  missing_claims: "The sign-in link is missing details. Open OUTCOMES from the CRM again.",
-  expired: "The sign-in link has expired. Open OUTCOMES from the CRM again.",
-  not_yet_valid: "The sign-in link is not valid yet. Check the clocks of the CRM and OUTCOMES.",
+  missing_claims: "The sign-in link is missing details. Open Amal Platform from the CRM again.",
+  expired: "The sign-in link has expired. Open Amal Platform from the CRM again.",
+  not_yet_valid: "The sign-in link is not valid yet. Check the clocks of the CRM and Amal Platform.",
   too_long: "The sign-in link was made to last too long, so it was refused.",
 };
 

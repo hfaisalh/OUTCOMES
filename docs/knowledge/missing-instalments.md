@@ -1,6 +1,6 @@
 # What does "Missing instalments" mean, and when is it a false alarm?
 
-**Short answer.** It means a payment number is absent between two that are present, for example 1, 2, 5: instalments 3 and 4 are missing. Either the donor missed those payments, or they were not sent to OUTCOMES. Check the plan in the CRM.
+**Short answer.** It means a payment number is absent between two that are present, for example 1, 2, 5: instalments 3 and 4 are missing. Either the donor missed those payments, or they were not sent to Amal Platform. Check the plan in the CRM.
 
 **What to do.** Open the gift. The box at the top says what is missing and what to check. If the plan is right as it is, press **I have checked, it is right**. It stays marked as checked until something new turns up.
 
@@ -8,7 +8,7 @@
 
 **The rule that prevents false alarms.** A hole is only looked for inside one system's own numbering:
 
-- Payments that came through **Salesforce** are numbered by OUTCOMES across the whole plan, 1 to the last. They are one run.
+- Payments that came through **Salesforce** are numbered by Amal Platform across the whole plan, 1 to the last. They are one run.
 - Payments from the **CRM** keep the CRM's numbers. Each CRM plan is its own run, so a plan that carried on under a new CRM number is not compared with the old one.
 - A Salesforce run and a CRM run are never compared with each other.
 

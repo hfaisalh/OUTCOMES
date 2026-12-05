@@ -56,10 +56,10 @@ describe("launch", () => {
     const t = signToken(SECRETS.launch, claims());
     expect((await handleLaunch(req({ query: { token: t } }), d)).status).toBe(302);
     const again = await handleLaunch(req({ query: { token: t } }), d);
-    expect([again.status, again.body]).toEqual([401, "The sign-in link was already used. Open OUTCOMES from the CRM again."]);
+    expect([again.status, again.body]).toEqual([401, "The sign-in link was already used. Open Amal Platform from the CRM again."]);
   });
 
-  it("refuses no token, a forged token, an expired token and a role without OUTCOMES access", async () => {
+  it("refuses no token, a forged token, an expired token and a role without Amal Platform access", async () => {
     expect((await handleLaunch(req(), d)).status).toBe(400);
     expect((await handleLaunch(req({ query: { token: signToken("wrong", claims()) } }), d)).status).toBe(401);
     expect((await handleLaunch(req({ query: { token: signToken(SECRETS.launch, claims({ iat: now - 200, exp: now - 100 })) } }), d)).body).toContain("expired");
