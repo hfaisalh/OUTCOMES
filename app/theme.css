@@ -1761,3 +1761,12 @@ dialog.qf[open]{display:flex;flex-direction:column}dialog.qf::backdrop{backgroun
   .dr-t{grid-column:2;font-size:15px}.dr-p{display:none}.dr-prog{grid-column:2;font-weight:500;color:var(--muted)}.dr-a{grid-column:2;margin-top:0}
   .hn-row{gap:8px}.hn-t{padding:9px 12px}.hn-n{min-width:40px;height:40px}
 }
+/* The figures at the top of a list, on a phone (DECISIONS 542): two to a row, each a short tile with its number beside its name, so the list itself starts higher. */
+@media (max-width:600px){
+  .content .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .content .metrics .metric{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;text-align:left;gap:0 8px;padding:8px 12px;min-height:0;min-width:0}
+  .content .metrics .metric > b{font-size:22px;line-height:1.15}
+  .content .metrics .metric > span{margin-top:0;font-size:13px;min-width:0}
+  .content .metrics .metric .smrow{flex:1 1 100%;margin:2px 0 0;justify-content:flex-start;gap:0 10px;font-size:11.5px;min-width:0}
+  .content .metrics .metric .smrow > *{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+}

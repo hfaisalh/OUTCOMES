@@ -28,6 +28,7 @@ import { buildLabel } from "./build-label";
 import { platformShellHtml } from "./platform-shell";
 import { pageBody } from "./page-body";
 import { appShellHtml } from "./shell-html";
+import { showCurrentInMenu } from "./menu-scroll";
 import { renderArrivalWindow } from "../proposals/arrival-window-session";
 import { renderGovWindow } from "../governance/governance-window-session";
 import { renderOrgWindow } from "../platform/org-window-session";
@@ -84,6 +85,7 @@ export function draw(): void {
   const v = view();
   const body = pageBody(v, menu.length);
   (document.getElementById("shell") as HTMLElement).innerHTML = appShellHtml(body);
+  showCurrentInMenu(); // on a phone the menu is one sideways row: keep the current page's entry in view (DECISIONS 542)
   const entries = menuEntries(permissions(), featureOn);
   // Moving between pages (DECISIONS 297): the tab says where the person is, and focus goes to the page so a screen reader starts at its title and a keyboard user is not left in the menu.
   const here = entries.flatMap((e) => e.pages).find((p) => p.id === state.page);

@@ -2713,3 +2713,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Measured on a 390 by 844 phone with the sample data: "Needs you now" starts at 528 pixels instead of about 960, and four of its seven tiles are on the first screen where none were.
 - Nothing changes on a desktop.
 - Code: `app/theme.css` (the Home rules at 600 pixels and below).
+
+542. (06/12/26) Two fixes for lists on a phone, found by measuring how far down each page's first line starts.
+- **The menu shows where you are.** On a phone the menu is one row that scrolls sideways. The entry of the page a person was on could be off the edge of the screen, so nothing said where they were. The row now moves so the current entry is in view. Only the menu row moves, never the page.
+- **The figures at the top of a list are short tiles.** On a phone the four figures (for example 83 Beneficiaries, 76 Enrolled) were tall tiles taking 232 pixels, and a long line under a figure spilled out of its tile. Each is now a short tile with its number beside its name, two to a row, and a long line ends in dots instead of spilling. They take 135 pixels, so the list starts about 100 pixels higher on Projects, Beneficiaries, Outcomes, Confirmation, Progress and the Log.
+- Nothing changes on a desktop.
+- Still long on a phone, not changed: the five filter boxes on Beneficiaries (186 pixels). Folding them behind one Filters button is the next step, and is a bigger change.
+- Code: `app/draw/menu-scroll.ts` (with tests), `app/draw/draw.ts`, `app/theme.css`.
