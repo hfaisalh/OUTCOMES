@@ -19,7 +19,6 @@ export interface SourceWho { name: string; canApprove: boolean }
 // What the server knows and the rules need: the projects, why one may not take a Source order ("" when it may), the name its work orders carry, and the organisation's currency.
 export interface SourceFacts { projectIds: Set<string>; refusal: (projectId: string) => string; projectName: (projectId: string) => string; currency: string }
 export type SourceResult = { value: SourceOrders; message: string; release?: SourceRelease; id?: string } | { error: string };
-export const isSourceAction = (a: unknown): boolean => typeof a === "string" && a.startsWith("so-");
 
 const s = (b: Record<string, unknown>, k: string): string => (typeof b[k] === "string" ? (b[k] as string) : "");
 

@@ -23,8 +23,8 @@ describe("the red star of a field that must be filled", () => {
     expect(reqMark(false)).toBe("");
     expect(reqMark(undefined)).toBe("");
   });
-  it("is on the label of every control drawn as required", () => {
-    const missing = lines.filter((l) => /<(input|select|textarea)\b[^>]*\srequired\b/.test(l.text) && !exempt(l) && !/\$\{REQ\}|reqMark\(/.test(l.text)).map((l) => l.where);
+  it("is on the label of every control drawn as required, by the browser's own mark or by aria-required", () => {
+    const missing = lines.filter((l) => /<(input|select|textarea)\b[^>]*\s(required\b|aria-required="true")/.test(l.text) && !exempt(l) && !/\$\{REQ\}|reqMark\(/.test(l.text)).map((l) => l.where);
     expect(missing).toEqual([]);
   });
   it("is the only mark: no screen writes its own star or a 'needed' pill", () => {

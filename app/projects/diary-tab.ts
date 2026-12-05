@@ -16,6 +16,7 @@ import { daysBetween, projectStanding, type Standing } from "../../modules/38-di
 import type { GiftProject } from "../../modules/06-projects/projects";
 import { shortDate } from "../shared/dates";
 import { esc } from "../shared/pages";
+import { REQ } from "../shared/required-mark";
 
 // --- The standing, as a pill ---
 const PILL: Record<Standing["id"], string> = { none: "", open: "ready", late: "review", "on-time": "ready", "done-late": "unrouted", done: "ready" };
@@ -40,8 +41,8 @@ export function diaryTabHtml(g: Partial<GiftProject>, id: string, diary: Diary, 
     <div class="dy-head">${standingPill(s)}${fact("Start", g.start ? shortDate(g.start) : "")}${fact("Planned end", g.plannedEnd ? shortDate(g.plannedEnd) : "")}${fact("Finished", g.actualEnd ? shortDate(g.actualEnd) : "")}${fact("Place", g.place ?? "")}${fact("Lead", g.lead ?? "")}${open ? `<span class="pill review">${open} waiting</span>` : ""}</div>
     ${s.id === "none" ? '<p class="muted">This project has no dates yet. Give it a start and a planned end on the Details tab, and it will say here whether it is on time.</p>' : ""}
     <section class="dy-add" aria-label="Add an update"><div class="dy-grid">
-      <label class="pf-field"><span>Date</span><input type="date" id="dy-date" value="${esc(today)}" max="${esc(today)}"></label>
-      <label class="pf-field dy-wide"><span>What happened</span><textarea id="dy-text" rows="2" dir="auto" placeholder="A few words, in any language"></textarea></label>
+      <label class="pf-field"><span>Date ${REQ}</span><input type="date" id="dy-date" value="${esc(today)}" max="${esc(today)}" aria-required="true"></label>
+      <label class="pf-field dy-wide"><span>What happened ${REQ}</span><textarea id="dy-text" aria-required="true" rows="2" dir="auto" placeholder="A few words, in any language"></textarea></label>
       <label class="pf-field"><span>Link (optional)</span><input id="dy-link" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false"></label>
       <label class="pf-field"><span>Blocked? Waiting for</span><input id="dy-wait" placeholder="For example Accounts" autocomplete="off"></label></div>
       <div class="dy-actions">${attach ? `<span class="pjf"><button type="button" data-pjf="attach" data-into="dy-link" data-said="dy-filed" data-date="dy-date" data-label="Update">Attach a file</button><span id="dy-filed" class="muted" role="status"></span></span>` : ""}<span id="dy-error" class="pf-error" role="alert">${esc(error)}</span><button type="button" class="primary" data-dry="add">Add update</button></div>

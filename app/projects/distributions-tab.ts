@@ -14,6 +14,7 @@
 import { eventsOf, reachedWords, totalsOf, type DistributionEvent, type Distributions } from "../../modules/40-distributions/distributions";
 import { shortDate } from "../shared/dates";
 import { esc } from "../shared/pages";
+import { REQ } from "../shared/required-mark";
 
 export const COUNT_ROWS = 4; // lines offered for the things given; a fifth thing is a second event line, rarely needed
 const n = (x: number): string => x.toLocaleString("en-GB");
@@ -35,8 +36,8 @@ export function distributionsTabHtml(id: string, saved: Distributions, today: st
   return `<div class="pf-body dy dst">
     ${totals}
     <section class="dy-add" aria-label="Record a distribution"><div class="dst-grid">
-      <label class="pf-field"><span>Date</span><input type="date" id="dst-date" value="${esc(today)}" max="${esc(today)}"></label>
-      <label class="pf-field"><span>Place</span><input id="dst-place" placeholder="Town, village or camp" autocomplete="off" maxlength="120"></label>
+      <label class="pf-field"><span>Date ${REQ}</span><input type="date" id="dst-date" value="${esc(today)}" max="${esc(today)}" aria-required="true"></label>
+      <label class="pf-field"><span>Place ${REQ}</span><input id="dst-place" aria-required="true" placeholder="Town, village or camp" autocomplete="off" maxlength="120"></label>
       <label class="pf-field"><span>Lead (optional)</span><input id="dst-lead" placeholder="Who led it" autocomplete="off" maxlength="120"></label>
       <label class="pf-field"><span>Reached</span><input id="dst-reached" type="number" inputmode="numeric" min="0" step="1" placeholder="How many"></label>
       <label class="pf-field"><span>Counted as</span><select id="dst-kind"><option value="people">People</option><option value="households">Households</option></select></label></div>
