@@ -2550,3 +2550,9 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Proven end to end against a pretend drive only (folders made once, the name given by OUTCOMES, the older version moved). Not yet run against a real Google Workspace.
 - Not built: upload into a partner's or funder's due diligence file, the signed MoU filed, and the tighter rules for identity documents (given on request with a reason, seen only with the Delete level): step C.
 - Code: `modules/37-doc-store/google-drive-files.ts`, `filing.ts`; `modules/00-platform/outcomes/doc-upload.ts`; `modules/36-governance/profile.ts`; `app/governance/form-html.ts`, `governance-events.ts`.
+
+522. (05/12/26) The Organisation page is in tabs (Faisal's standing rule: where a page has many sections, show one at a time, so a setting is not found by scrolling).
+- Tabs: Profile, Features, Document store, Reps, Backups, Sign-in accounts (only where the Users page is off), Sample data (a sandbox only), Technical. A section with nothing to show for the organisation has no tab.
+- Every tab is drawn and the others only hidden, so what is typed in one survives a look at another, and the tab chosen stays chosen after a save.
+- The same rule already holds for Communications (decision 426) and the Governance profile.
+- Code: `app/setup/organisation-page.ts`.

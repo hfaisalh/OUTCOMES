@@ -1,7 +1,7 @@
 /**
  * organisation-page.ts
  *
- * What it does: draws the Organisation page, in the order a person needs it (DECISIONS 456): the organisation's own profile (profile-card.ts, DECISIONS 452), the feature switches as tiles, sample data (sandbox only), and at the bottom, folded away, how gifts are recognised. The older sign-in accounts card shows only where the Users page is switched off.
+ * What it does: draws the Organisation page as tabs, one section at a time (DECISIONS 522), in the order a person needs them (DECISIONS 456): the organisation's own profile (profile-card.ts, DECISIONS 452), the feature switches as tiles, sample data (sandbox only), and at the bottom, folded away, how gifts are recognised. The older sign-in accounts card shows only where the Users page is switched off.
  * Who calls it: app/draw/page-body.ts and the tests. Depends on: the files it imports. Pure: it takes a View and returns HTML.
  */
 
@@ -11,27 +11,34 @@ import { accountsCard } from "../accounts-card";
 import { esc } from "../shared/pages";
 import type { View } from "../shared/pages";
 import { switchHtml } from "../shared/switch";
+import { windowTabs, winPanel, winTabOf } from "../shared/window-tabs";
 import { profileCard } from "./profile-card";
 import { docStoreCard } from "./doc-store-card";
 import { repsCard } from "./reps-card";
 import { backupsCard } from "./backups-card";
 import { backupsUi } from "../session/backups";
 
-export const settingsPage = (v: View): string => `
+// Rule (DECISIONS 426, 522): a page with many sections is shown one section at a time, as tabs, so nothing is found by scrolling. Every tab is drawn and the others only hidden, so what is typed in one survives a look at another. A section with nothing to show for this organisation has no tab.
+export function settingsPage(v: View): string {
+  const parts = [
+    { id: "profile", label: "Profile", html: profileCard(v) },
+    { id: "features", label: "Features", html: featuresCard(v) },
+    { id: "store", label: "Document store", html: docStoreCard(v) },
+    { id: "reps", label: "Reps", html: repsCard(v) },
+    { id: "backups", label: "Backups", html: v.live ? backupsCard(backupsUi()) : "" },
+    { id: "accounts", label: "Sign-in accounts", html: featureOn(v.features, "users") ? "" : accountsCard(v) },
+    { id: "sample", label: "Sample data", html: `${sampleCard(v)}${scenarioCard(v)}` },
+    { id: "technical", label: "Technical", html: connectorCard(v) },
+  ].filter((p) => p.html.trim() !== "");
+  const current = winTabOf(v.winTabs?.["orgp"], "organisation", parts);
+  return `
     <h1>Organisation</h1><p class="sub">Who this organisation is and which features it uses. The people who sign in are on Users.</p>
-    ${profileCard(v)}
-    ${docStoreCard(v)}
-    ${repsCard(v)}
-    ${v.live ? backupsCard(backupsUi()) : ""}
-    ${featureOn(v.features, "users") ? "" : accountsCard(v)}
-    ${featuresCard(v)}
-    ${sampleCard(v)}
-    ${scenarioCard(v)}
-    ${connectorCard(v)}`;
+    <div class="obx-tabs">${windowTabs("orgp", "organisation", parts.map(({ id, label }) => ({ id, label })), current, "Sections of Organisation", "pf-tabs win-tabs dash-tabstrip")}${parts.map((p) => `<div ${winPanel("orgp", p.id, current)}>${p.html}</div>`).join("")}</div>`;
+}
 
 // How gifts are recognised in the feed: read-only and technical, so it is folded away at the bottom (DECISIONS 456).
 function connectorCard(v: View): string {
-  return `<details class="card org-tech"><summary><h2>How gifts are recognised</h2><span class="muted">Technical, read only</span></summary><table><tbody>
+  return `<details class="card org-tech" open><summary><h2>How gifts are recognised</h2><span class="muted">Technical, read only</span></summary><table><tbody>
       <tr><td>Column that says an item needs feedback</td><td><code>${esc(v.config.triggerColumn)}</code></td></tr>
       <tr><td>Values that mean yes</td><td>${v.config.yesValues.map((x) => `<code>${esc(x)}</code>`).join(" ")}</td></tr>
       <tr><td>Values that mean paid</td><td>${v.config.paidValues.map((x) => `<code>${esc(x)}</code>`).join(" ")}</td></tr>
