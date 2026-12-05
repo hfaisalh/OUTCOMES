@@ -214,3 +214,14 @@ In order. Each is small on its own.
 | The donor-matching thresholds in full | How many donors need review |
 
 These are the next nights' reading. Salesforce must be signed in on the browser for each.
+
+**Tried on 05/12/26, with Setup open:**
+
+| Area | Result |
+|---|---|
+| Record counts per object (Storage Usage) | Closed to the sign-in used. An administrator's export or a report is needed |
+| Settings rows: Implementation Type, Implementation Comms, Trigger Setting | Closed to the sign-in used |
+| Settings rows: clustering | Read. One row per country giving a region; postcode, city, zone and cluster are "Anonymous" in the first 200 rows. More rows not read |
+| Permission sets | List opens; custom sets not yet told apart from Salesforce's own |
+
+So three of the seven areas need wider read access for that sign-in, or a Salesforce administrator to export them. Nothing was changed in Salesforce.

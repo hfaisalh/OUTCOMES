@@ -12,6 +12,7 @@
 
 import { profileSummary, STANDING_WORDS, type ProfileSummary } from "../../modules/36-governance/profile";
 import { bandsOf, signatoriesOf } from "../../modules/36-governance/protocol";
+import { isEmptyGovernance, isSampleGovernance } from "../../modules/36-governance/sample";
 import { PROFILE, PROTOCOL } from "../../modules/36-governance/templates";
 import { emptyGovernance } from "../../modules/36-governance/types";
 import { shortDate } from "../shared/dates";
@@ -37,8 +38,10 @@ function summaryHtml(s: ProfileSummary): string {
     ${s.concerns.length ? `<div class="note warnnote" role="status"><b>${s.concerns.length} declaration${s.concerns.length === 1 ? " needs" : "s need"} a second look.</b> Give the details under Declarations.</div>` : ""}`;
 }
 
-export function profilePage(v: View, ui: GovUi): string {
+export function profilePage(v: View, ui: GovUi, sandbox = false): string {
   const g = v.governance ?? emptyGovernance();
+  // Rule (DECISIONS 515): in a sandbox, an untouched Governance offers an invented set to try, and the sample can be taken away again.
+  const sample = !sandbox ? "" : isEmptyGovernance(g) ? `<div class="note" role="status">Nothing is filled in yet. <button type="button" class="primary" data-gov="sample-load">Load sample records to try</button> <span class="muted">A profile, a protocol with you as a signatory, two mandates, a draft call and two due diligence files, all invented.</span></div>` : isSampleGovernance(g) ? `<div class="note" role="status">These are sample records. <button type="button" data-gov="sample-clear">Remove the sample</button></div>` : "";
   const form = shown("profile", g.profile.form);
   const s = profileSummary(g.profile, v.today ?? "");
   const tabs = [...PROFILE.map((x) => ({ id: x.id, label: x.title })), { id: "assessment", label: "Assessment" }];
@@ -46,7 +49,7 @@ export function profilePage(v: View, ui: GovUi): string {
   const confirm = s.standing === "current" || s.standing === "due" ? `<span class="muted">Confirmed by ${esc(g.profile.confirmed?.by ?? "")} on ${esc(shortDate(g.profile.confirmed?.at ?? ""))}.</span>` : `<button type="button" data-gov="profile-confirm"${s.missing.length || isDraft("profile") ? " disabled" : ""} title="${s.missing.length ? `Still needed: ${esc(s.missing.slice(0, 5).join("; "))}` : isDraft("profile") ? "Save first" : "Says the profile is right today. It stays current for 12 months."}">Confirm as current</button>`;
   return `<h1>Your standing profile</h1>
     ${introHtml("Who your organisation is, who governs it, who to write to, and what it holds: filled in once and kept current, so it can be sent wherever it is asked for instead of being typed again. No bank account number is kept here.")}
-    ${notesHtml(ui)}${summaryHtml(s)}
+    ${notesHtml(ui)}${sample}${summaryHtml(s)}
     <div class="card gv-card" data-gov-form="profile">
       <div class="gv-actions"><button type="button" class="primary" data-gov="profile-save">Save</button>${confirm}${isDraft("profile") ? '<span class="pill unrouted">Not saved yet</span>' : ""}</div>
       ${windowTabs("govp", "profile", tabs, tab, "Sections of the profile", "pf-tabs win-tabs dash-tabstrip")}

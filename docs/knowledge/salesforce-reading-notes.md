@@ -110,3 +110,10 @@ API Request Log; Auctioned Asset (child of Asset); Bank Account; Batch Deposit; 
 - Payment Gateway: SagePay, PayPal, Stripe.
 - Gift Transaction Status (8): Unpaid, Paid, Failed, Fully Refunded, Written-Off, Canceled, Pending, Held by Representative.
 - GiftEntry.Type (account type list): Donor, Community Centre, Internal Partners, Partner, Customer, ... 
+
+## Setup pages read on 05/12/2026 (structure only)
+- Custom metadata types: five. ApiKey (never opened: it holds keys), Clustering Data, Implementation Comms, Implementation Type, Trigger Setting.
+- Clustering Data fields: Country, Postcodes, City, Zone, Cluster, Region. The first 200 rows are one per country, with Postcodes, City, Zone and Cluster all "Anonymous" and Region a continent (Asia, Europe, Africa, North America, South America, Australia, Antarctica) or "Middle East" or "United Kingdom". There is also a row whose country is "Anonymous". More rows follow the first 200 (not read): where a postcode-level cluster would be, if any exists.
+- The rows of Implementation Comms, Implementation Type and Trigger Setting are not open to the sign-in used ("Insufficient Privileges"). Not worked around.
+- Storage Usage (the page with record counts for each object) is not open to the sign-in used either.
+- Permission sets: the list opens. The first page (37 rows) holds only sets supplied by Salesforce with a licence. The custom sets and who the integration user is are still to read.

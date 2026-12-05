@@ -11,7 +11,7 @@ import type { Group } from "./checks.js";
 const D = "05/12/26";
 
 export const GOVERNANCE_GROUPS: Group[] = [
-  { id: "governance", name: "16. Governance", about: "What is settled before funding or being funded. In the side menu, Governance. An older sandbox needs Remove sample data, then Load sample setup, to get its sample.", checks: [
+  { id: "governance", name: "16. Governance", about: "What is settled before funding or being funded. In the side menu, Governance. If the Profile tab is empty, press Load sample records to try: the checks below are written for that sample.", checks: [
     { id: "gov-1", title: "The standing profile", steps: "Governance, Profile. Look at the five tiles, then go through the tabs.", see: "Standing reads Current with a date a year on. Documents and policies read 12 of 12. Each tab is a section of one form, drawn from a template.", since: D },
     { id: "gov-2", title: "A change takes the confirmation away", steps: "Change the website and press Save. Then press Confirm as current.", see: "After Save, Standing reads Not confirmed. After Confirm it reads Current again, with your name.", needs: "gov-1", since: D },
     { id: "gov-3", title: "Nothing typed is lost", steps: "Type in a field and do not save. Open the Assessment tab and press an answer.", see: "The answer is saved at once. Back on the first tab your typing is still there, with a Not saved yet pill.", needs: "gov-1", since: D },

@@ -72,7 +72,7 @@ function pageOf(v: View, menuCount: number): string {
     ? `<h1>No access</h1><p class="sub">Your CRM role has no OUTCOMES permission. In the live product you would not have been shown the OUTCOMES button.</p>`
     : state.page === "home" ? homePage(v, state.home)
     : state.page === "testing" ? testingPage(v, testingUi)
-    : state.page === "gov-profile" ? profilePage(v, govUi) : state.page === "gov-protocol" ? protocolPage(v, govUi) : state.page === "gov-files" ? filesPage(v, govUi) : state.page === "gov-mandates" ? mandatesPage(v, govUi) : state.page === "gov-calls" ? callsPage(v, govUi)
+    : state.page === "gov-profile" ? profilePage(v, govUi, state.me?.orgKind === "test") : state.page === "gov-protocol" ? protocolPage(v, govUi) : state.page === "gov-files" ? filesPage(v, govUi) : state.page === "gov-mandates" ? mandatesPage(v, govUi) : state.page === "gov-calls" ? callsPage(v, govUi)
     : state.page === "users" ? usersPage(v, usersUi, state.me?.email ?? "")
     : state.page === "templates" ? templatesPage(v, state.tplUi)
     : state.page === "communications" ? communicationsPage(v, state.obxUi)

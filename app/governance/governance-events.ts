@@ -88,6 +88,8 @@ page?.addEventListener("click", (e) => {
   if (what === "close" || what === "close-overlay") { keepDrafts(); govUi.win = { kind: "", id: "" }; govUi.askDecline = false; govUi.error = ""; govUi.note = ""; return shell.draw(); }
   if (what === "win") { keepDrafts(); govUi.win = { kind: (b.dataset["kind"] ?? "") as WinKind, id }; govUi.askDecline = false; govUi.error = ""; govUi.note = ""; return shell.draw(); }
   if (what === "decline-ask" || what === "decline-cancel") { keepDrafts(); govUi.askDecline = what === "decline-ask"; shell.draw(); if (govUi.askDecline) document.getElementById("gv-why")?.focus(); return; }
+  if (what === "sample-load") return void send({ action: "gov-sample-load" });
+  if (what === "sample-clear") return removeThen("the sample Governance records", () => void send({ action: "gov-sample-clear" }));
   if (what === "profile-save") return void send({ action: "gov-profile-save", form: formOf("profile") }, "profile");
   if (what === "profile-confirm") return void send({ action: "gov-profile-confirm" });
   if (what === "protocol-save") return void send({ action: "gov-protocol-save", form: formOf("protocol") }, "protocol");
