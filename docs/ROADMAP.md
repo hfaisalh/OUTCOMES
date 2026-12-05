@@ -137,7 +137,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | PK2 | Updates diary on a project: a dated note in any language, an optional link, and "blocked, waiting for" | Medium | Built 05/12/26 (DECISIONS 530). On a project; a batch and an outcome later |
 | PK3 | Project header: start, planned end, place, lead; the result in their words, with Running late while open | Small | Built 05/12/26 (DECISIONS 530) |
 | PK4 | "Waiting for" list: every open blocker, by who is waited for and for how long | Small | Built 05/12/26 (DECISIONS 530), as a card on the Projects page |
-| PK5 | Codes given by AMAL to a house or a pump at allocation | Small | Agreed, not built |
+| PK5 | Codes given by AMAL to a house or a pump | None | Already built (DECISIONS 105): every outcome gets an ID from its kind's prefix and a number that is never used twice. Needs only the prefixes set for the Pakistan organisation (Rules, Benefits, ID prefix), for example a pump prefix and a house prefix |
 | PK6 | Ready workflows in their stages (house, pump, livelihood, one-day distribution) | Small each | Agreed, not built |
 | PK7 | Distribution record: one event, a place, a date, a lead, and how many people or packs (un-parked) | Medium | Agreed, not built |
 | PK8 | Period report (PPR) for a programme, a funder or a place | Medium to large | Agreed, not built |

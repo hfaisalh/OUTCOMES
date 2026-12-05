@@ -220,3 +220,36 @@ This keeps one rule: **nothing is delivered without a record of who asked for it
 2. Should own-funded work show in the UK's view of the chain, or only inside Pakistan's organisation?
 3. Do standing programmes (meals every day) get one proposal a year with a monthly count, or one a month?
 
+## 14. Where this stands (05/12/26, evening)
+
+**Done**
+
+| What | Where |
+|---|---|
+| The master sheet and the 35 sheets behind it read and mapped | This note |
+| Decisions recorded | DECISIONS 529 |
+| Idea 1, the updates diary with "blocked, waiting for", on a project | DECISIONS 530. Projects, open a project, Diary |
+| Idea 2, the project header: start, planned end, finished, place, lead, and Running late | DECISIONS 530. Projects, open a project, Details |
+| Idea 3, the "Waiting for" list | DECISIONS 530. A card on the Projects page |
+| Idea 4, codes given by AMAL | Found to be built already (DECISIONS 105). Needs only a prefix for pumps and one for houses, set under Rules, Benefits |
+| How to use the diary | `docs/knowledge/project-diary.md` |
+| Three checks added to the sandbox testing checklist | Group 9 |
+
+**Still to do, in the agreed order**
+
+| # | What | Note |
+|---|---|---|
+| 5 | Ready workflows in their stages (house, pump, livelihood, one-day distribution) | Their building stages are in section 2 and their sheets: survey, approval, foundation, walls, roof, plaster, plumbing, paint, handover |
+| 6 | Distribution record | For each event: place, date, lead, counts by item (packs, meals, patients). Their appeal sheets add a per-city checklist of what is still owed |
+| 7 | Period report (PPR) | Their monthly report by programme, funder or place |
+| 8 | Completion report (PCR) | Approved, the partner's own cost figure, remaining |
+| 9 | Project folders in the document store | DOC3 |
+| 10 | Work with no donor | To discuss: section 13 |
+| Small | The diary on a batch and an outcome; a photo on an update; an evidence checklist; GPS and survey answers on a unit | From section 12 |
+
+**Before the Pakistan team can try it**
+
+1. Make the MWF Pakistan organisation (the platform console), as a super partner of the UK organisation.
+2. Set its ID prefixes for pumps and houses.
+3. Bring in its project list once: name, start, planned end, place, lead. There is no file import for projects yet; 44 projects can be typed, or an import can be built (small).
+4. Give two or three of the team a sign-in, and ask them to keep the diary of the pump programme in AMAL for a month beside their sheet.
