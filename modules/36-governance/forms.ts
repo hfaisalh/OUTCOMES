@@ -6,14 +6,14 @@
  * Data flow: a template and what a person typed in; clean values, or the reason they are refused, out.
  *
  * Rules:
- * - Rule: every value is kept as text. A date is YYYY-MM-DD, a number is digits with an optional decimal point, yes or no is "yes" or "no".
+ * - Rule: every value is kept as text. A date is YYYY-MM-DD, a number is digits with an optional decimal point, yes or no is "yes" or "no", a link is an https address.
  * - Rule: a field the template does not name is dropped, so a request cannot add one.
  * - Rule (DECISIONS 516): each field says which tier of due diligence it belongs to, so the same form gives a public pack and a full pack.
  * - Rule: a required field is only demanded when a form is sent on (confirmed, sent for signature, issued), never while it is a draft, so work can be saved half done.
  */
 
 // --- Types ---
-export type FieldKind = "text" | "long" | "date" | "number" | "percent" | "choice" | "yesno" | "email";
+export type FieldKind = "text" | "long" | "date" | "number" | "percent" | "choice" | "yesno" | "email" | "link";
 // tier (DECISIONS 516): 1 is public, shared with a proposal. 2 is shared only after an MoU is signed. A field with no tier is 2, so nothing is public by accident.
 export type Tier = 1 | 2;
 export interface Field { id: string; label: string; kind: FieldKind; options?: readonly string[]; hint?: string; required?: boolean; tier?: Tier }
@@ -46,6 +46,8 @@ export function cleanValue(f: Field, raw: unknown): { value: string } | { error:
   }
   if (f.kind === "yesno") return v === "yes" || v === "no" ? { value: v } : { error: `${f.label}: choose yes or no.` };
   if (f.kind === "choice") return (f.options ?? []).includes(v) ? { value: v } : { error: `${f.label}: choose one of the listed answers.` };
+  // Rule (DECISIONS 518): a link is an https address with no spaces. Nothing else is kept as a link, so it can be opened safely.
+  if (f.kind === "link") return /^https:\/\/[^\s"'<>]{4,490}$/i.test(v) ? { value: v } : { error: `${f.label}: a link must start with https:// and hold no spaces.` };
   if (f.kind === "email") return EMAIL.test(v) ? { value: v.slice(0, MAX.email) } : { error: `${f.label}: that does not look like an email address.` };
   return { value: v.slice(0, f.kind === "long" ? MAX.long : MAX.text) };
 }

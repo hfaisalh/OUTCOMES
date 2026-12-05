@@ -25,6 +25,8 @@ export const DUE_SOON_DAYS = 60;
 export function saveProfile(p: Profile, sent: unknown, who: Stamp): { value: Profile } | { error: string } {
   const r = cleanForm(PROFILE, p.form, sent);
   if ("error" in r) return r;
+  const stray = linksOutside(r.value);
+  if (stray.length > 0) return { error: `${stray.length === 1 ? "A link is" : `${stray.length} links are`} not in your document store (${r.value.values["docStore"]}): ${stray.slice(0, 3).join("; ")}. Move the file there, or change the store's address.` };
   const { confirmed: _was, ...rest } = p;
   return { value: { ...rest, form: r.value, changed: who } };
 }
@@ -32,6 +34,19 @@ export function confirmProfile(p: Profile, who: Stamp): { value: Profile } | { e
   const missing = missingOf(PROFILE, p.form);
   if (missing.length > 0) return { error: `Not complete yet. Still needed: ${missing.slice(0, 6).join("; ")}${missing.length > 6 ? `, and ${missing.length - 6} more` : ""}.` };
   return { value: { ...p, confirmed: who } };
+}
+
+// --- Links, and the one place they may point to ---
+// Rule (DECISIONS 518): where a document store is named, every link to a document or a policy must start with its address, so a link to a personal folder or another site is not saved by mistake.
+export function linksOutside(form: FormData): string[] {
+  const store = form.values["docStore"] ?? "";
+  if (store === "") return [];
+  return [...DOCUMENTS.map((d) => ({ id: `doc.${d.id}.link`, label: d.label })), ...POLICIES.map((d) => ({ id: `pol.${d.id}.link`, label: d.label }))].filter((x) => { const v = form.values[x.id] ?? ""; return v !== "" && !v.startsWith(store); }).map((x) => x.label);
+}
+// How many held documents and policies have a link to their original.
+export function linkedShare(form: FormData): { linked: number; held: number } {
+  const all = [...DOCUMENTS.map((d) => `doc.${d.id}`), ...POLICIES.map((d) => `pol.${d.id}`)].filter((id) => form.values[id] === "yes");
+  return { linked: all.filter((id) => (form.values[`${id}.link`] ?? "") !== "").length, held: all.length };
 }
 
 // --- Standing ---

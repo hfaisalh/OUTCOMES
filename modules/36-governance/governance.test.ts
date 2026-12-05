@@ -8,7 +8,7 @@ import { cleanForm, cleanValue, emptyForm, filledShare, missingOf } from "./form
 import { contextRisk, mandateProblems } from "./mandates";
 import { CLAUSES } from "./mou-template";
 import { mouProblems, mouStanding } from "./mous";
-import { contactFor, packFill, packTemplate, profileSummary, standingOf } from "./profile";
+import { contactFor, linkedShare, packFill, packTemplate, profileSummary, standingOf } from "./profile";
 import { signaturesNeeded } from "./protocol";
 import { allYes, SAMPLE_MANDATE, SAMPLE_PROFILE, SAMPLE_PROTOCOL, sampleGovernance } from "./sample";
 import { MANDATE, PROFILE } from "./templates";
@@ -92,6 +92,23 @@ describe("the packs, by tier (decision 516)", () => {
   it("holds no identity document and no bank account number in either pack", () => {
     const labels = packTemplate(2).flatMap((s) => [...s.fields, ...(s.lists ?? []).flatMap((l) => [...l.columns])]).map((f) => `${f.id} ${f.label}`).join(" | ");
     expect(labels).not.toMatch(/passport|id number|account number|iban|sort code/i);
+  });
+});
+
+describe("papers issued by others: facts and a link, never a file (decision 518)", () => {
+  it("keeps a link only when it is an https address", () => {
+    const f = { id: "x", label: "Kept at (link)", kind: "link" as const };
+    expect(cleanValue(f, "https://drive.example.org/folder/abc")).toEqual({ value: "https://drive.example.org/folder/abc" });
+    expect(cleanValue(f, "http://drive.example.org/a")).toEqual({ error: "Kept at (link): a link must start with https:// and hold no spaces." });
+    expect(cleanValue(f, "javascript:alert(1)")).toHaveProperty("error");
+  });
+  it("refuses a link outside the document store, where one is named, and keeps links out of the public pack", () => {
+    const g = sampleGovernance(AT);
+    expect(g.profile.form.values["doc.registration.link"]).toBe("https://drive.example.org/outcomes/registration");
+    expect(linkedShare(g.profile.form)).toEqual({ linked: 2, held: 32 });
+    expect(refused(act(g, { action: "gov-profile-save", form: { values: { "pol.finance.link": "https://elsewhere.example.com/x" } } }))).toContain("A link is not in your document store");
+    expect(JSON.stringify(packTemplate(1))).not.toContain(".link");
+    expect(JSON.stringify(packTemplate(2))).toContain("doc.registration.link");
   });
 });
 
@@ -233,7 +250,7 @@ describe("what needs a person today", () => {
     expect(governanceTodo(emptyGovernance(), TODAY)).toMatchObject({ count: 0, words: "" });
     const g = sampleGovernance(AT);
     expect(governanceTodo(g, TODAY)).toEqual({ count: 1, words: "1 mandate waits for signatures.", page: "gov-mandates" });
-    expect(governanceTodo(g, "2027-12-20")).toMatchObject({ count: 3, words: "1 mandate waits for signatures; 1 due diligence file is due or lapsed; your profile has lapsed." });
+    expect(governanceTodo(g, "2027-12-20")).toMatchObject({ count: 6, words: "3 of your documents are running out or have run out; 1 mandate waits for signatures; 1 due diligence file is due or lapsed; your profile has lapsed." });
     expect(governanceTodo(g, "2029-11-01")).toMatchObject({ page: "gov-mous" }); // the MoU in force is in its last 90 days
   });
 });

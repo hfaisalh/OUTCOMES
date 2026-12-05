@@ -30,6 +30,7 @@ Governance, in the side menu. Six tabs. An administrator can switch it off on th
 - **Is the MoU wording final?** No. It is a first draft from sector practice. A solicitor should confirm it before you send one.
 - **Why did the decision on a file disappear?** Any change to a file takes its decision away, so it is reviewed as it now reads.
 - **What is the difference between the two packs?** The Public pack holds only what anyone could look up, and goes with a proposal. The Full pack adds trustees' details for screening, funders and the banking route, and goes only after an MoU is signed. A field marked "after MoU" is never in the Public pack.
+- **Where do I upload a certificate or a policy?** You do not. Keep the file in your own document store, and give its issuer, number and a link on the Documents or Policies tab. If you named a document store, the link must start with its address.
 - **Where do I put a passport or ID number?** Nowhere in OUTCOMES. An identity document is given only when asked for, with a reason, after an MoU.
 - **Where is the bank account?** It is not kept. OUTCOMES records that a bank letter is held, and that an account was verified, by whom and how.
 - **Does a higher score mean better?** Yes. Yes earns the points, Unable to say earns half.

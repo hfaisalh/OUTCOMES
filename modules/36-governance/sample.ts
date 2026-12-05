@@ -23,6 +23,7 @@ export const SAMPLE_PROFILE: FormData = {
     currency: "GBP", yearEnd: "31 March", income1: "2400000", income2: "2100000", spend1: "2250000", largestFunder: "18", auditor: "Sample Auditors LLP", bankName: "Sample Bank, United Kingdom", transfer: "Bank to bank",
     ...held("doc", DOCUMENTS), ...held("pol", POLICIES),
     "dec.investigated": "no", "dec.sanctions": "no", "dec.political": "no", "dec.conflicts": "yes", "dec.incidents": "no", "dec.litigation": "no", "dec.terminated": "no", "dec.accurate": "yes",
+    docStore: "https://drive.example.org/outcomes/", "doc.registration.ref": "Sample Charity Regulator, SAMPLE-0001", "doc.registration.link": "https://drive.example.org/outcomes/registration", "doc.accounts.ref": "Sample Auditors LLP, year to 31 March 2026", "doc.accounts.link": "https://drive.example.org/outcomes/accounts-2026",
     orgType: "International organisation", officesAbroad: "no", officeCountries: "Delivery in Pakistan and Kenya is through partners.", beneficiaries: "Families in need, orphans and communities without safe water.", memberships: "Sample Network of Relief Agencies",
     staffFull: "23", staffPart: "5", volunteers: "22", staffRoles: "Programmes 6, fundraising 10, finance 3, administration 9", budgetUsd: "3000000",
   },

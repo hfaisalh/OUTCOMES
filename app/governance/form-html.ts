@@ -18,13 +18,16 @@ import { esc } from "../shared/pages";
 const YESNO: Record<string, string> = { yes: "Yes", no: "No" };
 const shownValue = (f: Field, v: string): string => (v === "" ? "" : f.kind === "date" ? shortDate(v) : f.kind === "yesno" ? YESNO[v] ?? v : f.kind === "percent" ? `${v}%` : f.kind === "number" ? Number(v).toLocaleString("en-GB") : v);
 
+// A value shown read only. A link opens in a new tab; it was checked to be https when it was saved.
+const readValue = (f: Field, v: string): string => (f.kind === "link" && /^https:\/\//i.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">Open the original</a>` : esc(shownValue(f, v)));
+
 // --- One control ---
 function control(f: Field, v: string, attr: string, id: string): string {
   const base = `id="${id}" ${attr}`;
   if (f.kind === "long") return `<textarea ${base} rows="3">${esc(v)}</textarea>`;
   if (f.kind === "yesno") return `<select ${base}><option value=""></option>${["yes", "no"].map((o) => `<option value="${o}"${v === o ? " selected" : ""}>${YESNO[o]}</option>`).join("")}</select>`;
   if (f.kind === "choice") return `<select ${base}><option value=""></option>${(f.options ?? []).map((o) => `<option value="${esc(o)}"${v === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-  const type = f.kind === "date" ? "date" : f.kind === "email" ? "email" : "text";
+  const type = f.kind === "date" ? "date" : f.kind === "email" ? "email" : f.kind === "link" ? "url" : "text";
   return `<input ${base} type="${type}" value="${esc(v)}"${f.kind === "number" || f.kind === "percent" ? ' inputmode="decimal"' : ""} autocomplete="off">`;
 }
 
@@ -39,7 +42,7 @@ export function fieldHtml(f: Field, v: string, key: string, frozen: boolean): st
   const need = `${f.required ? ' <span class="gv-req">needed</span>' : ""}${tierTag(f)}`;
   const wide = f.kind === "long" || f.label.length > 46 ? " wide" : "";
   if (frozen && v === "" && !f.required) return ""; // read only: an optional field left empty is not shown, so the page is not a wall of "not given"
-  if (frozen) return `<div class="gv-field${wide}"><span class="gv-label">${esc(f.label)}</span><div class="gv-read">${v === "" ? '<span class="muted">not given</span>' : esc(shownValue(f, v))}</div></div>`;
+  if (frozen) return `<div class="gv-field${wide}"><span class="gv-label">${esc(f.label)}</span><div class="gv-read">${v === "" ? '<span class="muted">not given</span>' : readValue(f, v)}</div></div>`;
   return `<div class="gv-field${wide}"><label class="gv-label" for="${id}">${esc(f.label)}${need}</label>${control(f, v, `data-gf="${esc(f.id)}"`, id)}${f.hint ? `<span class="muted gv-hint">${esc(f.hint)}</span>` : ""}</div>`;
 }
 
@@ -60,10 +63,15 @@ function heldHtml(s: Section, d: FormData, key: string, frozen: boolean): string
   const held = s.fields.filter((f) => f.kind === "yesno" && /^(doc|pol)\.[a-z]+$/.test(f.id));
   if (held.length === 0) return null;
   const by = new Map(s.fields.map((f) => [f.id, f]));
-  const cell = (f: Field | undefined, n: number): string => (!f ? "<td></td>" : frozen ? `<td>${esc(shownValue(f, d.values[f.id] ?? ""))}</td>` : `<td>${control(f, d.values[f.id] ?? "", `data-gf="${esc(f.id)}" aria-label="${esc(`${f.label}, ${held[n]?.label ?? ""}`)}"`, `gf-${key}-${f.id.replace(/[^a-z0-9]/gi, "_")}`)}</td>`);
-  // A policy also says how far it has got (in development, drafted, implemented).
-  const line = (h: Field, n: number, status: boolean): string => `<tr><th scope="row">${esc(h.label)}${h.required && !frozen ? ' <span class="gv-req">needed</span>' : ""}</th>${cell(h, n)}${status ? cell(by.get(`${h.id}.status`), n) : ""}${cell(by.get(`${h.id}.date`), n)}${cell(by.get(`${h.id}.until`), n)}</tr>`;
-  const group = (prefix: string, title: string, dateWord: string): string => { const mine = held.filter((h) => h.id.startsWith(prefix)), status = mine.some((h) => by.has(`${h.id}.status`)); return mine.length === 0 ? "" : `<div class="tablewrap"><table class="gv-held gridlines" data-form><thead><tr><th>${title}</th><th>Held</th>${status ? "<th>Status</th>" : ""}<th>${dateWord}</th><th>Valid until</th></tr></thead><tbody>${mine.map((h) => line(h, held.indexOf(h), status)).join("")}</tbody></table></div>`; };
+  const cell = (f: Field | undefined, n: number): string => (!f ? "<td></td>" : frozen ? `<td>${(d.values[f.id] ?? "") === "" ? "" : readValue(f, d.values[f.id] ?? "")}</td>` : `<td>${control(f, d.values[f.id] ?? "", `data-gf="${esc(f.id)}" aria-label="${esc(`${f.label}, ${held[n]?.label ?? ""}`)}"`, `gf-${key}-${f.id.replace(/[^a-z0-9]/gi, "_")}`)}</td>`);
+  // The columns a group has: whichever of status, date, valid until, issuer and link its fields carry, in that order. A column not in the template (a link in the public pack) is not drawn.
+  const COLS: [string, (dateWord: string) => string][] = [[".status", () => "Status"], [".date", (w) => w], [".until", () => "Valid until"], [".ref", () => "Issued by, and number"], [".link", () => "Kept at (link)"]];
+  const group = (prefix: string, title: string, dateWord: string): string => {
+    const mine = held.filter((h) => h.id.startsWith(prefix));
+    if (mine.length === 0) return "";
+    const cols = COLS.filter(([suffix]) => mine.some((h) => by.has(`${h.id}${suffix}`)));
+    return `<div class="tablewrap"><table class="gv-held gridlines" data-form><thead><tr><th>${title}</th><th>Held</th>${cols.map(([, word]) => `<th>${word(dateWord)}</th>`).join("")}</tr></thead><tbody>${mine.map((h) => { const n = held.indexOf(h); return `<tr><th scope="row">${esc(h.label)}${h.required && !frozen ? ' <span class="gv-req">needed</span>' : ""}</th>${cell(h, n)}${cols.map(([suffix]) => cell(by.get(`${h.id}${suffix}`), n)).join("")}</tr>`; }).join("")}</tbody></table></div>`;
+  };
   return `${group("doc.", "Document", "Dated")}${group("pol.", "Policy", "Last reviewed")}`;
 }
 
@@ -71,7 +79,8 @@ function heldHtml(s: Section, d: FormData, key: string, frozen: boolean): string
 export function sectionHtml(s: Section, d: FormData, key: string, frozen = false): string {
   const heldPart = heldHtml(s, d, key, frozen);
   const rest = heldPart === null ? s.fields : s.fields.filter((f) => !/^(doc|pol)\./.test(f.id));
-  return `${s.about ? `<p class="muted gv-about">${esc(s.about)}</p>` : ""}${heldPart ?? ""}${rest.length ? `<div class="gv-grid">${rest.map((f) => fieldHtml(f, d.values[f.id] ?? "", key, frozen)).join("")}</div>` : ""}${(s.lists ?? []).map((l) => listHtml(l, d.rows[l.id] ?? [], key, frozen)).join("")}`;
+  const grid = rest.length ? `<div class="gv-grid">${rest.map((f) => fieldHtml(f, d.values[f.id] ?? "", key, frozen)).join("")}</div>` : "";
+  return `${s.about ? `<p class="muted gv-about">${esc(s.about)}</p>` : ""}${heldPart === null ? "" : `${grid}${heldPart}`}${heldPart === null ? grid : ""}${(s.lists ?? []).map((l) => listHtml(l, d.rows[l.id] ?? [], key, frozen)).join("")}`;
 }
 
 // --- Reading a drawn form back from the page ---

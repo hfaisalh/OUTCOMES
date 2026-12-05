@@ -2505,3 +2505,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - THE WORDING IS A DRAFT. A solicitor confirms it before an MoU made from it goes to another organisation; the MoU window says so.
 - Not built: sending the MoU to the other organisation inside OUTCOMES and their signing there; a read-only link; the funding agreement as a form; step 2b and step 3.
 - Code: `modules/36-governance/mou-template.ts`, `mous.ts`, `actions.ts`; `app/governance/mous-page.ts`, `mou-window.ts`.
+
+518. (05/12/26) Papers issued by others are recorded by their facts and a link, never uploaded (Faisal's decision; step 2b of decision 516).
+- Why: OUTCOMES holds no files, and a file cannot be checked to say what you meant. The originals stay in the organisation's own document store, which has its own permissions and audit trail; a dedicated shared drive for OUTCOMES is the suggested place.
+- Each document held now also has who issued it and its number, and a link to where the original is kept. Each policy has a link. A due diligence file on another organisation has the same, for what was received.
+- Rule: a link is an https address, and nothing else is kept as a link.
+- Rule: an organisation can name its document store once (the address every link must start with). A link outside it is refused, so a link to a personal folder or another site is not saved by mistake. With no store named, any https link is allowed.
+- Rule (privacy): a link is tier 2. It is never in the public pack; the full pack shows it as "Open the original". Identity documents are still not shared through OUTCOMES: the line for them records only that they are held.
+- Home counts your own documents that are running out or have run out.
+- Suggested setup of the store (not enforced by OUTCOMES): a shared drive owned by the organisation, link sharing restricted to named people, one folder per organisation.
+- Later, to decide before building: an AI check that reads a linked document and compares it with what the entry says. It needs a connection to the store set up by its administrator, and a decision on which documents may be sent to an AI provider (never identity documents).
+- Code: `modules/36-governance/forms.ts` (the link kind), `templates.ts`, `profile.ts`; `app/governance/form-html.ts`.

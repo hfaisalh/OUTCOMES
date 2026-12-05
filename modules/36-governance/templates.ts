@@ -36,7 +36,7 @@ export const TRANSFER_ROUTES = ["Bank to bank", "Licensed money transfer service
 export interface Held { id: string; label: string; expires?: boolean; must?: boolean }
 export const DOCUMENTS: readonly Held[] = [
   { id: "registration", label: "Registration certificate", must: true }, { id: "constitution", label: "Governing document (constitution or statute)", must: true },
-  { id: "board", label: "List of trustees or board members", must: true }, { id: "ids", label: "ID of directors and signatories", must: true },
+  { id: "board", label: "List of trustees or board members", must: true }, { id: "ids", label: "ID of directors and signatories (held by you, shared only on request)", must: true },
   { id: "accounts", label: "Latest audited or examined accounts", expires: true, must: true }, { id: "bankletter", label: "Bank letter confirming the account is in the organisation's name", must: true },
   { id: "annual", label: "Latest annual report" }, { id: "accountsprev", label: "Audited accounts of the two years before" }, { id: "annualprev", label: "Annual reports of the two years before" }, { id: "orgchart", label: "Organisation chart" }, { id: "insurance", label: "Insurance certificate", expires: true },
   { id: "strategy", label: "Strategic plan" }, { id: "reports", label: "Reports of earlier projects" }, { id: "localperm", label: "Permission to operate in the country of delivery", expires: true },
@@ -54,6 +54,8 @@ export const POLICIES: readonly Held[] = [
 const heldFields = (prefix: string, list: readonly Held[], dateLabel: string): Field[] => list.flatMap((h) => [
   f(`${prefix}.${h.id}`, h.label, "yesno", h.must ? reqPub : pub), ...(prefix === "pol" ? [f(`${prefix}.${h.id}.status`, "Status", "choice", { options: POLICY_STATUS, ...pub })] : []),
   f(`${prefix}.${h.id}.date`, dateLabel, "date", pub), ...(h.expires ? [f(`${prefix}.${h.id}.until`, "Valid until", "date", pub)] : []),
+  // Rule (DECISIONS 518): a paper issued by someone else is not uploaded. Its issuer and number, and a link to where the original is kept, are recorded; neither is public.
+  ...(prefix === "doc" ? [f(`${prefix}.${h.id}.ref`, "Issued by, and its number")] : []), f(`${prefix}.${h.id}.link`, "Kept at (link)", "link"),
 ]);
 
 // --- Declarations: `good` is the answer of an organisation with nothing to declare ---
@@ -94,7 +96,9 @@ export const PROFILE: Template = [
     { id: "record", title: "Track record", about: "Major work, in and outside the country of registration.", max: 20, addLabel: "Add a line", columns: [f("sector", "Sector", "text", reqPub), f("years", "Years", "number", pub), f("project", "Project", "text", pub), f("budget", "Budget (US dollars)", "number", pub), f("where", "Country or region", "text", pub), f("partner", "Partner", "text", pub)] },
     { id: "largest", title: "Three largest projects so far", max: 3, addLabel: "Add a project", columns: [f("project", "Project", "text", reqPub), f("donor", "Funded by", "text", pub), f("budget", "Budget", "text", pub)] },
   ] },
-  { id: "documents", title: "Documents held", about: "Tick what is held and give its date. A document that runs out says until when.", fields: heldFields("doc", DOCUMENTS, "Dated") },
+  { id: "documents", title: "Documents held", about: "Tick what is held and give its date. A document that runs out says until when. No file is uploaded: give who issued it and its number, and a link to where the original is kept. A link is never in the public pack.", fields: [
+    f("docStore", "Your document store (every link must start with this address)", "link", { hint: "For example the address of a shared drive kept for OUTCOMES. Leave empty to allow any https link." }), ...heldFields("doc", DOCUMENTS, "Dated"),
+  ] },
   { id: "policies", title: "Policies held", about: "Tick what is held and when the board last reviewed it.", fields: heldFields("pol", POLICIES, "Last reviewed") },
   { id: "declarations", title: "Declarations", about: "Answered by the organisation about itself.", fields: [...DECLARATIONS.map((d) => f(`dec.${d.id}`, d.text, "yesno", reqPub)), f("dec.detail", "Details of anything declared above", "long")] },
 ];
