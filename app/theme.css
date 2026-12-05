@@ -18,7 +18,7 @@ body{margin:0;background:var(--page);color:var(--text);font:13px/1.5 "Inter",sys
 .nav .ico{width:16px;text-align:center}
 .side .foot{padding:12px 18px;font-size:11px;opacity:.65;border-top:1px solid rgba(255,255,255,.14)}
 .top{background:var(--header-gradient);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;position:sticky;top:0;z-index:30;grid-column:2;grid-row:1/3;align-self:start;height:56px}.content{grid-column:2;grid-row:2}.top .ver{margin-left:auto;font-size:11px;opacity:.8;background:rgba(255,255,255,.14);border-radius:6px;padding:2px 8px;white-space:nowrap}
-.top .who{display:flex;align-items:center;gap:12px}.top .who span{opacity:.85}
+.top .who{display:flex;align-items:center;gap:12px}.top .who span{opacity:.85}.top .who .popwrap,.top .who .popwrap span{opacity:1} /* a menu is never see-through: the page behind must not show through its words (DECISIONS 536) */
 .top select{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 8px;font:inherit}
 .top select option{color:#1f2937}
 .badge-demo{background:rgba(255,255,255,.2);border-radius:8px;padding:2px 8px;font-size:11px}

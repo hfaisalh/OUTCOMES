@@ -2669,3 +2669,8 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Privacy: a profile photo is the person's own choice and is seen only by people signed in to the same organisation. It is never put on a donor's, a partner's or a funder's report. An organisation's mark is its public logo.
 - Not done yet: the round pictures on the platform console, the partner's and the funder's own screens, and beside partners and funders in lists.
 - Code: `modules/43-pictures/`, `modules/00-platform/photo.ts`, `modules/32-org-profile/profile.ts` (`mark`), `app/shared/avatar.ts`, `picture-file.ts`, `menu-icons.ts`, `app/account/`, `app/org-menu.ts`, `app/draw/shell-html.ts`.
+
+536. (05/12/26) Platform settings is offered in one menu only: the account menu.
+- It was in both the gear menu and the account menu. The gear menu is this organisation's own settings (workflows, rules, users, its profile). Platform settings is not a setting of the organisation: it is another place, above all organisations, and going there changes where you are. So it sits with the list of organisations in the account menu, as the first line, and is taken out of the gear menu. This is how account menus of other platforms place their admin console.
+- Fixed with it: the two top-bar menus were slightly see-through (the page behind showed through their words), because a rule that softens labels in the top bar also caught the menus. A menu is now solid.
+- Code: `app/draw/shell-html.ts`, `app/org-menu.ts`, `app/theme.css`.
