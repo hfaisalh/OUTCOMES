@@ -144,6 +144,7 @@ export const state = {
   kindFeatures: {} as Record<string, unknown>, // the features of the kinds a person changed (DECISIONS 146)
   home: { door: "", step: "" } as { door: string; step: string }, // the door and the setup step open on the Home page (DECISIONS 328)
   qaMarks: {} as import("../modules/35-testing/checks").Marks,
+  docStore: null as { settings: import("../modules/37-doc-store/settings").DocStoreSettings; host: import("../modules/37-doc-store/settings").DocStoreHost } | null, // the document store (DECISIONS 520)
   governance: null as import("../modules/36-governance/types").Governance | null, // Governance (DECISIONS 515): null until the server sends it
  // the sandbox's marks on the testing checklist (DECISIONS 510), from the server
   reps: [] as import("../modules/34-reps/reps").Rep[], // the rep register (DECISIONS 504), from the server

@@ -15,6 +15,8 @@ Where things are in this folder. Each file's own header says what it does, who c
 | categories-page.ts | draws the Categories page: the items to sort and the categories they go into (DECISIONS 59) |
 | crm-connection-card.ts | the card where an organisation's direct CRM connection is set and tried (DECISIONS 467, 468): the address, the two keys, a Test button and what the test found |
 | data-page.ts | the Data area (DECISIONS 92) |
+| doc-store-card.ts | the Document store card on the Organisation page (DECISIONS 520): which kind of store, the shared drive and master folder OUTCOMES files into, the name of... |
+| doc-store-events.ts | the two buttons of the Document store card (DECISIONS 520): Save the settings, and Test the connection |
 | donor-finder-section.ts | the "Find the same donors" part of the Salesforce card: choose the CRM files, see how many were found and send them to Needs attention (DECISIONS 403) |
 | mapping-controller.ts | runs the Other sources page inside the OUTCOMES shell (DECISIONS 93) |
 | mapping-page.ts | the page for Other sources (DECISIONS 93), in the look of the rest of OUTCOMES |

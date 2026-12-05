@@ -87,6 +87,7 @@ export function deps(): Deps {
     nowMs: () => Date.now(),
     newId: () => randomUUID(),
     connector,
+    docStore: { key: (name) => process.env[name], fetch: (url, init) => fetch(url, init) }, // Rule (DECISIONS 520): the document store's key is read from the host by name, never saved
     mailer: (config) => smtpMailerFor(config, process.env), // Rule (DECISIONS 357): the organisation's mail server, with its password from the host
     demoLogin: process.env["DEMO_LOGIN"] === "1",
   };

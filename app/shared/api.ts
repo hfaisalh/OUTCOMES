@@ -215,7 +215,9 @@ export interface OutcomesReply {
   features?: Record<string, boolean>;
   qaMarks?: import("../../modules/35-testing/checks").Marks;
   governance?: import("../../modules/36-governance/types").Governance; // the standing profile, protocol, due diligence files, mandates and calls (DECISIONS 515). Absent when the feature is off or the person may not view the area
-  governanceNote?: { message: string; openId?: string }; // the testing checklist's marks (DECISIONS 510)
+  governanceNote?: { message: string; openId?: string };
+  docStore?: { settings: import("../../modules/37-doc-store/settings").DocStoreSettings; host: import("../../modules/37-doc-store/settings").DocStoreHost }; // where documents are filed, and whether its key is on the host (DECISIONS 520)
+  docStoreNote?: import("../../modules/37-doc-store/settings").StoreTest; // the testing checklist's marks (DECISIONS 510)
   reps?: import("../../modules/34-reps/reps").Rep[]; // the rep register (DECISIONS 504)
   orgProfile?: import("../../modules/32-org-profile/profile").OrgProfile; // the organisation's own details (DECISIONS 452)
   orgName?: string; // its name, after a change on the Profile card

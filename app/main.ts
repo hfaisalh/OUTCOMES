@@ -52,6 +52,7 @@ import "./setup/workflow-events";
 import "./dashboard/scatter-open";
 import "./gifts/gift-place-events";
 import "./governance/governance-events";
+import "./setup/doc-store-events";
 import "./dashboard/flow-open";
 import "./session/keep-alive";
 import "./super/super-events";

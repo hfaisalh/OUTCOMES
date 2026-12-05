@@ -37,6 +37,7 @@ export interface Deps {
   connector: (config: OrgConfig) => { reader: CrmReader; reporter: CrmReporter; test?: () => Promise<ConnectionTest>; catalogue?: () => Promise<Record<string, string>[]> } | null; // test: try the connection, saving nothing (DECISIONS 467). catalogue: read the CRM's items (DECISIONS 481)
   storage: "database" | "memory"; // shown to staff, so nobody trusts the memory version with real work
   fetch?: (url: string, init?: { signal?: AbortSignal; headers?: Record<string, string> }) => Promise<{ ok: boolean; json(): Promise<unknown> }>; // the place search reaches the internet through this; tests pass a fake
+  docStore?: { key: (name: string) => string | undefined; fetch: (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }> }; // the host side of the document store (DECISIONS 520): the key by name, and the way out to the store. Tests pass a fake
   mailer?: (config: OrgConfig) => Mailer | null; // the organisation's mail server, or null when its sending is off or its password is not on the host (DECISIONS 357). Tests pass a fake
   codeSender?: CodeSender; // emails a one-time code for the hosted report page (DECISIONS 355). Absent until real email is wired: the page then says codes by email are not switched on
   demoLogin: boolean; // true only where the test sign-in is switched on (DEMO_LOGIN=1). Never for a live organisation
