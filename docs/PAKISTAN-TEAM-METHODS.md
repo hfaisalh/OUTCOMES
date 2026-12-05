@@ -148,10 +148,75 @@ The Annual Report tab then adds up outputs for the year: meals served, patients 
 5. **Pilot with one programme that has codes** (pumps), for one month, both in the sheet and in AMAL, then compare the monthly report each produces.
 6. **Then appeals and distributions**, once the distribution record exists.
 
-## 11. Open questions for Faisal
+## 11. Decisions (Faisal, 05/12/26, DECISIONS 529)
 
-1. Is MWF Pakistan to be its own organisation in AMAL (a super partner), or a partner inside the UK's? This note assumes its own.
-2. Should work with no donor (a management decision, local funds) be in AMAL at all, or stay in their sheet?
-3. May AMAL give the codes for houses and pumps, or must they keep coming from the UK?
-4. Who in the Pakistan team should see this note, and try the first pilot?
-5. The other sheets behind this one (a dashboard for each programme, the beneficiaries dashboard, the proposals dashboard) were not opened. Say if they should be read next.
+1. MWF Pakistan is **its own organisation, as a super partner**.
+2. **AMAL may give the codes** for houses and pumps.
+3. Ideas 1 to 9 of section 9 are agreed, in that order. Idea 10 (work with no donor) is to be discussed first: see section 13.
+4. The sheets behind the master sheet were read (section 12).
+
+## 12. The sheets behind the master sheet (read 05/12/26)
+
+35 further spreadsheets are linked from the master sheet. Only their tab names and column headings were read, not people's records. Their hidden tabs cannot be seen by a view-only reader; the master sheet's own hidden tabs (Documentation, Sheet8, and an empty one) were read.
+
+| Sheet | What it tracks | What it teaches |
+|---|---|---|
+| Water pumps tracking | Batch number, pump code, a progress bar, place, pump type; then plate name, village, district, province, two GPS points, depth; and a survey (existing water source, distance and time to fetch water) | The same shape as an AMAL outcome: batch, code, plate name, size as a differentiator. AMAL lacks GPS and the survey answers |
+| Houses tracking | Reference number, house type, coordinator, a progress bar, and one link each for gallery, bills, documents, budget, report and handover letter; vendor quotations side by side (three vendors for each material); material tracking | An **evidence set** that is the same for every unit. Comparative quotations are their budgeting step |
+| Orphans at home (two sheets) | Child master list, a fund disbursement tracker, a home visit log (a team of two, a risk flag), a school results log, a priority and vulnerability score | AMAL's beneficiary register and reporting loop, plus two things it lacks: a risk flag and a vulnerability score |
+| Livelihood | Approved beneficiaries, waiting applicants, handover date, and recovery (repayments, month by month) | A waiting list (AMAL has one) and money coming back, which is finance and stays outside AMAL |
+| Ramadan and winter appeals | For each city: boxes dispatched, acknowledgement, waybill, gallery, beneficiaries, images, videos, **pending deliverables**, status; vendors; stock; budget | A distribution is judged by a checklist of what each place has sent back |
+| Flood relief | Counts by item (camps, patients, meals, water, packs), totals by province, and two ready formats: one for the disaster authority and one for the UN (duration, place, item, people reached) | Reports for outside bodies are a fixed shape, filled from the same counts |
+| A funder's visit programme | Activity, place, responsible person, supporting team, status, remarks, daily entries, a calendar | Activities with a named lead and a calendar |
+| Health care | For each camp: number, status, dates, place, beneficiaries, estimated, income, expense, in charge, and links to photos, videos, bills, proposal, budget, report | The evidence set again, for an event |
+| Free meals | A tab for each of about 20 kitchens: income, expense and beneficiaries by month | A monthly figure from each place |
+| Beneficiaries dashboards (two years) | One tab for each programme, each with its own columns, and a summary by month | One register with fields that differ by programme, which is how AMAL's register already works |
+| Proposals dashboard | For each programme: title, proposal, budget, approval, completion report | The paper trail of a project in five links |
+| Completion reports | Approved 18.97 million, actual 18.09 million, remaining 0.89 million (their currency) | The closing figures they report |
+| Qurbani, a cattle farm, an annual report set | Logistics by stage, stock, animal records, yearly output figures | Qurbani is parked; the farm is outside AMAL |
+
+**Three patterns that repeat in almost every sheet:**
+
+1. **The evidence set.** Photos, videos, bills, proposal, budget, report, and for a unit its handover letter. Every project, event and unit is judged complete when these are in.
+2. **Pending deliverables, by place.** A column that says what each city or coordinator still owes. It is the same idea as the "waiting for" list.
+3. **A progress bar for each unit**, from a list of stages.
+
+These support the agreed ideas and add two small ones to pick later: an **evidence checklist** on a project or event (which of the set is in, which is owed), and **GPS and survey answers** on a pump or a house.
+
+## 13. Work with no donor: for discussion
+
+**The scenario.** Some of the Pakistan team's work does not start from a gift recorded in the UK or from a funder's proposal. Their own WorkFlow tab names the two routes: a "donation work order", or a "management decision". The second covers:
+
+| Kind | Example in their sheet | Who pays |
+|---|---|---|
+| Their own appeals | Ramadan, winter and flood appeals funded by donations raised in Pakistan | Local donors, recorded in Pakistan's own accounts |
+| Standing programmes | Free meals, dispensaries, ambulances | Local income and general funds |
+| A decision of the leadership | A festival event, a mosque inspection, a handover of funds | General funds |
+| Internal tasks | A report for the disaster authority, building a dashboard | Nobody: it is staff time |
+
+**Why it matters.** If only donor-funded work is in AMAL, the Pakistan team keeps two systems for ever, and their dashboard, annual figures and monthly reports can never come from AMAL alone.
+
+**What AMAL holds today.** Work starts from a gift (a work order) or from a proposal that a funder approved and paid (which releases work orders). There is no third door.
+
+**Options**
+
+| Option | What it means | For | Against |
+|---|---|---|---|
+| A. The organisation is its own funder | MWF Pakistan raises a proposal to itself (funder: "Own funds" or "Local appeal 2027"), approves it, and that releases work orders as any proposal does | Uses what is built. One chain, one set of rules. A budget and an approval are recorded, as their process already asks | A proposal may feel heavy for a one-day event |
+| B. A work order raised by hand | A person adds a work order with no gift behind it: what, how many, where, for which project | Fast. Fits small things | A second way in, with no approval and no budget. Easy to misuse for gifts that should have come from the CRM |
+| C. Local gifts are uploaded | Pakistan's own donations come in as a file, as gifts, like any organisation with no CRM | Right for money given by named local donors who should get feedback | Wrong for general funds and leadership decisions, where there is no donor to report to |
+| D. Leave it out | Only donor and funder work is in AMAL | Nothing to build | Two systems for ever |
+
+**Recommendation.** A and C together, and not B:
+
+- **Local donors who should hear back** arrive as gifts by file (C). This already works.
+- **Everything else the organisation decides to fund** is a proposal to itself (A), made light: one screen with what, how many, where, when and the budget, approved by a person with the right, releasing the work orders at once. It appears in lists as "Own funds".
+- **Internal tasks** (a dashboard, a report for an authority) stay out. They are not delivery to a beneficiary.
+
+This keeps one rule: **nothing is delivered without a record of who asked for it and who approved it.** That is also what a funder's due diligence asks of the Pakistan office.
+
+**Questions to settle**
+1. Does a piece of own-funded work need the governance protocol's signatures by amount, as a mandate does, or one approver?
+2. Should own-funded work show in the UK's view of the chain, or only inside Pakistan's organisation?
+3. Do standing programmes (meals every day) get one proposal a year with a monthly count, or one a month?
+

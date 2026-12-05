@@ -2597,3 +2597,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - With the store off, the section is as before: typed links, and that box.
 - First real upload made this day: a document was filed in the organisation's shared drive and shows as Version 1.
 - Code: `app/governance/profile-page.ts`.
+
+529. (05/12/26) MWF Pakistan in AMAL Platform, after reading how its projects team works (`docs/PAKISTAN-TEAM-METHODS.md`).
+- MWF Pakistan is its own organisation, as a super partner (decision 436): it receives the UK's work by handover and holds its own funders.
+- AMAL may give the codes for houses and pumps. They no longer have to be awaited from the UK.
+- Agreed to build, in this order: an updates diary with "blocked, waiting for"; a project header (dates, place, lead, and the result in their words); a "waiting for" list; codes given by AMAL; ready workflows in their stages; the distribution record (un-parked); a period report (PPR); a completion report (PCR); project folders in the document store.
+- Not agreed yet: work with no donor. It must be accommodated; the options are in section 13 of the note, with a recommendation (own-funded work as a light proposal to oneself, local donors by file), for discussion.
+- Why: the team already works from a dated diary, planned against actual dates and a list of what is waited for. Giving them the same habits in AMAL makes the move a small step.

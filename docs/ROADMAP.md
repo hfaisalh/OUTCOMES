@@ -133,7 +133,17 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | UI10 | The product is named AMAL Platform on every screen, in messages, the tester guide and the knowledge base; OUTCOMES stays as the working name of the code. The name stands for Accountable Management of the Aid Lifecycle, shown on the sign-in page | Small | Built 05/12/26 (DECISIONS 525). Open: a trade mark search, the domain, and a web address in the new name |
 | UI11 | The AMAL emblem (Faisal's drawing, traced into vector art) replaces the tick everywhere; the file set is in `docs/brand/` | Small | Built 05/12/26 (DECISIONS 526). Open: look-alike search; a wider-gap version for browser tabs if needed |
 | UI12 | Document store card: one-line labels so the boxes sit level; Save reads Saving and then says Saved with the time | Small | Built 05/12/26 (DECISIONS 527) |
-| PK1 | MWF Pakistan projects team: their Project Management Sheet read and mapped to AMAL Platform, with ten ideas to pick from and a way to move across (`docs/PAKISTAN-TEAM-METHODS.md`) | Small | Written 05/12/26. Nothing decided: waiting for Faisal to choose |
+| PK1 | MWF Pakistan projects team: their master sheet and the 35 sheets behind it read and mapped to AMAL Platform (`docs/PAKISTAN-TEAM-METHODS.md`) | Small | Written 05/12/26. Decided (DECISIONS 529): own organisation as a super partner; AMAL gives codes; ideas 1 to 9 agreed |
+| PK2 | Updates diary on a project: a dated note in any language, an optional link, and "blocked, waiting for" | Medium | See below |
+| PK3 | Project header: start, planned end, place, lead; the result in their words, with Running late while open | Small | See below |
+| PK4 | "Waiting for" list: every open blocker, by who is waited for and for how long | Small | See below |
+| PK5 | Codes given by AMAL to a house or a pump at allocation | Small | Agreed, not built |
+| PK6 | Ready workflows in their stages (house, pump, livelihood, one-day distribution) | Small each | Agreed, not built |
+| PK7 | Distribution record: one event, a place, a date, a lead, and how many people or packs (un-parked) | Medium | Agreed, not built |
+| PK8 | Period report (PPR) for a programme, a funder or a place | Medium to large | Agreed, not built |
+| PK9 | Completion report (PCR) with approved against the partner's own cost figure | Medium | Agreed, not built. After PK8 |
+| PK10 | Work with no donor | Medium | To discuss: options and a recommendation in section 13 of the note |
+| PK11 | Later picks from the sheets behind: an evidence checklist on a project or event; GPS and survey answers on a pump or a house; the diary on a batch and an outcome | Small each | Not agreed yet |
 | UI10 | Lists lead to the work: a gift's Stage, and a line of a list opened from the Dashboard, go to its batch, Allocate or its Progress window | Medium | Built 04/12/26 (DECISIONS 512). Later: Allocate opened on the one gift |
 | UI11 | Funder payments waiting as a list, each counted in its own window | Small | Built 04/12/26 (DECISIONS 513) |
 | QA2 | The sandbox sample carries the newest work (reps, funder payments waiting, a removed record), and a test world is a chain of three sandboxes | Medium | Built 04/12/26 (DECISIONS 509) |
