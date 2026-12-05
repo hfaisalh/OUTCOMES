@@ -2539,3 +2539,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Built on 05/12/26 (step A): the Document store card on the Organisation page (kind, shared drive, master folder, the name of the host setting that holds the key, on or off, Test the connection), the filing rules (folder path and file name, kinds of file taken, 25 MB), and the Google Drive test. The key's name must start with DOC_STORE, so the setting cannot be pointed at another secret of the host. The card shows whether the key is on the host and the service account's address, never the key. The steps for the Workspace administrator are in `docs/knowledge/document-store-google-setup.md`.
 - Not yet run against a real Google Workspace: the test is proven with a pretend Google only.
 - Code: `modules/37-doc-store/`, `modules/00-platform/outcomes/doc-store.ts`, `app/setup/doc-store-card.ts`, `doc-store-events.ts`.
+
+521. (05/12/26) Uploading a document on the standing profile: OUTCOMES files it in the document store (step B of decision 520).
+- Where: Governance, Profile, Documents held and Policies held. Each line has a File cell: Upload, or the version filed (a link that opens it) with New version.
+- What happens: the file is checked (a paper or a scan, not something that can run), OUTCOMES works out its folder and its name ("Registration certificate v2 2026-03-01.pdf"), files it in the store, moves the version before it to Superseded, and marks the line held with the link, the file's ID and the version. OUTCOMES keeps no copy.
+- Identity documents go to their own folder, "Identity (restricted)".
+- Rule: until the document store is switched on and its key is on the host, the Upload buttons are shown switched off and say where to set it up; a link can still be typed on the line. Once the store is ready the link is filled by the upload and is no longer typed.
+- Rule: an upload takes the profile's confirmation away, as any change does.
+- Limit for now: 3 MB a file, because the file passes through OUTCOMES on its way to the store and the host takes about 4 MB in one request. Sending straight from the browser to the store, for larger files, is to be proven on a real drive first.
+- Proven end to end against a pretend drive only (folders made once, the name given by OUTCOMES, the older version moved). Not yet run against a real Google Workspace.
+- Not built: upload into a partner's or funder's due diligence file, the signed MoU filed, and the tighter rules for identity documents (given on request with a reason, seen only with the Delete level): step C.
+- Code: `modules/37-doc-store/google-drive-files.ts`, `filing.ts`; `modules/00-platform/outcomes/doc-upload.ts`; `modules/36-governance/profile.ts`; `app/governance/form-html.ts`, `governance-events.ts`.

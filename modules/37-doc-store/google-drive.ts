@@ -15,10 +15,10 @@
 import { createSign } from "node:crypto";
 import type { DocStoreSettings, StoreTest } from "./settings.js";
 
-type Fetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
-interface Key { client_email: string; private_key: string; token_uri?: string }
+export type Fetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
+export interface Key { client_email: string; private_key: string; token_uri?: string }
 const b64 = (s: string | Buffer): string => Buffer.from(s).toString("base64url");
-const DRIVE = "https://www.googleapis.com/drive/v3";
+export const DRIVE = "https://www.googleapis.com/drive/v3";
 const SCOPE = "https://www.googleapis.com/auth/drive";
 
 // The key as the host holds it: the JSON Google gives for a service account.
@@ -28,7 +28,7 @@ export function readKey(raw: string | undefined): Key | null {
 // The address of the service account, to tell an administrator which account to add to the drive. It is not a secret.
 export const accountOf = (raw: string | undefined): string => readKey(raw)?.client_email ?? "";
 
-async function tokenFor(key: Key, fetchFn: Fetch, nowSeconds: number): Promise<string | null> {
+export async function tokenFor(key: Key, fetchFn: Fetch, nowSeconds: number): Promise<string | null> {
   const aud = key.token_uri ?? "https://oauth2.googleapis.com/token";
   const head = b64(JSON.stringify({ alg: "RS256", typ: "JWT" })), claim = b64(JSON.stringify({ iss: key.client_email, scope: SCOPE, aud, iat: nowSeconds, exp: nowSeconds + 600 }));
   let signature = "";

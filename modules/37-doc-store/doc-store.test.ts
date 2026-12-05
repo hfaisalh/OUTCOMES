@@ -3,6 +3,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { ALLOWED_ENDINGS, fileName, folderPath, safeName, TOP_FOLDERS, uploadRefusal } from "./filing";
 import { accountOf, readKey, testGoogleDrive } from "./google-drive";
+import { fileInGoogleDrive } from "./google-drive-files";
 import { cleanDocStore, emptyDocStore, idFrom } from "./settings";
 
 describe("the settings", () => {
@@ -80,5 +81,50 @@ describe("testing the Google Drive connection", () => {
   it("never puts the key or the token in what it says", async () => {
     const r = await testGoogleDrive(S, KEY, google({ status: 500 }).fetch, 1);
     expect(JSON.stringify(r)).not.toMatch(/PRIVATE KEY|pretend-token/);
+  });
+});
+
+// A pretend drive that remembers its folders and files, to follow one upload through.
+function pretendDrive() {
+  const folders = new Map<string, string>(); // "parent/name" -> id
+  const files: { id: string; name: string; parents: string[]; body: string }[] = [];
+  const moves: string[] = [];
+  let n = 0;
+  const fetch = async (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => {
+    const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
+    if (url.includes("/token")) return ok({ access_token: "pretend-token" });
+    const u = new URL(url);
+    if (u.pathname.endsWith("/upload/drive/v3/files")) { const meta = JSON.parse(/\r\n\r\n(\{.*?\})\r\n--/s.exec(init?.body ?? "")?.[1] ?? "{}") as { name: string; parents: string[] }; const id = `file${++n}`; files.push({ id, name: meta.name, parents: meta.parents, body: init?.body ?? "" }); return ok({ id, name: meta.name, webViewLink: `https://drive.example.org/file/${id}` }); }
+    if (u.pathname.endsWith("/files") && init?.method === "POST") { const b = JSON.parse(init.body ?? "{}") as { name: string; parents: string[] }; const id = `folder${++n}`; folders.set(`${b.parents[0]}/${b.name}`, id); return ok({ id }); }
+    if (u.pathname.endsWith("/files")) { const q = u.searchParams.get("q") ?? ""; const name = /name = '(.*?)' and/.exec(q)?.[1] ?? "", parent = /'([^']+)' in parents/.exec(q)?.[1] ?? ""; const id = folders.get(`${parent}/${name}`); return ok({ files: id ? [{ id }] : [] }); }
+    if (init?.method === "PATCH") { moves.push(`${u.pathname.split("/").pop()} -> ${u.searchParams.get("addParents")}`); return ok({}); }
+    const id = u.pathname.split("/").pop() ?? ""; const f = files.find((x) => x.id === id);
+    return f ? ok({ parents: f.parents }) : { ok: false, status: 404, json: async () => ({}) };
+  };
+  return { fetch, folders, files, moves };
+}
+
+describe("filing a document in the store (decision 521)", () => {
+  const doc = { path: folderPath("own", "", "Documents"), name: fileName("Registration certificate", 1, "2026-03-01", "scan.pdf"), mime: "application/pdf", base64: "SGVsbG8=" };
+  it("makes the folders once, uploads under OUTCOMES' own name, and gives back the file's ID and link", async () => {
+    const drive = pretendDrive();
+    const first = await fileInGoogleDrive(S, KEY, drive.fetch, 1, doc);
+    expect(first).toEqual({ value: { id: "file3", link: "https://drive.example.org/file/file3", name: "Registration certificate v1 2026-03-01.pdf" } });
+    expect([...drive.folders.keys()]).toEqual([`${S.driveId}/Our organisation`, "folder1/Documents"]);
+    await fileInGoogleDrive(S, KEY, drive.fetch, 2, { ...doc, name: "Finance policy v1.pdf" });
+    expect(drive.folders.size).toBe(2); // the same folders are found, not made again
+    expect(drive.files[0]?.body).toContain("content-transfer-encoding: base64");
+  });
+  it("moves the version it replaces into Superseded, and never deletes it", async () => {
+    const drive = pretendDrive();
+    const v1 = await fileInGoogleDrive(S, KEY, drive.fetch, 1, doc);
+    const id = "value" in v1 ? v1.value.id : "";
+    await fileInGoogleDrive(S, KEY, drive.fetch, 2, { ...doc, name: fileName("Registration certificate", 2, "2027-03-01", "new.pdf"), replaces: id });
+    expect(drive.folders.has("folder2/Superseded")).toBe(true);
+    expect(drive.moves).toEqual([`${id} -> ${drive.folders.get("folder2/Superseded")}`]);
+    expect(drive.files).toHaveLength(2);
+  });
+  it("says in words when the key is missing, and never shows it", async () => {
+    expect(await fileInGoogleDrive(S, undefined, pretendDrive().fetch, 1, doc)).toEqual({ error: "The document store's key is not on the host. Set it up on the Organisation page." });
   });
 });

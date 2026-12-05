@@ -14,5 +14,5 @@ export interface GovUi { note: string; error: string; win: { kind: WinKind; id: 
 export const govUi: GovUi = { note: "", error: "", win: { kind: "", id: "" }, drafts: {}, askDecline: false };
 
 // The saved form with any draft laid over it.
-export const shown = (key: string, saved: FormData): FormData => { const d = govUi.drafts[key]; return d ? { values: { ...d.values }, rows: { ...saved.rows, ...d.rows } } : saved; };
+export const shown = (key: string, saved: FormData): FormData => { const d = govUi.drafts[key]; return d ? { values: { ...saved.values, ...d.values }, rows: { ...saved.rows, ...d.rows } } : saved; }; // what is typed lies over what is saved; a field the page does not draw (a file's ID, its version) keeps its saved value
 export const isDraft = (key: string): boolean => govUi.drafts[key] !== undefined;

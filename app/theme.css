@@ -1646,3 +1646,4 @@ details.qa-group>summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap
 .gv-ladder td.gv-next{white-space:normal;text-align:left;min-width:240px;max-width:420px;font-size:13px}.gv-ladder th:last-child{text-align:left}.gv-warn{color:#8a4a04;font-weight:600}.gv-ladder tr.attn td:first-child{box-shadow:inset 3px 0 0 #d08a1e}.gv-ladder button.pill{border:0}
 /* The Document store card on the Organisation page (DECISIONS 520) */
 .ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 16px;margin:10px 0}.ds-key{margin:8px 0}.ds-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.gv-file{white-space:nowrap}.gv-file button{padding:4px 10px;font-size:12.5px}.gv-file a{margin-right:6px;font-size:12.5px}

@@ -13,6 +13,7 @@
 
 import type { FormData } from "../../modules/36-governance/forms";
 import { emptyGovernance } from "../../modules/36-governance/types";
+import { MAX_THROUGH_BYTES, uploadRefusal } from "../../modules/37-doc-store/filing";
 import { lastError, outcomeChange } from "../outcomes/outcome-change";
 import { askSure, removeThen } from "../shared/ask";
 import { shell } from "../shell";
@@ -73,6 +74,21 @@ function delRow(b: HTMLElement): void {
   if (body.children.length > 1) row.remove(); else row.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-gc]").forEach((el) => { el.value = ""; });
 }
 
+// --- Uploading one document (DECISIONS 521) ---
+let uploadField = "";
+const asBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, "")); r.onerror = () => reject(new Error("The file could not be read.")); r.readAsDataURL(file); });
+async function uploadChosen(file: File): Promise<void> {
+  const field = uploadField;
+  const refusal = uploadRefusal(file.name, file.size, MAX_THROUGH_BYTES);
+  if (refusal) { keepDrafts(); govUi.error = refusal; govUi.note = ""; return shell.draw(); }
+  let base64 = "";
+  try { base64 = await asBase64(file); } catch { keepDrafts(); govUi.error = "The file could not be read."; return shell.draw(); }
+  const ok = await send({ action: "gov-doc-upload", field, name: file.name, mime: file.type, base64 });
+  // What was typed elsewhere stays as a draft; this line now reads what the server filed.
+  const draft = govUi.drafts["profile"];
+  if (ok && draft) { draft.values[field] = "yes"; delete draft.values[`${field}.link`]; shell.draw(); }
+}
+
 // --- Events ---
 const page = (globalThis as { document?: Document }).document;
 
@@ -88,6 +104,8 @@ page?.addEventListener("click", (e) => {
   if (what === "close" || what === "close-overlay") { keepDrafts(); govUi.win = { kind: "", id: "" }; govUi.askDecline = false; govUi.error = ""; govUi.note = ""; return shell.draw(); }
   if (what === "win") { keepDrafts(); govUi.win = { kind: (b.dataset["kind"] ?? "") as WinKind, id }; govUi.askDecline = false; govUi.error = ""; govUi.note = ""; return shell.draw(); }
   if (what === "decline-ask" || what === "decline-cancel") { keepDrafts(); govUi.askDecline = what === "decline-ask"; shell.draw(); if (govUi.askDecline) document.getElementById("gv-why")?.focus(); return; }
+  // Rule (DECISIONS 521): the Upload button of a line opens the file chooser; the file is sent once chosen.
+  if (what === "upload") { uploadField = b.dataset["field"] ?? ""; const input = document.getElementById("gv-upload") as HTMLInputElement | null; if (input) { input.value = ""; input.click(); } return; }
   if (what === "sample-load") return void send({ action: "gov-sample-load" });
   if (what === "sample-clear") return removeThen("the sample Governance records", () => void send({ action: "gov-sample-clear" }));
   if (what === "profile-save") return void send({ action: "gov-profile-save", form: formOf("profile") }, "profile");
@@ -117,6 +135,12 @@ page?.addEventListener("click", (e) => {
   if (what === "call-issue") return void saveFirst("gov-call-save", id).then((ok) => { if (ok) void askSure("Issue this call? It is given its number and can no longer be changed. A correction would be a new call.", "Issue the call", false).then((yes) => { if (yes) void send({ action: "gov-call-issue", id }); }); });
   if (what === "call-close") return void askSure("Close this call? It stays as a record.", "Close the call", false).then((ok) => { if (ok) void send({ action: "gov-call-close", id }); });
   if (what === "call-remove") return removeThen("this draft call", () => void send({ action: "gov-call-remove", id }));
+});
+
+page?.addEventListener("change", (e) => {
+  const input = e.target as HTMLInputElement | null;
+  if (input?.id !== "gv-upload" || !input.files?.[0]) return;
+  void uploadChosen(input.files[0]);
 });
 
 page?.addEventListener("submit", (e) => {

@@ -41,12 +41,28 @@ export function confirmProfile(p: Profile, who: Stamp): { value: Profile } | { e
 export function linksOutside(form: FormData): string[] {
   const store = form.values["docStore"] ?? "";
   if (store === "") return [];
-  return [...DOCUMENTS.map((d) => ({ id: `doc.${d.id}.link`, label: d.label })), ...POLICIES.map((d) => ({ id: `pol.${d.id}.link`, label: d.label }))].filter((x) => { const v = form.values[x.id] ?? ""; return v !== "" && !v.startsWith(store); }).map((x) => x.label);
+  return [...DOCUMENTS.map((d) => ({ id: `doc.${d.id}.link`, label: d.label })), ...POLICIES.map((d) => ({ id: `pol.${d.id}.link`, label: d.label }))].filter((x) => { const v = form.values[x.id] ?? ""; return v !== "" && !v.startsWith(store) && (form.values[x.id.replace(/\.link$/, ".file")] ?? "") === ""; }).map((x) => x.label); // a file OUTCOMES filed itself is in the store by definition
 }
 // How many held documents and policies have a link to their original.
 export function linkedShare(form: FormData): { linked: number; held: number } {
   const all = [...DOCUMENTS.map((d) => `doc.${d.id}`), ...POLICIES.map((d) => `pol.${d.id}`)].filter((id) => form.values[id] === "yes");
   return { linked: all.filter((id) => (form.values[`${id}.link`] ?? "") !== "").length, held: all.length };
+}
+
+// --- A document or policy that OUTCOMES filed in the store (DECISIONS 521) ---
+// The line a field belongs to: "doc.registration" or "pol.finance", with its label. Unknown: undefined.
+export function heldLine(field: unknown): { field: string; label: string; section: "Documents" | "Policies" | "Identity (restricted)" } | undefined {
+  if (typeof field !== "string") return undefined;
+  const [prefix, id] = field.split(".");
+  const item = (prefix === "doc" ? DOCUMENTS : prefix === "pol" ? POLICIES : []).find((x) => x.id === id);
+  // Rule (DECISIONS 520): identity documents go to their own restricted folder.
+  return item && field === `${prefix}.${id}` ? { field, label: item.label.replace(/\s*\(held by you.*\)$/, ""), section: field === "doc.ids" ? "Identity (restricted)" : prefix === "doc" ? "Documents" : "Policies" } : undefined;
+}
+export const versionOf = (p: Profile, field: string): number => Math.max(0, Math.round(Number(p.form.values[`${field}.ver`] ?? "0")) || 0);
+/** The profile after a file was filed for one line: held, its link, its ID and its version. The profile is no longer confirmed, as after any change. */
+export function fileHeld(p: Profile, field: string, filed: { id: string; link: string }, who: Stamp): Profile {
+  const { confirmed: _was, ...rest } = p;
+  return { ...rest, changed: who, form: { ...p.form, values: { ...p.form.values, [field]: "yes", [`${field}.link`]: filed.link, [`${field}.file`]: filed.id, [`${field}.ver`]: String(versionOf(p, field) + 1) } } };
 }
 
 // --- Standing ---

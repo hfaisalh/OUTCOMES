@@ -38,6 +38,6 @@ export function docStoreCard(v: View): string {
     <p class="muted">${esc(kind.what)}</p>
     <p class="ds-key">${key}</p>
     <div class="ds-actions">${switchHtml({ label: "Document store on", on: s.enabled, attrs: 'id="ds-enabled"', hint: "Off: nothing is filed. Switching it on needs a shared drive." })}
-      <span class="actions"><button type="button" class="primary" data-ds="save">Save</button><button type="button" data-ds="test"${s.driveId === "" || storeUi.busy ? " disabled" : ""}>${storeUi.busy ? "Testing…" : "Test the connection"}</button></span></div>
+      <span class="actions"><button type="button" class="primary" data-ds="save">Save</button><button type="button" data-ds="test"${storeUi.busy ? " disabled" : ""}>${storeUi.busy ? "Testing…" : "Test the connection"}</button></span></div>
     <p class="muted">The test only reads: it changes nothing in the drive. Setting it up is in docs/knowledge/document-store-google-setup.md.</p></div>`;
 }

@@ -36,6 +36,15 @@ let showTiers = false;
 export const withTiers = <T>(on: boolean, draw: () => T): T => { const was = showTiers; showTiers = on; try { return draw(); } finally { showTiers = was; } };
 const tierTag = (f: Field): string => (showTiers && (f.tier ?? 2) === 2 ? ' <span class="gv-tier" title="Shared only after an MoU is signed">after MoU</span>' : "");
 
+// Rule (DECISIONS 521): where a form's documents can be uploaded, each line gets a File cell: the version filed with a way to open it, and a button to upload (or to upload the next version). Where the store is not ready the button is off and says why.
+let uploads: { ready: boolean; why: string } | null = null;
+export const withUploads = <T>(ctx: { ready: boolean; why: string } | null, draw: () => T): T => { const was = uploads; uploads = ctx; try { return draw(); } finally { uploads = was; } };
+function fileCell(h: Field, d: FormData): string {
+  const ver = d.values[`${h.id}.ver`] ?? "", link = d.values[`${h.id}.link`] ?? "", filed = (d.values[`${h.id}.file`] ?? "") !== "";
+  const off = uploads?.ready ? "" : ` disabled title="${esc(uploads?.why ?? "")}"`;
+  return `<td class="gv-file">${filed && /^https:\/\//i.test(link) ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Version ${esc(ver || "1")}</a> ` : ""}<button type="button" data-gov="upload" data-field="${esc(h.id)}"${off} aria-label="${esc(`${filed ? "Upload a new version of" : "Upload"} ${h.label}`)}">${filed ? "New version" : "Upload"}</button></td>`;
+}
+
 // --- One field with its label ---
 export function fieldHtml(f: Field, v: string, key: string, frozen: boolean): string {
   const id = `gf-${key}-${f.id.replace(/[^a-z0-9]/gi, "_")}`;
@@ -69,8 +78,10 @@ function heldHtml(s: Section, d: FormData, key: string, frozen: boolean): string
   const group = (prefix: string, title: string, dateWord: string): string => {
     const mine = held.filter((h) => h.id.startsWith(prefix));
     if (mine.length === 0) return "";
-    const cols = COLS.filter(([suffix]) => mine.some((h) => by.has(`${h.id}${suffix}`)));
-    return `<div class="tablewrap"><table class="gv-held gridlines" data-form><thead><tr><th>${title}</th><th>Held</th>${cols.map(([, word]) => `<th>${word(dateWord)}</th>`).join("")}</tr></thead><tbody>${mine.map((h) => { const n = held.indexOf(h); return `<tr><th scope="row">${esc(h.label)}${h.required && !frozen ? ' <span class="gv-req">needed</span>' : ""}</th>${cell(h, n)}${cols.map(([suffix]) => cell(by.get(`${h.id}${suffix}`), n)).join("")}</tr>`; }).join("")}</tbody></table></div>`;
+    const up = uploads !== null && !frozen;
+    // With the store ready, the link is filled by the upload, so it is not typed.
+    const cols = COLS.filter(([suffix]) => mine.some((h) => by.has(`${h.id}${suffix}`)) && !(suffix === ".link" && up && uploads?.ready));
+    return `<div class="tablewrap"><table class="gv-held gridlines" data-form><thead><tr><th>${title}</th><th>Held</th>${cols.map(([, word]) => `<th>${word(dateWord)}</th>`).join("")}${up ? "<th>File</th>" : ""}</tr></thead><tbody>${mine.map((h) => { const n = held.indexOf(h); return `<tr><th scope="row">${esc(h.label)}${h.required && !frozen ? ' <span class="gv-req">needed</span>' : ""}</th>${cell(h, n)}${cols.map(([suffix]) => cell(by.get(`${h.id}${suffix}`), n)).join("")}${up ? fileCell(h, d) : ""}</tr>`; }).join("")}</tbody></table></div>`;
   };
   return `${group("doc.", "Document", "Dated")}${group("pol.", "Policy", "Last reviewed")}`;
 }

@@ -21,7 +21,7 @@ import { introHtml } from "../shared/intro";
 import { esc, type View } from "../shared/pages";
 import { windowTabs, winPanel, winTabOf } from "../shared/window-tabs";
 import { assessmentHtml } from "./assessment-html";
-import { sectionHtml, withTiers } from "./form-html";
+import { sectionHtml, withTiers, withUploads } from "./form-html";
 import { isDraft, shown, type GovUi } from "./governance-state";
 
 export const notesHtml = (ui: GovUi): string => `${ui.error ? `<div class="note warnnote" role="alert"><b>Not done:</b> ${esc(ui.error)}</div>` : ""}${ui.note ? `<div class="note" role="status">${esc(ui.note)}</div>` : ""}`;
@@ -45,6 +45,9 @@ export function profilePage(v: View, ui: GovUi, sandbox = false): string {
   const sample = !sandbox ? "" : isEmptyGovernance(g) ? `<div class="note" role="status">Nothing is filled in yet. <button type="button" class="primary" data-gov="sample-load">Load sample records to try</button> <span class="muted">A profile, a protocol with you as a signatory, two mandates, a draft call and two due diligence files, all invented.</span></div>` : isSampleGovernance(g) ? `<div class="note" role="status">These are sample records. <button type="button" data-gov="sample-clear">Remove the sample</button></div>` : "";
   const form = shown("profile", g.profile.form);
   const s = profileSummary(g.profile, v.today ?? "");
+  // Rule (DECISIONS 521): a document is uploaded here and filed by OUTCOMES in the document store. Until the store is set up the button is off, and says where to set it up.
+  const ds = v.docStore, storeOn = ds?.settings.enabled === true && ds.host.secretFound;
+  const store = v.live ? { ready: storeOn, why: storeOn ? "" : "The document store is not set up yet. An administrator sets it up on Settings, Organisation, Document store." } : null;
   const tabs = [...PROFILE.map((x) => ({ id: x.id, label: x.title })), { id: "assessment", label: "Assessment" }, { id: "packs", label: "Packs to send" }];
   // Rule (DECISIONS 516): the two packs are drawn from what is saved, read only: the public one for a proposal, the full one for after an MoU.
   const pack = (tier: Tier): string => { const w = PACK_WORDS[tier], n = packFill(g.profile, tier); return `<details class="gv-pack"${tier === 1 ? " open" : ""}><summary><b>${w.name}</b> <span class="pill ${tier === 1 ? "ready" : "unrouted"}">${tier === 1 ? "Tier 1: public" : "Tier 2: after an MoU"}</span> <span class="muted">${n.filled} of ${n.of} fields filled</span></summary>
@@ -54,11 +57,12 @@ export function profilePage(v: View, ui: GovUi, sandbox = false): string {
   const confirm = s.standing === "current" || s.standing === "due" ? `<span class="muted">Confirmed by ${esc(g.profile.confirmed?.by ?? "")} on ${esc(shortDate(g.profile.confirmed?.at ?? ""))}.</span>` : `<button type="button" data-gov="profile-confirm"${s.missing.length || isDraft("profile") ? " disabled" : ""} title="${s.missing.length ? `Still needed: ${esc(s.missing.slice(0, 5).join("; "))}` : isDraft("profile") ? "Save first" : "Says the profile is right today. It stays current for 12 months."}">Confirm as current</button>`;
   return `<h1>Your standing profile</h1>
     ${introHtml("Who your organisation is, who governs it, who to write to, and what it holds: filled in once and kept current, so it can be sent wherever it is asked for instead of being typed again. No bank account number and no identity document is kept here. A field marked after MoU is never in the public pack.")}
-    ${notesHtml(ui)}${sample}${summaryHtml(s)}
+    ${notesHtml(ui)}${sample}${summaryHtml(s)}${store && !store.ready ? `<div class="note" role="status">Uploading documents needs the document store. ${esc(store.why)} Until then, a link to where a document is kept can be typed on its line.</div>` : ""}
     <div class="card gv-card" data-gov-form="profile">
       <div class="gv-actions"><button type="button" class="primary" data-gov="profile-save">Save</button>${confirm}${isDraft("profile") ? '<span class="pill unrouted">Not saved yet</span>' : ""}</div>
       ${windowTabs("govp", "profile", tabs, tab, "Sections of the profile", "pf-tabs win-tabs dash-tabstrip")}
-      ${withTiers(true, () => PROFILE.map((x) => `<div class="gv-panel" ${winPanel("govp", x.id, tab)}>${sectionHtml(x, form, "profile")}</div>`).join(""))}
+      ${withUploads(store, () => withTiers(true, () => PROFILE.map((x) => `<div class="gv-panel" ${winPanel("govp", x.id, tab)}>${sectionHtml(x, form, "profile")}</div>`).join("")))}
+      <input type="file" id="gv-upload" class="sr-only" tabindex="-1" aria-label="Choose the file to upload" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.csv,.txt,.odt,.ods">
       <div class="gv-panel" ${winPanel("govp", "assessment", tab)}><p class="muted gv-about">Answer about your own organisation, honestly: the plan it gives is for you. Each answer is saved as you press it.</p>${assessmentHtml(g.profile.answers, "")}</div>
       <div class="gv-panel" ${winPanel("govp", "packs", tab)}><p class="muted gv-about">What leaves your organisation, and when. Both are drawn from what is saved above. No identity document is in either: one is given only when asked for, with a reason, after an MoU.</p>${pack(1)}${pack(2)}</div>
     </div>`;

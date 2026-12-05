@@ -56,6 +56,8 @@ const heldFields = (prefix: string, list: readonly Held[], dateLabel: string): F
   f(`${prefix}.${h.id}.date`, dateLabel, "date", pub), ...(h.expires ? [f(`${prefix}.${h.id}.until`, "Valid until", "date", pub)] : []),
   // Rule (DECISIONS 518): a paper issued by someone else is not uploaded. Its issuer and number, and a link to where the original is kept, are recorded; neither is public.
   ...(prefix === "doc" ? [f(`${prefix}.${h.id}.ref`, "Issued by, and its number")] : []), f(`${prefix}.${h.id}.link`, "Kept at (link)", "link"),
+  // Set by OUTCOMES when it files an upload (DECISIONS 521), never typed: the file's ID in the store, and which version it is.
+  f(`${prefix}.${h.id}.file`, "File ID in the store"), f(`${prefix}.${h.id}.ver`, "Version", "number"),
 ]);
 
 // --- Declarations: `good` is the answer of an organisation with nothing to declare ---

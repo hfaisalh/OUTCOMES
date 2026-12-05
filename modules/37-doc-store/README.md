@@ -22,6 +22,7 @@
 | File | What it holds |
 |---|---|
 | filing.ts | where a document is filed in the organisation's document store, and what its file is called (DECISIONS 520) |
+| google-drive-files.ts | files one document in a Google shared drive (DECISIONS 520, 521): finds or makes each folder of its path, uploads the file under its given name, and moves... |
 | google-drive.ts | the Google Drive kind of document store (DECISIONS 520): signs in as the service account whose key is on the host, and tests that the shared drive and the... |
 | settings.ts | the settings of an organisation's document store (DECISIONS 520): which kind it is (Google Drive first), the shared drive and master folder OUTCOMES files... |
 <!-- files:end -->

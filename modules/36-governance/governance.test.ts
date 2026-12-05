@@ -9,7 +9,7 @@ import { ladderOf } from "./ladder";
 import { contextRisk, mandateProblems } from "./mandates";
 import { CLAUSES } from "./mou-template";
 import { mouProblems, mouStanding } from "./mous";
-import { contactFor, linkedShare, packFill, packTemplate, profileSummary, standingOf } from "./profile";
+import { contactFor, fileHeld, heldLine, linkedShare, linksOutside, packFill, packTemplate, profileSummary, saveProfile, standingOf, versionOf } from "./profile";
 import { signaturesNeeded } from "./protocol";
 import { allYes, SAMPLE_MANDATE, SAMPLE_PROFILE, SAMPLE_PROTOCOL, sampleGovernance } from "./sample";
 import { MANDATE, PROFILE } from "./templates";
@@ -110,6 +110,25 @@ describe("papers issued by others: facts and a link, never a file (decision 518)
     expect(refused(act(g, { action: "gov-profile-save", form: { values: { "pol.finance.link": "https://elsewhere.example.com/x" } } }))).toContain("A link is not in your document store");
     expect(JSON.stringify(packTemplate(1))).not.toContain(".link");
     expect(JSON.stringify(packTemplate(2))).toContain("doc.registration.link");
+  });
+});
+
+describe("a document filed by OUTCOMES (decision 521)", () => {
+  it("knows each line, its section, and that identity documents go to their own folder", () => {
+    expect(heldLine("doc.registration")).toEqual({ field: "doc.registration", label: "Registration certificate", section: "Documents" });
+    expect(heldLine("pol.finance")?.section).toBe("Policies");
+    expect(heldLine("doc.ids")).toEqual({ field: "doc.ids", label: "ID of directors and signatories", section: "Identity (restricted)" });
+    expect(heldLine("doc.registration.link")).toBeUndefined();
+    expect(heldLine("legalName")).toBeUndefined();
+  });
+  it("marks the line held with the link, the file and the next version, takes the confirmation away, and is not caught by the store's link check", () => {
+    const g = sampleGovernance(AT);
+    const next = fileHeld(g.profile, "pol.finance", { id: "f1", link: "https://drive.google.com/file/d/f1/view" }, { by: "Sample Admin", at: AT });
+    expect(next.form.values).toMatchObject({ "pol.finance": "yes", "pol.finance.file": "f1", "pol.finance.ver": "1" });
+    expect(next.confirmed).toBeUndefined();
+    expect(versionOf(fileHeld(next, "pol.finance", { id: "f2", link: "https://drive.google.com/file/d/f2/view" }, { by: "Sample Admin", at: AT }), "pol.finance")).toBe(2);
+    expect(linksOutside(next.form)).toEqual([]); // filed by OUTCOMES, so in the store by definition
+    expect("value" in saveProfile(next, { values: { website: "x.example.org" } }, { by: "Sample Admin", at: AT })).toBe(true); // a later save keeps the file's facts
   });
 });
 

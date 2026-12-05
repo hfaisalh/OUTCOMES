@@ -48,10 +48,12 @@ export function fileName(label: string, version: number, date: string, uploaded:
 // Kinds of file a document store takes: papers and scans. Anything that can run is refused.
 export const ALLOWED_ENDINGS = [".pdf", ".png", ".jpg", ".jpeg", ".doc", ".docx", ".xls", ".xlsx", ".csv", ".txt", ".odt", ".ods"];
 export const MAX_BYTES = 25 * 1024 * 1024;
-export function uploadRefusal(uploaded: string, bytes: number): string {
+// Rule (DECISIONS 521): for now a file passes through OUTCOMES on its way to the store, and the host takes about 4 MB in one request. So an upload is held to 3 MB until sending straight from the browser to the store is proven on a real drive.
+export const MAX_THROUGH_BYTES = 3 * 1024 * 1024;
+export function uploadRefusal(uploaded: string, bytes: number, most = MAX_BYTES): string {
   const ext = extensionOf(uploaded);
   if (!ALLOWED_ENDINGS.includes(ext)) return `That kind of file is not taken${ext ? ` (${ext})` : ""}. Use a PDF, an image, or a Word or Excel file.`;
   if (!(bytes > 0)) return "The file is empty.";
-  if (bytes > MAX_BYTES) return "The file is larger than 25 MB. Send a smaller scan.";
+  if (bytes > most) return `The file is larger than ${Math.round(most / 1024 / 1024)} MB. Send a smaller scan.`;
   return "";
 }
