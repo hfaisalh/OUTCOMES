@@ -1616,7 +1616,7 @@ details.qa-group>summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap
 /* --- Governance (DECISIONS 515): forms drawn from templates, the assessment, the lists and the three windows --- */
 .gv-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 14px}
 .gv-tile{display:grid;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}.gv-tile b{font-size:20px;font-variant-numeric:tabular-nums}.gv-tile b .pill{font-size:12px;vertical-align:middle}.gv-tile span{font-size:12.5px;color:var(--muted)}.gv-tile small{font-size:11.5px}.gv-tile.warn b{color:#b45f06}
-.gv-card{padding-top:12px}.gv-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.gv-panel{padding-top:12px}.gv-about{margin:0 0 10px;max-width:80ch}
+.gv-card{padding-top:12px}.gv-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.gv-panel{padding-top:12px}.gv-about{margin:0 0 10px}
 .gv-two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}@media (max-width:900px){.gv-two{grid-template-columns:1fr}}
 .gv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 16px;margin-bottom:12px}
 .gv-field{display:flex;flex-direction:column;gap:3px;min-width:0}.gv-field.wide{grid-column:1/-1}.gv-label{font-size:12.5px;color:#475569;font-weight:500}.gv-req{font-size:10.5px;color:#8a4a04;background:rgba(180,95,6,.12);border-radius:999px;padding:0 6px;font-weight:600;white-space:nowrap}
