@@ -1750,3 +1750,6 @@ dialog.qf[open]{display:flex;flex-direction:column}dialog.qf::backdrop{backgroun
 @media (pointer:coarse){.qf-foot{display:none}.qf-line{min-height:44px}}
 @media (max-width:600px){dialog.qf{margin-top:8px;max-height:calc(100dvh - 16px)}}
 @media (prefers-reduced-motion:no-preference){dialog.qf[open]{animation:sup-pop-in .16s var(--ease-out)}}
+/* A project's files folder (DECISIONS 540): the link that opens it sits under its box. */
+.pr-folder-open{margin:6px 0 0;font-size:13px}.pr-folder-open a{font-weight:600}
+.evd-folder{margin-left:auto;font-weight:600;white-space:nowrap}

@@ -382,7 +382,7 @@ Most files sit two and three levels down: programme, then place or year, then th
 
 1. **The files are the big part, not the records.** About 19,850 files that Faisal can reach, and more behind the 37 closed folders. By the usual size of phone photos and video this is likely tens of gigabytes. The size was not measured.
 2. **Do not copy the files into AMAL.** AMAL already keeps documents in the organisation's own drive and holds only a link (the document store). The Pakistan team's files are already in Google Drive. The move is to point each AMAL project, and each house or pump, at the folder it already has, not to upload 19,850 files again.
-3. **A folder link on a project and on an outcome is the missing piece.** Today a project has an Evidence folder that AMAL makes. It cannot yet adopt a folder that already exists, and an outcome has no folder of its own.
+3. **A folder link on a project and on an outcome was the missing piece.** The project half is built (DECISIONS 540, 06/12/26): a project has a Files folder link, opened from its Details and its Reports tab. An outcome (one house, one pump) still has no folder of its own.
 4. **Videos are 1,360 files.** AMAL should link to them and never store them.
 5. **37 folders are closed to Faisal.** Someone on the Pakistan team has to open them or run the count from their own account before any plan is final.
 

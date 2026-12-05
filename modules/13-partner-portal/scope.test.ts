@@ -38,6 +38,12 @@ function state(): PartnerState {
 }
 
 describe("what a partner sees", () => {
+  it("is never sent a project's files folder link, its lead, its notes or its dates (DECISIONS 540)", () => {
+    const st = state();
+    const withLink = { ...st, giftProjects: st.giftProjects.map((g) => ({ ...g, folderLink: "https://drive.example.org/folders/sample", lead: "Sample Lead", notes: "Sample note", start: "2027-01-05" })) };
+    const sent = JSON.stringify(partnerSlice(withLink as PartnerState, "p1")!.giftProjects);
+    for (const hidden of ["drive.example.org", "Sample Lead", "Sample note", "2027-01-05"]) expect(sent, hidden).not.toContain(hidden);
+  });
   it("gives a partner only its own projects, children, enrolments, gifts and answers", () => {
     const s = partnerSlice(state(), "p1")!;
     expect(s.giftProjects.map((g) => g.id)).toEqual(["g1", "g3"]);

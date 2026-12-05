@@ -37,7 +37,11 @@ export interface GiftProject {
   actualEnd?: string; // the day it did finish
   place?: string; // where it is, in words
   lead?: string; // who leads it
+  folderLink?: string; // a link to a folder the project's files already sit in, outside AMAL (DECISIONS 540). Seen only by the organisation, never sent to a partner or a funder
 }
+
+/** Rule (DECISIONS 540): a files folder is a secure web link with a host and no spaces. Nothing else is kept. */
+export const isFolderLink = (x: string): boolean => /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s<>"']*)?$/i.test(x);
 
 // Used when a gift names a project that has no partner yet: the gift waits for a person, instead of being treated as general.
 export const NO_PARTNER = "__no_partner__";
@@ -59,13 +63,17 @@ export function saveGiftProject(gps: GiftProject[], partners: Project[], raw: Re
   const partnerIds = [...new Set((Array.isArray(raw["partnerIds"]) ? raw["partnerIds"] : []).filter((x): x is string => typeof x === "string" && partners.some((p) => p.id === x)))];
   const notes = text(raw["notes"], 1000);
   // Rule (DECISIONS 530): a project may say when it starts, when it is planned to finish and when it did, where it is and who leads it. A request that does not mention one keeps what the project has.
-  const header: Partial<Pick<GiftProject, "start" | "plannedEnd" | "actualEnd" | "place" | "lead">> = {};
+  const header: Partial<Pick<GiftProject, "start" | "plannedEnd" | "actualEnd" | "place" | "lead" | "folderLink">> = {};
   for (const k of ["start", "plannedEnd", "actualEnd"] as const) {
     const v = raw[k] === undefined ? existing?.[k] ?? "" : text(raw[k], 10);
     if (v !== "" && !isDay(v)) return { value: gps, error: "Give each date as a day." };
     if (v !== "") header[k] = v;
   }
   for (const k of ["place", "lead"] as const) { const v = raw[k] === undefined ? existing?.[k] ?? "" : text(raw[k], 120); if (v !== "") header[k] = v; }
+  // Rule (DECISIONS 540): a project may point at a folder its files already sit in. Only a secure web link is kept, so a press on it can never run anything.
+  const folderLink = raw["folderLink"] === undefined ? existing?.folderLink ?? "" : text(raw["folderLink"], 300);
+  if (folderLink !== "" && !isFolderLink(folderLink)) return { value: gps, error: "Give the files folder as a link that starts with https://" };
+  if (folderLink !== "") header.folderLink = folderLink;
   if (header.start && header.plannedEnd && header.plannedEnd < header.start) return { value: gps, error: "The planned end is before the start." };
   if (header.start && header.actualEnd && header.actualEnd < header.start) return { value: gps, error: "The finished date is before the start." };
   const itemIds = [...new Set((Array.isArray(raw["itemIds"]) ? raw["itemIds"] : []).filter((x): x is string => typeof x === "string" && x !== "").map((x) => x.slice(0, 100)))].slice(0, 1000);

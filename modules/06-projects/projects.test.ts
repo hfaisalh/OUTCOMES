@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import type { FrameworkTemplate } from "../02-project-rules/categories";
 import type { OutcomeAllocation } from "../05-outcomes/outcomes";
 import type { Commitment } from "../04b-commitments/commitments";
-import { assignCrmName, crmNamesOf, migrateGiftProjects, NO_PARTNER, partnersForGift, saveGiftProject, setGroup, setPlace, type GiftProject, applyProjectAction, crmMatchNames, type ProjectState, allocationSummary, allocOptions, allocateInNode, placesUnder, suggestions, addBeneficiaries, addLevel, addNode, addProject, addType, matchProject, orderedLevels, pathOf, removeLevel, removeNode, removeType, rollupOf, setNodeField, type Node, type Project } from "./projects";
+import { isFolderLink, assignCrmName, crmNamesOf, migrateGiftProjects, NO_PARTNER, partnersForGift, saveGiftProject, setGroup, setPlace, type GiftProject, applyProjectAction, crmMatchNames, type ProjectState, allocationSummary, allocOptions, allocateInNode, placesUnder, suggestions, addBeneficiaries, addLevel, addNode, addProject, addType, matchProject, orderedLevels, pathOf, removeLevel, removeNode, removeType, rollupOf, setNodeField, type Node, type Project } from "./projects";
 
 const FW: FrameworkTemplate[] = [
   { id: "shared", name: "Shared parts", unit: "child", cycle: "quarterly", reportType: "Q", instalment: "per_period", unitsPerBeneficiary: 3 },
@@ -361,5 +361,26 @@ describe("a project's dates, place and lead (DECISIONS 530)", () => {
     expect(saveGiftProject(made.value, ps, { name: "Sample Pumps renamed" }, id).value[0]).toMatchObject({ name: "Sample Pumps renamed", start: "2027-01-05", lead: "Sample Lead" }); // not mentioned: kept
     expect(saveGiftProject(made.value, ps, { name: "Sample Pumps", lead: "", actualEnd: "2027-04-02" }, id).value[0]).toMatchObject({ actualEnd: "2027-04-02" });
     expect(saveGiftProject(made.value, ps, { name: "Sample Pumps", lead: "" }, id).value[0]?.lead).toBeUndefined(); // emptied: removed
+  });
+});
+
+describe("a project's files folder (DECISIONS 540)", () => {
+  const ps: Project[] = [];
+  const made = saveGiftProject([], ps, { name: "Sample Houses", folderLink: "https://drive.example.org/folders/sample-houses" }, "");
+  const id = made.value[0]!.id;
+
+  it("keeps a secure web link, and keeps it when a later save does not mention it", () => {
+    expect(made.value[0]?.folderLink).toBe("https://drive.example.org/folders/sample-houses");
+    expect(saveGiftProject(made.value, ps, { name: "Sample Houses renamed" }, id).value[0]?.folderLink).toBe("https://drive.example.org/folders/sample-houses");
+  });
+  it("removes it when the box is emptied", () => {
+    expect(saveGiftProject(made.value, ps, { name: "Sample Houses", folderLink: "" }, id).value[0]?.folderLink).toBeUndefined();
+  });
+  it("refuses anything that is not a secure web link, so a press on it can never run anything", () => {
+    for (const bad of ["http://drive.example.org/x", "javascript:alert(1)", "drive.example.org/folders/x", "https://", "https://drive.example.org/a b", 'https://drive.example.org/"onclick="x', "file:///etc/passwd"]) {
+      expect(saveGiftProject(made.value, ps, { name: "Sample Houses", folderLink: bad }, id).error, bad).toContain("https://");
+      expect(isFolderLink(bad), bad).toBe(false);
+    }
+    expect(isFolderLink("https://drive.example.org/folders/abc_DEF-123?usp=sharing")).toBe(true);
   });
 });

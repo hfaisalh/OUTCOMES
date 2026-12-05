@@ -2698,3 +2698,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - It opens only inside the product, never on the sign-in page or a partner's or funder's own screens, and never over another open window.
 - Not built: finding a record (a project, a partner, a beneficiary) from the same box. That needs a rule for what each role may see in a search, and child data must not appear in a list a person can reach by typing a name.
 - Code: `app/quick-find/` (`find.ts` is the rule, with tests), the button in `app/draw/shell-html.ts`, `.qf` in `app/theme.css`.
+
+540. (06/12/26) A project can point at a folder its files already sit in (the missing piece found when the MWF Pakistan team's Google Sites and Drive folders were counted, `docs/PAKISTAN-TEAM-METHODS.md` section 16).
+- A project has **Files folder (link)** under its dates, place and lead. Paste the link of the shared folder where the project's photos, bills and reports already are. **Open the files folder** then shows under the box and beside the Evidence checklist on the Reports tab, and opens in a new tab.
+- Why: the Pakistan team alone has about 19,850 files in about 1,350 folders, 88% of them photos. Copying them into AMAL would be wasted work and storage. AMAL keeps the link only. It does not copy, read or list the files.
+- Only a secure web link (https) is kept. Anything else is refused, so a press on the link can never run anything.
+- Privacy: only the organisation's own people see the link. A partner is sent a project's name and benefits and nothing else, and a funder is sent no project record, so neither is ever shown it (a test holds this). This keeps the rule that a partner is never given a link to a document.
+- This sits beside the Evidence folder AMAL makes for a project when the document store is on (decision 533): that one is for files attached through AMAL, this one is for files that already exist elsewhere.
+- Not built: a folder link on a single outcome (one house, one pump), and a check that the link still opens.
+- Code: `modules/06-projects/gift-projects.ts` (`folderLink`, `isFolderLink`), `app/projects/project-form.ts`, `app/projects/evidence-strip.ts`.
