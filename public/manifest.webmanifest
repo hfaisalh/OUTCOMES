@@ -1,7 +1,7 @@
 {
-  "name": "Amal Platform",
-  "short_name": "Amal",
-  "description": "Fulfilment and donor feedback: from a gift to a delivered outcome, reported back to the donor.",
+  "name": "AMAL Platform",
+  "short_name": "AMAL",
+  "description": "Accountable Management of the Aid Lifecycle: from a gift to a delivered outcome, reported back to the donor.",
   "start_url": "/app/",
   "scope": "/app/",
   "display": "standalone",

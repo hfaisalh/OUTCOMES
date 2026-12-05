@@ -56,7 +56,7 @@ const google = (drive: { status: number; body?: unknown }, folder?: { status: nu
   return { fetch, calls };
 };
 const S = { ...emptyDocStore(), driveId: "0ABcdEFghIJkLMNop" };
-const DRIVE = { status: 200, body: { id: S.driveId, name: "Amal Platform documents", capabilities: { canAddChildren: true } } };
+const DRIVE = { status: 200, body: { id: S.driveId, name: "AMAL Platform documents", capabilities: { canAddChildren: true } } };
 
 describe("testing the Google Drive connection", () => {
   it("reads the key only if it is a service account's key, and gives its address", () => {
@@ -70,10 +70,10 @@ describe("testing the Google Drive connection", () => {
     expect((await testGoogleDrive(S, KEY, google({ status: 200, body: { name: "D", capabilities: { canAddChildren: false } } }).fetch, 1)).message).toContain("cannot add files");
   });
   it("connects to the top of the drive, or to a master folder that is a folder, in that drive, and not in the bin", async () => {
-    expect(await testGoogleDrive(S, KEY, google(DRIVE).fetch, 1)).toEqual({ ok: true, message: 'Connected. Documents will be filed at the top of the shared drive "Amal Platform documents".', drive: "Amal Platform documents" });
+    expect(await testGoogleDrive(S, KEY, google(DRIVE).fetch, 1)).toEqual({ ok: true, message: 'Connected. Documents will be filed at the top of the shared drive "AMAL Platform documents".', drive: "AMAL Platform documents" });
     const withFolder = { ...S, folderId: "1xyzXYZ_abc-123" };
     const folder = (over: Record<string, unknown>) => ({ status: 200, body: { name: "Master", mimeType: "application/vnd.google-apps.folder", driveId: S.driveId, trashed: false, capabilities: { canAddChildren: true }, ...over } });
-    expect((await testGoogleDrive(withFolder, KEY, google(DRIVE, folder({})).fetch, 1)).message).toBe('Connected. Documents will be filed in "Master" in the shared drive "Amal Platform documents".');
+    expect((await testGoogleDrive(withFolder, KEY, google(DRIVE, folder({})).fetch, 1)).message).toBe('Connected. Documents will be filed in "Master" in the shared drive "AMAL Platform documents".');
     expect((await testGoogleDrive(withFolder, KEY, google(DRIVE, folder({ trashed: true })).fetch, 1)).message).toContain("in the bin");
     expect((await testGoogleDrive(withFolder, KEY, google(DRIVE, folder({ driveId: "another" })).fetch, 1)).message).toContain("not inside that shared drive");
     expect((await testGoogleDrive(withFolder, KEY, google(DRIVE, folder({ mimeType: "application/pdf" })).fetch, 1)).message).toContain("a file, not a folder");
@@ -106,7 +106,7 @@ function pretendDrive() {
 
 describe("filing a document in the store (decision 521)", () => {
   const doc = { path: folderPath("own", "", "Documents"), name: fileName("Registration certificate", 1, "2026-03-01", "scan.pdf"), mime: "application/pdf", base64: "SGVsbG8=" };
-  it("makes the folders once, uploads under Amal Platform' own name, and gives back the file's ID and link", async () => {
+  it("makes the folders once, uploads under AMAL Platform' own name, and gives back the file's ID and link", async () => {
     const drive = pretendDrive();
     const first = await fileInGoogleDrive(S, KEY, drive.fetch, 1, doc);
     expect(first).toEqual({ value: { id: "file3", link: "https://drive.example.org/file/file3", name: "Registration certificate v1 2026-03-01.pdf" } });

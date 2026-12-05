@@ -29,8 +29,8 @@ export interface FlowStep {
 }
 
 export const FLOW_STEPS: FlowStep[] = [
-  { id: "gift", title: "Gift", kind: "stage", panel: null, built: true, above: ["A paid gift reaches", "Amal Platform from", "the CRM's files"], below: ["A recent copy of", "the CRM's gifts"],
-    is: "A donor pays, and the gift reaches Amal Platform from the CRM.",
+  { id: "gift", title: "Gift", kind: "stage", panel: null, built: true, above: ["A paid gift reaches", "AMAL Platform from", "the CRM's files"], below: ["A recent copy of", "the CRM's gifts"],
+    is: "A donor pays, and the gift reaches AMAL Platform from the CRM.",
     rules: ["Gifts arrive from the CRM's files, and are checked against what is already held.", "A gift is never lost: anything that cannot be used yet waits to be sorted."],
     needs: ["A recent copy of the CRM's gifts"], wrong: "A gift that cannot be read waits in a list for a person to fix.", code: ["modules/01c-crm-connector"], decisions: "DECISIONS 28, 31" },
   { id: "workorder", title: "Work order", kind: "stage", panel: 1, built: true, above: ["Each paid gift is", "converted into units", "of the benefit"], below: ["The gift's item linked", "to a workflow"],

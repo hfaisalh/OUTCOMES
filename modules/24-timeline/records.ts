@@ -56,7 +56,7 @@ export function eventsFromRecords(s: TimelineState, p: Pieces, v: Voice): Timeli
   }
   for (const c of p.confirmations) {
     const name = partnerOf(s, c.partnerId);
-    const text = c.answer === "confirmed" ? (c.onBehalf ? `Confirmed for ${name} by Amal Platform` : `${name} confirmed the gift`) : `${name} rejected the gift: ${c.reason}`;
+    const text = c.answer === "confirmed" ? (c.onBehalf ? `Confirmed for ${name} by AMAL Platform` : `${name} confirmed the gift`) : `${name} rejected the gift: ${c.reason}`;
     out.push(event({ id: ids.confirmation(c), at: c.at, who: staff ? c.by : c.onBehalf ? ORGANISATION : "", stage: "confirmation", text, status: c.answer === "confirmed" ? "Confirmed" : "Rejected", tone: c.answer === "confirmed" ? "ok" : "bad" }));
   }
   for (const a of p.allocations) {

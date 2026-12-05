@@ -59,7 +59,7 @@ const byDate = (a: WorkOrder, b: WorkOrder) => Number(a.legacyUpload === true) -
 
 const notesOf = (c: Commitment, catchUpFixedParts: boolean): GiftRow["notes"] =>
   ([
-    c.gaps.length ? { text: `Missing instalment${c.gaps.length === 1 ? "" : "s"} ${ranges(c.gaps)}`, title: `${c.gaps.length} instalment number${c.gaps.length === 1 ? " is" : "s are"} not in our data, between ones that are. Either the payment was missed, or it was not sent to Amal Platform. Check the plan in the CRM.` } : null,
+    c.gaps.length ? { text: `Missing instalment${c.gaps.length === 1 ? "" : "s"} ${ranges(c.gaps)}`, title: `${c.gaps.length} instalment number${c.gaps.length === 1 ? " is" : "s are"} not in our data, between ones that are. Either the payment was missed, or it was not sent to AMAL Platform. Check the plan in the CRM.` } : null,
     c.legacyOpening && c.prior?.match !== "found" ? { text: "Legacy opening", title: "The first record was loaded from the old website. Instalments paid there are not in our data and are not counted." } : null,
     c.startsLate && !c.legacyOpening && c.prior?.match !== "found" ? { text: `Starts at ${c.numbers[0]}`, title: "Earlier instalments are not in our data." } : null,
     c.partsVary ? { text: "Parts differ between instalments", title: "The payments of this plan are not all for the same number of units. Either one payment covers several months, or the donor changed the amount. Look at the Units column under Payments, and answer the question shown above it if there is one." } : catchUpFixedParts ? { text: "Parts differ between instalments", title: "Resolved: a payment was marked as covering more than one instalment.", resolved: true } : null,

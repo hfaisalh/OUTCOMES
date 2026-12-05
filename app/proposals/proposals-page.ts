@@ -42,7 +42,7 @@ export function proposalsPage(v: View): string {
       <td class="muted clip prp-nx" title="${esc(nextStep(p))}">${esc(nextStep(p))}</td></tr>`;
   }).join("");
   return `${head}<div class="card"><div class="twrap"><table class="ptable"><thead><tr><th>Proposal</th><th>Funder</th><th>Where it stands</th><th class="num">Agreed</th><th class="num">Received</th><th class="num" title="Payments released">Released</th><th>Next</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="muted">Money is shown for reference only. Amal Platform records what was agreed and paid; it never moves money.</p></div>`;
+    <p class="muted">Money is shown for reference only. AMAL Platform records what was agreed and paid; it never moves money.</p></div>`;
 }
 
 // --- The Funders tab (DECISIONS 421): one row a funder ---

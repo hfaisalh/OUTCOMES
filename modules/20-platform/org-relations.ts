@@ -27,6 +27,6 @@ export const relationOf = (value: unknown): OrgRelation => (value === "internal"
 
 /** "" when an organisation of relation `maker` may make one of relation `wanted`, else why not. */
 export function mayMake(maker: OrgRelation | undefined, wanted: OrgRelation): string {
-  if (wanted === "internal" && relationOf(maker) !== "internal") return "Only an internal organisation can make another internal one. Make it External, or ask the Amal Platform administrator.";
+  if (wanted === "internal" && relationOf(maker) !== "internal") return "Only an internal organisation can make another internal one. Make it External, or ask the AMAL Platform administrator.";
   return "";
 }

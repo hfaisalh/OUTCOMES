@@ -79,7 +79,7 @@ async function call<T>(path: string, init?: { method: string; body?: unknown }):
   try {
     res = await fetch(path, { method: init?.method ?? "GET", credentials: "same-origin", headers: init?.body ? { "content-type": "application/json" } : undefined, body: init?.body ? JSON.stringify(init.body) : undefined });
   } catch {
-    throw new Error("Could not reach the Amal Platform server. Check your connection.");
+    throw new Error("Could not reach the AMAL Platform server. Check your connection.");
   }
   const data = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) throw new Error(data.error ?? `The server answered with an error (${res.status}).`);

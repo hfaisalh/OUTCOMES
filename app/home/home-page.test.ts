@@ -65,13 +65,13 @@ describe("the setup guide", () => {
   });
   it("explains itself to a new person: how it works, the parts, what to have ready and the words (DECISIONS 451)", () => {
     const html = homePage(empty(), { door: "setup", step: "partners" });
-    expect(html).toContain("New to Amal Platform?");
-    expect(html).toContain('aria-label="How Amal Platform works"');
+    expect(html).toContain("New to AMAL Platform?");
+    expect(html).toContain('aria-label="How AMAL Platform works"');
     for (const part of ["What you deliver", "Who delivers and who receives", "Go live"]) expect(html).toContain(`<li class="sg-phase" aria-hidden="true">${part}</li>`);
     expect(html.match(/class="sg-phase"/g)?.length).toBe(3); // each part named once
     expect(html).toContain("<b>Have ready:</b>");
     expect(html).toContain("<dt>Super partner</dt>");
-    expect(homePage(empty(), { door: "today", step: "" })).not.toContain("New to Amal Platform?"); // only the Set up guide
+    expect(homePage(empty(), { door: "today", step: "" })).not.toContain("New to AMAL Platform?"); // only the Set up guide
   });
   it("tells a finished setup so, with a done mark and a word for each step (never colour alone)", () => {
     const html = homePage(full(), { door: "setup", step: "gifts" });

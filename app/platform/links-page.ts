@@ -27,6 +27,6 @@ export function linksHtml(ui: LinksUi): string {
     <td>${esc(shortDateTime(l.at))}<div class="muted">${esc(l.by)}</div></td><td><button type="button" data-link="remove" data-id="${esc(l.id)}" data-words="${esc(`${name(l.upOrg)} and ${name(l.downOrg)}`)}">Remove</button></td></tr>`).join("");
   return `${notes}
     <section class="card" aria-labelledby="lk-h"><h2 id="lk-h">Super partner links <span class="muted">(${links.length})</span></h2>
-      <p class="muted">A super partner is a partner that runs its own organisation on Amal Platform. An organisation makes the link from the partner's profile; this list is to watch every link and to remove one. For each batch the super partner delivers the work itself or delegates it to its own partners. It never sees the donors.</p>
+      <p class="muted">A super partner is a partner that runs its own organisation on AMAL Platform. An organisation makes the link from the partner's profile; this list is to watch every link and to remove one. For each batch the super partner delivers the work itself or delegates it to its own partners. It never sees the donors.</p>
       ${links.length === 0 ? '<div class="empty">No links yet. An organisation makes one from a partner\'s profile.</div>' : `<div class="tablewrap"><table class="pf-table"><thead><tr><th>This organisation funds</th><th>through its partner</th><th>which runs</th><th>Sees its partners</th><th>Made</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`}</section>`;
 }

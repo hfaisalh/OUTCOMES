@@ -40,14 +40,14 @@ export function parseTemplate(src: string, known: Known): { nodes: Node[]; probl
     const open = OPEN.exec(inner), close = CLOSE.exec(inner);
     if (open) {
       const cond = open[2] as string;
-      if (!known.conditions.has(cond)) problems.push({ kind: "unknown-condition", name: cond, text: `{{${inner}}} uses a condition Amal Platform does not know: ${cond}.` });
+      if (!known.conditions.has(cond)) problems.push({ kind: "unknown-condition", name: cond, text: `{{${inner}}} uses a condition AMAL Platform does not know: ${cond}.` });
       stack.push({ negate: open[1] === "unless", cond, kids: [] });
     } else if (close) {
       const top = stack[stack.length - 1];
       if (!top || top.negate !== (close[1] === "unless")) problems.push({ kind: "stray-close", text: `{{/${close[1]}}} closes a section that was not opened.` });
       else { stack.pop(); here().push({ t: "section", negate: top.negate, cond: top.cond, kids: top.kids }); }
     } else if (FIELD.test(inner)) {
-      if (!known.fields.has(inner)) problems.push({ kind: "unknown-field", name: inner, text: `{{${inner}}} is not a field Amal Platform knows. Pick one from the list.` });
+      if (!known.fields.has(inner)) problems.push({ kind: "unknown-field", name: inner, text: `{{${inner}}} is not a field AMAL Platform knows. Pick one from the list.` });
       here().push({ t: "field", name: inner });
     } else problems.push({ kind: "bad-braces", text: `{{${inner}}} is not a field or a section.` });
   }

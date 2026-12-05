@@ -29,7 +29,7 @@ export function sendersCard(saved: Partial<Senders> | undefined, draft: Senders 
     return `<tr><td>${esc(k.label)}</td><td>${r ? esc(r.fromAddress) : '<span class="muted">No rule fits</span>'}</td><td>${r ? esc(r.replyTo || "same as From") : ""}</td><td>${r ? (r.confirmed ? "Confirmed" : "Not confirmed yet") : ""}</td></tr>`;
   }).join("");
   return `<div class="card obx-set" id="obx-senders"><h2>Who messages come from</h2>
-    <p class="muted">Register the addresses you send from, then say which one each kind of message uses. The file you download carries the result in its From, Reply-to and email columns. Amal Platform cannot check an address yet, so tick Confirmed once your mailing tool or CRM allows it.</p>
+    <p class="muted">Register the addresses you send from, then say which one each kind of message uses. The file you download carries the result in its From, Reply-to and email columns. AMAL Platform cannot check an address yet, so tick Confirmed once your mailing tool or CRM allows it.</p>
     <h3>Senders</h3>
     <div class="tablewrap"><table><thead><tr><th>Label</th><th>Name shown</th><th>Address</th><th>Allowed</th><th><span class="sr-only">Remove</span></th></tr></thead><tbody>${d.senders.map(senderRow).join("") || '<tr><td colspan="5" class="muted">No senders yet.</td></tr>'}</tbody></table></div>
     <p><button type="button" data-snd-act="add-sender">Add a sender</button></p>

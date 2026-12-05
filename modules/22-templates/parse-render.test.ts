@@ -28,7 +28,7 @@ describe("reading a template", () => {
   it("refuses a field it does not know, in plain words", () => {
     const r = parseTemplate("Hi {{supporter_email}}", known);
     expect(r.problems.map((p) => p.kind)).toEqual(["unknown-field"]);
-    expect(r.problems[0]?.text).toContain("not a field Amal Platform knows");
+    expect(r.problems[0]?.text).toContain("not a field AMAL Platform knows");
   });
 
   it("refuses a condition it does not know", () => {

@@ -46,7 +46,7 @@ export async function sendPlanned(mailer: Mailer, planned: Planned[]): Promise<{
   for (const p of now) {
     try {
       const r = await mailer.send(p.message as MailMessage);
-      sent.push({ id: p.id, ok: r.ok, note: r.ok ? "Sent by Amal Platform" : `Not sent: ${brief(r.error)}` });
+      sent.push({ id: p.id, ok: r.ok, note: r.ok ? "Sent by AMAL Platform" : `Not sent: ${brief(r.error)}` });
     } catch (e) { sent.push({ id: p.id, ok: false, note: `Not sent: ${brief(e instanceof Error ? e.message : "unknown error")}` }); }
   }
   return { sent, left: [...planned.filter((p) => !p.message), ...ready.slice(SEND_BATCH)] };

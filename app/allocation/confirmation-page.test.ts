@@ -81,8 +81,8 @@ describe("the Confirmation window of one batch", () => {
     expect(html).toContain("No room this month");
     expect(html).toContain('data-nav="assignment">Choose another partner');
   });
-  it("says a gift was confirmed for the partner when Amal Platform did it, says every gift is answered when so, and is empty for a batch that is gone", () => {
-    const done = view({ confirmations: { records: ["G01", "G02", "G03"].map((key) => ({ key, partnerId: "trust", answer: "confirmed" as const, at: "2026-11-25T09:01:00Z", by: "Amal Platform, for the partner", reason: "", onBehalf: true })) } });
+  it("says a gift was confirmed for the partner when AMAL Platform did it, says every gift is answered when so, and is empty for a batch that is gone", () => {
+    const done = view({ confirmations: { records: ["G01", "G02", "G03"].map((key) => ({ key, partnerId: "trust", answer: "confirmed" as const, at: "2026-11-25T09:01:00Z", by: "AMAL Platform, for the partner", reason: "", onBehalf: true })) } });
     const html = confirmationWindowHtml(done, "trust|0");
     expect(html).toContain("for the partner");
     expect(html).toContain("Every gift in this batch has an answer");

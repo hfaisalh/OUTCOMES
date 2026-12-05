@@ -28,7 +28,7 @@ describe("a gift already held that the CRM later refunds, cancels or deletes", (
     expect(noLongerPaid(read([row({ is_deleted: "1" })]).skipped, saved)[0]!.message).toContain("deleted in the CRM");
     expect(noLongerPaid(read([row({ superseded_by: "REF-2000" })]).skipped, saved)[0]!.message).toContain("another order");
   });
-  it("asks nothing about a line Amal Platform never held, or one a person already excluded", () => {
+  it("asks nothing about a line AMAL Platform never held, or one a person already excluded", () => {
     expect(noLongerPaid(read([row({ line_id: "9999", status: "refunded" })]).skipped, saved)).toEqual([]);
     expect(noLongerPaid(read([row({ status: "refunded" })]).skipped, saved.map((w) => ({ ...w, status: "excluded" as const })))).toEqual([]);
   });

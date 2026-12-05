@@ -38,7 +38,7 @@ const proof = (m: DonorMatch): string => `<ul class="dq-why" aria-label="What wa
 function holds(v: View, mine: (w: View["workOrders"][number]) => boolean): string {
   const list = v.workOrders.filter(mine);
   const items = [...new Set(list.map((w) => w.itemName))];
-  return list.length === 0 ? "No gifts in Amal Platform" : `${list.length} gift${list.length === 1 ? "" : "s"}: ${items.slice(0, 2).join(", ")}${items.length > 2 ? ` and ${items.length - 2} more` : ""}`;
+  return list.length === 0 ? "No gifts in AMAL Platform" : `${list.length} gift${list.length === 1 ? "" : "s"}: ${items.slice(0, 2).join(", ")}${items.length > 2 ? ` and ${items.length - 2} more` : ""}`;
 }
 
 const person = (label: string, name: string, no: string, gifts: string): string =>

@@ -1,10 +1,10 @@
 # Why does a recurring gift show one total, and where do its payments come from?
 
-**Short answer.** A recurring gift's payments can reach Amal Platform through three systems: the CRM, Salesforce, and the old website. Amal Platform adds them up behind the scenes and shows one figure: every payment the plan has made, counted once. Press the **i** beside Paid to see where they came from.
+**Short answer.** A recurring gift's payments can reach AMAL Platform through three systems: the CRM, Salesforce, and the old website. AMAL Platform adds them up behind the scenes and shows one figure: every payment the plan has made, counted once. Press the **i** beside Paid to see where they came from.
 
 **How the total is made.**
 
-1. The payments held in Amal Platform (listed under Payments).
+1. The payments held in AMAL Platform (listed under Payments).
 2. Plus the payments found on the old website, when the plan was carried over from it.
 3. Less any payment that is in both. A payment held here and dated on or before the old website's last payment is the same payment.
 
@@ -16,8 +16,8 @@
 
 **When nothing was found on the old website** but the CRM numbers the first payment above 1, the CRM's number stands in for the earlier payments, and the note says so.
 
-**Value** follows the same total. It is for reference only: Amal Platform does not manage money.
+**Value** follows the same total. It is for reference only: AMAL Platform does not manage money.
 
-**How sure.** Confirmed: this is how Amal Platform is built and tested.
+**How sure.** Confirmed: this is how AMAL Platform is built and tested.
 
 **Sources.** DECISIONS 484, 268, 269; `modules/04b-commitments/plan-totals.ts`; `app/gifts/gift-totals.ts`.

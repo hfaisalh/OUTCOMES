@@ -61,7 +61,7 @@ export function reviewSubjectHtml(v: View, key: string, itemName: string, partne
         ${row("Funded", r.pooled ? "Together with other gifts: one piece of work" : `${r.parts} part${r.parts === 1 ? "" : "s"} of the gift`)}
         ${row("Started", esc(shortDate(r.at)))}
       </div>
-      <p class="muted">Amal Platform does not keep an outcome's own details yet. Check what the partner sent${fields.length ? ` against what the donor report asks for: ${esc(fields.join(", "))}` : ""}. If it is not enough, reject the work and say what is missing.</p></section>${r.outcomeRef.startsWith("NEW:") ? "" : timelineCard(v, "outcome", r.outcomeRef)}`).join("");
+      <p class="muted">AMAL Platform does not keep an outcome's own details yet. Check what the partner sent${fields.length ? ` against what the donor report asks for: ${esc(fields.join(", "))}` : ""}. If it is not enough, reject the work and say what is missing.</p></section>${r.outcomeRef.startsWith("NEW:") ? "" : timelineCard(v, "outcome", r.outcomeRef)}`).join("");
   }
   return `<section class="gw-card"><h3>Nothing to check</h3><p class="muted">This gift is not allocated to a beneficiary or an outcome.</p></section>`;
 }

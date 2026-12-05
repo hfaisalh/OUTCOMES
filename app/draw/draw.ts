@@ -64,7 +64,7 @@ export function draw(): void {
   }
   if (state.gate === "platform" && state.me) {
     (document.getElementById("shell") as HTMLElement).innerHTML = platformShellHtml(state.me);
-    document.title = "Platform settings \u00B7 Amal Platform";
+    document.title = "Platform settings \u00B7 AMAL Platform";
     renderOrgWindow(); // one organisation's window sits outside the page (DECISIONS 511)
     return;
   }
@@ -87,7 +87,7 @@ export function draw(): void {
   const entries = menuEntries(permissions(), featureOn);
   // Moving between pages (DECISIONS 297): the tab says where the person is, and focus goes to the page so a screen reader starts at its title and a keyboard user is not left in the menu.
   const here = entries.flatMap((e) => e.pages).find((p) => p.id === state.page);
-  document.title = here ? `${here.label} \u00B7 Amal Platform` : "Amal Platform";
+  document.title = here ? `${here.label} \u00B7 AMAL Platform` : "AMAL Platform";
   if (lastFocusedPage !== state.page) {
     if (lastFocusedPage !== "") (document.getElementById("main") as HTMLElement | null)?.focus({ preventScroll: true });
     lastFocusedPage = state.page;

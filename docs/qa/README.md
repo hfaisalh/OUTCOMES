@@ -1,6 +1,6 @@
 # QA pack
 
-What the team uses to test Amal Platform in a sandbox. Invented data only.
+What the team uses to test AMAL Platform in a sandbox. Invented data only.
 
 | File | What it is |
 |---|---|

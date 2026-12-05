@@ -55,7 +55,7 @@ export function todaySteps(v: View, d: DashData = dashboardData(v)): GuideStep[]
   if (featureOn(v.features, "outbox")) {
     const queued = waitingCount(v.outbox, today);
     steps.push(step("t-tell", "Messages to send to donors", "communications", "Open Communications", queued, ["No message is waiting.", `${plural(queued, "message is", "messages are")} waiting to be sent to donors.`],
-      "Amal Platform makes the message for each thing a donor should hear, such as a progress report or a payment reminder. A message waits here until it is sent.",
+      "AMAL Platform makes the message for each thing a donor should hear, such as a progress report or a payment reminder. A message waits here until it is sent.",
       ["Open Communications and build today's instructions.", "Download the file for your mailing tool, or send by email.", "Upload the results so each message shows Sent."]));
   }
   // Rule (DECISIONS 427): proposals that wait for MWF, not for the funder: declined and to put right, partners still to choose, or an amendment not sent yet.

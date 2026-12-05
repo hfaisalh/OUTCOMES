@@ -43,7 +43,7 @@ export function toolbarHtml(ui: ObxUi, records: Instruction[], ready = false): s
       <label>Format <select data-obx-opt="format"><option value="csv"${ui.format === "csv" ? " selected" : ""}>CSV</option><option value="json"${ui.format === "json" ? " selected" : ""}>JSON</option></select></label>
       <button type="button" data-obx="download"${c.download === 0 ? " disabled" : ""}>${chosen > 0 ? `Download chosen (${c.download})` : `Download all approved (${c.download})`}</button>
     </div>
-    <div class="obx-group" role="group" aria-label="Send the messages by email from Amal Platform">
+    <div class="obx-group" role="group" aria-label="Send the messages by email from AMAL Platform">
       ${ui.confirm === "send" ? `<span class="obx-sure" role="group" aria-label="Confirm sending"><button type="button" class="primary" data-obx="send">Send ${c.send} by email now</button><button type="button" data-obx="unsure">Cancel</button></span>` : `<button type="button" data-obx="ask" data-key="send"${c.send === 0 || !ready ? " disabled" : ""}>${chosen > 0 ? `Send chosen (${c.send}) by email` : `Send all approved (${c.send}) by email`}</button>`}
     </div>
     <div class="obx-group" role="group" aria-label="Say what happened to the chosen messages">
@@ -52,6 +52,6 @@ export function toolbarHtml(ui: ObxUi, records: Instruction[], ready = false): s
       <input type="file" id="obx-file" class="sr-only" accept=".csv,text/csv" aria-label="Results file (CSV with instruction_id and status)" tabindex="-1">
       <button type="button" data-obx="upload">Upload results</button>
     </div>
-    <p class="muted obx-help">A message is sent or downloaded only once a person has approved it. ${ready ? "Send by email uses your mail server (set below) and the sender rules. It sends 15 at a time, only to donors whose email you keep, and only from a Confirmed sender. A message that cannot be sent stays queued with the reason." : "Sending from Amal Platform is off: set up your mail server below. In a CRM, the CRM can send these instead."} Or download the file, load it into your mailing tool, send, then upload the results (a CSV with instruction_id and status, sent or failed) to bring the answers back.</p>
+    <p class="muted obx-help">A message is sent or downloaded only once a person has approved it. ${ready ? "Send by email uses your mail server (set below) and the sender rules. It sends 15 at a time, only to donors whose email you keep, and only from a Confirmed sender. A message that cannot be sent stays queued with the reason." : "Sending from AMAL Platform is off: set up your mail server below. In a CRM, the CRM can send these instead."} Or download the file, load it into your mailing tool, send, then upload the results (a CSV with instruction_id and status, sent or failed) to bring the answers back.</p>
   </div>`;
 }

@@ -71,7 +71,7 @@ describe("saving, reading and the refusals", () => {
   it("refuses an unknown field in plain words and saves nothing", async () => {
     const r = await post(staff, { ...GOOD, html: "<p>{{supporter_email}}</p>" });
     expect(r.status).toBe(400);
-    expect(JSON.stringify(r.body)).toContain("{{supporter_email}} is not a field Amal Platform knows");
+    expect(JSON.stringify(r.body)).toContain("{{supporter_email}} is not a field AMAL Platform knows");
     expect((await read()).templates.records).toEqual([]);
   });
 

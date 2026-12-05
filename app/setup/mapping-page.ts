@@ -82,7 +82,7 @@ export function mappingPageHtml(ms: MappingState): string {
   const save = loaded && ms.step === 4 ? `<button class="primary" data-mp="save">Save the setup</button>` : "";
   return `<div class="mp">
     <h1>Other sources</h1>
-    ${introHtml(`For organisations with no CRM, and for testing. Load a file, match its columns to Amal Platform' own fields, and check the result. Files are read in this browser and nothing is uploaded.`)}
+    ${introHtml(`For organisations with no CRM, and for testing. Load a file, match its columns to AMAL Platform' own fields, and check the result. Files are read in this browser and nothing is uploaded.`)}
     ${stepper(ms)}
     ${ms.note ? `<div class="note${ms.bad ? " warnnote" : ""}">${esc(ms.note)}</div>` : ""}
     ${loaded ? `<div class="mp-source"><b>${esc(m.setup.sourceName)}</b><span class="muted">${esc(getPreset(m.setup.presetId)?.name ?? "Generic file")} · ${m.rows.length} rows · ${m.headers.length} columns${ms.demo ? " · demo, nothing is saved" : ""}</span></div>` : ""}

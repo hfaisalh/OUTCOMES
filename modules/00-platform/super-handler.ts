@@ -100,7 +100,7 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
     if (b["action"] === "super-request") {
       // Rule: the organisation is named by its short code, which its administrator gives. The list of organisations is never shown.
       const code = typeof b["code"] === "string" ? b["code"].trim().toLowerCase() : "";
-      if (!ORG_ID.test(code) || code === PLATFORM_ORG || !orgs.includes(code)) return json(400, { error: "No organisation has that code. Ask the Amal Platform administrator for the organisation's code." });
+      if (!ORG_ID.test(code) || code === PLATFORM_ORG || !orgs.includes(code)) return json(400, { error: "No organisation has that code. Ask the AMAL Platform administrator for the organisation's code." });
       const r = addLink(links, { upOrg: c.org, partnerId: partner.id, downOrg: code, funderId: "" }, c.name, at, true);
       if ("error" in r) return json(400, { error: r.error });
       await saveLinks(d, r.value);
@@ -147,7 +147,7 @@ export async function superOrgApi(req: HttpRequest, d: Deps): Promise<HttpRespon
   if (b["action"] === "super-withdraw") {
     const mine = linkOfPartner(links, c.org, typeof b["partnerId"] === "string" ? b["partnerId"] : "");
     if (!mine) return json(400, { error: "That request was not found." });
-    if (mine.status !== "pending") return json(400, { error: "It has already been accepted, so it cannot be withdrawn here. Ask the Amal Platform administrator." });
+    if (mine.status !== "pending") return json(400, { error: "It has already been accepted, so it cannot be withdrawn here. Ask the AMAL Platform administrator." });
     await saveLinks(d, removeLink(links, mine.id));
     const partnerName = (config.projects ?? []).find((p) => p.id === mine.partnerId)?.name ?? "A partner";
     await note(d, c.org, c.name, "super-withdraw", mine.id, `${partnerName}: the request to its organisation (${mine.downOrg}) was withdrawn`);

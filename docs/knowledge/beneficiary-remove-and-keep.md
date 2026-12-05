@@ -36,6 +36,6 @@ A question about a child can come years later: an inquiry, a safeguarding matter
 
 Only when the law requires it. It needs the legal reason typed, then the record's ID, then a confirmation. It deletes the record, its enrolments, and what the change log says about the person. It cannot be undone. A removed record can be erased too.
 
-**How sure.** Confirmed in Amal Platform (rules, tests, and tried on a sample beneficiary in a sandbox). How long records must be kept, and when the law requires an erase, are the organisation's own decisions and differ by country.
+**How sure.** Confirmed in AMAL Platform (rules, tests, and tried on a sample beneficiary in a sandbox). How long records must be kept, and when the law requires an erase, are the organisation's own decisions and differ by country.
 
 **Sources.** DECISIONS 240, 506, 507, 508; `modules/07-beneficiaries/kept.ts`.

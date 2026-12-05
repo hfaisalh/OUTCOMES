@@ -36,7 +36,7 @@ describe("the demo", () => {
   it("keeps a refusal for the page, and changes nothing", () => {
     demoChange({ ...GOOD, subject: "{{donor_email}}" });
     expect(state.templates.records).toHaveLength(0);
-    expect(lastError()).toContain("{{donor_email}} is not a field Amal Platform knows");
+    expect(lastError()).toContain("{{donor_email}} is not a field AMAL Platform knows");
   });
 
   it("adds the starters, then removes one and closes the form", () => {

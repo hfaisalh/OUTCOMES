@@ -17,14 +17,14 @@ import { relationChoice } from "./partner-block";
 
 export function funderOrgBlock(links: View["superLinks"], funderId: string, funderName: string): string {
   const has = (links?.funders ?? []).find((f) => f.funderId === funderId);
-  if (has) return `<p class="fnd-org"><span class="pill ready">Own organisation</span> ${esc(funderName)} runs its own organisation on Amal Platform, <b>${esc(has.name)}</b>, and assigns gifts to you as its super partner.</p>`;
+  if (has) return `<p class="fnd-org"><span class="pill ready">Own organisation</span> ${esc(funderName)} runs its own organisation on AMAL Platform, <b>${esc(has.name)}</b>, and assigns gifts to you as its super partner.</p>`;
   const id = `f-${esc(funderId)}`;
   const field = (key: string, label: string, extra = ""): string => `<label class="wf-field"><span>${label}</span><input id="sup-${key}-${id}" autocomplete="off"${extra}></label>`;
   return `<details class="sup-way fnd-org"><summary>Give this funder its own organisation</summary>
-    <p class="muted">For a sister office or another organisation that funds you. It gets its own Amal Platform organisation, with you as its partner: it assigns gifts to you there, and they arrive here as its batches. This funder, its prices and its proposals stay as they are.</p>
+    <p class="muted">For a sister office or another organisation that funds you. It gets its own AMAL Platform organisation, with you as its partner: it assigns gifts to you there, and they arrive here as its batches. This funder, its prices and its proposals stay as they are.</p>
     ${field("oname", "Organisation's name", ` placeholder="${esc(funderName)}"`)}
     <div class="sup-grid">${field("aname", "Its administrator's name")}${field("aemail", "Their email", ' type="email"')}${field("apass", "Temporary password (12 or more characters)", ' type="password" autocomplete="new-password"')}</div>
-    <p class="muted">Amal Platform does not email them: give them the temporary password yourself. A person who already uses Amal Platform keeps their own password.</p>
+    <p class="muted">AMAL Platform does not email them: give them the temporary password yourself. A person who already uses AMAL Platform keeps their own password.</p>
     ${relationChoice(id, links?.internal === true)}
     <p class="note warnnote" id="sup-fnd-err-${id}" role="alert" hidden></p>
     <p class="muted">This is done at once, and cannot be undone from here.</p>

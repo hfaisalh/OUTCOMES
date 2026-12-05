@@ -59,7 +59,7 @@ export function platformPage(ui: PlatformUi): string {
   // The two tabs of the console (DECISIONS 428): the organisations, and what each role can do.
   const tab = (id: PlatformUi["tab"], label: string): string => `<button type="button" role="tab" aria-selected="${ui.tab === id}" class="${ui.tab === id ? "on" : ""}" data-plat="tab" data-tab="${id}">${label}</button>`;
   const head = `<h1>Platform settings</h1>
-    ${introHtml(`The organisations on Amal Platform. This is outside any organisation, so it shows no gifts, beneficiaries or donors, only counts, health and settings. Open an organisation to work in it.`)}
+    ${introHtml(`The organisations on AMAL Platform. This is outside any organisation, so it shows no gifts, beneficiaries or donors, only counts, health and settings. Open an organisation to work in it.`)}
     <nav class="tabs us-tabs" role="tablist" aria-label="Platform settings">${tab("orgs", "Organisations")}${tab("privileges", "Privileges")}${tab("links", "Links")}${tab("activity", "Activity")}</nav>`;
   if (ui.tab === "links") return head + linksHtml(linksUi);
   if (ui.tab === "privileges") return head + privilegesHtml(privilegesUi);

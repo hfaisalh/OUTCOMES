@@ -44,7 +44,7 @@ describe("reading a feed that comes in pages", () => {
 });
 
 describe("trying a connection", () => {
-  it("passes when the key is accepted and the feed has what Amal Platform needs", async () => {
+  it("passes when the key is accepted and the feed has what AMAL Platform needs", async () => {
     const t = await testConnection(config, crm(9));
     expect(t.ok).toBe(true);
     expect(t.checks.map((c) => c.ok)).toEqual([true, true, true, true]);
@@ -53,7 +53,7 @@ describe("trying a connection", () => {
     const t = await testConnection(config, async (url, init) => (await crm(3)(url, init)).ok ? { ok: true, status: 200, json: async () => (url.includes("/schema") ? { version: "1", resources: [{ fields: NEEDED_COLUMNS.map((name) => ({ name })) }] } : { rows: [{ ...row(1), supporter_name: "Sample Person" }], next: "" }) } : { ok: false, status: 401, json: async () => ({}) });
     expect(JSON.stringify(t)).not.toContain("Sample Person");
   });
-  it("fails, naming the columns, when the feed lacks one Amal Platform needs", async () => {
+  it("fails, naming the columns, when the feed lacks one AMAL Platform needs", async () => {
     const t = await testConnection(config, crm(3, 2, NEEDED_COLUMNS.filter((c) => c !== "item_feedback")));
     expect(t.ok).toBe(false);
     expect(t.checks[1]!.detail).toContain("item_feedback");

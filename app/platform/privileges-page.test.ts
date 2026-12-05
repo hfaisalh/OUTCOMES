@@ -32,7 +32,7 @@ describe("the Privileges tab", () => {
     expect(html).toContain("Fulfilment manager");
     expect(html).toContain('<span class="pill unrouted">Mixed</span>'); // the Fulfilment agent views the six areas of the work and not Setup
     expect(html).toContain('<span class="pill ready">Edit and delete</span>'); // the Gifts officer edits and deletes in every area
-    expect(html).not.toContain("No Amal Platform permission"); // not a role to set
+    expect(html).not.toContain("No AMAL Platform permission"); // not a role to set
     expect(html).not.toContain("data-priv-set"); // nothing is open yet
   });
   it("opens a role in place with a switch and an explanation for each privilege", () => {

@@ -32,6 +32,7 @@ describe("the sign-in screen", () => {
   it("says what a person is signing in to, beside the form (decision 524)", () => {
     const html = signinHtml("");
     expect(html).toContain("Every gift, followed to the person it reaches.");
+    expect(html).toContain("Accountable Management of the Aid Lifecycle"); // what the name stands for, under the name (decision 525)
     expect(html).toContain("Report sent to the donor"); // the last stage of the gift's journey in the picture
     expect(html.indexOf("si-hero")).toBeLessThan(html.indexOf("<h1>Sign in</h1>")); // read first, then the form
     expect(html.match(/<h1/g)?.length).toBe(1); // one main heading: the form's

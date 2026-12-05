@@ -99,7 +99,7 @@ export const PROFILE: Template = [
     { id: "largest", title: "Three largest projects so far", max: 3, addLabel: "Add a project", columns: [f("project", "Project", "text", reqPub), f("donor", "Funded by", "text", pub), f("budget", "Budget", "text", pub)] },
   ] },
   { id: "documents", title: "Documents held", about: "Tick what is held and give its date. A document that runs out says until when. No file is uploaded: give who issued it and its number, and a link to where the original is kept. A link is never in the public pack.", fields: [
-    f("docStore", "Your document store (every link must start with this address)", "link", { hint: "For example the address of a shared drive kept for Amal Platform. Leave empty to allow any https link." }), ...heldFields("doc", DOCUMENTS, "Dated"),
+    f("docStore", "Your document store (every link must start with this address)", "link", { hint: "For example the address of a shared drive kept for AMAL Platform. Leave empty to allow any https link." }), ...heldFields("doc", DOCUMENTS, "Dated"),
   ] },
   { id: "policies", title: "Policies held", about: "Tick what is held and when the board last reviewed it.", fields: heldFields("pol", POLICIES, "Last reviewed") },
   { id: "declarations", title: "Declarations", about: "Answered by the organisation about itself.", fields: [...DECLARATIONS.map((d) => f(`dec.${d.id}`, d.text, "yesno", reqPub)), f("dec.detail", "Details of anything declared above", "long")] },
@@ -108,7 +108,7 @@ export const PROFILE: Template = [
 // --- The governance protocol: who signs what ---
 export const PROTOCOL: Template = [
   { id: "rules", title: "Approval rules", about: "How many signatures a decision needs, by its amount. A mandate cannot be released without them.", fields: [f("currency", "Currency of the amounts", "text", req), f("reviewed", "Rules last agreed by the board on", "date")], lists: [
-    { id: "signatories", title: "Who may sign", about: "The name must be the same as on the person's Amal Platform account, so a signature can be matched to them.", max: 20, addLabel: "Add a signatory", columns: [f("name", "Name as on their account", "text", req), f("title", "Position", "text", req)] },
+    { id: "signatories", title: "Who may sign", about: "The name must be the same as on the person's AMAL Platform account, so a signature can be matched to them.", max: 20, addLabel: "Add a signatory", columns: [f("name", "Name as on their account", "text", req), f("title", "Position", "text", req)] },
     { id: "bands", title: "Signatures needed, by amount", about: "Smallest first. Leave Up to empty on the last line, for anything larger.", max: 8, addLabel: "Add a band", columns: [f("upTo", "Up to (amount)", "number"), f("signatures", "Signatures", "number", req), f("note", "Who, in words")] },
   ] },
 ];

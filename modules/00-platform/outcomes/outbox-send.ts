@@ -54,7 +54,7 @@ export async function emailTest(c: OutCtx): Promise<HttpResponse> {
   const to = typeof b["to"] === "string" ? b["to"].trim() : "";
   if (!from) return fail("Add a sender and tick Confirmed first, so the test has an address to come from.");
   if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/.test(to)) return fail("Type one email address to send the test to.");
-  const r = await mailer.send({ from: from.from, to, replyTo: from.replyTo, subject: "A test email from Amal Platform", text: "This is a test email from Amal Platform. If you can read it, sending works.", html: "<p>This is a test email from Amal Platform. If you can read it, sending works.</p>" });
+  const r = await mailer.send({ from: from.from, to, replyTo: from.replyTo, subject: "A test email from AMAL Platform", text: "This is a test email from AMAL Platform. If you can read it, sending works.", html: "<p>This is a test email from AMAL Platform. If you can read it, sending works.</p>" });
   if (!r.ok) return fail(`The mail server did not accept the test: ${r.error.replace(/[\w.+-]+@[\w.-]+/g, "(address)").slice(0, 160)}`);
   await log(c, "obx-email-test", { sent: 1 });
   return reply({ outboxNote: { message: "The test email was sent. Check the inbox (and the spam folder)." } });
@@ -78,7 +78,7 @@ export async function outboxSend(c: OutCtx): Promise<HttpResponse> {
   const okIds = sent.filter((x) => x.ok).map((x) => x.id);
   let box = S.outbox, progress = S.progress.records, said = "";
   if (okIds.length > 0) {
-    const r = applyOutboxRequest({ ...(await worldOf(c)), box }, { action: "obx-mark", status: "sent", ids: okIds, note: "Sent by Amal Platform" }, a.claims.name, at);
+    const r = applyOutboxRequest({ ...(await worldOf(c)), box }, { action: "obx-mark", status: "sent", ids: okIds, note: "Sent by AMAL Platform" }, a.claims.name, at);
     if (r && !("error" in r)) { box = forgetPasswords(r.box, okIds); if (r.progress) progress = r.progress; said = r.note.message; } // Rule: the plain password goes once its message is sent, as after a download
   }
   for (const note of new Set(sent.filter((x) => !x.ok).map((x) => x.note))) box = markStatus(box, sent.filter((x) => !x.ok && x.note === note).map((x) => x.id), "failed", at, note).value;

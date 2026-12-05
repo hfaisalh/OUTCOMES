@@ -73,7 +73,7 @@ export function usersPage(v: View, ui: UsersUi, me: string): string {
     : at === "funder" ? `<label class="wf-field"><span>Funder</span><select id="us-org"><option value="">Choose a funder</option>${funders.map((f) => `<option value="${esc(f.id)}"${f.id === ui.addOrg ? " selected" : ""}>${esc(f.name)}</option>`).join("")}<option value="new">A new funder…</option></select></label><label class="wf-field us-new" hidden><span>New funder's name</span><input id="us-org-name" autocomplete="off"></label><label class="wf-field us-new" hidden><span>Its currency</span><input id="us-org-cur" maxlength="3" placeholder="GBP" autocomplete="off"></label>`
     : "";
   const form = ui.adding ? `<form class="card us-form" data-user="add-form" aria-labelledby="us-ah"><h2 id="us-ah">Add a person</h2>
-    <p class="muted">${at === "organisation" ? "Someone who works in this organisation." : `The ${at}'s administrator. They then add their own people on their screen.`} Amal Platform does not email them: after adding them you can send the invitation from your own email.</p>
+    <p class="muted">${at === "organisation" ? "Someone who works in this organisation." : `The ${at}'s administrator. They then add their own people on their screen.`} AMAL Platform does not email them: after adding them you can send the invitation from your own email.</p>
     <div class="pf-grid">
       <label class="wf-field"><span>Type</span><select id="us-type" data-user-type>${(["organisation", "partner", "funder"] as AccountType[]).map((t) => `<option value="${t}"${t === at ? " selected" : ""}>${TYPE_WORDS[t].one}</option>`).join("")}</select></label>
       ${orgField}

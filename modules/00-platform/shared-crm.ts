@@ -27,7 +27,7 @@ export const sharedOf = (platform: OrgConfig | null | undefined): Api | undefine
 /** "" when this organisation may read the shared connection now, else why not, in words a person can act on. */
 export function sharedBlock(config: OrgConfig, platform: OrgConfig | null | undefined): string {
   if (relationOf(config.orgRelation) !== "internal") return "Only an internal organisation can use the shared CRM connection.";
-  if (!sharedOf(platform)) return "No shared CRM connection is saved yet. An Amal Platform administrator shares one from an internal organisation's connection.";
+  if (!sharedOf(platform)) return "No shared CRM connection is saved yet. An AMAL Platform administrator shares one from an internal organisation's connection.";
   if (cleanSites(config.orgProfile?.sites).length === 0) return "Set the CRM sites this organisation takes first (Organisation, Profile). The shared connection carries every country's gifts.";
   return "";
 }

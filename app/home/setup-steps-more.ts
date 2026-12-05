@@ -22,7 +22,7 @@ export function profileStep(v: View): GuideStep[] {
     why: "Start with who you are. Your name is shown on every screen and on the reports your donors receive, and your country and main currency are used when prices and amounts are shown. It takes two minutes.",
     ready: "Your registration number, a small logo picture, and the email address your donor care team shares.",
     todo: ["Open Organisation. The Profile card is at the top.", "Fill in the name people know you by, your country and your main currency. These three are needed.", "Add the rest when you have it: legal name, registration number, website, donor care contact and a logo.", "Press Save profile."],
-    words: [["Organisation", "your charity or team, with its own people, settings and data in Amal Platform"], ["Donor care", "the team a donor contacts with a question"]],
+    words: [["Organisation", "your charity or team, with its own people, settings and data in AMAL Platform"], ["Donor care", "the team a donor contacts with a question"]],
   }];
 }
 
@@ -32,8 +32,8 @@ export function teamStep(v: View): GuideStep[] {
   const people = (v.logins ?? []).filter((l) => l.active !== false).length;
   return [{
     id: "team", phase: PHASES.start, title: "Make your roles and invite your team", page: "users", open: "Open Users", done: people > 1, found: people > 1 ? `${n(people, "person has", "people have")} an account.` : "Only you have an account so far.",
-    why: "Each person who works in Amal Platform signs in with their own account and a role. A role is yours to name: it says what a person can see and change in each area of the work. The only role you start with is the Administrator, which is you. Make a role for each kind of work your people do, then invite them.",
-    ready: "The names and email addresses of the people who will use Amal Platform, and what each one does.",
+    why: "Each person who works in AMAL Platform signs in with their own account and a role. A role is yours to name: it says what a person can see and change in each area of the work. The only role you start with is the Administrator, which is you. Make a role for each kind of work your people do, then invite them.",
+    ready: "The names and email addresses of the people who will use AMAL Platform, and what each one does.",
     todo: ["Open the Roles tab and press Add a role. Name it in your own words, such as Programme officer.", "Choose a starting point: what kind of work the person does, or how much they may do. It fills in the eight areas of the work.", "Check the role that opens and change any area: None, View, Edit or Delete.", "Then press Add a person: their name, email, role and a temporary password.", "Send them the invitation from your own email. They choose their own password the first time they sign in.", "Partners and funders get their accounts later, from their own windows.", "Switch an account off when someone leaves: nothing else changes."],
     words: [["Role", "a named set of what a person may see and change"], ["Area", "one of the eight parts of the work, each set to None, View, Edit or Delete"], ["Starting point", "a ready-filled role for one kind of work, which you then adjust"], ["Administrator", "the one role every organisation has: it holds everything and cannot be changed"]],
   }];
@@ -71,7 +71,7 @@ export function donorSteps(v: View): GuideStep[] {
       todo: ["Add a sender: its address and the name a donor sees.", "Add a rule for each kind of message, with the sender and the reply-to.", "Tick Confirmed once your mailing tool or CRM allows that address to send."],
     }, {
       id: "tell", phase: PHASES.live, title: "Tell donors", page: "communications", open: "Open Communications", done: used > 0, found: used ? `${n(used, "message has", "messages have")} gone out.` : "No message has gone out yet.",
-      why: "Amal Platform makes one message for each thing a donor should hear, with a private link to their report. It keeps track of what is waiting and what was sent. You send them from your mailing tool or CRM, and bring the results back.",
+      why: "AMAL Platform makes one message for each thing a donor should hear, with a private link to their report. It keeps track of what is waiting and what was sent. You send them from your mailing tool or CRM, and bring the results back.",
       todo: ["Press Build today's instructions to make the messages that are due.", "Download the file, load it into your mailing tool and send (or press Send by email, once Email sending is set up under Communications).", "Upload the results, so each message shows Sent and the Report step is recorded."],
     });
   }

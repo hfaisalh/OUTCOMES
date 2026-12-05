@@ -102,7 +102,7 @@ export async function testConnection(config: ApiConfig, fetchImpl: FetchLike): P
       const names = (body.resources?.[0]?.fields ?? []).map((f) => String(f.name ?? ""));
       say("The CRM answers and accepts the key", true, `API version ${String(body.version ?? "not given")}.`);
       const lost = NEEDED_COLUMNS.filter((c) => !names.includes(c));
-      say("The feed has the columns Amal Platform needs", lost.length === 0, lost.length === 0 ? `${names.length} columns are offered.` : `Missing: ${lost.join(", ")}.`);
+      say("The feed has the columns AMAL Platform needs", lost.length === 0, lost.length === 0 ? `${names.length} columns are offered.` : `Missing: ${lost.join(", ")}.`);
     }
   } catch {
     say("The CRM answers and accepts the key", false, "Could not reach the CRM. Check the address.");

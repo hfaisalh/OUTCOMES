@@ -49,7 +49,7 @@ describe("making a super partner's organisation", () => {
     expect((await make("p1")).status).toBe(200);
     expect(relationOf((await d.store.getConfig("bere"))?.orgRelation)).toBe("external");
     const refused = await make("p2", "internal");
-    expect([refused.status, (refused.body as { error: string }).error]).toEqual([400, "Only an internal organisation can make another internal one. Make it External, or ask the Amal Platform administrator."]);
+    expect([refused.status, (refused.body as { error: string }).error]).toEqual([400, "Only an internal organisation can make another internal one. Make it External, or ask the AMAL Platform administrator."]);
     expect((await linksSeen())?.internal).toBeUndefined(); // so the window does not offer Internal
   });
   it("makes it Internal when an internal organisation chooses so, in the same step", async () => {

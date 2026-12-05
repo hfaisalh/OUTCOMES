@@ -71,7 +71,7 @@ export function needEdit(req: HttpRequest, d: Deps, area: AreaId, level: "edit" 
 // Rule: no session is 401, a session without the permission is 403.
 export function need(req: HttpRequest, d: Deps, perm: string): { claims: Claims } | { response: HttpResponse } {
   const claims = sessionOf(req, d);
-  if (!claims) return { response: json(401, { error: "Please open Amal Platform from the CRM to sign in." }) };
+  if (!claims) return { response: json(401, { error: "Please open AMAL Platform from the CRM to sign in." }) };
   if (!claims.perms.includes(P.access) || !claims.perms.includes(perm)) return { response: json(403, { error: "Your CRM role does not allow this." }) };
   // Rule (DECISIONS 338): a person given a temporary password may only choose their own until they have.
   if (claims.mustChange === true) return { response: json(403, { error: "Choose your own password first." }) };

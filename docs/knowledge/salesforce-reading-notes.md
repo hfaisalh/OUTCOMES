@@ -58,15 +58,15 @@ The working notes behind the other Salesforce articles: field names, picklist va
 - Lines whose unit price or quantity change are recomputed ("Finance can agree a discounted price after entry, for example £100 for one £180 pump") though the calculator currently ignores unit price.
 
 ## Misalignment candidates from this
-- Salesforce funds an implementation from ONE donor's money (key holds the donor). Amal Platform lets several donors' gifts share one outcome (DECISIONS 341) and counts UNITS, not money.
-- Salesforce creates the implementation itself (a Case) the moment money reaches a price. Amal Platform creates a work order per gift line and an outcome at Allocate. Two systems would each create "the pump" for the same gift.
-- Salesforce counts from Price_List__c per currency; Amal Platform from units per outcome on the workflow or item. The CRM has its own price list lines (crm_variantsdetail).
-- Plate name max 40 with a status; Amal Platform tribute up to 500, no status.
-- Case statuses (Registered ... Cancelled) vs Amal Platform phases.
+- Salesforce funds an implementation from ONE donor's money (key holds the donor). AMAL Platform lets several donors' gifts share one outcome (DECISIONS 341) and counts UNITS, not money.
+- Salesforce creates the implementation itself (a Case) the moment money reaches a price. AMAL Platform creates a work order per gift line and an outcome at Allocate. Two systems would each create "the pump" for the same gift.
+- Salesforce counts from Price_List__c per currency; AMAL Platform from units per outcome on the workflow or item. The CRM has its own price list lines (crm_variantsdetail).
+- Plate name max 40 with a status; AMAL Platform tribute up to 500, no status.
+- Case statuses (Registered ... Cancelled) vs AMAL Platform phases.
 
 ## Whole-org facts (from analysing all 143 working classes)
 - Inbound REST endpoints: /v1.0/donation-ingestion, /v1.0/donation-plan-status, /v1.0/resolve-donor. That is all.
-- Outbound callouts: only currency rates (named credentials CurrencyAPI, CurrencyAPI_Backup) and QR code images. Nothing calls the CRM back. Nothing mentions Amal Platform or a report-back.
+- Outbound callouts: only currency rates (named credentials CurrencyAPI, CurrencyAPI_Backup) and QR code images. Nothing calls the CRM back. Nothing mentions AMAL Platform or a report-back.
 - A donation already on file (same donationId) is answered DUPLICATE and nothing is saved: so a status change after the first send (a refund or cancellation of a donation already sent as Paid) cannot arrive through this API. There is a separate "Gift Refund" flow for staff.
 - The API is disabled for the setup sign-in used (API_CURRENTLY_DISABLED), so everything was read through setup screens.
 - Custom metadata: TriggerSetting__mdt (a switch per feature per trigger: ExchangeRate, HijriDates, Naming, GiftAid, BatchDepositRollup, Currency, ImplementationFunding, DefaultDesignations, PlaceholderRebuild, BundleOutcomeActivity), Implementation_Type__mdt, Clustering_Data__mdt.

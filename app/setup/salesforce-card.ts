@@ -36,7 +36,7 @@ const n = (x: number): string => x.toLocaleString("en-GB");
 function benefitTable(r: SfResult): string {
   const rows = r.benefits.map((b) => {
     const own = `<option value="new"${b.chosen === "new" ? " selected" : ""}>${r.hasCatalogue ? "Not in the CRM: make a new item" : `A new item: ${esc(b.benefit)}`}</option>`;
-    const skip = b.ask ? `<option value="${SKIP}">Not for Amal Platform (owes no delivery)</option>` : "";
+    const skip = b.ask ? `<option value="${SKIP}">Not for AMAL Platform (owes no delivery)</option>` : "";
     const options = `${b.chosen === "" ? `<option value="" selected>${b.ask ? "Does it owe a delivery? Choose" : "Choose the CRM item"}</option>${skip}` : ""}${r.items.map((i) => `<option value="${esc(i.id)}"${b.chosen === i.id ? " selected" : ""}>${esc(itemLabel(i, r.items))}</option>`).join("")}${own}`;
     return `<tr data-sf-drop="${esc(b.benefit)}"><td>${esc(b.benefit)}${b.ask ? ' <span class="pill review">New</span>' : b.chosen === "" ? ' <span class="pill review">Choose</span>' : ""}</td><td class="num">${n(b.ask ? b.waiting ?? 0 : b.lines)}</td><td class="num">${n(b.recurring)}</td><td><select aria-label="What ${esc(b.benefit)} becomes" data-sf-benefit="${esc(b.benefit)}">${options}</select></td></tr>`;
   }).join("");
@@ -44,7 +44,7 @@ function benefitTable(r: SfResult): string {
   const chips = r.items.map((i) => `<span class="chip" draggable="true" data-sf-item="${esc(i.id)}">${esc(itemLabel(i, r.items))}</span>`).join("");
   return `<h3>What each benefit becomes</h3>
     <p class="muted">A benefit with the same name as a CRM item uses that item. Drag a CRM item onto a row, or choose from its list.</p>
-    ${asking > 0 ? `<div class="note warnnote" role="status"><b>${n(asking)} benefit${asking === 1 ? " has" : "s have"} not been seen before.</b> Say what each becomes if it owes the donor a delivery or a report, or choose Not for Amal Platform. Your answer is remembered. <button type="button" data-sf="skip-rest">None of these owe a delivery</button></div>` : ""}
+    ${asking > 0 ? `<div class="note warnnote" role="status"><b>${n(asking)} benefit${asking === 1 ? " has" : "s have"} not been seen before.</b> Say what each becomes if it owes the donor a delivery or a report, or choose Not for AMAL Platform. Your answer is remembered. <button type="button" data-sf="skip-rest">None of these owe a delivery</button></div>` : ""}
     ${r.hasCatalogue ? "" : `<div class="note warnnote" role="status">Only items that already have gifts are listed. To see every CRM item, upload the CRM files again with the Catalogue items file.</div>`}
     ${chips ? `<div class="sf-chips" aria-label="CRM items you can drag">${chips}</div>` : `<p class="muted">No CRM items yet.</p>`}
     <div class="tablewrap"><table><thead><tr><th>Salesforce benefit</th><th class="num">Gifts</th><th class="num">Recurring</th><th>Becomes</th></tr></thead><tbody>${rows}</tbody></table></div>`;

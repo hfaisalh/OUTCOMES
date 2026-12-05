@@ -15,6 +15,8 @@ const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;"
 
 // --- The first impression (DECISIONS 524): what a person is signing in to, said in a headline, three plain lines and one picture of a gift's journey ---
 // Rule: the picture is drawn from the product's own stages, not a stock image, so it shows what is behind the door and nothing that is not there.
+// What the name stands for (DECISIONS 525): A, M, A, L. Shown under the name, so the page says what the product is before any detail.
+export const MEANING = "Accountable Management of the Aid Lifecycle";
 const JOURNEY = ["Gift received", "Partner confirmed", "Allocated to a beneficiary", "Delivered and reviewed", "Report sent to the donor"];
 const POINTS: [string, string][] = [
   ["Every gift followed", "From the donor to the person it reaches, with each step recorded."],
@@ -23,8 +25,8 @@ const POINTS: [string, string][] = [
 ];
 const tick = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>`;
 function heroHtml(): string {
-  return `<aside class="si-hero" aria-label="About Amal Platform">
-    <div class="si-brand"><img src="/brand/mark-light.svg" alt="" width="36" height="36"><span>Amal Platform</span></div>
+  return `<aside class="si-hero" aria-label="About AMAL Platform">
+    <div class="si-brand"><img src="/brand/mark-light.svg" alt="" width="36" height="36"><span>AMAL Platform<small>${MEANING}</small></span></div>
     <div class="si-pitch"><h2 class="si-head">Every gift, followed to the person it reaches.</h2>
       <p class="si-sub">From the donor, through each organisation, to proof of what it did.</p>
       <ul class="si-points">${POINTS.map(([t, d]) => `<li><span class="si-dot">${tick}</span><span><b>${t}</b><br>${d}</span></li>`).join("")}</ul></div>
@@ -36,7 +38,7 @@ function heroHtml(): string {
 // `version` is the build label of this page (version, commit and time), so a person can tell which version they are on before signing in, and whether a refresh is needed.
 export function signinHtml(note: string, version = ""): string {
   return `<main class="signin si2">${heroHtml()}<div class="si-side"><div class="signin-card">
-    <h1>Sign in</h1><p class="muted si-lead">Welcome back. Use the email and password of your Amal Platform account.</p>
+    <h1>Sign in</h1><p class="muted si-lead">Welcome back. Use the email and password of your AMAL Platform account.</p>
     ${note ? `<div class="note warnnote">${esc(note)}</div>` : ""}
     <form method="post" action="/api/owner-login" class="signin-form">
       <label class="signin-field"><span>Email</span><input type="email" name="email" autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus></label>
@@ -47,11 +49,11 @@ export function signinHtml(note: string, version = ""): string {
     </form>
     <section>
       <h2>From the CRM</h2>
-      <p class="muted">Open Amal Platform from the button in your CRM. You are signed in with your CRM account, and what you can see depends on your CRM role. You need no Amal Platform password this way.</p>
+      <p class="muted">Open AMAL Platform from the button in your CRM. You are signed in with your CRM account, and what you can see depends on your CRM role. You need no AMAL Platform password this way.</p>
     </section>
     <p class="muted"><a href="?demo=1">Look at the demo with invented data</a>. Nothing in it is saved.</p>
     ${version ? `<p class="signin-ver muted" title="The version of this page. If it is not the latest, refresh the page.">Version ${esc(version)}</p>` : ""}
   </div></div></main>`;
 }
 
-export const checkingHtml = (): string => `<main class="signin"><div class="signin-card"><div class="signin-brand"><img class="brand-mark" src="/brand/mark.svg" alt="" width="40" height="40"><span>Amal Platform</span></div><p class="muted">Checking your sign-in...</p></div></main>`;
+export const checkingHtml = (): string => `<main class="signin"><div class="signin-card"><div class="signin-brand"><img class="brand-mark" src="/brand/mark.svg" alt="" width="40" height="40"><span>AMAL Platform<small>${MEANING}</small></span></div><p class="muted">Checking your sign-in...</p></div></main>`;

@@ -44,7 +44,7 @@ const keyBox = (id: string, label: string, has: boolean, hint: string, off: bool
 
 function results(t: NonNullable<CrmConnectionUi["test"]>): string {
   const rows = t.checks.map((c) => `<li class="${c.ok ? "ok" : "bad"}"><b>${c.ok ? "Passed" : "Failed"}:</b> ${esc(c.name)}. <span class="muted">${esc(c.detail)}</span></li>`).join("");
-  return `<div class="note ${t.ok ? "" : "warnnote"}" role="status"><b>${t.ok ? "The connection works." : "The connection is not ready."}</b> Nothing was saved and no gift was read into Amal Platform.<ul class="crm-checks">${rows}</ul></div>`;
+  return `<div class="note ${t.ok ? "" : "warnnote"}" role="status"><b>${t.ok ? "The connection works." : "The connection is not ready."}</b> Nothing was saved and no gift was read into AMAL Platform.<ul class="crm-checks">${rows}</ul></div>`;
 }
 
 // --- The shared connection (DECISIONS 502) ---
@@ -74,12 +74,12 @@ export function crmConnectionCard(ui: CrmConnectionUi): string {
   if (ui.shared) return sharedCard(ui);
   const off = !ui.canSet || ui.busy !== "";
   return `<div class="card crm-conn"><h2>Read the CRM directly</h2>
-    ${introHtml("With a connection, Amal Platform reads new and changed gifts from the CRM by itself, so no files are uploaded. The keys are locked before they are saved and are never shown again, here or anywhere.", "muted")}
-    ${ui.canSet ? "" : `<p class="muted">Only an Amal Platform platform administrator can change the connection. You can try it.</p>`}
+    ${introHtml("With a connection, AMAL Platform reads new and changed gifts from the CRM by itself, so no files are uploaded. The keys are locked before they are saved and are never shown again, here or anywhere.", "muted")}
+    ${ui.canSet ? "" : `<p class="muted">Only an AMAL Platform platform administrator can change the connection. You can try it.</p>`}
     <div class="crm-form">
       ${address(ui, off)}
-      ${keyBox("crm-token", "Read key", ui.hasRead, "Lets Amal Platform read gifts. It cannot change anything in the CRM.", off)}
-      ${keyBox("crm-report", "Report-back key (optional)", ui.hasReport, "Lets Amal Platform tell the CRM a gift was delivered. Leave empty to send nothing back yet.", off)}
+      ${keyBox("crm-token", "Read key", ui.hasRead, "Lets AMAL Platform read gifts. It cannot change anything in the CRM.", off)}
+      ${keyBox("crm-report", "Report-back key (optional)", ui.hasReport, "Lets AMAL Platform tell the CRM a gift was delivered. Leave empty to send nothing back yet.", off)}
     </div>
     ${ui.error ? `<div class="note warnnote" role="alert">${esc(ui.error)}</div>` : ""}
     ${ui.note ? `<div class="note" role="status">${esc(ui.note)}</div>` : ""}

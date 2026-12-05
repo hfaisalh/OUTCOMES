@@ -12,11 +12,11 @@ import { esc } from "../shared/pages";
 
 export interface Invite { name: string; email: string }
 
-export const INVITE_SUBJECT = "Your Amal Platform account";
+export const INVITE_SUBJECT = "Your AMAL Platform account";
 
 // --- The words ---
 export function inviteText(i: Invite, link: string): string {
-  return `Hello ${i.name},\n\nAn account has been created for you on Amal Platform.\n\nSign in here: ${link}\nYour email: ${i.email}\n\nI will give you a temporary password separately. You will be asked to choose your own the first time you sign in.`;
+  return `Hello ${i.name},\n\nAn account has been created for you on AMAL Platform.\n\nSign in here: ${link}\nYour email: ${i.email}\n\nI will give you a temporary password separately. You will be asked to choose your own the first time you sign in.`;
 }
 
 // --- The card ---
