@@ -142,7 +142,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | PK7 | Distribution record: one event, a place, a date, a lead, and how many people or packs (un-parked) | Medium | Agreed, not built |
 | PK8 | Period report (PPR) for a programme, a funder or a place | Medium to large | Agreed, not built |
 | PK9 | Completion report (PCR) with approved against the partner's own cost figure | Medium | Agreed, not built. After PK8 |
-| PK10 | Work with no donor | Medium | To discuss: options and a recommendation in section 13 of the note |
+| PK10 | Source order: work paid from the organisation's own money (a Source), with items from its own list, one approver, one a month for a standing programme, seen only by the organisation that raised it | Medium | Decided 05/12/26 (DECISIONS 531), not built. First check that an organisation with no CRM can add an item on screen |
 | PK11 | Later picks from the sheets behind: an evidence checklist on a project or event; GPS and survey answers on a pump or a house; the diary on a batch and an outcome | Small each | Not agreed yet |
 | UI10 | Lists lead to the work: a gift's Stage, and a line of a list opened from the Dashboard, go to its batch, Allocate or its Progress window | Medium | Built 04/12/26 (DECISIONS 512). Later: Allocate opened on the one gift |
 | UI11 | Funder payments waiting as a list, each counted in its own window | Small | Built 04/12/26 (DECISIONS 513) |

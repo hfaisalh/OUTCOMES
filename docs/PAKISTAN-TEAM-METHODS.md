@@ -220,6 +220,21 @@ This keeps one rule: **nothing is delivered without a record of who asked for it
 2. Should own-funded work show in the UK's view of the chain, or only inside Pakistan's organisation?
 3. Do standing programmes (meals every day) get one proposal a year with a monthly count, or one a month?
 
+**Decided (Faisal, 05/12/26, DECISIONS 531).** Option A, shaped as a **Source order**:
+
+| Point | Decision |
+|---|---|
+| What it is | Work paid from the organisation's own money, tied to no gift and not started from the CRM |
+| Source | The organisation's own list of where such money comes from (income, surplus, rent, property proceeds, admin budget, pooled donations). Names only, no balances |
+| Pooled donations | A Source (general Zakat, an appeal pot) |
+| Items | Picked from the organisation's own items list, the same items a gift or a funder uses; priced from its own price list |
+| Approval | One approver; approval releases the work orders |
+| Standing programmes | One Source order a month |
+| Mixed projects | No. A project has one origin: Gift, Funder or Source |
+| Sight | Only the organisation that raised it. Pakistan's are not shown to the UK |
+
+Not built yet. First check: can an organisation with no CRM add an item on screen.
+
 ## 14. Where this stands (05/12/26, evening)
 
 **Done**

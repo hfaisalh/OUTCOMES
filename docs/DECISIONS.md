@@ -2615,3 +2615,16 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Privacy: the tab asks people to keep personal details out of an update ("house 41", not a name). The change log records that a wait was set or ended, never the words of an update.
 - Not built yet: the diary on a batch and on an outcome, a photo on an update, and the Diary in the demo (it is for a signed-in organisation).
 - Code: `modules/38-diary/`, `modules/06-projects/gift-projects.ts`, `modules/00-platform/outcomes/diary.ts`, `app/projects/diary-tab.ts`, `app/projects/waiting-card.ts`, `app/windows/project-diary-events.ts`.
+
+531. (05/12/26) Work paid from the organisation's own money: a Source and a Source order (agreed with Faisal; not built yet).
+- **The scenario.** Every project needs money from somewhere. Two ways in are built: a gift, and a funder's proposal. The third is the organisation's own money (income, surplus, rent, the proceeds of a property, an admin budget, pooled donations). Such work is not started from the CRM and is tied to no gift, but it is still a project to track, monitor and report on to management or an entity, so it goes through AMAL Platform.
+- **Source.** An organisation keeps its own list of Sources (names only, no balances: AMAL Platform is not an accounting system). On screen the word is Source. "Fund" keeps its meaning: where the money goes.
+- **Pooled donations** (general Zakat, an appeal pot: money from donors that is tied to no gift needing feedback) are a Source, not the gift route.
+- **Source order.** The record that starts the work: the project, items picked from the organisation's own items list (the same items a gift or a funder's proposal uses, so the work orders route and behave the same), quantities, a price from the organisation's own price list (editable), the Source, and who the report goes to. Not called an allocation: Allocate is already a screen.
+- **Approval.** One approver with the right. Approval releases the work orders, as a funder's payment does.
+- **Standing programmes** (free meals and the like): one Source order a month.
+- **One origin per project.** A project is paid by gifts, by a funder or from a Source, never a mix. Every project and report shows which.
+- **Sight.** A Source order is seen only inside the organisation that raised it. MWF Pakistan's are not shown to the UK.
+- **Internal tasks** (a dashboard, a report for an authority) stay out: they are not delivery to a beneficiary.
+- To check before building: whether an organisation with no CRM can add an item on screen (today the items list is filled by the CRM catalogue upload). If not, that is built first.
+- Why: one rule stays true for all three ways in. Nothing is delivered without a record of who asked, who approved and what pays for it.
