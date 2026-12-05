@@ -2578,3 +2578,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Records saved before this day that say "OUTCOMES, for the partner" keep those words; new ones say "AMAL Platform, for the partner".
 - To check before the name is used in public: other products in the same sector already use the word Amal (seen in the review of 05/12/26), so a trade mark search in the countries of use is advised before a domain is bought or the name is printed.
 - Code: screen text across `app/` and `modules/`, `app/index.html`, `public/manifest.webmanifest`, `public/brand/`.
+
+526. (05/12/26) The emblem of AMAL Platform is Faisal's own drawing, traced exactly: bands in two blues that twine inward to a centre diamond (the bigger picture brought to a centre point of certainty).
+- The emblem has no letters. The name is set in text beside it where there is room, so the emblem works alone in a square (Faisal's rule).
+- Traced line for line from his picture, not redrawn: the curves are his. The only changes are sharp vector edges, flat colours, and one clean straight join where a band blurred from dark blue into bright blue.
+- Colours as drawn: dark blue `#01295E`, bright blue `#0150AC`, centre `#D28081`. On the app's blue: white, `#9DB7FF` and the same centre.
+- It replaces the tick mark in the browser tab, the phone icon, the sign-in page, the side menu, the partner's and funder's screens and the platform console.
+- Files: `docs/brand/` (the set to hand to anyone, with a README) and `public/brand/` (the app's copies).
