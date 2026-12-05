@@ -15,12 +15,12 @@ Where things are in this folder. Each file's own header says what it does, who c
 | categories-page.ts | draws the Categories page: the items to sort and the categories they go into (DECISIONS 59) |
 | crm-connection-card.ts | the card where an organisation's direct CRM connection is set and tried (DECISIONS 467, 468): the address, the two keys, a Test button and what the test found |
 | data-page.ts | the Data area (DECISIONS 92) |
-| doc-store-card.ts | the Document store card on the Organisation page (DECISIONS 520): which kind of store, the shared drive and master folder OUTCOMES files into, the name of... |
+| doc-store-card.ts | the Document store page in Data (DECISIONS 520, moved from the Organisation page by DECISIONS 523): which kind of store, the shared drive and master folder... |
 | doc-store-events.ts | the two buttons of the Document store card (DECISIONS 520): Save the settings, and Test the connection |
 | donor-finder-section.ts | the "Find the same donors" part of the Salesforce card: choose the CRM files, see how many were found and send them to Needs attention (DECISIONS 403) |
 | mapping-controller.ts | runs the Other sources page inside the OUTCOMES shell (DECISIONS 93) |
 | mapping-page.ts | the page for Other sources (DECISIONS 93), in the look of the rest of OUTCOMES |
-| organisation-page.ts | draws the Organisation page, in the order a person needs it (DECISIONS 456): the organisation's own profile (profile-card.ts, DECISIONS 452), the feature... |
+| organisation-page.ts | draws the Organisation page as tabs, one section at a time (DECISIONS 522), in the order a person needs them (DECISIONS 456): the organisation's own profile... |
 | profile-card.ts | the Profile card at the top of the Organisation page (DECISIONS 452): the organisation's own details, in three short groups (who you are, where you work,... |
 | profile-events.ts | what happens on the Profile card of the Organisation page (DECISIONS 452): choosing or removing the logo, and Save |
 | reps-card.ts | the Reps card on the Organisation page (DECISIONS 504): each rep the gifts name, how many gifts they brought in, and their standing |

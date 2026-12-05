@@ -29,6 +29,14 @@ describe("the sign-in screen", () => {
     expect(signinHtml("<img src=x>")).not.toContain("<img src=x>"); // the typed text is shown as text; the only image is our own logo mark
     expect(signinHtml("<img src=x>")).toContain("&lt;img src=x&gt;");
   });
+  it("says what a person is signing in to, beside the form (decision 524)", () => {
+    const html = signinHtml("");
+    expect(html).toContain("Every gift, followed to the person it reaches.");
+    expect(html).toContain("Report sent to the donor"); // the last stage of the gift's journey in the picture
+    expect(html.indexOf("si-hero")).toBeLessThan(html.indexOf("<h1>Sign in</h1>")); // read first, then the form
+    expect(html.match(/<h1/g)?.length).toBe(1); // one main heading: the form's
+    expect(html).not.toMatch(/MWF|Minhaj/); // generic words, the page serves every organisation
+  });
   it("has a short waiting screen while the session is checked", () => {
     expect(checkingHtml()).toContain("Checking your sign-in");
   });

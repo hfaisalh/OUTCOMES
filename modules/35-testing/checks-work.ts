@@ -33,6 +33,7 @@ export const WORK_GROUPS: Group[] = [
     { id: "com-3", title: "A template", steps: "Settings, Templates. Open one and change a line, then save.", see: "The preview follows what you typed. Removing a template asks first." },
   ] },
   { id: "users", name: "11. Users and roles", about: "Who signs in and what each may do.", checks: [
+    { id: "usr-signin", title: "The sign-in page", steps: "Sign out (your name at the top, Sign out). Look at the page, then make the window narrow like a phone.", see: "Two halves: on the left what OUTCOMES is (a headline, three points and one gift's journey), on the right the sign-in form, From the CRM, the demo link and the version. On a narrow window the left half is a short band above the form, and nothing scrolls sideways.", since: "05/12/26" },
     { id: "usr-1", title: "People by type", steps: "Settings, Users.", see: "Tabs for your own people, partners' people and funders' people, with the sample sign-ins." },
     { id: "usr-2", title: "Removing a person asks in the page", steps: "Press the bin on a sample person, then Cancel.", see: "The question appears inside the page, not as a grey browser box, and Cancel removes nobody.", since: D },
     { id: "usr-3", title: "Roles and levels", steps: "Users, Roles. Open a role and change its level in Beneficiaries to View.", see: "A person with that role can read Beneficiaries and change nothing. Removing or opening a removed record needs the Delete level.", rev: 1, since: D },

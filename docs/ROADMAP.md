@@ -143,6 +143,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | GOV7 | The MoU as a form: mutual wording of 14 clauses, drawn as a document, frozen and versioned when sent for signature, signed on our side as the protocol asks and their signature recorded, in force for three years; a due diligence approval needs one in force | Medium | Built 05/12/26 (DECISIONS 517). Wording to be confirmed by a solicitor |
 | GOV7b | Papers issued by others: issuer, number and a link to the original, held in the organisation's own document store; links refused outside the store and never in the public pack; expiry on Home | Small | Built 05/12/26 (DECISIONS 518) |
 | DOC1 | Document store, step A: the connection on the Organisation page (Google Drive first), the master folder, a Test button, and the filing rules | Medium | Built 05/12/26 (DECISIONS 520). To be proven against MWF's own Workspace once its administrator has done the setup note |
+| UI9 | Sign-in page in two halves: what OUTCOMES is (headline, three points, a gift's journey) beside the form; a short band on a phone | Small | Built 05/12/26 (DECISIONS 524) |
 | DOC2 | Step B: Upload on the Documents and Policies lines of the profile, filed and named by OUTCOMES, the older version moved to Superseded, the link filled in by itself (3 MB a file for now) | Medium | Built 05/12/26 (DECISIONS 521). Proven against a pretend drive only |
 | DOC2b | Larger files: send straight from the browser to the store | Small | After the real connection is proven |
 | DOC3 | Step C: a folder for each partner and funder; what they send filed in their due diligence file; the signed MoU filed; identity documents in a restricted folder | Medium | After DOC2 |
@@ -243,6 +244,12 @@ Rules for all of it: add beside what exists, behind feature switches; Salesforce
 | **Messages by email or text** | Partner reminders outside the inbox; messages to donors need the CRM channel. |
 | **Platform console, more** | Suspend or delete an organisation from the console, health pages, editable roles. |
 | **Report text for donors by rounds** | Repeating report rounds in the partner figures. |
+| **Gift intention carried through** | Parked 05/12/26 (sector review). A gift's intention (Zakat, Sadaqah, restricted) travels with it to allocation, so a Zakat gift is only placed where it may be spent. |
+| **Distribution record** | Parked 05/12/26. A signed list of who received what at one distribution (a muster roll), for outcomes delivered to many people at once. |
+| **Fund position view** | Parked 05/12/26. For each fund: received, committed, delivered and still to deliver, in units and not in money (money stays in finance). |
+| **Verified mark on the directory** | Parked 05/12/26. An organisation whose due diligence is current shows as verified to the organisations it works with. Builds on Governance. |
+| **Follow my gift page** | Parked 05/12/26. A page a donor opens from their report to see the stages their gift went through. Builds on the hosted report page. |
+| **Stock and logistics** | Parked 05/12/26. Goods in kind: what is held, where, and what went out. Outside the current scope. |
 
 ## Later to-do: reorganise the code by feature (agreed in principle, 24/11/26)
 

@@ -2562,3 +2562,10 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Data now has: CRM connection, Document store, Upload files, Audit, Other sources. The Organisation page has six tabs.
 - Other connections of the same kind (Sign in with Google, Microsoft 365) will be offered on the same page.
 - Code: `app/menu.ts`, `app/setup/doc-store-card.ts`.
+
+524. (05/12/26) The sign-in page is in two halves: what OUTCOMES is, beside the form (Faisal, after looking at how other products in the sector greet a person).
+- Left: the name, one headline ("Every gift, followed to the person it reaches."), one sentence, three plain points and a picture of one gift's journey through the stages (received, confirmed, allocated, delivered, reported). Right: the sign-in form, From the CRM, the demo link and the version, unchanged.
+- Rule: the picture is drawn from the product's own stages, not a stock photograph, so the page promises nothing that is not behind the door. The words are generic (no MWF terms), as the page serves every organisation.
+- On a phone the left half becomes a short band with the name, headline and sentence, so the form is reached without scrolling.
+- Ideas from the same review (gift intention such as Zakat carried to allocation, a distribution record, a fund position view, a verified mark on the directory, a "follow my gift" page, stock and logistics) are parked in the ROADMAP under Later.
+- Code: `app/signin-page.ts`, `app/theme.css`.

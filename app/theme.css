@@ -1647,3 +1647,23 @@ details.qa-group>summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap
 /* The Document store card on the Organisation page (DECISIONS 520) */
 .ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 16px;margin:10px 0}.ds-key{margin:8px 0}.ds-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
 .gv-file{white-space:nowrap}.gv-file button{padding:4px 10px;font-size:12.5px}.gv-file a{margin-right:6px;font-size:12.5px}
+
+/* --- The sign-in page in two halves (DECISIONS 524): what OUTCOMES is, beside the form. On a phone the first half becomes a short band above the form --- */
+.signin.si2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:0;align-items:stretch;background:var(--card)}
+.si-hero{background:linear-gradient(155deg,rgb(var(--brand-deep)) 0%,rgb(var(--primary-rgb)) 55%,rgb(var(--brand-bright)) 100%);color:#fff;padding:32px clamp(28px,5vw,64px);display:flex;flex-direction:column;gap:20px;justify-content:space-between;position:relative;overflow:hidden;min-height:100vh}
+.si-hero::after{content:"";position:absolute;right:-140px;bottom:-140px;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none}
+.si-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.06em}.si-brand img{border-radius:8px}
+.signin .si-head{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.01em;line-height:1.12;margin:0 0 12px;font-weight:700;max-width:16ch;text-wrap:balance;color:#fff}.si-sub{font-size:16px;line-height:1.5;margin:0 0 22px;max-width:44ch;color:rgba(255,255,255,.86)}
+.si-points{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:50ch}.si-points li{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;color:rgba(255,255,255,.86)}.si-points b{color:#fff;font-weight:600}
+.si-dot{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-content:center;margin-top:1px}
+.si-card{margin:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:16px 18px;max-width:360px;backdrop-filter:blur(6px);position:relative;z-index:1}
+.si-card figcaption{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.8);margin-bottom:10px}.si-card ol{list-style:none;margin:0;padding:0;display:grid}
+.si-card li{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:5px 0;position:relative}.si-card li i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-content:center;background:#fff;color:rgb(var(--primary-rgb))}
+.si-card li.now i{background:transparent;border:2px solid #fff;box-shadow:0 0 0 4px rgba(255,255,255,.18)}.si-card li.now span{font-weight:600}
+.si-card li:not(:last-child)::before{content:"";position:absolute;left:9px;top:24px;height:12px;width:2px;background:rgba(255,255,255,.45)}
+.si-foot{margin:0;font-size:12.5px;color:rgba(255,255,255,.7)}
+.si-side{display:flex;align-items:center;justify-content:center;padding:32px clamp(20px,4vw,56px);background:var(--card)}
+.si2 .signin-card{border:0;box-shadow:none;padding:0;max-width:420px}.si-lead{margin:0 0 8px}.si2 h1{font-size:28px;margin:0 0 4px}
+.si2 .signin-field input{padding:10px 12px;font-size:15px}.si2 .signin-submit{width:100%;padding:11px 14px;font-size:15px;margin-top:6px}
+@media (prefers-reduced-motion:no-preference){.si-pitch,.si-card{animation:si-in .5s var(--ease-out) both}.si-card{animation-delay:.12s}@keyframes si-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
+@media (max-width:860px){.signin.si2{grid-template-columns:1fr}.si-hero{min-height:0;padding:22px 20px;gap:14px}.si-card,.si-points,.si-foot{display:none}.signin .si-head{font-size:24px;max-width:none;margin-bottom:6px}.si-sub{margin:0;font-size:14px}.si-side{padding:24px 20px 32px;align-items:flex-start}}
