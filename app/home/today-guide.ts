@@ -14,6 +14,7 @@
 import { amendmentNote, statusOf } from "../../modules/29-proposals/status";
 import { featureOn } from "../../modules/20-platform/features";
 import { waitingCount } from "../../modules/23-outbox/waiting";
+import { governanceTodo } from "../../modules/36-governance/todo";
 import { dashboardData, type DashData } from "../dashboard/dashboard-data";
 import { releaseCount } from "../allocation/release-approvals";
 import type { View } from "../shared/pages";
@@ -63,6 +64,13 @@ export function todaySteps(v: View, d: DashData = dashboardData(v)): GuideStep[]
     steps.push(step("t-proposals", "Proposals waiting for you", "proposals", "Open Proposals", mine, ["No proposal is waiting for you.", `${plural(mine, "proposal needs", "proposals need")} you: declined by the funder, partners to choose, or an amendment to send.`],
       "A funder's proposal moves on when the organisation does its part: putting right what the funder declined, choosing a partner for each line, or sending an amendment for approval.",
       ["Open Proposals and look at the Next column.", "Open a proposal and follow its Overview."]));
+  }
+  // Rule (DECISIONS 515): what was started in Governance and now needs a person: a profile to confirm, a file that ran out, a mandate to sign.
+  if (featureOn(v.features, "governance") && v.governance) {
+    const t = governanceTodo(v.governance, today);
+    steps.push(step("t-governance", "Governance to keep current", t.page, "Open Governance", t.count, ["Governance is up to date.", t.words],
+      "Your standing profile and the due diligence files stand for a set time, and a mandate waits until it has its signatures. Kept current, they are ready whenever a funder or a partner asks.",
+      ["Open Governance.", "Sign or decline a mandate that waits, if you are a signatory.", "Review a due diligence file that is due or lapsed.", "Confirm your profile as current once it is right."]));
   }
   return steps;
 }

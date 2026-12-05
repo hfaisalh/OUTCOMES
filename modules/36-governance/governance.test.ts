@@ -10,6 +10,7 @@ import { contactFor, profileSummary, standingOf } from "./profile";
 import { signaturesNeeded } from "./protocol";
 import { allYes, SAMPLE_MANDATE, SAMPLE_PROFILE, SAMPLE_PROTOCOL, sampleGovernance } from "./sample";
 import { MANDATE, PROFILE } from "./templates";
+import { governanceTodo } from "./todo";
 import { emptyGovernance, type Done, type Governance } from "./types";
 
 const AT = "2026-12-05T09:00:00.000Z", TODAY = "2026-12-05";
@@ -158,6 +159,15 @@ describe("the due diligence library", () => {
     expect(matched.files[0]?.decision).toBeUndefined();
     expect(refused(act(matched, { action: "gov-file-decide", id: done.id, result: "approved" }))).toContain("not resolved");
     expect(ok(act(matched, { action: "gov-file-decide", id: done.id, result: "declined" })).files[0]?.decision?.result).toBe("declined");
+  });
+});
+
+describe("what needs a person today", () => {
+  it("counts a mandate waiting, a file that ran out and a profile to confirm, and says nothing of an untouched profile", () => {
+    expect(governanceTodo(emptyGovernance(), TODAY)).toMatchObject({ count: 0, words: "" });
+    const g = sampleGovernance(AT);
+    expect(governanceTodo(g, TODAY)).toEqual({ count: 1, words: "1 mandate waits for signatures.", page: "gov-mandates" });
+    expect(governanceTodo(g, "2027-12-20")).toMatchObject({ count: 3, words: "1 mandate waits for signatures; 1 due diligence file is due or lapsed; your profile has lapsed." });
   });
 });
 

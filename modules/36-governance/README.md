@@ -41,5 +41,6 @@
 | protocol.ts | the governance protocol of an organisation (DECISIONS 515): who may sign, and how many signatures a decision needs by its amount |
 | sample.ts | invented Governance records for a sandbox and for the tests (DECISIONS 515): a complete, confirmed profile; a protocol with two signatories; one approved... |
 | templates.ts | the form templates of Governance, as data (DECISIONS 515): the standing profile of an organisation, its governance protocol (who signs what), a due... |
+| todo.ts | what in Governance needs a person today (DECISIONS 515): a profile that was started and is not confirmed, or is due or lapsed; due diligence files that are... |
 | types.ts | the records Governance keeps for one organisation (DECISIONS 515): its own standing profile, its governance protocol, the due diligence files it holds on... |
 <!-- files:end -->
