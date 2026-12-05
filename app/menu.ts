@@ -25,10 +25,10 @@ export const PERMISSIONS = {
   approveRelease: "outcomes.approve_release", // a manager may approve releasing a sponsor's place after a missed payment (DECISIONS 74), and approve an agreement for MWF (DECISIONS 343)
 } as const;
 
-export type PageId = "home" | "proposals" | "users" | "workflows" | "benefits" | "templates" | "communications" | "data-feed" | "data-files" | "work-orders" | "attention" | "projects" | "partners" | "beneficiaries" | "outcome-records" | "outcome-list" | "assignment" | "confirmation" | "allocate" | "progress" | "audit" | "categories" | "dashboard" | "sources" | "settings" | "rules" | "testing" | "gov-profile" | "gov-relations" | "gov-mous" | "gov-files" | "gov-protocol" | "gov-mandates" | "gov-calls";
+export type PageId = "home" | "proposals" | "users" | "workflows" | "benefits" | "templates" | "communications" | "data-feed" | "data-store" | "data-files" | "work-orders" | "attention" | "projects" | "partners" | "beneficiaries" | "outcome-records" | "outcome-list" | "assignment" | "confirmation" | "allocate" | "progress" | "audit" | "categories" | "dashboard" | "sources" | "settings" | "rules" | "testing" | "gov-profile" | "gov-relations" | "gov-mous" | "gov-files" | "gov-protocol" | "gov-mandates" | "gov-calls";
 
 // Rule: the pages a link or a reload may open. Anything else (a mistyped or old address) is ignored and the usual first page is used.
-export const PAGE_IDS: readonly PageId[] = ["home", "proposals", "users", "workflows", "benefits", "templates", "communications", "data-feed", "data-files", "work-orders", "attention", "projects", "partners", "beneficiaries", "outcome-records", "outcome-list", "assignment", "confirmation", "allocate", "progress", "audit", "categories", "dashboard", "sources", "settings", "rules", "testing", "gov-profile", "gov-relations", "gov-mous", "gov-files", "gov-protocol", "gov-mandates", "gov-calls"];
+export const PAGE_IDS: readonly PageId[] = ["home", "proposals", "users", "workflows", "benefits", "templates", "communications", "data-feed", "data-store", "data-files", "work-orders", "attention", "projects", "partners", "beneficiaries", "outcome-records", "outcome-list", "assignment", "confirmation", "allocate", "progress", "audit", "categories", "dashboard", "sources", "settings", "rules", "testing", "gov-profile", "gov-relations", "gov-mous", "gov-files", "gov-protocol", "gov-mandates", "gov-calls"];
 export const isPageId = (x: string): x is PageId => (PAGE_IDS as readonly string[]).includes(x);
 
 export interface MenuItem {
@@ -79,6 +79,8 @@ export const MENU: MenuItem[] = [
   { id: "dashboard", label: "Dashboard", icon: "◔", permission: PERMISSIONS.dashboards, section: "Work" },
   // Data (DECISIONS 92): everything about getting gifts in sits in its own area, as in a CRM's data integration. Gifts only shows the result.
   { id: "data-feed", label: "CRM connection", icon: "⇅", permission: PERMISSIONS.settings, section: "Data", module: "data" },
+  // Rule (DECISIONS 523): the document store is a connection to an outside system, so it sits in Data beside the CRM connection.
+  { id: "data-store", label: "Document store", icon: "⇅", permission: PERMISSIONS.settings, section: "Data", module: "data" },
   { id: "data-files", label: "Upload files", icon: "⇪", permission: PERMISSIONS.settings, section: "Data", module: "data" },
   { id: "audit", label: "Audit", icon: "✓", permission: PERMISSIONS.viewWorkOrders, section: "Data", module: "data", area: "gifts" },
   { id: "sources", label: "Other sources", icon: "⇪", permission: PERMISSIONS.otherSources, section: "Data", module: "data" },

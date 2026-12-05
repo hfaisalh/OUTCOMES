@@ -1,8 +1,8 @@
 /**
  * doc-store-card.ts
  *
- * What it does: the Document store card on the Organisation page (DECISIONS 520): which kind of store, the shared drive and master folder OUTCOMES files into, the name of the host setting that holds its key, whether that key is there, and a Test button. It also holds the last result of a save or a test, shown on the card.
- * Who calls it: app/setup/organisation-page.ts (the card) and app/outcomes/live-reply.ts (the result). Depends on: modules/37-doc-store/settings.ts, the switch, and esc from app/shared/pages.ts. The card is pure: a View in, HTML out.
+ * What it does: the Document store page in Data (DECISIONS 520, moved from the Organisation page by DECISIONS 523): which kind of store, the shared drive and master folder OUTCOMES files into, the name of the host setting that holds its key, whether that key is there, and a Test button. It also holds the last result of a save or a test, shown on the card.
+ * Who calls it: app/draw/page-body.ts (the page) and app/outcomes/live-reply.ts (the result). Depends on: modules/37-doc-store/settings.ts, the switch, and esc from app/shared/pages.ts. The card is pure: a View in, HTML out.
  * Data flow: the saved settings and what the host holds -> the card. The buttons are handled in doc-store-events.ts.
  *
  * Rules:
@@ -41,3 +41,6 @@ export function docStoreCard(v: View): string {
       <span class="actions"><button type="button" class="primary" data-ds="save">Save</button><button type="button" data-ds="test"${storeUi.busy ? " disabled" : ""}>${storeUi.busy ? "Testing…" : "Test the connection"}</button></span></div>
     <p class="muted">The test only reads: it changes nothing in the drive. Setting it up is in docs/knowledge/document-store-google-setup.md.</p></div>`;
 }
+
+// The page: Data, Document store.
+export const docStorePage = (v: View): string => `<h1>Document store</h1><p class="sub">Where this organisation's documents are kept. OUTCOMES files what is uploaded into your own store and keeps only a pointer.</p>${docStoreCard(v) || '<div class="empty">The document store is set once you are signed in to an organisation.</div>'}`;

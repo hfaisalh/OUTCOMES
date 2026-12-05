@@ -7,6 +7,7 @@
  */
 
 import { testingPage, testingUi } from "../testing/testing-page";
+import { docStorePage } from "../setup/doc-store-card";
 import { govUi } from "../governance/governance-state";
 import { callsPage, filesPage, mandatesPage } from "../governance/lists-page";
 import { mousPage } from "../governance/mous-page";
@@ -80,6 +81,7 @@ function pageOf(v: View, menuCount: number): string {
     : state.page === "communications" ? communicationsPage(v, state.obxUi)
     : state.page === "work-orders" ? incomingCard(v.incoming ?? [], v.incomingNote ?? "", v.superLinks?.requests ?? []) + giftsPage(v)
     : state.page === "data-feed" ? dataFeedPage(v) + (state.live() ? crmConnectionCard(crmConnectionUi()) : "")
+    : state.page === "data-store" ? docStorePage(v)
     : state.page === "data-files" ? dataFilesPage(v) + (state.live() && featureOn(state.features, "salesforceImport") ? salesforceCard(sfView()) : "")
     : state.page === "workflows" ? workflowsPage(v)
     : state.page === "rules" ? rulesPage(v)

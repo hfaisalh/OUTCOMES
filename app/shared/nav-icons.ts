@@ -28,6 +28,7 @@ const DRAW: Record<string, string> = {
   governance: `<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>`, "gov-profile": `<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>`, "gov-relations": `<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>`, "gov-mous": `<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>`, "gov-files": `<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>`, "gov-protocol": `<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>`, "gov-mandates": `<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>`, "gov-calls": `<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>`, // the scales: Governance (DECISIONS 515)
   data: `<ellipse cx="12" cy="6" rx="8" ry="3"/>` + p("M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6") + p("M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"),
   "data-feed": p("M12 4v12M7 11l5 5 5-5M4 20h16"),
+  "data-store": p("M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"),
   "data-files": p("M12 16V4M7 9l5-5 5 5M4 20h16"),
   communications: p("M22 2L11 13") + p("M22 2l-7 20-4-9-9-4z"),
   templates: p("M3 6h18v12H3z") + p("M3 7l9 7 9-7"),

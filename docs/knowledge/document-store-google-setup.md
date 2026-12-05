@@ -1,6 +1,6 @@
 # How do we connect OUTCOMES to our Google Drive, so it can file documents?
 
-**Short answer.** A Google Workspace administrator makes one shared drive and one service account, and adds the service account to that drive. Whoever looks after the hosting puts the service account's key on the host. Then an OUTCOMES administrator pastes the drive's address on the Organisation page and presses Test.
+**Short answer.** A Google Workspace administrator makes one shared drive and one service account, and adds the service account to that drive. Whoever looks after the hosting puts the service account's key on the host. Then an OUTCOMES administrator pastes the drive's address under Data, Document store, and presses Test.
 
 Written for: the Google Workspace administrator and whoever manages the hosting. It takes about 20 minutes.
 
@@ -42,7 +42,7 @@ The name must start with `DOC_STORE`. A second organisation with its own drive u
 
 ## Part 4. In OUTCOMES (an OUTCOMES administrator)
 
-1. Open **Settings, Organisation**, and find **Document store**.
+1. Open **Data**, then **Document store**.
 2. It should say **Key found on the host**, and show the service account's address. Check it is the one you added to the drive.
 3. Paste the shared drive's address. A master folder inside it is optional.
 4. Press **Test the connection**. It only reads; it changes nothing.

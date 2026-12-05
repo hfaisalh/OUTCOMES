@@ -2556,3 +2556,9 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Every tab is drawn and the others only hidden, so what is typed in one survives a look at another, and the tab chosen stays chosen after a save.
 - The same rule already holds for Communications (decision 426) and the Governance profile.
 - Code: `app/setup/organisation-page.ts`.
+
+523. (05/12/26) The document store is managed in Data, not on the Organisation page (Faisal's question).
+- Why: Data is where an organisation manages what joins it to outside systems (the CRM connection, uploaded files). The Organisation page says who the organisation is.
+- Data now has: CRM connection, Document store, Upload files, Audit, Other sources. The Organisation page has six tabs.
+- Other connections of the same kind (Sign in with Google, Microsoft 365) will be offered on the same page.
+- Code: `app/menu.ts`, `app/setup/doc-store-card.ts`.

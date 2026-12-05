@@ -21,7 +21,7 @@ export interface ToFile { path: string[]; name: string; mime: string; base64: st
 
 export async function fileInGoogleDrive(s: DocStoreSettings, rawKey: string | undefined, fetchFn: Fetch, nowSeconds: number, doc: ToFile): Promise<{ value: Filed } | { error: string }> {
   const key = readKey(rawKey);
-  if (!key) return { error: "The document store's key is not on the host. Set it up on the Organisation page." };
+  if (!key) return { error: "The document store's key is not on the host. Set it up under Data, Document store." };
   let token: string | null = null;
   try { token = await tokenFor(key, fetchFn, nowSeconds); } catch { token = null; }
   if (!token) return { error: "Google did not accept the document store's key." };
@@ -39,7 +39,7 @@ export async function fileInGoogleDrive(s: DocStoreSettings, rawKey: string | un
       return made.ok ? String((await json(made))["id"] ?? "") || null : null;
     };
     let parent = s.folderId || s.driveId;
-    for (const name of doc.path) { const next = await folderIn(parent, name); if (!next) return { error: `The folder "${name}" could not be found or made in the document store. Test the connection on the Organisation page.` }; parent = next; }
+    for (const name of doc.path) { const next = await folderIn(parent, name); if (!next) return { error: `The folder "${name}" could not be found or made in the document store. Test the connection under Data, Document store.` }; parent = next; }
     // --- Upload the file, in one request: its facts, then its contents ---
     const edge = `outcomes-${nowSeconds}-${doc.name.length}`;
     const body = `--${edge}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: doc.name, parents: [parent] })}\r\n--${edge}\r\ncontent-type: ${doc.mime}\r\ncontent-transfer-encoding: base64\r\n\r\n${doc.base64}\r\n--${edge}--`;

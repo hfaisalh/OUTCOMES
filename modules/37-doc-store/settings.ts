@@ -2,7 +2,7 @@
  * settings.ts
  *
  * What it does: the settings of an organisation's document store (DECISIONS 520): which kind it is (Google Drive first), the shared drive and master folder OUTCOMES files into, and the name of the host setting that holds the connection's key. The key itself is never kept here.
- * Who calls it: the server (modules/00-platform/outcomes/doc-store.ts), the connector (google-drive.ts) and the Organisation page. Depends on: nothing. Pure: what a person typed in; clean settings, or the reason they are refused, out.
+ * Who calls it: the server (modules/00-platform/outcomes/doc-store.ts), the connector (google-drive.ts) and the Document store page in Data. Depends on: nothing. Pure: what a person typed in; clean settings, or the reason they are refused, out.
  *
  * Rules:
  * - Rule: the key of the connection lives on the host, under a name. OUTCOMES stores the name only, and never shows or logs the key.

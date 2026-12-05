@@ -125,6 +125,6 @@ describe("filing a document in the store (decision 521)", () => {
     expect(drive.files).toHaveLength(2);
   });
   it("says in words when the key is missing, and never shows it", async () => {
-    expect(await fileInGoogleDrive(S, undefined, pretendDrive().fetch, 1, doc)).toEqual({ error: "The document store's key is not on the host. Set it up on the Organisation page." });
+    expect(await fileInGoogleDrive(S, undefined, pretendDrive().fetch, 1, doc)).toEqual({ error: "The document store's key is not on the host. Set it up under Data, Document store." });
   });
 });

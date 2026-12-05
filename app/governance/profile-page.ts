@@ -47,7 +47,7 @@ export function profilePage(v: View, ui: GovUi, sandbox = false): string {
   const s = profileSummary(g.profile, v.today ?? "");
   // Rule (DECISIONS 521): a document is uploaded here and filed by OUTCOMES in the document store. Until the store is set up the button is off, and says where to set it up.
   const ds = v.docStore, storeOn = ds?.settings.enabled === true && ds.host.secretFound;
-  const store = v.live ? { ready: storeOn, why: storeOn ? "" : "The document store is not set up yet. An administrator sets it up on Settings, Organisation, Document store." } : null;
+  const store = v.live ? { ready: storeOn, why: storeOn ? "" : "The document store is not set up yet. An administrator sets it up under Data, Document store." } : null;
   const tabs = [...PROFILE.map((x) => ({ id: x.id, label: x.title })), { id: "assessment", label: "Assessment" }, { id: "packs", label: "Packs to send" }];
   // Rule (DECISIONS 516): the two packs are drawn from what is saved, read only: the public one for a proposal, the full one for after an MoU.
   const pack = (tier: Tier): string => { const w = PACK_WORDS[tier], n = packFill(g.profile, tier); return `<details class="gv-pack"${tier === 1 ? " open" : ""}><summary><b>${w.name}</b> <span class="pill ${tier === 1 ? "ready" : "unrouted"}">${tier === 1 ? "Tier 1: public" : "Tier 2: after an MoU"}</span> <span class="muted">${n.filled} of ${n.of} fields filled</span></summary>

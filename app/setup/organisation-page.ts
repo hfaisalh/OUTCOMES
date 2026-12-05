@@ -13,7 +13,6 @@ import type { View } from "../shared/pages";
 import { switchHtml } from "../shared/switch";
 import { windowTabs, winPanel, winTabOf } from "../shared/window-tabs";
 import { profileCard } from "./profile-card";
-import { docStoreCard } from "./doc-store-card";
 import { repsCard } from "./reps-card";
 import { backupsCard } from "./backups-card";
 import { backupsUi } from "../session/backups";
@@ -23,7 +22,6 @@ export function settingsPage(v: View): string {
   const parts = [
     { id: "profile", label: "Profile", html: profileCard(v) },
     { id: "features", label: "Features", html: featuresCard(v) },
-    { id: "store", label: "Document store", html: docStoreCard(v) },
     { id: "reps", label: "Reps", html: repsCard(v) },
     { id: "backups", label: "Backups", html: v.live ? backupsCard(backupsUi()) : "" },
     { id: "accounts", label: "Sign-in accounts", html: featureOn(v.features, "users") ? "" : accountsCard(v) },

@@ -25,7 +25,7 @@ export async function docUpload(c: OutCtx): Promise<HttpResponse> {
   const { d, org, config, b, at, a, fail, save, reply } = c;
   if (!featureOn(config.features, "governance")) return fail("Governance is not switched on for this organisation.");
   const store = config.docStore ?? emptyDocStore();
-  if (!store.enabled || !d.docStore) return fail("The document store is not switched on. Set it up on the Organisation page, under Document store.");
+  if (!store.enabled || !d.docStore) return fail("The document store is not switched on. Set it up under Data, Document store.");
   const line = heldLine(b["field"]);
   if (!line) return fail("That is not a document or a policy of the profile.");
   const uploaded = typeof b["name"] === "string" ? b["name"] : "", base64 = typeof b["base64"] === "string" ? b["base64"] : "";
