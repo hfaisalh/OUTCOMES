@@ -284,3 +284,69 @@ Not built yet. First check: can an organisation with no CRM add an item on scree
 **Not built:** the diary on a batch and an outcome; one report across projects, for a funder or for a place; an item added on screen (items come from the Catalogue items file); the home-visit log with a risk flag for orphans at home (sensitive, to discuss first).
 
 **Still true:** all of this comes from a reading of the team's sheets and Faisal's decisions. The team has not seen it. The stages of the four ready workflows in particular are a first reading for them to correct.
+
+## 16. What would move into the MWF Pakistan organisation: a first sizing (05/12/26, night)
+
+**How this was read.** Through the Google Drive connection, which returns each tab's name, its size and its first few lines. Counts and column headings only are recorded here. No names, numbers or accounts are repeated. The Google Sites could not be read in this session (the browser tool was not connected), and the Drive folders of photos and bills returned nothing through this connection, so both are still to do.
+
+**The master sheet today:** 44 projects tracked. 23 completed on time, 12 in progress, 3 completed late, 6 with missing information.
+
+### The beneficiaries dashboard is the bulk of it
+
+One spreadsheet, one tab for each programme, 16 programmes, kept since 2022 (child records since 2014). Its own summary counts 2.3 million people reached.
+
+| Tab | Lines | What a line is | Where it would sit in AMAL |
+|---|---|---|---|
+| Education and orphan care | 2,664 | A child: their own ID, active or not, date of birth, parents, class, subjects, grade, attendance, institute, day or boarder, reason for leaving | The Beneficiary register. The existing IDs become the legacy code |
+| Water pumps | 8,288 | A pump: batch, type, pump code, plate name, village, district, province, two GPS points, caretaker, people served (100,043 in all) | Outcomes, in batches. AMAL has batch, code and plate name. It lacks GPS, the caretaker and people served |
+| Rebuilt homes | about 220 | A family and its house | Outcomes (a house) with a beneficiary |
+| Livelihood | 69 | A person, their trade, approval date, amount | Beneficiaries with an outcome |
+| Collective marriages | 81 | A couple | Beneficiaries. Sensitive: ages and family details |
+| Free meals and community kitchens | 283 | A month at a place: number of people fed (1.78 million in all) | A distribution record for each month and place |
+| Health care | about 77,900 | A patient at a camp or dispensary | See the decision below |
+| Emergency relief (two tabs) | about 36,000 | A person or a family given aid, and for 2022 a message with a count | See the decision below |
+| Ramadan food | 11,340 | A family given a pack | See the decision below |
+| Winter appeal | 1,286 | A family given a pack | See the decision below |
+| Food packs and meals to named people | about 1,930 | A person or family | See the decision below |
+| Qurbani | 5,329 | A family given meat | Parked with Qurbani |
+| Small tabs (offerings, feasts, mosques) | about 140 | An event or a unit | A distribution record or an outcome |
+
+About 144,000 lines are about one named person or family. About 132,000 of those are people who received something once at a distribution.
+
+### Other sheets read this time
+
+| Sheet | What it holds | Where it would sit |
+|---|---|---|
+| Community kitchens monthly report | A tab for each of 24 kitchens and meal points, 400 to 1,050 lines each (a line a day), a combined tab of about 670 lines, and two finance forms | The daily lines stay with the team. The monthly figure is the distribution record |
+| Ramadan food packs 2026 | About 220 receipts by city with the receipt number, the pack size, a 40% subsidy and boxes; 9,383 boxes delivered; and a check of about 75 places: delivery, waybill, gallery, beneficiary list, images, videos, pending deliverables and points out of 4 | Local gifts by file (decided in section 13). The check is the evidence checklist, with a score AMAL does not have |
+| Winter appeal 2025 to 2026 | Three quotations for each material, the chosen vendors, a check of 4 places, and 12 deliverables each marked completed, in process or pending | The deliverables are a project's workflow stages. Quotations are not in AMAL |
+| An orphan home's budget | Budget lines by category, income and expense by month, budget against actual | Finance. Stays outside AMAL |
+
+### What must not simply be copied across
+
+| Found | Why it matters | Suggested rule |
+|---|---|---|
+| National identity numbers in almost every beneficiary tab | AMAL treats identity documents as restricted | Bring them only for people on the register, in the restricted field. Not for people at a one-day distribution |
+| Phone numbers and home addresses of beneficiaries | The same | The same |
+| Full profiles of children, with parents' names | Child data is the most sensitive AMAL holds | Register only, with the usual role limits |
+| Vendors' bank account numbers | AMAL keeps no bank account number | Do not bring |
+| The name of the staff member who typed each line | Not needed | Do not bring. AMAL's own log records who imported |
+
+### The decision this needs from Faisal
+
+**Do the 132,000 people who received something once become AMAL beneficiaries?**
+
+| Option | What it means | For | Against |
+|---|---|---|---|
+| A. No: counts only (recommended) | Each distribution is brought as a distribution record: date, place, item, how many, people reached. The team's list is filed as evidence in the project's folder | Small, fast, and holds no identity numbers of people AMAL has no ongoing duty to. Matches how the Distributions tab already works | A named person cannot be looked up in AMAL |
+| B. Yes: everyone | Every line becomes a beneficiary | One place for everything | 132,000 records with identity numbers, most never touched again. Duplicates across years with no reliable key. Slower lists |
+| C. In between | Only people helped more than once, or above a value | Finds repeat help | Needs matching rules, and the data is not clean enough to match on |
+
+With option A the move is about 11,300 records with a life (children, pumps, houses, livelihoods, couples) and about 300 monthly distribution records, plus history as counts.
+
+### Still to read
+
+1. The Google Sites (the document management site and one for each housing and livelihood project). Needs the browser tool.
+2. The Drive folders of photos, videos, bills and reports: how many files, how they are named, how they tie to a unit.
+3. The newer kitchens dashboard, the kitchens feedback form, the orphans at home sheet, the health care sheet, and the houses and pumps tracking sheets, at this depth.
+4. Whether pump codes and child IDs are unique, which decides whether they can be the key for the import.
