@@ -9,6 +9,7 @@
  * - Rule: say what happened and what to do, in plain words. Never show the error's own text: it means nothing to the person and may hold an address or a name.
  * - Rule: one bar, one message. A broken page outranks a lost connection, because reloading is the only way on.
  * - Rule: nothing is said about errors that are not the product's own (a browser extension, a script from another site) or that mean nothing to a person (a resize notice the browser raises by itself).
+ * - Rule: a person can close the message about a broken page or an unreachable server and carry on, in case what broke does not matter to what they are doing. The offline message goes by itself when the connection is back.
  * - Rule: the bar is read out politely by a screen reader and never takes focus.
  */
 
@@ -59,7 +60,7 @@ function show(next: Trouble): void {
   }
   bar.className = `trouble ${next}`;
   // Built from fixed words only, so nothing from an error can reach the page.
-  bar.innerHTML = `<span class="trouble-words">${TROUBLE_WORDS[next]}</span>${next === "broken" ? '<button type="button" data-trouble="reload">Reload</button>' : next === "unreachable" ? '<button type="button" data-trouble="close" aria-label="Close this message">Close</button>' : ""}`;
+  bar.innerHTML = `<span class="trouble-words">${TROUBLE_WORDS[next]}</span>${next === "broken" ? '<button type="button" data-trouble="reload">Reload</button>' : ""}${next === "offline" ? "" : '<button type="button" data-trouble="close" aria-label="Close this message">Close</button>'}`;
 }
 
 export function installTrouble(): void {

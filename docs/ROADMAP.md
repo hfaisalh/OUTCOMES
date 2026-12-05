@@ -136,6 +136,7 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | UI13 | Quick find: Ctrl and K, or the magnifier, goes to any page a person may open | Small | Built 06/12/26 (DECISIONS 539). Later: finding a record from the same box, once the rule for what each role may search is agreed |
 | UI14 | Home on a phone: the three doors are short rows, so the work waiting is on the first screen | Small | Built 06/12/26 (DECISIONS 541) |
 | UI15 | Lists on a phone: the menu row shows the page you are on, and the figures at the top are short tiles | Small | Built 06/12/26 (DECISIONS 542). Later: fold the filter boxes on Beneficiaries behind one Filters button on a phone |
+| UI16 | The product says when it is offline, cannot reach the server or has broken, and shows its mark while it loads | Small | Built 06/12/26 (DECISIONS 543). Later: the product's own errors sent to the team |
 | PK1 | MWF Pakistan projects team: their master sheet and the 35 sheets behind it read and mapped to AMAL Platform (`docs/PAKISTAN-TEAM-METHODS.md`) | Small | Written 05/12/26. Decided (DECISIONS 529): own organisation as a super partner; AMAL gives codes; ideas 1 to 9 agreed |
 | PK2 | Updates diary on a project: a dated note in any language, an optional link, and "blocked, waiting for" | Medium | Built 05/12/26 (DECISIONS 530). On a project; a batch and an outcome later |
 | PK3 | Project header: start, planned end, place, lead; the result in their words, with Running late while open | Small | Built 05/12/26 (DECISIONS 530) |

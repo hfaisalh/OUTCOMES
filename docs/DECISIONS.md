@@ -2720,3 +2720,12 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Nothing changes on a desktop.
 - Still long on a phone, not changed: the five filter boxes on Beneficiaries (186 pixels). Folding them behind one Filters button is the next step, and is a bigger change.
 - Code: `app/draw/menu-scroll.ts` (with tests), `app/draw/draw.ts`, `app/theme.css`.
+
+543. (06/12/26) The product says so when it cannot do its job, and is never a blank screen.
+- **A trouble bar.** One line at the top of the screen, in three cases. Offline: "You are offline. Nothing can be saved until the connection is back." It goes by itself when the connection returns. The server could not be reached: said when a request failed and nothing on the screen had already explained it. The page has broken: "Something went wrong on this page. What you saved is safe. Reload the page to carry on.", with a Reload button. The last two can be closed.
+- Before this a lost connection or a broken page showed nothing: a press simply did nothing, which reads as the product being slow or the work being lost.
+- The bar never shows an error's own text. That text means nothing to the person and could hold an address or a name. It is built from three fixed sentences.
+- It says nothing about errors that are not the product's own (a browser extension, a script from another site) or that mean nothing to a person.
+- **The first moment.** While the product loads, the screen shows the mark and "Opening AMAL Platform" instead of a blank page. With JavaScript turned off it says what to turn on.
+- Not built: sending the product's own errors to the team so they are seen without a person reporting them. That needs a place to send them and a decision about what may leave the browser.
+- Code: `app/shared/trouble.ts` (with tests), `app/index.html`, `.trouble` and `.boot` in `app/theme.css`.
