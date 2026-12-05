@@ -1770,3 +1770,12 @@ dialog.qf[open]{display:flex;flex-direction:column}dialog.qf::backdrop{backgroun
   .content .metrics .metric .smrow{flex:1 1 100%;margin:2px 0 0;justify-content:flex-start;gap:0 10px;font-size:11.5px;min-width:0}
   .content .metrics .metric .smrow > *{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 }
+/* The trouble bar (DECISIONS 543): one line at the top when the connection is gone, the server cannot be reached or the page has broken. Above everything, and never covering a window's own buttons for long: it is one line. */
+.trouble{position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 16px;font-size:13.5px;font-weight:500;line-height:1.35;text-align:center;color:#3b2a00;background:#ffe9a8;border-bottom:1px solid #e0b93a}
+.trouble.broken{color:#fff;background:#a32d2d;border-bottom-color:#7f1f1f}
+.trouble button{font:inherit;font-weight:600;min-height:28px;padding:2px 12px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}.trouble button:hover{background:rgba(0,0,0,.08)}.trouble.broken button:hover{background:rgba(255,255,255,.16)}
+.trouble button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (pointer:coarse){.trouble button{min-height:40px}}
+/* The first moment, before the product has loaded (DECISIONS 543): the mark and one word, so the screen is never blank. */
+.boot{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;color:var(--muted);font-size:14px}.boot img{width:44px;height:44px}
+@media (prefers-reduced-motion:no-preference){.boot img{animation:boot-breathe 1.6s ease-in-out infinite}}@keyframes boot-breathe{50%{opacity:.45}}

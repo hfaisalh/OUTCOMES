@@ -41,6 +41,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | symbols.ts | the one set of small icons the lists use for what a gift is and what state it is in (DECISIONS 216) |
 | table-tools.ts | gives every list in OUTCOMES the tools the Gifts list has (DECISIONS 222): click a heading to sort, a funnel in a heading to keep only some values, and a... |
 | toast.ts | a short message that appears at the bottom of the screen after something is done (DECISIONS 364), such as "Saved." or "3 gifts assigned", and goes by itself... |
+| trouble.ts | tells a person, in one line at the top of the screen, when the product cannot do its job for a reason outside the page they are on (DECISIONS 543): the... |
 | window-tabs-events.ts | what happens when a person uses the tabs of a pop-up window (DECISIONS 354): a click or an arrow key shows one panel and hides the others, in the page,... |
 | window-tabs.ts | the tab strip and the panels inside a pop-up window (the gift details and the beneficiary window, DECISIONS 354), built with the accessible tabs pattern: a... |
 | windows.ts | opens and closes the pop-up windows (DECISIONS 225, 220): a window eases in when it opens (not when it is redrawn after a change inside it) and out when it... |
