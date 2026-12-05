@@ -143,7 +143,9 @@ export const state = {
   kindSel: "", // the kind the Benefits page shows (DECISIONS 146)
   kindFeatures: {} as Record<string, unknown>, // the features of the kinds a person changed (DECISIONS 146)
   home: { door: "", step: "" } as { door: string; step: string }, // the door and the setup step open on the Home page (DECISIONS 328)
-  qaMarks: {} as import("../modules/35-testing/checks").Marks, // the sandbox's marks on the testing checklist (DECISIONS 510), from the server
+  qaMarks: {} as import("../modules/35-testing/checks").Marks,
+  governance: null as import("../modules/36-governance/types").Governance | null, // Governance (DECISIONS 515): null until the server sends it
+ // the sandbox's marks on the testing checklist (DECISIONS 510), from the server
   reps: [] as import("../modules/34-reps/reps").Rep[], // the rep register (DECISIONS 504), from the server
   orgProfile: {} as import("../modules/32-org-profile/profile").OrgProfile, // the organisation's own details (DECISIONS 452), from the server
   features: { templates: true, outbox: true } as Record<string, boolean>, // which features are on for this organisation (DECISIONS 332), from the server. The demo shows the Templates page (nothing is saved); a signed-in organisation gets the server's answer, where it is off until switched on

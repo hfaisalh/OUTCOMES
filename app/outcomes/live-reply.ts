@@ -10,6 +10,7 @@ import { changeOutcomes } from "../shared/api";
 import { state } from "../state";
 import { applyTemplateReply } from "../templates/templates-reply";
 import { applyOutboxReply } from "../communications/communications-reply";
+import { applyGovernanceReply } from "../governance/governance-ui";
 import { forgetHistory } from "../timeline/timeline-load";
 
 export function applyLiveReply(r: Awaited<ReturnType<typeof changeOutcomes>>, body: Record<string, unknown>): void {
@@ -20,6 +21,7 @@ export function applyLiveReply(r: Awaited<ReturnType<typeof changeOutcomes>>, bo
       state.nodes = r.nodes ?? state.nodes;
       state.graceDays = r.graceDays ?? state.graceDays; state.payRules = r.payRules ?? state.payRules; state.renewalDays = r.renewalDays ?? state.renewalDays; state.agreements = r.agreements ?? state.agreements; state.proposals = r.proposals ?? state.proposals; state.proposalReleased = Number(r.released ?? 0);
       if (r.templates) { if (String(body["action"] ?? "").startsWith("tpl-")) applyTemplateReply(r.templates, body, r.templateNote ?? { id: "", message: "", warnings: [] }); else state.templates = r.templates; } // the report templates (DECISIONS 350)
+      if (r.governance) applyGovernanceReply(r.governance, r.governanceNote); // Governance (DECISIONS 515)
       if (r.outbox) applyOutboxReply(r.outbox, r.outboxNote, r.outboxFile); // the communications outbox (DECISIONS 352)
       forgetHistory(); // what a history read from the change log is out of date after any change (DECISIONS 353)
       state.requireRef = r.requireRef ?? state.requireRef;

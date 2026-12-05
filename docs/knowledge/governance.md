@@ -1,0 +1,36 @@
+# What is Governance in OUTCOMES, and what do I fill in first?
+
+**Short answer.** Governance holds what an organisation settles before it funds anything or is funded: who it is, who signs, who it has checked, what its board has decided, and the calls it sends out. It is filled once and kept current, so the same facts are not typed again in every form.
+
+## Where it is
+
+Governance, in the side menu. Five tabs. An administrator can switch it off on the Organisation page, and gives each role a level for it on Users, Roles.
+
+## The order to do it in
+
+| Step | Tab | What you do |
+|---|---|---|
+| 1 | Profile | Fill in the sections, answer the assessment, then press Confirm as current |
+| 2 | Protocol | Say who may sign, and how many signatures each amount needs |
+| 3 | Due diligence | Open a file for each partner and funder, record the checks, and decide |
+| 4 | Mandates | Write the board's decision, send it for signature, and sign |
+| 5 | Calls for proposal | Draft a call from an approved mandate, complete it, and issue it |
+
+## Things people ask
+
+- **Why does my profile say Not confirmed?** Any change takes the confirmation away. Press Confirm as current again. It then stands for 12 months.
+- **Why can I not press Confirm?** A needed field is empty (hover on the button to see which), or there is typing you have not saved.
+- **Why can I not sign a mandate?** Only a signatory named on the Protocol tab can sign, and the name there must be the same as on your OUTCOMES account.
+- **Why was my mandate not sent?** The Ready to send? tab lists what is missing. Every alignment check must be Yes.
+- **Why can a call not be issued?** Its Preview tab lists why: something needed is empty, the dates are out of order, the instalments or scoring weights do not add up to 100, or it asks for more than its mandate allows.
+- **Why did the decision on a file disappear?** Any change to a file takes its decision away, so it is reviewed as it now reads.
+- **Where is the bank account?** It is not kept. OUTCOMES records that a bank letter is held, and that an account was verified, by whom and how.
+- **Does a higher score mean better?** Yes. Yes earns the points, Unable to say earns half.
+
+## What it does not do yet
+
+It does not send your profile to another organisation, send a call to partners, receive proposals, or hold the documents themselves.
+
+**How sure.** Confirmed: built and tested in OUTCOMES on 05/12/26 (`modules/36-governance`). The lists of documents, policies and default terms are a first version, waiting for MWF to confirm.
+
+**Sources.** DECISIONS 515; [FUNDER-FUNDEE-JOURNEY.md](../FUNDER-FUNDEE-JOURNEY.md); [PROTOCOLS-OF-ENGAGEMENT.md](../PROTOCOLS-OF-ENGAGEMENT.md).

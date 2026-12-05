@@ -9,6 +9,8 @@
 import { withSampleKept, withoutSampleKept } from "../../07-beneficiaries/sample-kept.js";
 import { type SavedFeatures } from "../../02-project-rules/kind-features.js";
 import { itemRulesOf } from "../../07-beneficiaries/enrolments.js";
+import { isEmptyGovernance, isSampleGovernance, sampleGovernance } from "../../36-governance/sample.js";
+import { emptyGovernance } from "../../36-governance/types.js";
 import { applyTemplateAction } from "../../22-templates/templates.js";
 import { buildScenario } from "../../07-beneficiaries/sample-scenario.js";
 import { hasSample, loadSampleSetup, realProjectsFor, removeSampleSetup, removedSummaryText, sampleSummaryText, type SampleState, wholeByItem } from "../../07-beneficiaries/sample-setup.js";
@@ -99,13 +101,14 @@ export async function sampleScenarioLoad(c: OutCtx): Promise<HttpResponse> {
 // --- sampleSetup ---
 // The sample setup (DECISIONS 168): invented partners, projects, clusters, beneficiaries and enrolments, loaded and removed as one.
 export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
-  const { d, org, config, b, fw, at, S, fail, save, reply } = c;
+  const { d, org, config, b, fw, at, S, a, fail, save, reply } = c;
   if ((b["action"] === "sample-load" || b["action"] === "sample-scenario-load") && config.orgKind !== "test") return fail("Sample data can only be loaded in a sandbox. Ask a platform administrator to make one, or to mark this organisation as a sandbox.");
   const state = { partners: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, register: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, allocations: S.allocations };
   let message = "";
   let next: SampleState = state;
   let sampleGiftsCleared: { gifts: number; keys: Set<string> } | null = null;
   let logins = config.logins; // the sign-ins, with the sample people added or taken away
+  let governance = config.governance; // Governance, with its sample added or taken away (DECISIONS 515)
   if (b["action"] === "sample-load") {
     const wos = await d.store.listWorkOrders(org);
     const seen = new Map(wos.map((w) => [w.itemId, w.itemName]));
@@ -121,6 +124,8 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
     const people = sampleLogins(config.logins ?? [], next.partners.filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => ({ id: p.id, name: p.name })), S.proposals.funders.filter((x) => x.name.startsWith("Sample Supporter")));
     logins = [...(config.logins ?? []), ...people];
     if (people.length) message += ` Users: ${people.length} sample sign-ins (partners and funders). Press New password on one to try it.`;
+    // Rule (DECISIONS 515): Governance gets a sample too, only where nobody has started it: a confirmed profile, a protocol, two mandates, a draft call and two due diligence files.
+    if (isEmptyGovernance(config.governance)) { const sp = next.partners.find((p) => (p.reference ?? "").startsWith("SAMPLE-")), sf = S.proposals.funders.find((x) => x.name.startsWith("Sample Supporter")); governance = sampleGovernance(at, sp && { id: sp.id, name: sp.name }, sf && { id: sf.id, name: sf.name }, a.claims.name); message += " Governance: a sample profile, protocol, two mandates, a draft call and two due diligence files."; }
   } else {
     const r = removeSampleSetup(state);
     next = { ...r.value, register: withoutSampleKept(r.value.register) }; message = removedSummaryText(r);
@@ -134,6 +139,7 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
     const before = (config.logins ?? []).length;
     logins = (config.logins ?? []).filter((l) => !isSampleLogin(l));
     if (logins.length < before) message += ` ${before - logins.length} sample sign-ins were removed.`;
+    if (isSampleGovernance(config.governance)) { governance = emptyGovernance(); message += " The sample Governance records were removed."; } // only while the profile is still the sample one
     // Rule (DECISIONS 416): in a sandbox the sample is one set, so its gifts go too, with every record made from them (the scenario's assignments, answers, allocations and steps, priority marks and the sample partners' messages). Loading again brings a fresh set. Elsewhere the gifts are never deleted.
     if (config.orgKind === "test") {
       const gifts = all.filter(isSampleGift);
@@ -154,7 +160,7 @@ export async function sampleSetup(c: OutCtx): Promise<HttpResponse> {
   if (next.allocations) S.allocations = next.allocations;
   const cleared = sampleGiftsCleared as { gifts: number; keys: Set<string> } | null;
   const samplePartnerIds = new Set(state.partners.filter((p) => (p.reference ?? "").startsWith("SAMPLE-")).map((p) => p.id));
-  await save({ ...config, projects: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, allocations: S.allocations, proposals: S.proposals, ...(logins ? { logins } : {}),
+  await save({ ...config, projects: S.projects, giftProjects: S.giftProjects, partnerTypes: S.partnerTypes, beneficiaries: S.beneficiaries, enrolments: S.enrolments, assignments: S.assignments, allocations: S.allocations, proposals: S.proposals, ...(logins ? { logins } : {}), ...(governance ? { governance } : {}),
     ...(cleared ? { confirmations: S.confirmations, progress: S.progress, priorityGifts: (config.priorityGifts ?? []).filter((k) => !cleared.keys.has(k)), partnerMessages: (config.partnerMessages ?? []).filter((m) => !samplePartnerIds.has(m.partnerId)) } : {}) });
   return reply({ warning: message });
 }

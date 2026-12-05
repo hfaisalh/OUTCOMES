@@ -64,7 +64,7 @@ export const WORK_GROUPS: Group[] = [
     { id: "pf-3", title: "Removing a link or a role asks in the page", steps: "On Links press Remove on a link, then Cancel. On Privileges do the same for a role you added.", see: "Each asks inside the page and removes nothing on Cancel.", since: D },
     { id: "pf-4", title: "Delete a sandbox", steps: "Delete a sandbox you no longer need, typing DELETE.", see: "Only a sandbox can be deleted. A test world's sandboxes can go together." },
   ] },
-  { id: "stage", name: "16. Only on Stage (needs the real CRM)", about: "These cannot be tried in a sandbox. They are listed so nothing is forgotten.", checks: [
+  { id: "stage", name: "17. Only on Stage (needs the real CRM)", about: "These cannot be tried in a sandbox. They are listed so nothing is forgotten.", checks: [
     { id: "st-1", title: "Order number from the order reference", steps: "On Stage press Read everything again, then open a website gift.", see: "The gift has its order number, read from the end of the order reference.", where: "stage", since: D },
     { id: "st-2", title: "The site lock on a real read", steps: "Set CRM sites to GB and run a pick-up.", see: "Lines from any other site are left out, and the pick-up says how many, by site.", where: "stage", since: D },
     { id: "st-3", title: "The shared CRM connection", steps: "Set the organisation Internal and its sites, then on Data press Share this connection. In another internal organisation press Use the shared connection.", see: "The second organisation reads with no key typed, and takes only its own sites.", where: "stage", since: D },

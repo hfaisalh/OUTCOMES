@@ -16,8 +16,8 @@ const level = (saved: SavedPrivileges | undefined, role: string, subject: string
 const pages = (perms: string[]) => visibleMenu(perms).map((m) => m.id);
 
 describe("the levels of an area", () => {
-  it("has eight areas, and Edit includes View", () => {
-    expect(AREAS.map((a) => a.id)).toEqual(["gifts", "assignment", "progress", "beneficiaries", "partners", "proposals", "communications", "setup"]);
+  it("has nine areas, and Edit includes View", () => {
+    expect(AREAS.map((a) => a.id)).toEqual(["gifts", "assignment", "progress", "beneficiaries", "partners", "proposals", "communications", "governance", "setup"]);
     const perms = [P.access, areaPerm("gifts", "edit"), areaPerm("progress", "view")];
     expect(levelOf(perms, "gifts")).toBe("edit");
     expect(canArea(perms, "gifts", "view")).toBe(true);

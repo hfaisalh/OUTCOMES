@@ -6,7 +6,7 @@ A sprint map (05/12/26), for discussion. Nothing here is decided or built. It si
 
 **Where it comes from.** Each step is marked: **D** seen in the shared documents, **M** mainstream practice not in the documents, **V** in the VerifiAid prototype.
 
-**OUTCOMES today:** Yes (built), Part (some of it), No (not built).
+**OUTCOMES today:** Yes (built), Part (some of it), No (not built). Phase A (steps 1 to 4), the due diligence of step 10 and the draft of the call in step 5 were built on 05/12/26 as Governance (DECISIONS 515); the table below still reads as it did before that build.
 
 ## The journey in 24 steps
 

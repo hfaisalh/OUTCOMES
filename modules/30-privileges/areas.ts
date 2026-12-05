@@ -10,10 +10,11 @@
  * - Rule (DECISIONS 435): a change that removes or erases a record needs Delete of its area. It is known by its name: one that holds the word remove, erase, delete or clear.
  * - Rule: a sign-in that carries no area permission at all (one from the CRM, or the automatic work) is read by the two older permissions: "view work orders" sees the six areas of the work, "map frameworks" sees Setup and Donor communications and edits every area. So nothing changes for the CRM until it sends areas.
  * - Rule: a change the list does not name belongs to Partners and projects, where the projects handler answers it.
+ * - Rule (DECISIONS 515): Governance is a ninth area, added without changing a saved set: a role saved before it holds None there until an administrator gives it. The Administrator holds every area. An older, broad sign-in sees it only with "map frameworks", as Setup.
  * - Rule (DECISIONS 453): a set of privileges saved while there were seven areas holds for Donor communications what it held for Setup, so nobody gains or loses anything by the split (fromSeven).
  */
 
-export type AreaId = "gifts" | "assignment" | "progress" | "beneficiaries" | "partners" | "proposals" | "communications" | "setup";
+export type AreaId = "gifts" | "assignment" | "progress" | "beneficiaries" | "partners" | "proposals" | "communications" | "governance" | "setup";
 export type AreaLevel = "none" | "view" | "edit" | "delete";
 export type AreaStep = Exclude<AreaLevel, "none">;
 export const STEPS: AreaStep[] = ["view", "edit", "delete"]; // least first; each includes the ones before it
@@ -33,6 +34,7 @@ export const AREAS: { id: AreaId; name: string; view: string; edit: string; dele
   { id: "partners", name: "Partners and projects", view: "Partners, Projects and their agreements.", edit: "Add and edit partners and projects, their places and their agreements.", delete: "Remove a partner, a project, a cluster, a place or an agreement." },
   { id: "proposals", name: "Proposals", view: "Proposals, funders and their price lists. With None, proposals are not sent to this person at all.", edit: "Make and change proposals, funders and price lists, and record payments. Approving still needs Approve.", delete: "Take a line, a payment term or a price out of a proposal or a price list." },
   { id: "communications", name: "Donor communications", view: "Templates and Communications: what donors are told, to read it.", edit: "Write and change the report templates, build and send the messages to donors, and set who they come from.", delete: "Remove a template or a message." },
+  { id: "governance", name: "Governance", view: "Governance: the organisation's standing profile, its protocol, the due diligence library, board mandates and calls for proposal. With None, none of it is sent to this person.", edit: "Fill and confirm the profile, set the protocol, keep due diligence files and record a decision, write a mandate and a call. Signing a mandate still needs the person to be a named signatory.", delete: "Remove a draft mandate or a draft call." },
   { id: "setup", name: "Setup", view: "Workflows, Rules and Benefits, to read them.", edit: "Sort items into categories, change workflows, rules and benefits, the automatic work, the organisation's profile, and load or remove sample data in a sandbox.", delete: "Remove a type or a custom field, and remove the sample data from a sandbox." },
 ];
 export const areaPerm = (area: AreaId, level: AreaStep): string => `outcomes.area.${area}.${level}`;
@@ -43,7 +45,7 @@ export const hasAreas = (perms: string[]): boolean => perms.some(isAreaPerm);
 // --- May this person view, edit, or delete in an area? ---
 export function canArea(perms: string[], area: AreaId, level: AreaStep): boolean {
   // An older sign-in: the broad permissions cover every area. Setup was only ever open to "map frameworks", so it still is; whoever could change could also remove.
-  if (!perms.some(isAreaPerm)) return perms.includes(level !== "view" || area === "setup" || area === "communications" ? LEGACY_EDIT : LEGACY_VIEW);
+  if (!perms.some(isAreaPerm)) return perms.includes(level !== "view" || area === "setup" || area === "communications" || area === "governance" ? LEGACY_EDIT : LEGACY_VIEW);
   return STEPS.slice(STEPS.indexOf(level)).some((step) => perms.includes(areaPerm(area, step))); // a higher level includes this one
 }
 export const levelOf = (perms: string[], area: AreaId): AreaLevel => [...STEPS].reverse().find((step) => canArea(perms, area, step)) ?? "none";
@@ -57,14 +59,14 @@ export function withLegacy(areaPerms: string[]): string[] {
 // The area permissions an older, broad permission stands for, so a role saved before areas keeps exactly what it had.
 // Rule: "view work orders" never showed the Setup pages (Templates and Communications were among them), so it gives View of the six areas of the work only; "map frameworks" views, edits and deletes in all eight.
 export function fromLegacy(id: string): string[] {
-  if (id === LEGACY_VIEW) return AREAS.filter((a) => a.id !== "setup" && a.id !== "communications").map((a) => areaPerm(a.id, "view"));
+  if (id === LEGACY_VIEW) return AREAS.filter((a) => a.id !== "setup" && a.id !== "communications" && a.id !== "governance").map((a) => areaPerm(a.id, "view"));
   if (id === LEGACY_EDIT) return AREAS.flatMap((a) => STEPS.map((step) => areaPerm(a.id, step))); // whoever could change could also remove
   return [id];
 }
 
 // --- Sets saved before Donor communications was its own area ---
 // Rule (DECISIONS 453): whatever such a set held for Setup, it holds for Donor communications too. A set saved since says each on its own.
-export const AREAS_NOW = 8; // written on a saved set, so an older one can be told apart
+export const AREAS_NOW = 8; // written on a saved set, so one from before Donor communications can be told apart. It stays 8: Governance (DECISIONS 515) needs no such carry-over
 export const isOlderSet = (areas: unknown): boolean => typeof areas !== "number" || areas < AREAS_NOW;
 export function fromSeven(ids: string[]): string[] {
   const setup = "outcomes.area.setup.";
@@ -80,7 +82,7 @@ const EXACT: Record<string, AreaId> = {
   "qa-mark": "gifts", "qa-unmark": "gifts", // the testing checklist of a sandbox (DECISIONS 510): anyone who may change gifts may mark a check
   "profile-set": "setup", "set-require-ref": "setup", "set-renewal": "setup", "set-grace": "setup", "set-pay-rule": "setup", "sample-load": "setup", "sample-remove": "setup", "sample-scenario-load": "setup", "sample-scenario-remove": "setup",
 };
-const PREFIXED: [string, AreaId][] = [["asg-", "assignment"], ["cnf-", "assignment"], ["alc-", "assignment"], ["prg-", "progress"], ["ben-", "beneficiaries"], ["enr-", "beneficiaries"], ["agr-", "partners"], ["prp-", "proposals"], ["kf-", "setup"], ["ot-", "setup"], ["obx-", "communications"], ["tpl-", "communications"], ["sup-", "assignment"]];
+const PREFIXED: [string, AreaId][] = [["asg-", "assignment"], ["cnf-", "assignment"], ["alc-", "assignment"], ["prg-", "progress"], ["ben-", "beneficiaries"], ["enr-", "beneficiaries"], ["agr-", "partners"], ["prp-", "proposals"], ["kf-", "setup"], ["ot-", "setup"], ["obx-", "communications"], ["tpl-", "communications"], ["sup-", "assignment"], ["gov-", "governance"]];
 export function areaOfAction(action: unknown): AreaId {
   if (typeof action !== "string") return "partners";
   return EXACT[action] ?? PREFIXED.find(([p]) => action.startsWith(p))?.[1] ?? "partners";
@@ -95,6 +97,7 @@ export function withoutHiddenAreas<T extends Record<string, unknown>>(body: T, p
   const out: Record<string, unknown> = { ...body };
   const emptied = (v: unknown, keys: string[]): unknown => (v && typeof v === "object" ? { ...(v as object), ...Object.fromEntries(keys.map((k) => [k, []])) } : v);
   if (!canArea(perms, "beneficiaries", "view")) { out["beneficiaries"] = emptied(out["beneficiaries"], ["records"]); out["enrolments"] = emptied(out["enrolments"], ["records"]); }
+  if (!canArea(perms, "governance", "view")) delete out["governance"]; // Rule (DECISIONS 515): the profile and the due diligence files hold trustees' names and screening results
   if (!canArea(perms, "proposals", "view")) out["proposals"] = emptied(out["proposals"], ["funders", "records"]);
   return out as T;
 }

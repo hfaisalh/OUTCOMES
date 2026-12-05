@@ -23,12 +23,12 @@ describe("visibleMenu", () => {
   });
 
   it("shows everything to a role with every permission", () => {
-    expect(visibleMenu(Object.values(P))).toHaveLength(25);
+    expect(visibleMenu(Object.values(P))).toHaveLength(30); // 25, and the five Governance pages (decision 515)
   });
 
   it("keeps the registers and the journey in the side menu (Gifts, Projects, Partners, Beneficiaries, Outcomes, Allocation) and puts setup behind one Settings entry", () => {
     const all = menuEntries(Object.values(P));
-    expect(all.filter((e) => e.section === "Work").map((e) => e.id)).toEqual(["home", "work-orders", "proposals", "projects", "partners", "beneficiaries", "outcome-records", "allocation", "dashboard"]);
+    expect(all.filter((e) => e.section === "Work").map((e) => e.id)).toEqual(["home", "work-orders", "proposals", "projects", "partners", "beneficiaries", "outcome-records", "allocation", "dashboard", "governance"]);
     expect(all.find((e) => e.id === "allocation")?.pages.map((p) => p.id)).toEqual(["assignment", "confirmation", "allocate", "progress", "outcome-list"]);
     // Getting data in has its own area (DECISIONS 92), and setup is behind the gear.
     expect(all.filter((e) => e.section === "Data").map((e) => e.id)).toEqual(["data"]);
@@ -55,7 +55,7 @@ describe("visibleMenu", () => {
   it("shows only the Settings tabs a role may use, and no Settings at all without any of them", () => {
     expect(menuEntries([P.access, P.viewWorkOrders]).find((e) => e.id === "setup")?.pages.map((p) => p.id)).toEqual(["attention"]);
     expect(menuEntries([P.access, P.viewWorkOrders]).find((e) => e.id === "data")?.pages.map((p) => p.id)).toEqual(["audit"]);
-    expect(menuEntries([P.access, P.mapFrameworks], (id) => id !== "outbox").map((e) => e.id)).toEqual(["setup"]);
+    expect(menuEntries([P.access, P.mapFrameworks], (id) => id !== "outbox").map((e) => e.id)).toEqual(["setup", "governance"]); // an older, broad sign-in sees Governance as it sees Setup (decision 515)
     expect(menuEntries([P.access, P.dashboards]).map((e) => e.id)).toEqual(["dashboard"]);
   });
 });

@@ -27,7 +27,7 @@ describe("the catalogue of privileges", () => {
     const ids = privilegesOfType("organisation").map((p) => p.id);
     for (const p of [P.dashboards, P.otherSources, P.settings, P.approveRelease]) expect(ids).toContain(p);
     expect(ids).not.toContain(P.viewWorkOrders);
-    expect(ids.filter((id) => id.startsWith("outcomes.area.")).length).toBe(24); // eight areas, each view, edit and delete
+    expect(ids.filter((id) => id.startsWith("outcomes.area.")).length).toBe(27); // nine areas (Governance since decision 515), each view, edit and delete
   });
   it("lists a type's areas once each, in order", () => {
     expect(areasOf("organisation")).toEqual(["The work", "Dashboard", "Data", "Money", "Administration", "Approvals"]);

@@ -17,6 +17,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | continuation.ts | a person's answer to "is this the same sponsorship?" (DECISIONS 383, 398): plan-continuation, and plan-continuation-many for Yes to a listed group |
 | donor-match.ts | saves the possible same donors found on the upload screen, and a person's answers: donor-matches-save and donor-answer (DECISIONS 403) |
 | gift-benefit.ts | gives one gift a benefit by hand, or takes it back (DECISIONS 384): gift-benefit |
+| governance.ts | the server side of Governance (gov-*, DECISIONS 515): the standing profile and its assessment, the protocol, the due diligence library, board mandates and... |
 | history.ts | the server's read of the change log for the timeline (DECISIONS 353): GET /api/outcomes?history=["key", ...] |
 | items.ts | The settings of one item: its icon, kind of benefit, units per beneficiary, timeline, and the features of a kind of benefit |
 | outbox-send.ts | the server side of sending email from OUTCOMES (DECISIONS 357): save the mail server settings, send a test email, and send the queued messages... |

@@ -29,6 +29,7 @@ import { platformShellHtml } from "./platform-shell";
 import { pageBody } from "./page-body";
 import { appShellHtml } from "./shell-html";
 import { renderArrivalWindow } from "../proposals/arrival-window-session";
+import { renderGovWindow } from "../governance/governance-window-session";
 import { renderOrgWindow } from "../platform/org-window-session";
 import { renderCnfWindow } from "../windows/cnf-window";
 import { renderOutcomeWindow } from "../windows/outcome-window-events";
@@ -104,6 +105,7 @@ export function draw(): void {
   placePopover();
   renderGiftWindow();
   renderCnfWindow();
+  renderGovWindow(); // a due diligence file, a mandate or a call (DECISIONS 515)
   renderArrivalWindow(); // one waiting funder payment (DECISIONS 513)
   renderOutcomeWindow();
   renderPrgWindow();

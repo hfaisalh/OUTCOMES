@@ -20,6 +20,7 @@
 | File | What it holds |
 |---|---|
 | all-checks.ts | the whole testing checklist in its order (DECISIONS 510): the groups of checks-setup.ts, then those of checks-work.ts |
+| checks-governance.ts | the checks of Governance for the testing checklist (DECISIONS 510, 515): the standing profile and its assessment, the protocol, a board mandate from draft... |
 | checks-setup.ts | the first half of the testing checklist (DECISIONS 510): getting a sandbox ready, then the set-up and the records the work depends on (Organisation, Data,... |
 | checks-work.ts | the second half of the testing checklist (DECISIONS 510): the work itself and everyone who takes part in it (Assignment to Progress, Communications, Users,... |
 | checks.ts | the rules of the testing checklist a sandbox carries (DECISIONS 510) |

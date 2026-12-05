@@ -1,0 +1,84 @@
+/**
+ * form-html.ts
+ *
+ * What it does: draws any Governance form from its template (DECISIONS 515): fields by their kind, lists as small tables with a row to add, and the "held" items (a document or a policy: held, its date, valid until) as one line each. It also reads a drawn form back from the page.
+ * Who calls it: every Governance page and window; governance-events.ts reads the form before a request. Depends on: the form templates (modules/36-governance/forms.ts) and esc from app/shared/pages.ts. The drawing is pure: a template and its values in, HTML out.
+ * Data flow: Template + FormData -> HTML with data-gf on each field, data-gl on each list and data-gc on each cell -> readForm(root) -> { values, rows } as the server expects.
+ *
+ * Rules:
+ * - Rule: every field has a visible label tied to it. A required field says so in words, not only with a star.
+ * - Rule: a form that is frozen (a sent mandate, an issued call) is drawn read only, as text, so nobody types into something that will not save.
+ * - Rule: a list always ends with one empty line, so adding needs no extra press; an empty line is not saved.
+ */
+
+import type { Field, FormData, ListDef, Row, Section } from "../../modules/36-governance/forms";
+import { shortDate } from "../shared/dates";
+import { esc } from "../shared/pages";
+
+const YESNO: Record<string, string> = { yes: "Yes", no: "No" };
+const shownValue = (f: Field, v: string): string => (v === "" ? "" : f.kind === "date" ? shortDate(v) : f.kind === "yesno" ? YESNO[v] ?? v : f.kind === "percent" ? `${v}%` : f.kind === "number" ? Number(v).toLocaleString("en-GB") : v);
+
+// --- One control ---
+function control(f: Field, v: string, attr: string, id: string): string {
+  const base = `id="${id}" ${attr}`;
+  if (f.kind === "long") return `<textarea ${base} rows="3">${esc(v)}</textarea>`;
+  if (f.kind === "yesno") return `<select ${base}><option value=""></option>${["yes", "no"].map((o) => `<option value="${o}"${v === o ? " selected" : ""}>${YESNO[o]}</option>`).join("")}</select>`;
+  if (f.kind === "choice") return `<select ${base}><option value=""></option>${(f.options ?? []).map((o) => `<option value="${esc(o)}"${v === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  const type = f.kind === "date" ? "date" : f.kind === "email" ? "email" : "text";
+  return `<input ${base} type="${type}" value="${esc(v)}"${f.kind === "number" || f.kind === "percent" ? ' inputmode="decimal"' : ""} autocomplete="off">`;
+}
+
+// --- One field with its label ---
+export function fieldHtml(f: Field, v: string, key: string, frozen: boolean): string {
+  const id = `gf-${key}-${f.id.replace(/[^a-z0-9]/gi, "_")}`;
+  const need = f.required ? ' <span class="gv-req">needed</span>' : "";
+  const wide = f.kind === "long" || f.label.length > 46 ? " wide" : "";
+  if (frozen && v === "" && !f.required) return ""; // read only: an optional field left empty is not shown, so the page is not a wall of "not given"
+  if (frozen) return `<div class="gv-field${wide}"><span class="gv-label">${esc(f.label)}</span><div class="gv-read">${v === "" ? '<span class="muted">not given</span>' : esc(shownValue(f, v))}</div></div>`;
+  return `<div class="gv-field${wide}"><label class="gv-label" for="${id}">${esc(f.label)}${need}</label>${control(f, v, `data-gf="${esc(f.id)}"`, id)}${f.hint ? `<span class="muted gv-hint">${esc(f.hint)}</span>` : ""}</div>`;
+}
+
+// --- A list: a small table, with one empty line to add into ---
+function rowHtml(l: ListDef, r: Row, key: string, n: number): string {
+  return `<tr data-gr>${l.columns.map((c) => `<td data-l="${esc(c.label)}">${control(c, r[c.id] ?? "", `data-gc="${esc(c.id)}" aria-label="${esc(`${c.label}, line ${n + 1}`)}"`, `gl-${key}-${l.id}-${n}-${c.id}`)}</td>`).join("")}<td class="acts"><button type="button" class="linkish" data-gov="row-del" aria-label="Remove line ${n + 1}">Remove</button></td></tr>`;
+}
+export function listHtml(l: ListDef, rows: Row[], key: string, frozen: boolean): string {
+  const head = `<h4>${esc(l.title)}</h4>${l.about ? `<p class="muted">${esc(l.about)}</p>` : ""}`;
+  if (frozen) return `<div class="gv-list">${head}${rows.length === 0 ? '<p class="muted">None.</p>' : `<div class="tablewrap"><table class="gridlines"><thead><tr>${l.columns.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${l.columns.map((c) => `<td>${esc(shownValue(c, r[c.id] ?? ""))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}</div>`;
+  const all = rows.length < l.max ? [...rows, {}] : rows;
+  return `<div class="gv-list">${head}<div class="tablewrap"><table class="gv-rows" data-gl="${esc(l.id)}" data-max="${l.max}"><thead><tr>${l.columns.map((c) => `<th>${esc(c.label)}${c.required ? ' <span class="gv-req">needed</span>' : ""}</th>`).join("")}<th><span class="sr-only">Remove</span></th></tr></thead><tbody>${all.map((r, n) => rowHtml(l, r, key, n)).join("")}</tbody></table></div>
+    <button type="button" data-gov="row-add">${esc(l.addLabel)}</button></div>`;
+}
+
+// --- Held items: a document or a policy on one line (held, its date, valid until) ---
+function heldHtml(s: Section, d: FormData, key: string, frozen: boolean): string | null {
+  const held = s.fields.filter((f) => f.kind === "yesno" && /^(doc|pol)\.[a-z]+$/.test(f.id));
+  if (held.length === 0) return null;
+  const by = new Map(s.fields.map((f) => [f.id, f]));
+  const cell = (f: Field | undefined, n: number): string => (!f ? "<td></td>" : frozen ? `<td>${esc(shownValue(f, d.values[f.id] ?? ""))}</td>` : `<td>${control(f, d.values[f.id] ?? "", `data-gf="${esc(f.id)}" aria-label="${esc(`${f.label}, ${held[n]?.label ?? ""}`)}"`, `gf-${key}-${f.id.replace(/[^a-z0-9]/gi, "_")}`)}</td>`);
+  const line = (h: Field, n: number): string => `<tr><th scope="row">${esc(h.label)}${h.required ? ' <span class="gv-req">needed</span>' : ""}</th>${cell(h, n)}${cell(by.get(`${h.id}.date`), n)}${cell(by.get(`${h.id}.until`), n)}</tr>`;
+  const group = (prefix: string, title: string, dateWord: string): string => { const mine = held.filter((h) => h.id.startsWith(prefix)); return mine.length === 0 ? "" : `<div class="tablewrap"><table class="gv-held gridlines"><thead><tr><th>${title}</th><th>Held</th><th>${dateWord}</th><th>Valid until</th></tr></thead><tbody>${mine.map((h) => line(h, held.indexOf(h))).join("")}</tbody></table></div>`; };
+  return `${group("doc.", "Document", "Dated")}${group("pol.", "Policy", "Last reviewed")}`;
+}
+
+// --- A whole section ---
+export function sectionHtml(s: Section, d: FormData, key: string, frozen = false): string {
+  const heldPart = heldHtml(s, d, key, frozen);
+  const rest = heldPart === null ? s.fields : s.fields.filter((f) => !/^(doc|pol)\./.test(f.id));
+  return `${s.about ? `<p class="muted gv-about">${esc(s.about)}</p>` : ""}${heldPart ?? ""}${rest.length ? `<div class="gv-grid">${rest.map((f) => fieldHtml(f, d.values[f.id] ?? "", key, frozen)).join("")}</div>` : ""}${(s.lists ?? []).map((l) => listHtml(l, d.rows[l.id] ?? [], key, frozen)).join("")}`;
+}
+
+// --- Reading a drawn form back from the page ---
+export function readForm(root: ParentNode): FormData {
+  const values: Record<string, string> = {};
+  root.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("[data-gf]").forEach((el) => { values[el.dataset["gf"] ?? ""] = el.value.trim(); });
+  const rows: Record<string, Row[]> = {};
+  root.querySelectorAll<HTMLElement>("[data-gl]").forEach((table) => {
+    rows[table.dataset["gl"] ?? ""] = [...table.querySelectorAll<HTMLElement>("tr[data-gr]")].map((tr) => {
+      const row: Row = {};
+      tr.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-gc]").forEach((el) => { const v = el.value.trim(); if (v !== "") row[el.dataset["gc"] ?? ""] = v; });
+      return row;
+    }).filter((r) => Object.keys(r).length > 0);
+  });
+  return { values, rows };
+}
