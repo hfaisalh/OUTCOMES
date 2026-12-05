@@ -15,6 +15,7 @@ Where things are in this folder. Each file's own header says what it does, who c
 | outcome-window-events.ts | opens, draws and closes an outcome's own window (DECISIONS 498) |
 | partner-window-events.ts | the events of the partner window and of the forms that offer places and parents: open and close, tabs, benefits line by line, contacts and documents, extra... |
 | partner-window-view.ts | the partner window (DECISIONS 69, 70): drawn from the current state outside the page that is redrawn, so nothing typed in the profile is lost when the page... |
+| project-diary-events.ts | the buttons of the Diary tab of the project window (DECISIONS 530): add an update, end a wait, remove an update |
 | project-form-events.ts | the small behaviours of the project window's Benefits and Partners sections (DECISIONS 487): find a benefit by typing, count the ticked ones, and drag a... |
 | project-window.ts | the project form (DECISIONS 76): a pop-up like the partner window, outside the page that is redrawn |
 <!-- files:end -->

@@ -6,7 +6,7 @@
  * Data flow: the action name from the request in, the function that handles it out.
  *
  * Rules:
- * - Rule: an exact name is looked up first, then a prefix (asg-, agr-, prp-, alc-, prg-, cnf-, ben-, enr-, kf-, ot-, obx-, tpl-, gov-). So ben-erase and ben-area win over ben-, and ot-starters over ot-.
+ * - Rule: an exact name is looked up first, then a prefix (asg-, agr-, prp-, alc-, prg-, cnf-, ben-, enr-, kf-, ot-, obx-, tpl-, gov-, dry-). So ben-erase and ben-area win over ben-, and ot-starters over ot-.
  * - Rule: an action no one claims goes to the projects handler, which answers "not understood" if it does not know it.
  */
 
@@ -15,6 +15,7 @@ import { agreementAction } from "./agreements.js";
 import { proposalAction } from "./proposals.js";
 import { docStoreAction } from "./doc-store.js";
 import { docUpload } from "./doc-upload.js";
+import { diaryAction } from "./diary.js";
 import { governanceAction } from "./governance.js";
 import { testingAction } from "./testing.js";
 import { allocationAction, allocationSteps, giftPriority } from "./allocation.js";
@@ -58,7 +59,7 @@ const EXACT = new Map<string, Action>([
 // --- Prefixes, in the order they are tried ---
 const PREFIXED: [string, Action][] = [
   ["asg-", assignmentAction], ["agr-", agreementAction], ["prp-", proposalAction], ["alc-", allocationAction], ["prg-", progressAction], ["cnf-", confirmationAction],
-  ["ben-", beneficiaryAction], ["enr-", enrolmentAction], ["kf-", kindFeatures], ["ot-", outcomeTypeAction], ["obx-", outboxAction], ["gov-", governanceAction], ["tpl-", templateAction],
+  ["ben-", beneficiaryAction], ["enr-", enrolmentAction], ["kf-", kindFeatures], ["ot-", outcomeTypeAction], ["obx-", outboxAction], ["gov-", governanceAction], ["dry-", diaryAction], ["tpl-", templateAction],
 ];
 
 // --- The lookup ---

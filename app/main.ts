@@ -39,6 +39,7 @@ import { installProposalsEvents } from "./proposals/proposals-events";
 import { installFunderEvents } from "./funder/funder-events";
 import { setPeopleRedraw } from "./portal/partner-people-session";
 import { installClusterEvents } from "./windows/cluster-events";
+import { installDiaryEvents } from "./windows/project-diary-events";
 import { installHistoryWindow } from "./windows/history-window";
 import { installPageClicks } from "./events/page-clicks";
 import { installFilterEvents } from "./events/filter-events";
@@ -108,6 +109,7 @@ installFunderEvents();
 setPeopleRedraw(draw); // the partner's people card draws the screen again after each answer (DECISIONS 421)
 installMappingEvents();
 installClusterEvents();
+installDiaryEvents();
 installAssignEvents();
 installHistoryWindow();
 installAllocateEvents();

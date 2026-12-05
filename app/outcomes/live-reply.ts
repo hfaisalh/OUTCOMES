@@ -24,6 +24,7 @@ export function applyLiveReply(r: Awaited<ReturnType<typeof changeOutcomes>>, bo
       if (r.templates) { if (String(body["action"] ?? "").startsWith("tpl-")) applyTemplateReply(r.templates, body, r.templateNote ?? { id: "", message: "", warnings: [] }); else state.templates = r.templates; } // the report templates (DECISIONS 350)
       if (r.docStore) state.docStore = r.docStore; // the document store (DECISIONS 520)
       if (r.docStoreNote) noteStoreTest(r.docStoreNote);
+      if (r.diary) state.diary = r.diary; // the updates diary (DECISIONS 530)
       if (r.governance) applyGovernanceReply(r.governance, r.governanceNote); // Governance (DECISIONS 515)
       if (r.outbox) applyOutboxReply(r.outbox, r.outboxNote, r.outboxFile); // the communications outbox (DECISIONS 352)
       forgetHistory(); // what a history read from the change log is out of date after any change (DECISIONS 353)

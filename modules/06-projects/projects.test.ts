@@ -349,3 +349,17 @@ describe("the rate agreed with a partner for a benefit (DECISIONS 290)", () => {
     expect(save({ terms: { PUMP: { currency: "GBP", note: "x" } } }).state.projects[0]?.benefitTerms ?? {}).toEqual({});
   });
 });
+
+describe("a project's dates, place and lead (DECISIONS 530)", () => {
+  it("keeps them, refuses a date that is not a day or an end before the start, and leaves them alone when a save does not mention them", () => {
+    const ps: Project[] = [];
+    const made = saveGiftProject([], ps, { name: "Sample Pumps", start: "2027-01-05", plannedEnd: "2027-03-31", place: "Sample District", lead: "Sample Lead" }, "");
+    expect(made.value[0]).toMatchObject({ start: "2027-01-05", plannedEnd: "2027-03-31", place: "Sample District", lead: "Sample Lead" });
+    const id = made.value[0]!.id;
+    expect(saveGiftProject(made.value, ps, { name: "Sample Pumps", plannedEnd: "31/03/2027" }, id).error).toContain("as a day");
+    expect(saveGiftProject(made.value, ps, { name: "Sample Pumps", plannedEnd: "2027-01-01" }, id).error).toContain("before the start");
+    expect(saveGiftProject(made.value, ps, { name: "Sample Pumps renamed" }, id).value[0]).toMatchObject({ name: "Sample Pumps renamed", start: "2027-01-05", lead: "Sample Lead" }); // not mentioned: kept
+    expect(saveGiftProject(made.value, ps, { name: "Sample Pumps", lead: "", actualEnd: "2027-04-02" }, id).value[0]).toMatchObject({ actualEnd: "2027-04-02" });
+    expect(saveGiftProject(made.value, ps, { name: "Sample Pumps", lead: "" }, id).value[0]?.lead).toBeUndefined(); // emptied: removed
+  });
+});

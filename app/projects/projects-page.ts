@@ -6,6 +6,9 @@
  * Who calls it: app/main.ts. Depends on: Module 6 (projects), and esc and View from pages.ts.
  */
 
+import { projectStanding } from "../../modules/38-diary/standing";
+import { standingPill } from "./diary-tab";
+import { waitingCard } from "./waiting-card";
 import { introHtml } from "../shared/intro";
 import { crmNamesOf, noProjectCount } from "../../modules/06-projects/projects";
 import { projectStats, type ProjectStats } from "../../modules/07-beneficiaries/project-stats";
@@ -29,6 +32,10 @@ export function projectsPage(v: View): string {
   const enr = v.enrolments ?? emptyEnrolments();
   const all = gps.map((g) => ({ g, s: projectStats(g, enr, v.beneficiaries), gifts: giftsOf(g.id) }));
   const filter = v.pjFilter ?? "all";
+  const today = v.today ?? new Date().toISOString().slice(0, 10);
+  // Rule (DECISIONS 530): the Standing column is shown only once a project has dates, so the list of an organisation that does not use them is no wider. A project with no dates shows a dash, not a warning.
+  const dated = gps.some((g) => g.start || g.plannedEnd || g.actualEnd);
+  const standingOf = (g: (typeof gps)[number]): string => { const st = projectStanding(g, today); return st.id === "none" ? '<span class="muted">–</span>' : standingPill(st); };
 
   const head = `<h1>Projects</h1>
     ${introHtml(`A project is what a donor chooses on the website, such as Aghosh. A gift carries the project's name from the CRM. Each project keeps the CRM's own name as its fixed Original Name, and has a Display Name to show here. Open a project to say which benefits it offers, which partners (vendors) deliver it, in order, and to set up its clusters. A gift for a project can go to any of its partners and is spread across them. A gift with no project is not a general fund: it is for its own item, and goes to any partner that delivers that item.`)}
@@ -55,7 +62,7 @@ export function projectsPage(v: View): string {
     const { g, s } = x;
     const crm = crmLink(g);
     const benefitNames = (g.itemIds ?? []).map(itemName);
-    return `<tr class="rowlink" data-pj="open" data-id="${esc(g.id)}" tabindex="0"><td class="clip" title="${esc(crm === "" ? "Not linked to a CRM project" : `The CRM's own project name, fixed: ${crm}`)}"><b>${esc(g.name)}</b></td><td>${status(x)}</td>
+    return `<tr class="rowlink" data-pj="open" data-id="${esc(g.id)}" tabindex="0"><td class="clip" title="${esc(crm === "" ? "Not linked to a CRM project" : `The CRM's own project name, fixed: ${crm}`)}"><b>${esc(g.name)}</b></td><td>${status(x)}</td>${dated ? `<td>${standingOf(g)}</td>` : ""}
       <td class="num">${x.gifts}</td><td class="num">${s.beneficiaries}</td><td class="num">${s.clusters || dash}</td>
       <td class="num" title="${esc(benefitNames.length ? benefitNames.join(", ") : "Any benefit")}">${s.benefits === 0 ? '<span class="muted">Any</span>' : s.benefits}</td>
       <td class="num" title="${esc(g.partnerIds.map((id, n) => `${n + 1}. ${partnerName(id)}`).join("\n"))}">${s.partners || dash}</td>
@@ -63,7 +70,7 @@ export function projectsPage(v: View): string {
   };
   const shown = all.filter((x) => matches(x.s, filter));
   const table = gps.length
-    ? `<div class="card"><div class="twrap"><table class="ptable"><thead><tr><th>Display Name</th><th>Status</th><th class="num" title="Gifts the CRM names for this project">Gifts</th><th class="num" title="People or households with an active enrolment">Enrolled</th><th class="num">Clusters</th><th class="num" title="Benefits it offers. Any means no list was set.">Benefits</th><th class="num" title="Partners that deliver it. The order is in the project's own window.">Partners</th><th class="num" title="How many its top clusters can take">Capacity</th><th class="num" title="Capacity not yet taken, counted for each top cluster">Vacancies</th><th class="num" title="Ready and in line for a vacancy. When Enrol automatically is on, the next in line is enrolled by itself.">Waiting</th><th class="num" title="Roles its clusters need, such as Principal">Roles</th></tr></thead><tbody>${shown.map(row).join("")}</tbody></table></div>
+    ? `<div class="card"><div class="twrap"><table class="ptable${dated ? " tight" : ""}"><thead><tr><th>Display Name</th><th>Status</th>${dated ? '<th title="Against its own dates: In progress, Running late, Completed on time or Completed late">Standing</th>' : ""}<th class="num" title="Gifts the CRM names for this project">Gifts</th><th class="num" title="People or households with an active enrolment">Enrolled</th><th class="num">Clusters</th><th class="num" title="Benefits it offers. Any means no list was set.">Benefits</th><th class="num" title="Partners that deliver it. The order is in the project's own window.">Partners</th><th class="num" title="How many its top clusters can take">Capacity</th><th class="num" title="Capacity not yet taken, counted for each top cluster">Vacancies</th><th class="num" title="Ready and in line for a vacancy. When Enrol automatically is on, the next in line is enrolled by itself.">Waiting</th><th class="num" title="Roles its clusters need, such as Principal">Roles</th></tr></thead><tbody>${shown.map(row).join("")}</tbody></table></div>
       ${shown.length === 0 ? '<div class="empty">No project matches this tile.</div>' : ""}
       <p class="muted">A project with no partner makes its gifts wait for a person to decide. A gift for a benefit the project does not offer also waits.</p></div>`
     : `<div class="card empty">No projects yet. Projects are made automatically from the project a gift carries, or click New project.</div>`;
@@ -72,5 +79,7 @@ export function projectsPage(v: View): string {
   const none = noProjectCount(v.workOrders);
   const noneCard = none > 0 ? `<div class="card"><h2>Gifts with no project <span class="muted">(${none})</span></h2>
     <p class="muted">The donor did not choose a project: the CRM project is blank or "Where Needed Most". These are not a general fund that can go anywhere. Each is for its own item and goes to any partner that delivers that item.</p></div>` : "";
-  return `${head}${tiles}${table}${noneCard}`;
+  // Rule (DECISIONS 530): what is blocked, and who is waited for, is said above the list.
+  const waiting = waitingCard(v.diary, (id) => gps.find((g) => g.id === id)?.name ?? id, today);
+  return `${head}${tiles}${waiting}${table}${noneCard}`;
 }

@@ -2604,3 +2604,14 @@ Faisal: what matters for health is securing the first payment of a recurring gif
 - Agreed to build, in this order: an updates diary with "blocked, waiting for"; a project header (dates, place, lead, and the result in their words); a "waiting for" list; codes given by AMAL; ready workflows in their stages; the distribution record (un-parked); a period report (PPR); a completion report (PCR); project folders in the document store.
 - Not agreed yet: work with no donor. It must be accommodated; the options are in section 13 of the note, with a recommendation (own-funded work as a light proposal to oneself, local donors by file), for discussion.
 - Why: the team already works from a dated diary, planned against actual dates and a list of what is waited for. Giving them the same habits in AMAL makes the move a small step.
+
+530. (05/12/26) A project has dates, a place, a lead, an updates diary and a list of what is waited for (the first three ideas agreed in decision 529).
+- **Dates, place and lead.** A project may have a start, a planned end and a finished date, a place and a lead. All optional. With a planned end it says how it stands, in the words a projects team already uses: In progress, **Running late** (from the day after the planned end, while still open), Completed on time, Completed late with the days. No planned end means a standing programme: never late.
+- **The diary.** On a project's own Diary tab: a dated update in any language, kept as typed, with an optional https link, and an optional "blocked, waiting for". Newest first. An update may be dated earlier than today (field news is often entered later), never later.
+- **Waiting for.** A wait stays open until a person presses No longer waiting; the day it ended is kept, so a wait can be measured. The Projects page shows every open wait, longest first, added up by who is waited for.
+- The Standing column of the Projects list is shown only once a project has dates, so the list is no wider for an organisation that does not use them.
+- Removing an update needs the Delete level. Ending a wait is an ordinary edit.
+- A refusal inside a window is shown in that window only, not also above the page behind it.
+- Privacy: the tab asks people to keep personal details out of an update ("house 41", not a name). The change log records that a wait was set or ended, never the words of an update.
+- Not built yet: the diary on a batch and on an outcome, a photo on an update, and the Diary in the demo (it is for a signed-in organisation).
+- Code: `modules/38-diary/`, `modules/06-projects/gift-projects.ts`, `modules/00-platform/outcomes/diary.ts`, `app/projects/diary-tab.ts`, `app/projects/waiting-card.ts`, `app/windows/project-diary-events.ts`.

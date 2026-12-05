@@ -2,7 +2,7 @@
  * project-form.ts
  *
  * What it does: draws the project form (a pop-up) and reads it back (DECISIONS 76, 154, 159). A project has a Display Name, its Original Name (the CRM's own project name, fixed once set), the benefits it
- * offers, the partners (vendors) that deliver it in order, and notes. The HTML builder is pure. The reader needs a page.
+ * offers, the partners (vendors) that deliver it in order, its dates, place and lead (DECISIONS 530), and notes. An existing project also has a Diary tab (diary-tab.ts). The HTML builder is pure. The reader needs a page.
  * Who calls it: app/main.ts. Depends on: Module 6 (GiftProject) and esc from pages.ts.
  */
 
@@ -18,18 +18,23 @@ import { esc } from "../shared/pages";
 import type { InstituteData } from "./institute-tab";
 import { subTabs } from "../shared/sub-tabs";
 import { info } from "../shared/info";
+import { diaryTabHtml } from "./diary-tab";
+import { emptyDiary, entriesOf, type Diary } from "../../modules/38-diary/diary";
 
 export interface ProjectFormContext {
   crmNames: { name: string; gifts: number }[]; // the names the CRM uses on gifts
   partners: Project[];
   items?: { id: string; name: string }[]; // the benefits (gift items) a project can offer
+  diary?: Diary | null; // the updates diary, for the Diary tab (DECISIONS 530)
+  today?: string;
   people?: { beneficiaries: Beneficiary[]; enrolments: Enrolment[]; allocations?: Allocation[]; stock?: StockItem[]; stockItemIds?: string[]; receivers?: Record<string, string>; institute?: InstituteData }; // the register and the enrolments, for the Beneficiaries tab of a cluster (DECISIONS 167)
 }
 
 // The sections of the Details tab (DECISIONS 369): the benefits and the partners are long lists, so each has its own section.
 const PROJECT_TABS = { basics: "Name and notes", benefits: "Benefits", partners: "Partners", rules: "Enrolment and outcomes" };
 
-export function projectFormHtml(g: Partial<GiftProject>, id: string, ctx: ProjectFormContext, error = "", tab: "details" | "clusters" = "details"): string {
+export function projectFormHtml(g: Partial<GiftProject>, id: string, ctx: ProjectFormContext, error = "", tab: "details" | "clusters" | "diary" = "details"): string {
+  const diary = ctx.diary ?? emptyDiary(), today = ctx.today ?? new Date().toISOString().slice(0, 10), updates = id ? entriesOf(diary, id).length : 0;
   // Rule (DECISIONS 159): the CRM name is shown fixed once the project has one. An older project has its own name as its CRM name.
   const crmLocked = id ? (g.crmName === undefined ? (g.name ?? "") : g.crmName) : "";
   const partners = new Set(g.partnerIds ?? []);
@@ -38,13 +43,21 @@ export function projectFormHtml(g: Partial<GiftProject>, id: string, ctx: Projec
   const ordered = [...(g.partnerIds ?? []).map((id) => ctx.partners.find((p) => p.id === id)).filter((p): p is Project => p !== undefined), ...ctx.partners.filter((p) => !partners.has(p.id))];
   return `<div class="pf-overlay" role="dialog" aria-modal="true" aria-label="Project"><div class="pf-box">
     <header role="none" class="gw-head"><div><h2>${id ? esc(g.name ?? "Project") : "New project"}</h2>${id && crmLocked ? `<div class="gw-sub muted">CRM project ${esc(crmLocked)}</div>` : ""}</div><button data-pj="cancel" aria-label="Close">Close</button></header>
-    ${id ? `<nav class="pf-tabs" role="tablist"><button type="button" role="tab" class="${tab === "details" ? "on" : ""}" data-pj="tab" data-tab="details">Details</button><button type="button" role="tab" class="${tab === "clusters" ? "on" : ""}" data-pj="tab" data-tab="clusters">Clusters${(g.clusters ?? []).length ? ` <span class="muted">(${(g.clusters ?? []).length})</span>` : ""}</button></nav>` : ""}
-    ${id && tab === "clusters" ? clustersTabHtml(clusterStateOf(g.levels, g.clusters), error, ctx.people ? { projectId: id, items: (g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? [], beneficiaries: ctx.people.beneficiaries, enrolments: ctx.people.enrolments, ...(ctx.people.allocations ? { allocations: ctx.people.allocations } : {}), itemNames: Object.fromEntries((ctx.items ?? []).map((i) => [i.id, i.name])), ...(ctx.people.receivers ? { receivers: ctx.people.receivers } : {}), ...(ctx.people.institute ? { institute: ctx.people.institute } : {}), enrolItemIds: (ctx.items ?? []).filter((i) => !(ctx.people?.stockItemIds ?? []).includes(i.id)).map((i) => i.id), stock: (ctx.people.stock ?? []).filter((s) => s.giftProjectId === id), stockItems: ((g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? []).filter((i) => (ctx.people?.stockItemIds ?? []).includes(i.id)), partners: (g.partnerIds ?? []).map((pid) => ({ id: pid, name: ctx.partners.find((p) => p.id === pid)?.name ?? pid })) } : undefined) : `<div class="pf-body">${subTabs("pjsub", id || "new", `
+    ${id ? `<nav class="pf-tabs" role="tablist"><button type="button" role="tab" class="${tab === "details" ? "on" : ""}" data-pj="tab" data-tab="details">Details</button><button type="button" role="tab" class="${tab === "clusters" ? "on" : ""}" data-pj="tab" data-tab="clusters">Clusters${(g.clusters ?? []).length ? ` <span class="muted">(${(g.clusters ?? []).length})</span>` : ""}</button>${ctx.diary ? `<button type="button" role="tab" class="${tab === "diary" ? "on" : ""}" data-pj="tab" data-tab="diary">Diary${updates ? ` <span class="muted">(${updates})</span>` : ""}</button>` : ""}</nav>` : ""}
+    ${id && tab === "diary" ? diaryTabHtml(g, id, diary, today, error) : ""}
+    ${id && tab === "diary" ? "" : id && tab === "clusters" ? clustersTabHtml(clusterStateOf(g.levels, g.clusters), error, ctx.people ? { projectId: id, items: (g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? [], beneficiaries: ctx.people.beneficiaries, enrolments: ctx.people.enrolments, ...(ctx.people.allocations ? { allocations: ctx.people.allocations } : {}), itemNames: Object.fromEntries((ctx.items ?? []).map((i) => [i.id, i.name])), ...(ctx.people.receivers ? { receivers: ctx.people.receivers } : {}), ...(ctx.people.institute ? { institute: ctx.people.institute } : {}), enrolItemIds: (ctx.items ?? []).filter((i) => !(ctx.people?.stockItemIds ?? []).includes(i.id)).map((i) => i.id), stock: (ctx.people.stock ?? []).filter((s) => s.giftProjectId === id), stockItems: ((g.itemIds ?? []).length > 0 ? (ctx.items ?? []).filter((i) => (g.itemIds ?? []).includes(i.id)) : ctx.items ?? []).filter((i) => (ctx.people?.stockItemIds ?? []).includes(i.id)), partners: (g.partnerIds ?? []).map((pid) => ({ id: pid, name: ctx.partners.find((p) => p.id === pid)?.name ?? pid })) } : undefined) : `<div class="pf-body">${subTabs("pjsub", id || "new", `
       <!--sub:basics-->
       <section><div class="pf-grid"><label class="pf-field"><span>Display Name</span><input id="pr-name" value="${esc(g.name ?? "")}" placeholder="For example Aghosh" required /></label>
         ${crmLocked ? `<label class="pf-field"><span>Original Name (fixed)</span><input id="pr-crm-locked" value="${esc(crmLocked)}" readonly aria-readonly="true" title="The CRM's own project name. It cannot be changed, so this project stays tied to it." /></label>`
           : `<label class="pf-field"><span>Original Name</span><select id="pr-crm" aria-label="Original Name"><option value="">Not linked to a CRM project</option>${ctx.crmNames.map((n) => `<option value="${esc(n.name)}">${esc(n.name)} (${n.gifts})</option>`).join("")}</select></label>`}</div>
         <p class="muted">${crmLocked ? "The Original Name is the CRM's own project name. It is the project's hard link to the CRM and cannot be changed. Give the project any Display Name you like to see in AMAL Platform." : "Choose the CRM project name it answers to: its Original Name. Once saved, it is fixed. Leave it unlinked for a project made only in AMAL Platform."}</p></section>
+      <section><h3>Dates, place and lead</h3><div class="pf-grid pr-header">
+        <label class="pf-field"><span>Start</span><input type="date" id="pr-start" value="${esc(g.start ?? "")}"></label>
+        <label class="pf-field"><span>Planned end</span><input type="date" id="pr-planned" value="${esc(g.plannedEnd ?? "")}"></label>
+        <label class="pf-field"><span>Finished on</span><input type="date" id="pr-actual" value="${esc(g.actualEnd ?? "")}"></label>
+        <label class="pf-field"><span>Place</span><input id="pr-place" value="${esc(g.place ?? "")}" placeholder="District or town" autocomplete="off"></label>
+        <label class="pf-field"><span>Lead</span><input id="pr-lead" value="${esc(g.lead ?? "")}" placeholder="Who leads it" autocomplete="off"></label></div>
+        <p class="muted">All optional. With a planned end, the project says whether it is on time. Leave the planned end empty for a standing programme.${info("In progress until the planned end. Running late from the day after, while it is still open. Once it has a finished date: Completed on time, or Completed late with the days.", "how a project stands")}</p></section>
       <section><label class="pf-field wide"><span>Notes</span><textarea id="pr-notes" rows="2">${esc(g.notes ?? "")}</textarea></label></section>
       <!--sub:benefits-->
       <section><h3>Benefits offered</h3><p class="muted">Tick the benefits this project offers. None ticked: it offers any.${info("A benefit is a gift item. A gift for a benefit this project does not offer waits for a person to decide.", "benefits offered")}</p>
@@ -57,12 +70,12 @@ export function projectFormHtml(g: Partial<GiftProject>, id: string, ctx: Projec
       <section><h3>Enrolment</h3><div class="pf-switchline">${switchHtml({ label: "Enrol automatically", id: "pr-enrolauto", on: g.enrolAuto === true })}${info("When on, the next beneficiary waiting for this project (ready; people with priority first, then first in first out) is enrolled by itself, in the cluster with the most vacancies, whenever there is room. Leave it off to enrol by hand.", "enrolling automatically")}</div></section>
       <section><h3>Shared outcomes</h3><div class="pf-switchline">${switchHtml({ label: "Gifts share an outcome", id: "pr-share", on: g.noShare !== true })}${info("When on, gifts for a benefit that costs more than one gift (a house, a well) join one outcome until it is funded, and the outcome lists every donor. Turn it off and each gift makes its own outcome.", "shared outcomes")}</div></section>
     `, PROJECT_TABS, true)}</div>`}
-    ${id && tab === "clusters" ? '<footer><button data-pj="cancel">Close</button></footer>' : `    <footer><span id="pr-error" class="pf-error" role="alert">${esc(error)}</span>${id ? '<button class="danger" data-pj="remove" title="Remove this project. Gifts that carried its CRM project name then have no project">Remove project</button>' : ""}<button data-pj="cancel">Cancel</button><button class="primary" data-pj="save">Save project</button></footer>`}
+    ${id && tab !== "details" ? '<footer><button data-pj="cancel">Close</button></footer>' : `    <footer><span id="pr-error" class="pf-error" role="alert">${esc(error)}</span>${id ? '<button class="danger" data-pj="remove" title="Remove this project. Gifts that carried its CRM project name then have no project">Remove project</button>' : ""}<button data-pj="cancel">Cancel</button><button class="primary" data-pj="save">Save project</button></footer>`}
   </div></div>`;
 }
 
 // Reads the form back as the profile the server expects. Needs a page.
 export function readProjectForm(root: ParentNode): Record<string, unknown> {
   const val = (id: string) => (root.querySelector(`#${id}`) as HTMLInputElement | null)?.value ?? "";
-  return { name: val("pr-name"), crmName: val("pr-crm"), partnerIds: [...root.querySelectorAll(".pr-partner:checked")].map((i) => (i as HTMLInputElement).value), itemIds: [...root.querySelectorAll(".pr-item:checked")].map((i) => (i as HTMLInputElement).value), enrolAuto: (root.querySelector("#pr-enrolauto") as HTMLInputElement | null)?.checked === true, share: (root.querySelector("#pr-share") as HTMLInputElement | null)?.checked, notes: val("pr-notes") }; // share is absent when the form is not showing that switch, so the project keeps what it has
+  return { name: val("pr-name"), crmName: val("pr-crm"), start: val("pr-start"), plannedEnd: val("pr-planned"), actualEnd: val("pr-actual"), place: val("pr-place"), lead: val("pr-lead"), partnerIds: [...root.querySelectorAll(".pr-partner:checked")].map((i) => (i as HTMLInputElement).value), itemIds: [...root.querySelectorAll(".pr-item:checked")].map((i) => (i as HTMLInputElement).value), enrolAuto: (root.querySelector("#pr-enrolauto") as HTMLInputElement | null)?.checked === true, share: (root.querySelector("#pr-share") as HTMLInputElement | null)?.checked, notes: val("pr-notes") }; // share is absent when the form is not showing that switch, so the project keeps what it has
 }

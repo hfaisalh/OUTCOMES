@@ -20,7 +20,8 @@ export const setLastError = (text: string): void => { lastErrorText = text; };
 
 // --- One change ---
 // Live: the server does it and answers with the new state. Demo: the same pure functions run here.
-export async function outcomeChange(body: Record<string, unknown>): Promise<void> {
+// `inWindow`: the caller shows a refusal itself, inside the window the person is in (DECISIONS 530), so it is not also put above the page behind and in a toast.
+export async function outcomeChange(body: Record<string, unknown>, inWindow = false): Promise<void> {
   setLastError("");
   try {
     if (state.live()) applyLiveReply(await changeOutcomes(body), body);
@@ -29,8 +30,9 @@ export async function outcomeChange(body: Record<string, unknown>): Promise<void
       demoChange(body);
     }
   } catch (e) {
-    state.message = e instanceof Error ? e.message : "That did not work.";
-    setLastError(state.message);
+    const said = e instanceof Error ? e.message : "That did not work.";
+    if (!inWindow) state.message = said;
+    setLastError(said);
   }
   draw();
 }

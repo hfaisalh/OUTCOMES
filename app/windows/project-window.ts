@@ -44,7 +44,7 @@ export function renderProjectWindow(error = "", draft?: Record<string, unknown>)
   }
   const existing = state.giftProjects.find((g) => g.id === w.id);
   const names = crmNamesOf(state.workOrders, state.giftProjects).filter((n) => n.giftProjectId === "").map((n) => ({ name: n.name, gifts: n.gifts })); // the CRM names no project has yet, to link a new project to
-  putWindow(root, projectFormHtml((draft ?? existing ?? {}) as Partial<GiftProject>, w.id, { crmNames: names, partners: state.projects, items: view().flaggedItems.map((i) => ({ id: i.id, name: i.name })), people: { institute: { giftProjects: state.giftProjects, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, allocations: state.allocations, assignments: state.assignments.records, payments: state.workOrders, itemNames: Object.fromEntries(state.workOrders.map((w) => [w.itemId, w.itemName])), partnerNames: Object.fromEntries(state.projects.map((p) => [p.id, p.name])) }, beneficiaries: state.beneficiaries.records, enrolments: state.enrolments.records, allocations: state.allocations.records, stock: state.allocations.stock ?? [], stockItemIds: view().flaggedItems.filter((i) => { const r = itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, i.id, i.name); return !!r && (r.first === "gift" || r.receiver === "none"); }).map((i) => i.id), receivers: Object.fromEntries(view().flaggedItems.map((i) => [i.id, itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, i.id, i.name)?.receiver ?? ""])) } }, error, w.tab ?? "details"));
+  putWindow(root, projectFormHtml((draft ?? existing ?? {}) as Partial<GiftProject>, w.id, { crmNames: names, partners: state.projects, diary: state.diary, today: view().today ?? new Date().toISOString().slice(0, 10), items: view().flaggedItems.map((i) => ({ id: i.id, name: i.name })), people: { institute: { giftProjects: state.giftProjects, enrolments: state.enrolments.records, beneficiaries: state.beneficiaries.records, allocations: state.allocations, assignments: state.assignments.records, payments: state.workOrders, itemNames: Object.fromEntries(state.workOrders.map((w) => [w.itemId, w.itemName])), partnerNames: Object.fromEntries(state.projects.map((p) => [p.id, p.name])) }, beneficiaries: state.beneficiaries.records, enrolments: state.enrolments.records, allocations: state.allocations.records, stock: state.allocations.stock ?? [], stockItemIds: view().flaggedItems.filter((i) => { const r = itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, i.id, i.name); return !!r && (r.first === "gift" || r.receiver === "none"); }).map((i) => i.id), receivers: Object.fromEntries(view().flaggedItems.map((i) => [i.id, itemRulesOf(state.itemKinds, state.kindFeatures as SavedFeatures, i.id, i.name)?.receiver ?? ""])) } }, error, w.tab ?? "details"));
   filterEnrolList();
 }
 function closeProjectWindow(): void {
@@ -73,7 +73,7 @@ export function installProjectWindowEvents(): void {
     if (!el) return;
     const what = el.dataset.pj;
     if (what === "new") { state.projectWin = { open: true, id: "" }; return renderProjectWindow(); }
-    if (what === "open") { state.projectWin = { open: true, id: el.dataset.id ?? "" }; return renderProjectWindow(); }
+    if (what === "open") { state.projectWin = { open: true, id: el.dataset.id ?? "", ...(el.dataset.tab === "diary" ? { tab: "diary" as const } : {}) }; return renderProjectWindow(); } // a row of the Waiting for card opens the project on its Diary
     // A new project from a CRM name: the form opens with that name filled in and ticked.
     if (what === "from-name") { state.projectWin = { open: true, id: "" }; return renderProjectWindow("", { name: el.dataset.name ?? "", partnerIds: [], itemIds: (el.dataset.items ?? "").split(",").filter((x) => x !== "") }); }
     // Create the project at once from a CRM name, offering the benefits seen on its gifts. Vendors are added afterwards.
@@ -97,7 +97,7 @@ export function installProjectWindowEvents(): void {
       if (row && sib) (what === "vup" ? sib.before(row) : sib.after(row));
       return;
     }
-    if (what === "tab") { state.projectWin = { ...state.projectWin, tab: el.dataset.tab === "clusters" ? "clusters" : "details" }; return renderProjectWindow(); }
+    if (what === "tab") { state.projectWin = { ...state.projectWin, tab: el.dataset.tab === "clusters" ? "clusters" : el.dataset.tab === "diary" ? "diary" : "details" }; return renderProjectWindow(); }
     if (what === "cancel") return closeProjectWindow();
     const root = document.getElementById("project-root");
     if (!root) return;

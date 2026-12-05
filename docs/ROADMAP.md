@@ -134,9 +134,9 @@ A funder (a B2B organisation or a sister entity) agrees a proposal; partners pri
 | UI11 | The AMAL emblem (Faisal's drawing, traced into vector art) replaces the tick everywhere; the file set is in `docs/brand/` | Small | Built 05/12/26 (DECISIONS 526). Open: look-alike search; a wider-gap version for browser tabs if needed |
 | UI12 | Document store card: one-line labels so the boxes sit level; Save reads Saving and then says Saved with the time | Small | Built 05/12/26 (DECISIONS 527) |
 | PK1 | MWF Pakistan projects team: their master sheet and the 35 sheets behind it read and mapped to AMAL Platform (`docs/PAKISTAN-TEAM-METHODS.md`) | Small | Written 05/12/26. Decided (DECISIONS 529): own organisation as a super partner; AMAL gives codes; ideas 1 to 9 agreed |
-| PK2 | Updates diary on a project: a dated note in any language, an optional link, and "blocked, waiting for" | Medium | See below |
-| PK3 | Project header: start, planned end, place, lead; the result in their words, with Running late while open | Small | See below |
-| PK4 | "Waiting for" list: every open blocker, by who is waited for and for how long | Small | See below |
+| PK2 | Updates diary on a project: a dated note in any language, an optional link, and "blocked, waiting for" | Medium | Built 05/12/26 (DECISIONS 530). On a project; a batch and an outcome later |
+| PK3 | Project header: start, planned end, place, lead; the result in their words, with Running late while open | Small | Built 05/12/26 (DECISIONS 530) |
+| PK4 | "Waiting for" list: every open blocker, by who is waited for and for how long | Small | Built 05/12/26 (DECISIONS 530), as a card on the Projects page |
 | PK5 | Codes given by AMAL to a house or a pump at allocation | Small | Agreed, not built |
 | PK6 | Ready workflows in their stages (house, pump, livelihood, one-day distribution) | Small each | Agreed, not built |
 | PK7 | Distribution record: one event, a place, a date, a lead, and how many people or packs (un-parked) | Medium | Agreed, not built |

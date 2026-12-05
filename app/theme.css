@@ -1667,3 +1667,15 @@ details.qa-group>summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap
 .si2 .signin-field input{padding:10px 12px;font-size:15px}.si2 .signin-submit{width:100%;padding:11px 14px;font-size:15px;margin-top:6px}
 @media (prefers-reduced-motion:no-preference){.si-pitch,.si-card{animation:si-in .5s var(--ease-out) both}.si-card{animation-delay:.12s}@keyframes si-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
 @media (max-width:860px){.signin.si2{grid-template-columns:1fr}.si-hero{min-height:0;padding:22px 20px;gap:14px}.si-card,.si-points,.si-foot{display:none}.signin .si-head{font-size:24px;max-width:none;margin-bottom:6px}.si-sub{margin:0;font-size:14px}.si-side{padding:24px 20px 32px;align-items:flex-start}}
+
+/* --- The Diary tab of a project and the Waiting for card (DECISIONS 530) --- */
+.dy{display:grid;gap:14px;align-content:start}.dy-head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13px}
+.dy-add{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--accent-bg)}.dy-grid{display:grid;grid-template-columns:150px minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px 14px;align-items:end}.dy-grid textarea{min-height:38px;resize:vertical}
+.dy-actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:8px}.dy-add>p{margin:6px 0 0;font-size:12.5px}
+.dy-list{list-style:none;margin:0;padding:0;display:grid}.dy-entry{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;padding:10px 4px;border-top:1px solid var(--line);align-items:start}.dy-entry.blocked{background:linear-gradient(90deg,rgba(214,158,46,.10),transparent 60%)}
+.dy-when{display:grid;font-size:13px}.dy-when .muted{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dy-body p{margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}.dy-body a{font-size:13px}
+.dy-wait{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:13px}.dy-wait button{padding:3px 10px;font-size:12.5px}
+.dy-x{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;padding:2px 6px;border-radius:6px;cursor:pointer}.dy-x:hover{background:var(--line);color:var(--text)}
+.wt .clip{max-width:420px}.pr-header{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media (max-width:760px){.dy-grid{grid-template-columns:1fr 1fr}.dy-grid .dy-wide{grid-column:1/-1}.dy-entry{grid-template-columns:1fr auto}.dy-when{grid-column:1/-1;display:flex;gap:8px}}
+.ptable.tight td,.ptable.tight th{padding-left:5px;padding-right:5px}.ptable.tight td.clip{max-width:160px}

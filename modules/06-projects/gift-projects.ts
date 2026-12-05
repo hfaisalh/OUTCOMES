@@ -11,6 +11,7 @@ import { clean, same, uniqueId } from "./model.js";
 import type { Changed, Project } from "./model.js";
 import { eligiblePartners, text } from "./partner-profile.js";
 import { matchProjects } from "./structure.js";
+import { isDay } from "../38-diary/standing.js";
 
 // ---- Projects: what a donor chooses, and which partners deliver it (DECISIONS 76) ----
 
@@ -31,6 +32,11 @@ export interface GiftProject {
   enrolAuto?: true; // the next in line on its waiting list is enrolled by itself whenever there is room (DECISIONS 246)
   itemIds?: string[]; // the benefits (gift items) it offers. Absent or empty means any item (DECISIONS 154)
   notes?: string;
+  start?: string; // the day the work starts, YYYY-MM-DD (DECISIONS 530)
+  plannedEnd?: string; // the day it is planned to finish. Absent: a standing programme with no end
+  actualEnd?: string; // the day it did finish
+  place?: string; // where it is, in words
+  lead?: string; // who leads it
 }
 
 // Used when a gift names a project that has no partner yet: the gift waits for a person, instead of being treated as general.
@@ -52,10 +58,20 @@ export function saveGiftProject(gps: GiftProject[], partners: Project[], raw: Re
   if (existing && existing.crmName === "" && asked === "") crmName = "";
   const partnerIds = [...new Set((Array.isArray(raw["partnerIds"]) ? raw["partnerIds"] : []).filter((x): x is string => typeof x === "string" && partners.some((p) => p.id === x)))];
   const notes = text(raw["notes"], 1000);
+  // Rule (DECISIONS 530): a project may say when it starts, when it is planned to finish and when it did, where it is and who leads it. A request that does not mention one keeps what the project has.
+  const header: Partial<Pick<GiftProject, "start" | "plannedEnd" | "actualEnd" | "place" | "lead">> = {};
+  for (const k of ["start", "plannedEnd", "actualEnd"] as const) {
+    const v = raw[k] === undefined ? existing?.[k] ?? "" : text(raw[k], 10);
+    if (v !== "" && !isDay(v)) return { value: gps, error: "Give each date as a day." };
+    if (v !== "") header[k] = v;
+  }
+  for (const k of ["place", "lead"] as const) { const v = raw[k] === undefined ? existing?.[k] ?? "" : text(raw[k], 120); if (v !== "") header[k] = v; }
+  if (header.start && header.plannedEnd && header.plannedEnd < header.start) return { value: gps, error: "The planned end is before the start." };
+  if (header.start && header.actualEnd && header.actualEnd < header.start) return { value: gps, error: "The finished date is before the start." };
   const itemIds = [...new Set((Array.isArray(raw["itemIds"]) ? raw["itemIds"] : []).filter((x): x is string => typeof x === "string" && x !== "").map((x) => x.slice(0, 100)))].slice(0, 1000);
   const enrolAuto = raw["enrolAuto"] === undefined ? existing?.enrolAuto === true : raw["enrolAuto"] === true; // a request that does not mention it keeps what the project has
   const noShare = raw["share"] === undefined ? existing?.noShare === true : raw["share"] === false; // Rule (DECISIONS 341): gifts share an outcome unless the project says not
-  const gp: GiftProject = { id: existing?.id ?? uniqueId(name, new Set(gps.map((g) => g.id))), name, crmName, crmNames: existing?.crmNames ?? [], partnerIds, ...(enrolAuto ? { enrolAuto: true as const } : {}), ...(noShare ? { noShare: true as const } : {}), ...(itemIds.length ? { itemIds } : {}), ...(existing?.levels ? { levels: existing.levels } : {}), ...(existing?.clusters ? { clusters: existing.clusters } : {}), ...(notes !== "" ? { notes } : {}) }; // saving the details keeps its clusters
+  const gp: GiftProject = { id: existing?.id ?? uniqueId(name, new Set(gps.map((g) => g.id))), name, crmName, crmNames: existing?.crmNames ?? [], partnerIds, ...(enrolAuto ? { enrolAuto: true as const } : {}), ...(noShare ? { noShare: true as const } : {}), ...(itemIds.length ? { itemIds } : {}), ...(existing?.levels ? { levels: existing.levels } : {}), ...(existing?.clusters ? { clusters: existing.clusters } : {}), ...(notes !== "" ? { notes } : {}), ...header }; // saving the details keeps its clusters
   return { value: existing ? gps.map((g) => (g.id === gp.id ? gp : g)) : [...gps, gp] };
 }
 
